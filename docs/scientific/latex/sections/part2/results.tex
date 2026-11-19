@@ -13,6 +13,11 @@ It does not identify a unique interaction or reaction coefficient as the cause.
 \label{fig:p2-dea-binary}
 \end{figure}
 
+% P:p2-results-mdea-amp-binary
+For MDEA and AMP, the amine--water interaction is fitted within the reactive fit, so the binary data are fitted observations.
+The MDEA model deviates by 2.20\,\% AARD from the binary bubble pressures of Kim et al.\ and by 2.63\,\% from the 4 \COtwo-free bubble pressures of Kuranov et al.\ (Table~\ref{tab:p2-mdea-deviations-current}).
+The AMP model deviates by 1.14\,\% from the binary bubble pressures and by 3.68\,\% from the vapor AMP mole fractions of Hartono et al.\ (2013); the \COtwo-free bubble pressures of Tong et al., which are not fitted, deviate by 3.65\,\% (Table~\ref{tab:p2-amp-deviations-current}).
+
 \subsection{Fitted parameters}\label{sec:p2-results-parameters}
 % P:p2-results-dea-fit
 For DEA, both initial parameter sets converge and are numerically tied at the function-tolerance scale; the lower-cost solution supplies the reported parameters.
@@ -20,6 +25,22 @@ None of the fitted parameters is on a bound (Table~\ref{tab:p2-dea-fitted-curren
 The R4 coefficients, listed in final form with all fixed parameters in Table~\ref{supp-tab:p2-dea-all-current}, are effective fitted quantities conditional on the fixed shared parameters rather than independent measurements of an equilibrium constant.
 
 \input{tables/part2/dea-fitted-current}
+
+% P:p2-results-mdea-fit
+For MDEA, both initial parameter sets converge under the penalty on the \COtwo-free states, but each penalized solution keeps 14 of the 78 penalized states with a negative tangent-plane distance, so the retreat is applied to both.
+The reported parameters are the interpolated set from the retreat with the lower cost on the fitted data, 605.01 against 622.50; it lies at 0.869 of the distance from its initial set to its penalized solution, whose cost on the fitted data is 504.47.
+None of the 8 fitted parameters is on a bound (Table~\ref{tab:p2-mdea-fitted-current}).
+
+\input{tables/part2/mdea-fitted-current}
+
+% P:p2-results-amp-fit
+For AMP, both initial parameter sets converge without the penalty and are numerically tied; the lower-cost solution, with a cost of 61.70, supplies the reported parameters (Table~\ref{tab:p2-amp-fitted-current}).
+Of the 9 fitted parameters, 2 are on bounds: the carbamate segment diameter on its upper bound of 6.5~\AA\ and the R4 enthalpy increment on its lower bound of $-5000$~J/mol.
+The table also lists the stability-constrained alternative, the interpolated parameter set from the retreat at which no descent is detected (Section~\ref{sec:p2-results-stability}).
+Its carbamate segment diameter, 6.0045~\AA, lies inside the bounds, its enthalpy increment stays on the lower bound, and its cost on the fitted data is 124.73.
+The fitted loaded pressures carry that increase: their contribution to the cost rises from 59.04 to 122.13.
+
+\input{tables/part2/amp-fitted-current}
 
 \subsection{\texorpdfstring{\COtwo}{CO2} solubility and absorption heat in the fit}\label{sec:p2-results-fitted}
 % P:p2-results-dea-fitted
@@ -34,6 +55,27 @@ Fitted integral heats have 0.95\,\% AARD.
 \label{fig:p2-dea-pressure}
 \end{figure}
 
+% P:p2-results-mdea-fitted
+Fitted MDEA total pressures have 20.59\,\% AARD and a bias of $+13.62$\,\% (Table~\ref{tab:p2-mdea-deviations-current}).
+The deviation depends on temperature: it is 11.49\,\% for the 37 points inside the measured R5 range and 32.21\,\%, with every pressure overpredicted, for the 29 points above it (Table~\ref{supp-tab:p2-mdea-ranges-current}, Figure~\ref{fig:p2-mdea-pressure}).
+Fitted integral heats deviate by 5.54\,\% for Carson et al.\ and 6.46\,\% for Merkley et al., protonated fractions by 13.62\,\%, all overpredicted, heat capacities by 2.29\,\% and densities by 0.22 and 0.08\,\%.
+
+\begin{figure}[pos=!tbp]
+\centering\includegraphics[width=\linewidth]{mdea-current-measured-model.pdf}
+\caption{Pressure of loaded aqueous MDEA against loading. Points are measurements and lines are calculated with the present model: total pressures of Kuranov et al.\ \cite{kuranovSolubilitySingleGases1996} at about 19 wt\% (a) and 32 wt\% MDEA (b), fitted except at 413.15~K; \COtwo partial pressures of Xiao et al.\ \cite{xiaoCO2AbsorptionAqueous2018a} at 23.5 wt\% (c) and of Ermatchkov et al.\ \cite{ermatchkovSolubilityCarbonDioxide2006} at about 19 (d), 32 (e) and 48 wt\% (f), not fitted. Filled points are fitted and open points are not. Circles and solid lines lie inside the measured temperature range of the MDEA dissociation constant (R5); triangles and dashed lines lie above it (Section~\ref{sec:p2-data}).}
+\label{fig:p2-mdea-pressure}
+\end{figure}
+
+% P:p2-results-amp-fitted
+Fitted AMP total pressures have 10.36\,\% AARD and a bias of $-1.21$\,\%, and fitted carbamate fractions have 27.44\,\% AARD and a bias of $+4.89$\,\% (Table~\ref{tab:p2-amp-deviations-current}, Figure~\ref{fig:p2-amp-pressure}).
+With the stability-constrained alternative, the same pressures deviate by 20.04\,\% with a bias of $+13.90$\,\%.
+
+\begin{figure}[pos=!tbp]
+\centering\includegraphics[width=\linewidth]{amp-current-measured-model.pdf}
+\caption{Pressure of loaded aqueous AMP against loading. Points are measurements and lines are calculated with the reported AMP fit: total pressures of Hartono et al.\ \cite{hartonoNewSolubilityHeat2021} at 26.8 wt\% AMP (a), fitted at 313--353~K and not fitted at 373--393~K; total pressures of Tong et al.\ \cite{Tong2012} at 30 wt\% (b), not fitted; \COtwo partial pressures of Kundu et al.\ \cite{kunduVaporLiquidEquilibriumCO22003} at 18 and 25 wt\% (c) and at 30 wt\% (d), not fitted. Filled points are fitted and open points are not. Circles and solid lines lie inside the measured temperature range of the AMP dissociation constant (R5) and the range of the carbamate hydrolysis estimates (R4); squares and dotted lines lie outside the R4 range only; triangles and dashed lines lie above the R5 range (Section~\ref{sec:p2-data}).}
+\label{fig:p2-amp-pressure}
+\end{figure}
+
 \subsection{\texorpdfstring{\COtwo}{CO2} solubility not fitted}\label{sec:p2-results-not-fitted}
 % P:p2-results-dea-not-fitted
 The DEA pressures not fitted deviate by 23.12--84.95\,\% AARD, and the sign of the error depends on the source: calculated pressures exceed the 30 wt\% measurements of Seo and Hong (bias $+83.09$\,\%) and fall below the highest-temperature isotherm of Lawson and Garst and the measurements of Lal et al.\ (biases $-23.12$ and $-31.63$\,\%) (Table~\ref{tab:p2-dea-deviations-current}).
@@ -41,7 +83,21 @@ The Lawson and Garst pressures at 50--54.5 wt\% DEA, above the fitted concentrat
 
 \input{tables/part2/dea-deviations-current}
 
-\subsection{Density and speciation}\label{sec:p2-results-species}
+% P:p2-results-mdea-not-fitted
+The MDEA pressures not fitted deviate by 15.36--71.37\,\% AARD (Table~\ref{tab:p2-mdea-deviations-current}).
+The \COtwo partial pressures of Ermatchkov et al.\ deviate by 15.36\,\% with a bias of $-1.39$\,\%, and nearly equally inside and above the measured R5 range, by 15.52 and 15.01\,\%.
+Calculated pressures exceed the total pressures of P\'erez-Salado Kamps et al.\ (25.29\,\%, bias $+17.95$\,\%), of Kuranov et al.\ at 413 K (18.97\,\%, all overpredicted) and of Sedighi et al.\ (71.37\,\%, bias $+31.06$\,\%), and fall below the \COtwo partial pressures of Xiao et al.\ (20.68\,\%, bias $-19.77$\,\%).
+
+\input{tables/part2/mdea-deviations-current}
+
+% P:p2-results-amp-not-fitted
+The AMP pressures of loaded solutions not fitted deviate by 28.13--44.07\,\% AARD (Table~\ref{tab:p2-amp-deviations-current}).
+Calculated pressures fall below every total pressure of Hartono et al.\ (2021) at 373--393 K (28.13\,\%) and, on average, below those of Tong et al.\ (28.16\,\%, bias $-12.19$\,\%), and exceed the \COtwo partial pressures of Kundu et al.\ (44.07\,\%, bias $+38.17$\,\%).
+The stability-constrained alternative deviates from the same 3 data sets by 24.42, 36.74 and 94.19\,\%.
+
+\input{tables/part2/amp-deviations-current}
+
+\subsection{Density, heat capacity, heat and speciation}\label{sec:p2-results-species}
 % P:p2-results-dea-species
 The densities of Weiland et al., which are comparison only, deviate by 0.63\,\% AARD.
 Calculated DEA carbamate exceeds the NMR values of B\"ottinger et al.\ (bias $+58.35$\,\%) and calculated bicarbonate plus carbonate falls below them (bias $-33.08$\,\%), so the model places too much absorbed \COtwo in carbamate relative to the inorganic-carbon species; the summed molecular and protonated DEA deviates by 7.46\,\%.
@@ -49,10 +105,24 @@ The molecular-plus-protonated DEA quantity is compared as the measured aggregate
 For the observations labelled bicarbonate, the calculation compares $x_{\ce{HCO3-}}+x_{\ce{CO3^2-}}$ with the reported bicarbonate mole fraction.
 This is an observation approximation: B\"ottinger et al. report carbonate as practically absent in their solutions, but that statement does not establish that calculated carbonate is negligible \cite[Sect.~3]{Bottinger2008}.
 
-\subsection{Parameter uncertainty and sensitivity to the shared parameters}\label{sec:p2-results-uncertainty}
+% P:p2-results-mdea-species
+For MDEA, the 60 wt\% densities and heat capacities of Weiland et al., which are not fitted, deviate by 1.92 and 9.24\,\%, against 0.22 and 2.29\,\% at the fitted concentrations of 30--50 wt\%.
+Calculated molecular-plus-protonated MDEA and bicarbonate both exceed the NMR values of B\"ottinger et al., by 7.20\,\% (bias $+6.88$\,\%) and 10.99\,\% (bias $+10.00$\,\%), at either assumed cell pressure.
+The integral heats of Zheng et al.\ deviate by 17.21\,\%, with every calculated heat larger in magnitude than the measured one.
+Of the 20 heats of Merkley et al.\ not fitted, 13 could not be calculated; the 7 calculated heats are listed in Table~\ref{tab:p2-mdea-deviations-current}.
+
+\subsection{Parameter uncertainty}\label{sec:p2-results-uncertainty}
 % P:p2-results-dea-uncertainty
 For DEA, the cation--water interaction is well determined, whereas the carbamate--water interaction is not resolved from zero and is strongly correlated with the R4 constant term (conditional correlation 0.974), so the data constrain their combination rather than each separately (Table~\ref{tab:p2-dea-fitted-current}).
-Refitting DEA on Part I's less restricted calibration (Table~\ref{tab:p2-dea-deviations-current}) gives nearly the same fitted deviations but lower deviations from the pressures of Seo and Hong and of Lal et al.: the fitted DEA parameters compensate for the change in shared parameters without identifying a physical cause of the remaining errors.
+
+% P:p2-results-mdea-uncertainty
+For MDEA, the MDEA--water interaction and its temperature coefficient are well determined, whereas the cation--water interaction at 313.15 K and the cation--bicarbonate interaction are not resolved from zero and the cation dispersion energy has a standard error of 345 K on a value of 596 K (Table~\ref{tab:p2-mdea-fitted-current}).
+Because the reported MDEA set is interpolated, these standard errors are local values at that set and do not describe a converged estimate.
+
+% P:p2-results-amp-uncertainty
+For AMP, the 2 parameters on bounds receive no standard error, so the data do not determine the carbamate segment diameter or the R4 enthalpy increment within their bounds (Table~\ref{tab:p2-amp-fitted-current}).
+A fit with the lower bound of the carbamate segment diameter reduced to 3.5~\AA\ changes the AARD of each loaded-pressure data set by less than 0.001 percentage points.
+The stability-constrained alternative is interpolated and has no standard errors.
 
 \subsection{Comparison with published models}\label{sec:p2-results-published}
 % P:p2-results-dea-published
@@ -65,20 +135,64 @@ The inspected source passages of Lawson and Garst, Seo and Hong, Lal et al.\ and
 Nasrifar and Tafazzol, whose neutral DEA parameters are used here, correlated the same isobaric equilibria of Cai et al., together with the 365.15~K equilibria of Horstmann et al., with a temperature-independent DEA--water interaction of $-0.04$ and report agreement graphically, without a scalar deviation \cite[Table~3, Fig.~5]{Nasrifar2010}; those data were fitted there, whereas the pressures of Cai et al.\ are comparison only here.
 The extended Pitzer treatment of B\"ottinger et al.\ fits the pressure observations of Lal et al.\ and their own DEA NMR observations, whereas the pressures of Lal et al.\ are not fitted and the NMR quantities are comparison only here \cite[Sects.~5--7, Table~7, Fig.~11]{Bottinger2008}.
 
+% P:p2-results-mdea-published
+For MDEA, Ermatchkov et al.\ report the mean absolute relative pressure deviation of 2 parameter sets of their model on observations that are also compared here \cite[Table~5, p.~6086]{ermatchkovSolubilityCarbonDioxide2006}.
+On their 101 \COtwo partial pressures, the present model deviates by 15.36\,\% with these data not fitted, against 16.8\,\% for their set I, which predicts them, and 3.9\,\% for their set II, which is fitted to them.
+On the 28 total pressures of P\'erez-Salado Kamps et al.\ at the corrected temperatures \cite[Table~6, p.~6088]{ermatchkovSolubilityCarbonDioxide2006}, the present model deviates by 25.29\,\% with these data not fitted, against 1.9 and 3.5\,\% for sets I and II, both of which are fitted to them.
+The present model therefore matches the published model where neither is fitted to the compared data and is much less accurate than a model fitted to them.
+
+% P:p2-results-amp-published
+For AMP, Kundu et al.\ report 14.3\,\% for their activity-coefficient model on 56 of their observations, some of which entered its fit \cite[Table~10, p.~794]{kunduVaporLiquidEquilibriumCO22003}; these are not the same 51 observations compared here, so no ranking is inferred.
+Hartono et al.\ (2021) compare an existing electrolyte NRTL model with their AMP pressures graphically, without a scalar deviation on these observations \cite[Sect.~5.2, Fig.~6]{hartonoNewSolubilityHeat2021}.
+
 \subsection{Phase stability}\label{sec:p2-results-stability}
 % P:p2-results-dea-stability
-For DEA, the search covers 335 measured-state liquids and 3456 grid states, the latter spanning the 4 fitted DEA concentrations, 313.15--393.15~K in 10~K steps and 48 loadings up to 1.167 at both pressure factors.
-Of the 3791 searches, 3790 complete and none detects a liquid or vapor descent; no supplied trial composition gives a negative distance.
+For DEA, the search covers 335 measured-state liquids and 936 grid states, the latter spanning the 4 fitted DEA concentrations (10, 20, 25 and 30 wt\%), 313.15--393.15~K in 10~K steps and 13 loadings up to 1.167 at both pressure factors.
+Of the 1271 searches, 1270 complete and none detects a liquid or vapor descent; no supplied trial composition gives a negative distance.
 The search at the second observation of Lawson and Garst's Table VIII did not complete, so that state is reported as unavailable rather than stable.
 No liquid descent triggered the penalty, so the DEA fit does not use the penalty or the retreat.
 
+% P:p2-results-mdea-stability-binary
+For MDEA, a fit without the penalty gives a calculated liquid--liquid gap in \COtwo-free MDEA--water at 1.466 MPa above about 413 K; no measurement of liquid--liquid coexistence in this system was used.
+The penalty and retreat on the \COtwo-free states (Section~\ref{sec:p2-search}) remove it: at the reported parameter set all 78 penalized states are searched and none shows a descent, and a separate scan of the liquid Gibbs energy over 1041 compositions at each of 32 temperatures up to 422.04 K at 1.466 MPa shows no gap.
+
+% P:p2-results-mdea-stability-loaded
+The MDEA search of loaded and measured states covers 1564 measured-state liquids and 10260 grid states, the latter spanning 38 MDEA concentrations from 3.03 to 78.62 wt\%, the 9 grid temperatures and 15 loadings up to 1.368 at both pressure factors.
+Of the 11824 searches, 10785 complete; the 1039 others are unavailable and are not counted as stable, 810 of them grid states for which no bubble-pressure reference could be calculated.
+One liquid--liquid split is found, at the grid state at 363.15 K, 78.62 wt\% MDEA and a loading of 1.368, at 262.9 MPa, which is 1.05 times the calculated bubble pressure; a two-liquid equilibrium calculation confirms it, and no measurement exists at that state.
+No penalized fit was made for the loaded states, so this split remains in the reported model; this is the MDEA departure from the procedure of Section~\ref{sec:p2-search}.
+At 27 measured states whose stated pressure lies below the calculated bubble pressure, by factors of 0.17--1.00, the search finds a descent toward a vapor: 4 densities of Sobrino et al., 13 species states of B\"ottinger et al., 5 heats of Zheng et al.\ and 5 heats of Merkley et al.
+The values calculated at those 27 states refer to a liquid that the model does not predict to be stable at the stated pressure.
+
+% P:p2-results-amp-stability
+For AMP, the search at the reported fit covers the 270 measured states and 396 grid states, the latter spanning 26.8 and 30.0 wt\% AMP, the 9 grid temperatures and 11 loadings up to 0.966 at both pressure factors; all 666 searches complete.
+At 90 states the search finds a descent toward a second liquid, and none toward a vapor.
+Separate two-liquid equilibrium calculations confirm a liquid--liquid split at 74 of the 90 states, 9 of them measured states and 65 grid states; at the other 16 the two-liquid calculation did not settle, so 74 is a lower bound.
+The confirmed splits lie at 373.00--393.20 K, 26.8--30.0 wt\% AMP, loadings of 0.400--0.966 and pressures of 0.168--12.522 MPa.
+All 90 states lie above the measured temperature range of the AMP dissociation constant, 293.12--353.22 K, and 64 of them also lie outside the 313.15--373.15 K range of the R4 estimates.
+No measurement of liquid--liquid coexistence enters these calculations, and they do not identify which model quantity produces the splits.
+
+% P:p2-results-amp-stability-alternative
+Fits with the stability penalty at its 2 scales still leave 38 and 17 states with a descent.
+The retreat gives the stability-constrained alternative of Table~\ref{tab:p2-amp-fitted-current}: no descent is detected in the 666 searches of measured and grid states or in the 862 searches of their compressed-liquid copies, all of which complete.
+The converged unpenalized fit is nevertheless reported as the AMP result, with the alternative beside it; this is the AMP departure from the procedure of Section~\ref{sec:p2-search}.
+The reported fit describes the fitted pressures with 10.36\,\% AARD and has the calculated splits; the alternative has no detected split and describes the same pressures with 20.04\,\%.
+
 \subsection{Summary across the amines}\label{sec:p2-results-summary}
-% P:p2-results-summary-pending
-\draftnote{the summary and comparison across DEA, MDEA and AMP are added with the MDEA and AMP results.}
+% P:p2-results-summary
+Table~\ref{tab:p2-summary-current} collects the transfer by amine.
+The number of fitted amine-specific parameters rises from 4 for DEA to 8 for MDEA and 9 for AMP, and only the AMP fit has parameters on bounds.
+The pooled deviation of the fitted pressures falls from 28.46\,\% for DEA to 11.48\,\% for MDEA and 7.08\,\% for AMP, but the pooled deviation of the pressures not fitted stays at 22.58--54.19\,\%, about twice the fitted value for DEA and MDEA and 5 times for AMP.
+The stability findings run the opposite way: no split is found for DEA, 1 for MDEA and at least 74 for the reported AMP fit.
+
+\input{tables/part2/summary-current}
 
 \subsection{Scope and limitations}\label{sec:p2-results-limits}
-% P:p2-results-dea-limits
-The DEA results are a calibration on the shared parameters, with comparisons to observations outside the fit and finite phase-stability searches, all on observations examined before the fit.
-Their interpretation is limited by the unresolved shape error in fitted pressures, the wrong sign of the binary excess enthalpy, equilibrium-constant correlations evaluated outside their measured temperature ranges, 1 unavailable stability search and standard errors conditional on the fixed shared parameters.
-They establish neither physical validation nor suitability for absorber design, and the finite searches do not prove global phase stability.
+% P:p2-results-limits
+The results for the 3 amines are calibrations on the shared parameters, with comparisons to observations outside the fits and finite phase-stability searches, all on observations examined before the fits.
+For every amine, equilibrium-constant correlations are evaluated outside their measured temperature ranges and the standard errors are conditional on the fixed shared parameters.
+For DEA, the interpretation is further limited by the unresolved shape error in the fitted pressures, the wrong sign of the binary excess enthalpy and 1 unavailable stability search.
+For MDEA, the reported parameters are an interpolated set rather than a converged estimate, 1 liquid--liquid split is found at a loaded state, 1039 searches are unavailable, 27 measured states are calculated for a liquid that the model does not predict to be stable at the stated pressure, and 13 heats could not be calculated.
+For AMP, the reported fit has at least 74 calculated liquid--liquid splits at 373.00--393.20 K, above the measured temperature range of the AMP dissociation constant, and 2 parameters on bounds, the carbamate segment diameter at 6.5~\AA\ and the R4 enthalpy increment at $-5000$~J/mol.
+The results establish neither physical validation nor suitability for absorber design, and the finite searches do not prove global phase stability.
 \FloatBarrier
