@@ -378,7 +378,7 @@ def main():
     covariance = a.load(E/'uncertainty/covariance.json')
     interior = [label(r['identity']) for r in params if r['conditional_SE'] not in (None, '')]
     assert len(interior) == 10 == len(covariance['native_correlation'])
-    table('supplement_correlations.tex', r"Conditional correlations of the 10 fitted parameters that are not at a bound.", ['Parameter']+[str(i+1) for i in range(10)], [[f'{i+1}. {interior[i]}']+[num(v,3) if j<=i else '' for j,v in enumerate(row)] for i,row in enumerate(covariance['native_correlation'])], [.28]+['r']*10)
+    table('supplement_correlations.tex', r"Conditional correlations of the 10 fitted parameters that are not at a bound.", ['Parameter']+[str(i+1) for i in range(10)], [[f'{i+1}. {interior[i]}']+[num(v,3) if j<=i else '' for j,v in enumerate(row)] for i,row in enumerate(covariance['native_correlation'])], [.26]+['r']*10)
     profiles = a.load(E/'uncertainty/profiles.json')
     table('bound_profiles.tex', r"Refits with the \ce{MEAH+}--\ce{MEACOO-} interaction fixed inside its lower bound. || The other parameters are refitted. Phase stability was not searched for these refits.", ['Distance from the bound (% of range)','Fixed interaction','$C$','Change in $C$'], [[num(100*r['fraction']),num(r['fixed_value']),num(r['cost'],9),num(r['delta_cost'],7)] for r in profiles], ['r']*4)
     kim = a.load(F/'kim2007-heat-pathways/summary.json')['temperatures']
@@ -387,7 +387,7 @@ def main():
     weight_groups = {}
     for r in weights: weight_groups.setdefault(rowkey(r['group'],r['quantity']),[]).append(r)
     assert list(weight_groups) == list(groups)
-    table('objective_groups.tex', r"Assigned objective scales and weights. || Scales are in the unit of the quantity, and unity for the logarithmic pressure residuals. The text gives the origin of each scale and weight.", ['Quantity','$N$','Scale range','Weight range','Contribution to $C$'], [[rowlabel(key,False),sum(int(r['n']) for r in part),span(float(r['scale']) for r in part),span(float(r['weight']) for r in part),num(sum(float(r['cost']) for r in part),6)] for key,part in weight_groups.items()], [.45,'r','l','l','r'])
+    table('objective_groups.tex', r"Assigned objective scales and weights. || Scales are in the unit of the quantity, and unity for the logarithmic pressure residuals. The text gives the origin of each scale and weight.", ['Quantity','$N$','Scale range','Weight range','Contribution to $C$'], [[rowlabel(key,False),sum(int(r['n']) for r in part),span(float(r['scale']) for r in part),span(float(r['weight']) for r in part),num(sum(float(r['cost']) for r in part),6)] for key,part in weight_groups.items()], [.42,'r','l','l','r'])
     checks = a.load(E/'check-values.json')
     # Each bubble pressure was solved from two initial pressures; the digits shown must agree.
     state = [('$T$ (K)', lambda r, k: num(r['T_K'],7)), ('Bubble pressure (Pa)', lambda r, k: num(r['answers'][k]['bubble_pressure_Pa'],10)), (r'Liquid density (kg/m$^3$)', lambda r, k: num(r['answers'][k]['density_kg_m3'],10))]
