@@ -1,7 +1,7 @@
 \section{Results and discussion}\label{sec:mea-system-modeling-results}
 \subsection{Model parameters, their uncertainty and subsystem fits}\label{sec:results-water}\label{sec:results-co2-water}\label{sec:results-permittivity}\label{sec:results-binary}
 % P:results-parameters
-\Cref{tab:species-parameters,tab:interaction-matrix} list the species and interaction parameters of the present model, which every result below uses; the equilibrium-constant correlations are in \cref{tab:reaction-equilibrium-constants}.
+\Cref{tab:species-parameters,tab:interaction-matrix} list the species and interaction parameters of the present model, which every result below uses, and \cref{tab:residual-summary} gives its deviations from all fitted observations by quantity; the equilibrium-constant correlations are in \cref{tab:reaction-equilibrium-constants}.
 
 \input{tables/species_parameters}
 \input{tables/interaction_matrix}
@@ -12,8 +12,7 @@ The water inputs remain fixed during MEA estimation; the comparison is with a re
 
 % P:results-binary-01
 The \COtwo--water interaction remains fixed after estimation against Kiepe pressures, while the MEA--water interaction is jointly estimated with the amine-ion parameters \cite{kiepeExperimentalDeterminationPrediction2002,caiBinaryIsobaricVaporLiquid1996}.
-\Cref{tab:residual-summary} reports the deviations of all fitted observations by quantity.
-The MEA--water temperature--composition curves show the binary constraint on that interaction before the reacting ternary mixture is considered (\cref{fig:mea-water}).
+\Cref{fig:mea-water} compares the resulting MEA--water bubble temperatures with the fitted observations of Cai et al.
 The permittivity coefficients of MEA were estimated from unloaded solutions at \SI{298.15}{\kelvin}; these observations do not determine the temperature or loading dependence used in the reacting mixture \cite[Supporting Information, Tables~S1--S2]{agieienkoWhatGasStream2024a}.
 
 % P:results-parameter-interpretation
@@ -36,7 +35,7 @@ Section~\ref{supp-sec:s-uncertainty} gives the correlations, the propagated pres
 % P:results-phase-opening
 Stability is checked because ePC-SAFT ion-parameter choices can predict inconsistent liquid--liquid demixing in aqueous salt solutions \cite[Sect.~2.4]{Held2014}.
 For loaded aqueous MEA, B\"ottinger et al.\ observe a homogeneous liquid in their measured subset \cite[Sect.~3]{Bottinger2008}, although that observation does not establish homogeneity over the entire searched domain.
-With the searches of \cref{sec:methods-phase}, the present model shows no detected instability at the 1908 liquid states at 1.05 and 3.0 times the bubble pressure, the 576 liquid states at 1.5 times the bubble pressure or the 162 liquid--vapor states, and every search finished.
+With the searches of \cref{sec:methods-phase}, the present model shows no detected instability at any of the 2484 liquid states or 162 liquid--vapor states, and every search finished (Section~\ref{supp-sec:s-phase} gives the states by pressure ratio).
 Phase stability was not imposed in the fit of the present model.
 
 \FloatBarrier
@@ -75,7 +74,6 @@ The approximations made in comparing with the reported quantities and model disc
 \Cref{tab:same-data} gives these species errors, and the present-model comparisons for the heat, heat-capacity, density and concentration results below, beside those of the model of Polley and Hedengren on identical observations \cite{polleyReactiveEPCSAFTModeling2026}; \cref{sec:results-literature} discusses that comparison.
 
 \input{tables/same_data}
-\FloatBarrier
 
 \subsubsection{Absorption heat and heat capacity}\label{sec:results-heat}
 % P:results-heat-01
@@ -108,7 +106,6 @@ The Amundsen--Hartono difference at the excluded loading does not establish whic
 \caption{Liquid density of nominal 30 wt\% MEA against loading at the labeled temperatures: Amundsen, Hartono and Han observations \cite{Amundsen2009,Hartono2014,hanDensityWater12012} (circles) and calculations with the present model without volume translation (lines), at \SI{0.1}{\mega\pascal} through \SI{353.15}{\kelvin} and \SI{0.7}{\mega\pascal} at higher temperatures.}
 \label{fig:density-curves}
 \end{figure}
-\FloatBarrier
 
 \subsection{Other MEA concentrations}\label{sec:results-transfer}
 % P:results-transfer
@@ -122,7 +119,6 @@ These observations are not fitted, and no additional concentration-specific para
 \caption{\COtwo partial pressure at 15 and 45 wt\% MEA against loading: Aronu observations \cite{Aronu2011}, which are not fitted (open circles), and calculations with the present model at each observation's composition, loading and temperature (crosses). Colors and symbol sizes identify temperature.}
 \label{fig:concentration-pressure}
 \end{figure}
-\FloatBarrier
 
 \subsection{Effect of the parameter restrictions}\label{sec:results-joint}
 % P:results-joint-01
@@ -133,8 +129,6 @@ The cumulative changes quantify the combined effect of the selected assumptions,
 
 \input{tables/choice_cost}
 
-\FloatBarrier
-
 \subsection{Comparison with published models}\label{sec:results-literature}
 % P:results-literature-01
 \Cref{tab:same-data} compares the present model with the model of Polley and Hedengren \cite{polleyReactiveEPCSAFTModeling2026}, whose equation-of-state calorics are calculated here from their published specification.
@@ -143,7 +137,7 @@ Because the two models were fitted to different data, these deviations do not ra
 
 % P:results-literature-matched
 On the 19 identical Ma'mun observations (\cref{tab:matched-pressure}) \cite{Mamun2005}, the present model has a larger pressure deviation than the 16-parameter calibration and than the PC-SAFT calculation of Baygi and Pahlavanzadeh, and a smaller one than the SAFT-HR calculation of Najafloo and Zarei.
-Zhang fitted these data, whereas Baygi and Najafloo describe ternary calculations outside their fitting objectives \cite[Table~9]{Zhang2011}\cite[Table~5]{Baygi2015,Najafloo2018}.
+Zhang et al.\ fitted their eNRTL model to these data, whereas the calculations of Baygi and Pahlavanzadeh and of Najafloo and Zarei lie outside their fitting objectives \cite[Table~9]{Zhang2011}\cite[Table~5]{Baygi2015}\cite[Table~5]{Najafloo2018}.
 
 \input{tables/matched_pressure}
 

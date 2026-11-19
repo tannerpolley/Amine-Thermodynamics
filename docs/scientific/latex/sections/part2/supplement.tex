@@ -1,9 +1,9 @@
 % P:p2-s-contents
-This supplement gives the amine-specific parameter values at full precision (Section~\ref{sec:p2-s-parameters}), the source conventions of the data and the residual scales and weights (Section~\ref{sec:p2-s-observations}), the deviations inside and outside the measured temperature ranges of the equilibrium constants (Section~\ref{sec:p2-s-ranges}), the published comparisons on the same data (Section~\ref{sec:p2-s-published}), the stability penalty and the interpolation between parameter sets (Section~\ref{sec:p2-s-retreat}) and the phase-search conditions (Section~\ref{sec:p2-s-numerical}).
+This supplement gives the DEA parameter values at full precision (Section~\ref{sec:p2-s-parameters}), the source conventions of the data and the residual scales and weights (Section~\ref{sec:p2-s-observations}), the deviations inside and outside the measured temperature ranges of the equilibrium constants (Section~\ref{sec:p2-s-ranges}), the published comparisons on the same data (Section~\ref{sec:p2-s-published}), the stability penalty and the interpolation between parameter sets (Section~\ref{sec:p2-s-retreat}) and the phase-search conditions (Section~\ref{sec:p2-s-numerical}).
 
 \section{Model inputs and parameter values}\label{sec:p2-s-parameters}
 % P:p2-s-parameters
-Table~\ref{tab:p2-dea-all-current} lists the value, unit and fitted or fixed role of each amine-specific DEA parameter; the data deposit gives the bounds, standard error and source of each.
+Table~\ref{tab:p2-dea-all-current} lists the value, unit and fitted or fixed role of each amine-specific DEA parameter; the data deposit gives the parameter sources and the bounds and conditional standard errors of the four fitted parameters.
 For the carbamate hydrolysis (R4) and DEA dissociation (R5) correlations, the coefficients give $\ln K(T)=a+b/T+dT$ on the common-molality reference basis, with $T$ in K.
 The fitted-parameter table of the main text gives the enthalpy increment relative to the final R4 correlation; the final coefficients below already include the fitted enthalpy change.
 Fixed ionic parameters are model assumptions, not independent measurements of ionic size.
@@ -67,6 +67,11 @@ Counts include zero-valued species observations, while relative deviations use o
 \input{tables/part2/mdea-ranges-current}
 \input{tables/part2/amp-ranges-current}
 
+% P:p2-s-ranges-alternative
+For the stability-constrained AMP alternative, the pressure AARDs inside and outside the R4 range are 19.78 and 20.60\,\% for the fitted Hartono pressures, 21.55 and 28.92\,\% for the Hartono pressures at 373--393 K, 30.91 and 111.59\,\% for Kundu, and 52.99 and 24.73\,\% for Tong.
+All fitted Hartono and all Kundu pressures lie inside the R5 range (20.04 and 94.19\,\%), and all Hartono pressures at 373--393 K lie outside it (24.42\,\%).
+For Tong, the groups inside and outside the R5 range are the same as for R4.
+
 \section{Published comparisons on the same data}\label{sec:p2-s-published}
 % P:p2-s-published
 Lawson and Garst report scatter against smoothed curves and give no model deviation for these observations \cite[p.~26, Results and Accuracy of data]{lawsonGasSweeteningData1976}.
@@ -79,7 +84,7 @@ The source's excess-enthalpy uncertainty expression has no absolute-value bars o
 \section{Stability penalty and interpolation between parameter sets}\label{sec:p2-s-retreat}
 % P:p2-s-penalty
 Where a search finds an instability toward a second liquid, the fit is repeated with Part I's stability penalty, which adds half the squared, scaled most negative tangent-plane distance of each penalized state to the objective \cite[Eq.~30]{PolleyPartI}.
-The penalized states are the searched liquid states, measured and grid states at both pressures, each taken once; bubble-point states enter at 1.05 times their bubble pressure.
+For AMP, the penalty uses each distinct feed composition and temperature of the searched states at 1.05 and 3.0 times its calculated bubble pressure; the MDEA penalty states are given below.
 The stability penalty is applied only when the search's own trials detect an instability toward a second liquid; an instability toward a vapor, or a negative distance at a trial composition from an earlier search, is reported without the penalty.
 Later fits also test the compositions of instabilities already found.
 
@@ -104,7 +109,8 @@ No penalized fit was made for the loaded MDEA states.
 
 % P:p2-s-penalty-amp
 For AMP, both initial parameter sets converge without the penalty to objective values that agree within the optimizer tolerance; the solution with the lower value, 61.70, is reported.
-The penalized states are 862 liquid states, the searched states with bubble-point states taken at 1.05 times their bubble pressure, and the penalty scales are 0.01 and then 0.003; the penalized fits still leave 38 and 17 states with a detected instability.
+A fit with the lower bound of the carbamate segment diameter reduced to 3.5~\AA\ changes the AARD of each loaded-pressure data set by less than 0.001 percentage points.
+The penalized states are 862 compressed-liquid states, two pressures for each of 431 distinct bubble-pressure calculations, and the penalty scales are 0.01 and then 0.003; the penalized fits still leave 38 and 17 states with a detected instability.
 The selected interpolated set, the stability-constrained alternative, lies at $t=0.5699$; the next set above has one search that did not finish.
 No instability is detected for it in the 666 searches of measured and grid states or in the 862 searches of the penalized states, all of which finish.
 Its objective value on the fitted data is 124.73; the contribution of the fitted loaded pressures rises from 59.04 to 122.13.
@@ -124,6 +130,7 @@ Recalculating the 80 fitted quantities from the deposited DEA parameters reprodu
 
 % P:p2-s-numerical-mdea
 For MDEA, the search covers 1564 measured states and 10260 grid states, the latter at 38 MDEA concentrations from 3.03 to 78.62 wt\%, the nine grid temperatures and 15 loadings up to 1.368 mol/mol at both pressures.
+These 11824 searches cover 10870 distinct states.
 Of the 1039 MDEA searches that did not finish, 810 are at grid states where no bubble pressure could be calculated.
 The MDEA liquid--liquid split at 363.15 K is at 1.05 times the calculated bubble pressure and has a tangent-plane distance of $-0.00262$ in units of $RT$.
 The 27 measured MDEA states with an instability toward a vapor have an assigned pressure of 0.1733--0.9990 times the calculated bubble pressure: four densities of Sobrino et al., 11 species states of B\"ottinger et al.\ at 0.5 MPa and two at 2.5 MPa, five heats of Zheng et al.\ and five heats of Merkley et al.

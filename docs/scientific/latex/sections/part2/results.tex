@@ -27,7 +27,8 @@ The cation--water interaction is well determined, whereas the carbamate--water i
 \input{tables/part2/dea-fitted-current}
 
 % P:p2-results-mdea-fit
-For MDEA, each penalized fit left 14 of the 78 \COtwo-free states with a negative tangent-plane distance, so the reported parameters are the interpolated set described in Section~\ref{sec:p2-search}.
+For MDEA, the stability penalty was applied against a liquid--liquid gap in \COtwo-free MDEA--water (Section~\ref{sec:p2-results-stability}).
+Each of the two penalized fits still left a detected instability at 14 of the 78 penalized states, so the reported parameters are the interpolated set described in Section~\ref{sec:p2-search}; at that set, none of the 78 searches, all of which finish, detects one.
 None of the eight fitted parameters is on a bound (Table~\ref{tab:p2-mdea-fitted-current}).
 The MDEA--water interaction and its temperature coefficient are well determined, whereas the cation--water interaction at 313.15 K and the cation--bicarbonate interaction are not distinguishable from zero within their standard errors, and the cation dispersion energy has a standard error of 345 K on a value of 596 K.
 Because the reported MDEA set is interpolated, these standard errors are local values at that set and do not describe a converged estimate.
@@ -36,8 +37,7 @@ Because the reported MDEA set is interpolated, these standard errors are local v
 
 % P:p2-results-amp-fit
 For AMP, two of the nine fitted parameters of the fit without the stability penalty are on bounds: the carbamate segment diameter at its upper bound of 6.5~\AA\ and the R4 enthalpy increment at its lower bound of $-5000$~J/mol (Table~\ref{tab:p2-amp-fitted-current}).
-They receive no standard error, so the data do not determine either within its bounds.
-A fit with the lower bound of the carbamate segment diameter reduced to 3.5~\AA\ changes the AARD of each loaded-pressure data set by less than 0.001 percentage points.
+Both are held fixed when the conditional standard errors are calculated, so neither has one.
 In the stability-constrained alternative, the carbamate diameter moves inside its bounds, to 6.0045~\AA, while the enthalpy increment stays on its bound; this interpolated set has no standard errors.
 
 \input{tables/part2/amp-fitted-current}
@@ -50,11 +50,10 @@ The DEA fit therefore uses no stability penalty.
 
 % P:p2-results-mdea-stability-binary
 For MDEA, the fit without the penalty gives a calculated liquid--liquid gap in \COtwo-free MDEA--water at 1.466 MPa above about 413 K; no measurement of liquid--liquid coexistence in this system was used.
-The penalty on the \COtwo-free states removes it: none of the 78 penalized states shows a detected instability at the reported parameters, and the liquid Gibbs energy at 1.466 MPa shows no gap up to 422.04 K.
+The gap disappears at the interpolated parameters: besides the 78 searches of Section~\ref{sec:p2-results-parameters}, the liquid Gibbs energy at 1.466 MPa shows no gap up to 422.04 K.
 
 % P:p2-results-mdea-stability-loaded
-The 11824 searched states, measured states and grid states from 3.03 to 78.62 wt\% MDEA, include 10870 distinct states.
-The search finishes at 10785 of the 11824 and not at 1039, of which 810 are grid states where no bubble pressure could be calculated; a search that does not finish is not counted as stable, although it can still detect an instability.
+Of the 11824 searches at measured and grid states from 3.03 to 78.62 wt\% MDEA, 1039 did not finish, 810 of them at grid states where no bubble pressure could be calculated; these are not counted as stable, although such a search can still detect an instability (Section~\ref{supp-sec:p2-s-numerical}).
 One liquid--liquid split is found and confirmed by a two-liquid equilibrium calculation, at 363.15 K, 78.62 wt\% MDEA and a loading of 1.368 mol/mol, at 262.9 MPa, where no measurement exists.
 No penalized fit was made for the loaded states, so this split remains in the reported model, contrary to the rule of Section~\ref{sec:p2-search}.
 At 27 measured states the pressure assigned to the measurement is 0.17--1.00 times the calculated bubble pressure, and the search finds an instability toward a vapor, so the values calculated there refer to a liquid that the model does not predict to be stable.
@@ -113,7 +112,7 @@ The Lawson and Garst pressures at 50--54.5 wt\% DEA, above the fitted concentrat
 
 % P:p2-results-mdea-not-fitted
 The MDEA pressures not fitted deviate by 15.36--71.37\,\% AARD (Table~\ref{tab:p2-mdea-deviations-current}).
-The largest set, the 101 \COtwo partial pressures of Ermatchkov et al., deviates by 15.36\,\% with little bias and nearly equally inside and above the measured R5 range; the total pressures of P\'erez-Salado Kamps et al., of Kuranov et al.\ at 413 K and of Sedighi et al.\ are overpredicted on average, and the partial pressures of Xiao et al.\ are underpredicted.
+The largest set, the 101 \COtwo partial pressures of Ermatchkov et al., has the lowest deviation, with little bias and nearly equal values inside and above the measured R5 range; the total pressures of P\'erez-Salado Kamps et al., of Kuranov et al.\ at 413 K and of Sedighi et al.\ are overpredicted on average, and the partial pressures of Xiao et al.\ are underpredicted.
 
 \input{tables/part2/mdea-deviations-current}
 
@@ -135,7 +134,7 @@ Of the 20 heat calculations for Merkley et al.\ that are not fitted, 13 gave no 
 
 \subsection{Comparison with published models}\label{sec:p2-results-published}
 % P:p2-results-dea-published
-For DEA, no published model gives a numerical deviation for the same observations (Section~\ref{supp-sec:p2-s-published}).
+For DEA, the cited studies do not report a numerical deviation for the same observations (Section~\ref{supp-sec:p2-s-published}).
 The NRTL correlation of Horstmann et al., fitted to the same excess enthalpies, follows their negative sign, whereas the present model, which does not fit them, gives the opposite sign \cite[pp.~1496--1500, Tables~6--7, Fig.~4(b)]{horstmannPhaseEquilibriumExcess2002}.
 Nasrifar and Tafazzol fitted the equilibria of Cai et al.\ \cite[Table~3, Fig.~5]{Nasrifar2010}, and B\"ottinger et al.\ fitted the pressures of Lal et al.\ and their own NMR data \cite[Sects.~5--7, Table~7, Fig.~11]{Bottinger2008}; here these data are not fitted or comparison only.
 
@@ -152,9 +151,8 @@ Hartono et al.\ (2021) compare an existing electrolyte NRTL model with their AMP
 \subsection{Summary across the amines}\label{sec:p2-results-summary}
 % P:p2-results-summary
 Table~\ref{tab:p2-summary-current} summarizes the results by amine.
-The number of fitted amine-specific parameters rises from four for DEA to eight for MDEA and nine for AMP, and only the AMP fit has parameters on bounds.
-Pooled over the total, partial and \COtwo-free bubble pressures, the deviation of the fitted pressures falls from 28.46\,\% for DEA to 11.48\,\% for MDEA and 7.08\,\% for AMP, while that of the pressures not fitted stays at 22.58--54.19\,\% across the amines.
-Phase stability worsens in the same order: no split is found for DEA, one for MDEA and at least 74 for the AMP fit without the stability penalty.
+Its pressure columns pool the total, partial and \COtwo-free bubble pressures, so its fitted-pressure deviations for MDEA and AMP, 11.48 and 7.08\,\%, are lower than the loaded-solution values of Section~\ref{sec:p2-results-fitted}.
+From DEA to MDEA to AMP the fitted pressures are described more closely, and the number of detected liquid--liquid splits increases in that order: none for DEA, one for MDEA and at least 74 for the AMP fit without the stability penalty.
 
 \input{tables/part2/summary-current}
 
@@ -165,4 +163,3 @@ For every amine, the equilibrium-constant correlations are evaluated outside the
 The DEA model has an unexplained error in the shape of pressure against loading, the wrong sign of the binary excess enthalpy and one search that did not finish.
 The reported MDEA parameters are interpolated rather than converged; one liquid--liquid split remains at 262.9 MPa, 1039 searches did not finish, 27 calculations at measured conditions refer to a liquid predicted to be unstable toward a vapor, and 13 heat calculations gave no value.
 The AMP fit without the stability penalty has two parameters on bounds and at least 74 calculated liquid--liquid splits at 373.00--393.20 K.
-\FloatBarrier

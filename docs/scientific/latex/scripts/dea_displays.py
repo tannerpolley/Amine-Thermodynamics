@@ -315,7 +315,7 @@ mfit = read(MD + 'parameter-table.json')[:8]
 assert all(r['role'] == 'fitted' and not r['on_bound'] for r in mfit)
 table('mdea-fitted-current', 'Fitted MDEA parameters with conditional standard errors and bounds.', ['Parameter','Value','Standard error','Bounds'],
       [[name, num(s*r['value'],d), num(s*r['conditional_standard_error'],d), bounds(*r['bounds'],d,s)] for (name,s,d), r in zip(MFIT, mfit)], [.40,.15,.17,.24],
-      notes=r'No parameter is on a bound. The values are those of the reported, interpolated parameter set (Section~\ref{sec:p2-results-parameters}); the standard errors are local values at that set.')
+      notes=r'No parameter is on a bound. The values are those of the reported, interpolated parameter set (Section~\ref{sec:p2-search}); the standard errors are local values at that set.')
 mdoc = read(MD + 'start-0/endpoint.json')
 species('mdea', 'MDEA', mdoc, {'methyldiethanolamine': 'MDEA', 'protonated-methyldiethanolamine': r'MDEAH$^+$'},
         r'Neutral MDEA values are from Pahlavanzadeh and Fakouri Baygi \cite[Table~2]{Pahlavanzadeh2013}. MDEAH$^+$ keeps the neutral segment count; its segment diameter and dispersion energy are fitted (Table~\ref{tab:p2-mdea-fitted-current}), and its Born diameter equals its segment diameter.')
@@ -395,8 +395,8 @@ fitted_mdea = [mstats[g]['R1'].get('False') or mstats[g]['R1']['reaction not use
 viii = next(r for r in data if r['identity'] + ':problem' == dsum['stability']['grid']['unavailable'][0])
 pub = {c['group']: c for c in read(MD + 'published-pressure-comparisons.json')['comparisons']}['Ermatchkov']
 stated = {'part2.tex': [f'{min(loaded):.2f}--{max(loaded):.2f}', f"{pub['selected_point_mean_absolute_relative_deviation_percent']:.2f}", f"{pub['published_parameter_sets'][0]['mean_absolute_relative_deviation_percent']:g}"], 'sections/part2/conclusions.tex': [f'{min(loaded):.2f}--{max(loaded):.2f}'], 'submission/part2_highlights.txt': [f'{min(loaded):.2f}-{max(loaded):.2f}'],
-          'sections/part2/results.tex': [f"loading of {float(viii['row']['alpha_mol_CO2_per_mol_DEA']):.3f} mol/mol", f"{read(MD + 'verification.json')['raw_search_files']} distinct states", f"{min(float(s['AARD_percent']) for s in fitted_mdea):.2f}--{max(float(s['AARD_percent']) for s in fitted_mdea):.2f}", f"{max(float(f['T']) for f in afeed.values() if f['dataset'] == 'hartono-2021-calibration'):.0f}~K"],
-          'sections/part2/supplement.tex': [f"loading of {float(viii['row']['alpha_mol_CO2_per_mol_DEA']):.3f} mol/mol"]}
+          'sections/part2/results.tex': [f"loading of {float(viii['row']['alpha_mol_CO2_per_mol_DEA']):.3f} mol/mol", f"{min(float(s['AARD_percent']) for s in fitted_mdea):.2f}--{max(float(s['AARD_percent']) for s in fitted_mdea):.2f}", f"{max(float(f['T']) for f in afeed.values() if f['dataset'] == 'hartono-2021-calibration'):.0f}~K"],
+          'sections/part2/supplement.tex': [f"loading of {float(viii['row']['alpha_mol_CO2_per_mol_DEA']):.3f} mol/mol", f"{read(MD + 'verification.json')['raw_search_files']} distinct states"]}
 for path, values in stated.items():
     for value in values: assert value in (LATEX / path).read_text(), (path, value)
 emit('tables/part2/number-sources.json',json.dumps(sources,indent=2)+'\n')

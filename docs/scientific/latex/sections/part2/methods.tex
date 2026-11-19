@@ -31,7 +31,7 @@ For AMP, 156 observations are fitted: the total pressures of Hartono et al.\ (20
 \input{tables/part2/amp-data-current}
 
 % P:p2-methods-range
-Every observation is calculated, including those outside the measured temperature range of an equilibrium-constant correlation; such observations are marked in every table and figure and reported separately in Tables~\ref{supp-tab:p2-dea-ranges-current}, \ref{supp-tab:p2-mdea-ranges-current} and \ref{supp-tab:p2-amp-ranges-current}.
+A calculation is attempted for every observation, including those outside the measured temperature range of an equilibrium-constant correlation; such observations are marked in every table and figure and reported separately in Tables~\ref{supp-tab:p2-dea-ranges-current}, \ref{supp-tab:p2-mdea-ranges-current} and \ref{supp-tab:p2-amp-ranges-current}.
 The measured R5 ranges are 273.15--323.15 K for DEA \cite[Sect.~2, p.~71; Eq.~7, p.~73]{bowerAcidicDissociationConstant1962}, 278--368 K for MDEA \cite{perez-saladokampsDissociationConstantNMethyldiethanolamine1996} and 293.12--353.22 K for AMP \cite[Table~16]{hamborgDissociationConstantsThermodynamic2009}, and the DEA R4 range is 303--331 K \cite[experimental procedure, p.~692; Table~3 and Eq.~14, p.~695]{arouaTemperatureDependencyEquilibrium1997}.
 The AMP R4 range, 313.15--373.15 K, is that of model-derived estimates \cite[Table~2, Eqs.~7--11]{xuRepresentationEquilibriumSolubility1992}, and neither R4 range establishes the validity of the fitted correlation.
 The calculated states of each amine extend above its R5 range.
@@ -62,7 +62,8 @@ The three objectives use different observations and scales, so their values do n
 The fitted DEA parameters are the cation--water and carbamate--water dispersion interactions, the constant term of the R4 correlation and the R4 enthalpy increment.
 The eight fitted MDEA parameters and the nine fitted AMP parameters are those of Section~\ref{sec:p2-species}, with the constant term and enthalpy increment of R4 for AMP (Tables~\ref{tab:p2-mdea-fitted-current} and \ref{tab:p2-amp-fitted-current}).
 The lower bound of the AMP carbamate segment diameter is the MEA carbamate diameter of Part I.
-Each fit is started from two initial parameter sets, and the converged solution with the lower objective value is reported.
+Each fit is started from two initial parameter sets.
+For DEA and AMP, the converged solution with the lower objective value is reported; for MDEA, where each start ends in an interpolated set (Section~\ref{sec:p2-search}), the interpolated set with the lower objective value on the fitted data is reported.
 Phase stability is assessed for the selected solution but does not choose between the initial sets.
 
 % P:p2-methods-deviation
@@ -85,7 +86,7 @@ The standard errors are conditional on the model form, the fixed shared paramete
 \subsection{Phase-stability analysis and stability penalty}\label{sec:p2-search}
 % P:p2-methods-search
 Each fitted parameter set is searched for a phase split with the reacting tangent-plane distance of Part I, which compares the Gibbs energy of a charge-neutral trial phase in reaction equilibrium with the tangent plane of the parent liquid at fixed temperature and pressure \cite[Sect.~3.4]{PolleyPartI}.
-A negative distance that is confirmed by a finite, mass-conserving transfer lowering the Gibbs energy is counted as a detected instability and shows that the parent liquid is not stable.
+A negative distance that is confirmed by a finite, mass-conserving transfer lowering the Gibbs energy by more than its numerical error estimate is counted as a detected instability and shows that the parent liquid is not stable.
 Each detected instability is classed as toward a second liquid or toward a vapor from the density of the trial phase.
 The parent liquids are the measured states and a grid over 313.15--393.15 K, the fitted amine concentrations and loadings up to the largest measured loading, at 1.05 and 3.0 times the calculated bubble pressure (Section~\ref{supp-sec:p2-s-numerical}).
 Bubble-point states are tested as liquids at 1.05 times their calculated bubble pressure; liquids measured at a stated pressure are tested at that pressure.
