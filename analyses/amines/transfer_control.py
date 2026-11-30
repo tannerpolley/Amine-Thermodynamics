@@ -615,10 +615,31 @@ def mdea_heat_check(property_path):
         return dict(E_ref_kJ_mol=reference, E_arm_kJ_mol=release, D_kJ_mol=movement,
                     R=movement/reference, A=release/reference)
 
+    mdea = import_module(f"{__package__}.mdea")
+    control = fit.transfer_fit_set("mdea", "full-release", mdea.FIT_SETS["reported"])
+    selection = read(control["retained"] / "selection.json")
+    route = fit.route_for(control)
+    by_start = {}
+    for label in selection["tied"]:
+        record = fit_record(control, label)
+        spec = route.bind(record["endpoint"])
+        observations = {row["identity"]: row for row in spec.inputs["observations"]["comparisons"]}
+        predictions = [spec.prediction(observations[row["identity"]]) for row in paired]
+        evaluated = [dict(row, candidate=prediction["value"]) for row, prediction in zip(paired, predictions, strict=True)
+                     if prediction["status"] == "Available" and prediction["requested_tolerance_met"]
+                     and prediction["observed"] == row["observed"]]
+        by_start[label] = dict(endpoint_fingerprint=record["endpoint_fingerprint"], predictions=predictions,
+                               metrics=metrics(evaluated) if len(evaluated) == len(paired) else None)
+
     return dict(endpoints=endpoints, paired=paired, unavailable_at_both=unavailable, metrics=metrics(paired),
                 leave_one_row_out={row["identity"]: metrics([p for p in paired if p is not row]) for row in paired},
                 leave_one_measured_heat_out={str(heat): metrics([p for p in paired if p["observed"] != heat])
-                                             for heat in sorted({p["observed"] for p in paired})})
+                                             for heat in sorted({p["observed"] for p in paired})},
+                by_loading_basis={
+                    "fixed half-load": metrics([p for p in paired if p["group"] == "Merkley-half-loading"]),
+                    "saturation-capped": metrics([p for p in paired if p["group"] != "Merkley-half-loading"]),
+                },
+                by_start=by_start)
 
 
 def write_arm_table(amine, arm, result):
@@ -721,8 +742,13 @@ def write_overview(summary):
         "Arm 1B decides the transfer verdict for each amine. Arm 1A releases the water–anion intercepts. "
         "Its criterion was applied after the result was seen. Arm 2 transfers the MEA-fitted parameter set.",
         "",
-        "| Amine | Arm | Objective, reported → control | Ordered line | Disposition |",
-        "| --- | --- | ---: | ---: | --- |",
+        "R and A in this table are from the selected endpoint's eligible group with the largest R. "
+        "R is the mean change in prediction divided by the reported model's mean error. "
+        "A is the control model's mean error divided by the same denominator. "
+        "The arm tables retain all groups, their row counts and ratios.",
+        "",
+        "| Amine | Arm | Objective, reported → control | Largest R | A at largest R | New splits at observed pressures | Ordered line | Disposition |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     arm_names = {"intercept-release": "1A, retrospective", "full-release": "1B", "mea-fitted-base": "2"}
     for amine, arms in summary["results"].items():
@@ -738,8 +764,11 @@ def write_overview(summary):
             if result["disposition"] == "Not unique":
                 line = "/".join(str(n) for n in sorted({r["phase"]["disposition"]["line"]
                                                         for r in result["screened"].values()}))
+            group = max((g for g in p["groups"] if g["decides"]), key=lambda g: g["R"])
+            splits = len(selected["phase"]["new_measured_splits"])
             lines.append(f"| {amine.upper()} | [{arm_names[arm]}]({amine}-{arm}.md) | "
-                         f"{p['objective_reported']:.6g} → {p['objective']:.6g} | {line} | {result['disposition']} |")
+                         f"{p['objective_reported']:.6g} → {p['objective']:.6g} | {group['R']:.4f} | {group['A']:.4f} | "
+                         f"{splits} | {line} | {result['disposition']} |")
     lines.extend(["", "## Transfer verdicts by amine", ""])
     lines.extend(f"- **{amine.upper()}**. {verdict}." for amine, verdict in summary["verdict_by_amine"].items())
     lines.extend(["", "## MDEA full-release Merkley heat check", ""])
@@ -760,21 +789,57 @@ def write_overview(summary):
             f"a time gives A = {A_min:.3f}–{A_max:.3f} and R = {R_min:.3f}–{R_max:.3f}. "
             f"{passes} of the six omissions satisfy both cutoffs. The six comparison rows represent "
             "three measured heats from Merkley Figure 3, evaluated at the fixed half-load and "
-            "saturation-capped bases. This sensitivity describes dependence on the declared population.",
+            "saturation-capped bases. The 20 and 40 wt% capped cases retain source identities "
+            "`fit:127` and `fit:128`, with comparison roles in both wheel W declarations.",
             "",
             "Merkley, Christensen and Izatt (1987), Table 1 and Figure 3 (printed pp. 439 and 441, "
             "Zotero PDF ED7IMI2E), report the test conditions and sub-saturation heats. Their calorimetric "
-            "accuracy estimate is ±5% (p. 439). The retained digitization uncertainty is 0.3 kJ/mol. "
-            "The error ratios use the declared engineering rule and the observed heats.",
+            "accuracy estimate is ±5%, about 3 kJ/mol for the three heats (p. 439). The retained digitization "
+            "uncertainty is 0.3 kJ/mol. The 1.564 kJ/mol change in MAE measures agreement with this source "
+            "on the declared rows.",
         ])
+        lines.extend(["", "| Sensitivity calculation | R | A |", "| --- | ---: | ---: |"])
+        for basis, value in check["by_loading_basis"].items():
+            lines.append(f"| {basis}, three rows | {value['R']:.4f} | {value['A']:.4f} |")
+        for heat, value in check["leave_one_measured_heat_out"].items():
+            lines.append(f"| Omit both rows at {float(heat)/1000:g} kJ/mol | {value['R']:.4f} | {value['A']:.4f} |")
+        for start, record in check["by_start"].items():
+            if value := record["metrics"]:
+                lines.append(f"| MDEA full release, start {start} | {value['R']:.4f} | {value['A']:.4f} |")
+            else:
+                lines.append(f"| MDEA full release, start {start} | — | — |")
+        lines.extend(["", "Each sensitivity calculation uses the same reported predictions on its row set. "
+                      "The tied starts reproduce the displayed ratio. The original cutoffs apply to all six rows."])
+    amp_donor = summary["results"]["amp"].get("mea-fitted-base")
+    if amp_donor:
+        lines.extend(["", "## Arm 2 starting points", "",
+                      "AMP starts below are recipient refits with the same MEA donor. The donor itself was fitted once "
+                      "and carried into all three amines.", "",
+                      "| AMP start | Largest R | A at largest R | Supplied searches with no descent | New splits at observed pressures | Line |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: |"])
+        for label, endpoint in amp_donor["screened"].items():
+            group = max((g for g in endpoint["properties"]["groups"] if g["decides"]),
+                        key=lambda g: g["R"])
+            phase_result = endpoint["phase"]
+            negatives = phase_result.get("completion", {}).get("supplied", {}).get(phase.FINITE_NEGATIVE, 0)
+            lines.append(f"| {label} | {group['R']:.4f} | {group['A']:.4f} | {negatives} | "
+                         f"{len(phase_result['new_measured_splits'])} | {phase_result['disposition']['line']} |")
+        lines.extend(["", "A, E, LHS-06 and LHS-45 give the same AMP disposition for the retained MEA donor. "
+                      "DEA and MDEA also give line 6 at their selected recipient endpoints. "
+                      "These screens apply to the retained MEA donor parameters."])
     if donor := summary.get("mea_donor_phase"):
-        lines.extend(["", "## MEA donor screen", "",
-                      f"Completion counts were {donor['completion']} and the census was {donor['census']}.",
-                      "The donor parameters came from the retained single-start MEA fit."])
+        grid, measured = (donor["completion"][protocol].get(phase.FINITE_NEGATIVE, 0)
+                          for protocol in ("grid", "measured"))
+        lines.extend(["", f"The MEA donor finite searches showed no descent in {grid:,} grid and "
+                      f"{measured:,} measured states. The separate census passed "
+                      f"{donor['census']['passed-two-phase']} two-phase and "
+                      f"{donor['census']['passed-single-liquid']} single-liquid states.",
+                      "", "- [MEA donor phase record](../../mea/water-bicarbonate-ablation/phase/summary.json.gz)"])
     lines.extend(["", "## Records", "",
                   "The R and A tables use paired rows by identity. They report temperature bands "
                   "and retain unavailable predictions in the row-level CSV. Phase searches are finite "
-                  "numerical checks. The gain and loss comparisons use existing observations.",
+                  "numerical checks. The gain and loss comparisons use existing observations. "
+                  "The analysis awaits independent review and investigator promotion.",
                   "",
                   "- [Paired property predictions](paired-properties.csv)",
                   "- [Source groups and temperature bands](source-groups.csv)",
@@ -865,7 +930,7 @@ def write_comparison():
         columns = list(dict.fromkeys(k for row in values for k in row))
         if values:
             with (SUMMARY / f"{name}.csv").open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=columns)
+                writer = csv.DictWriter(stream, fieldnames=columns, lineterminator="\n")
                 writer.writeheader()
                 writer.writerows(values)
     return summary
