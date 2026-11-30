@@ -30,7 +30,7 @@ def solve_record(_compiled, result):
 
 
 def confirmed(row):
-    return next((attempt for attempt in row["attempts"] if attempt["confirmed"]), None)
+    return next((attempt for attempt in row.get("attempts", ()) if attempt["confirmed"]), None)
 
 
 def bind(declaration, point, rows, origins):
@@ -277,17 +277,83 @@ def vapor_pairs(declaration, point, submitted):
     return rows
 
 
-def run(amine, name, protocol, target):
+def recover_descent(entry):
+    """Dispatch a new descent using the actual stage's parent and pair evidence."""
+    key = entry["key"]
+    if pair := confirmed(entry):
+        return dict(key=key, outcome="two liquids", pair=pair)
+    pair = entry.get("liquid_vapor", {})
+    if pair.get("qualified"):
+        liquid, _ = pair["phases"]
+        T, P, tolerance = pair["T_K"], pair["pressure_Pa"], pair["row_tolerance"]
+        roots = phase.pressure_roots(spec.model, T, P, liquid["x"], liquid["density_mol_m3"])
+        if (phase.phase_closure(entry["parent"], P, tolerance) and phase.phase_closure(pair, P, tolerance)
+                and min(pair["amounts_mol"]) > 0
+                and phase.vapor_trace_connected(pair["vapor_trace"], pair["phases"][1]["density_mol_m3"])
+                and pair["Gibbs_decrease_over_RT_mol"] > pair["numerical_error_over_RT_mol"]
+                and any(root["returned"] == "liquid" for root in phase.matched(roots, tolerance, liquid["density_mol_m3"]))):
+            return dict(key=key, outcome="liquid plus vapor-connected phase", pair=pair, liquid_roots=roots)
+        return dict(key=key, outcome="open", blocker="L+V pair misses closure, positivity, vapor connection, Gibbs decrease or liquid-root check", pair=pair, liquid_roots=roots)
+    state = states[key]
+    try:
+        if "binary_x" not in state:
+            if not entry.get("parent", {}).get("physical_checks_pass"):
+                return dict(key=key, outcome="open", blocker="Descent parent is missing closure", evidence=entry)
+            row = search_entry(entry)
+            if row["outcome"] == "open":
+                row["blocker"] = "Descent lacks a distinct, closed lower-Gibbs pair"
+            return row
+        x = state["binary_x"]
+        problem = spec.problem("zero-liquid", dict(T=state["T"], P=state["P"], water=(1 - x) / x))
+        spec.problems[key] = problem
+        item = phase.stability_row(route, spec, dict(key=key, problem=key), 1.)
+        prediction = reg.predict(spec.model, item)
+        result = prediction.solved
+        closure = phase.physical(spec, item.problem, result)
+        row = dict(key=key, T_K=result.temperature, P_Pa=result.pressure, feed_mol=list(item.problem.feed.values),
+                   outcome="open", parent=closure)
+        if not closure["physical_checks_pass"]:
+            return dict(row, blocker="Reactive binary parent misses scaled closure")
+        report = prediction.stability.report
+        parent_g = phase.gibbs(eq.compile_problem(spec.model, item.problem), result, report)
+        carved, recovered = split_starts(problem, result, parent_g, report)
+        row.update(parent_gibbs_RT_mol=parent_g, native=phase.trials(report), carved_starts=carved)
+        return dict(row, outcome="two liquids") if recovered else dict(
+            row, blocker="Reactive binary descent lacks a distinct, closed lower-Gibbs pair")
+    except (AssertionError, ValueError, RuntimeError, TypeError, AttributeError) as error:
+        return dict(key=key, outcome="open", blocker=f"{type(error).__name__}: {error}", evidence=entry)
+
+
+def run(amine, name, protocol, target, *, declaration=None, endpoint=None, source=None, workers=3):
     module = importlib.import_module(f"{__package__}.{amine}")
-    declaration = module.FIT_SETS[name]
-    point, selection = fit.retained_endpoint(declaration)
-    source = declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
+    declaration = declaration if declaration is not None else module.FIT_SETS[name]
+    point, selection = fit.retained_endpoint(declaration) if endpoint is None else endpoint
+    source = source or declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
+    new_screen = endpoint is not None or source != declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
     submitted = read(source)
     assert verify() == submitted["wheel"] and selection["endpoint_fingerprint"] == submitted["endpoint_fingerprint"]
     record = dict(submission=SUBMISSION, wheel=verify(), engine_commit=locked_archive()[0].parent.name.removeprefix("main-"),
                   endpoint_fingerprint=selection["endpoint_fingerprint"], source=source.relative_to(ROOT).as_posix())
     begin = monotonic()
-    if protocol == "reactive-zero-loading":
+    if new_screen:
+        route = fit.route_for(declaration)
+        if protocol == "reactive-zero-loading":
+            by_key = {r["key"]: dict(T=r["T_K"], P=r["pressure_Pa"], binary_x=r["x_MDEA"])
+                      for r in submitted["rows"]}
+            candidates = [r for r in submitted["rows"] if phase.search_descent(r["search"])]
+            neighbors = []
+        else:
+            by_key = {r["key"]: r for r in phase.states(route, route.bind(point))}
+            classifications = {r["key"]: r for r in submitted.get("classifications", ())}
+            candidates = [classifications.get(r["key"], dict(key=r["key"], search=r))
+                          for r in submitted["rows"] if r["key"] not in submitted.get("aliases", {})
+                          and phase.search_descent(r)]
+            neighbors = [r for r in candidates if confirmed(r)]
+        record["stage_fingerprint"] = fit.fingerprint(submitted)
+        with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("fork"), initializer=bind,
+                                 initargs=(declaration, point, by_key, neighbors)) as pool:
+            record.update(workers=workers, rows=list(pool.map(recover_descent, candidates)))
+    elif protocol == "reactive-zero-loading":
         record.update(workers=1, rows=binary(declaration, point))
     elif amine == "mdea":
         record.update(workers=1, rows=vapor_pairs(declaration, point, submitted))
@@ -302,6 +368,7 @@ def run(amine, name, protocol, target):
     record.update(seconds=monotonic()-begin, outcomes=dict(Counter(r["outcome"] for r in record["rows"])))
     fit.save(target, record)
     print(target, record["outcomes"], round(record["seconds"], 1), flush=True)
+    return record
 
 
 def main():

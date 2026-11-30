@@ -36,18 +36,20 @@ def bind_worker(declaration, point, bank):
     warnings.simplefilter("ignore", category=phase.epcsaft.DomainWarning)
 
 
-def supplied_dispositions(item, state, parent, compiled, *, recorded=None):
-    bank = supplied.witnesses
+def supplied_dispositions(item, state, parent, compiled, *, recorded=None, bank_trials=None):
+    supplied_trials = supplied if bank_trials is None else bank_trials
+    spec = supplied_trials.spec
+    bank = supplied_trials.witnesses
     if isinstance(bank, dict):
         bank = bank.get(state["key"], ())
     support = frozenset(range(len(spec.parameters.component_ids))) - set(compiled.removed_species)
     # Cache by native support for shared banks and by physical trial identities for preparation.
-    if supplied.witnesses is bank and support in supplied.by_support:
-        phases, repeated, identities = supplied.by_support[support]
+    if supplied_trials.witnesses is bank and support in supplied_trials.by_support:
+        phases, repeated, identities = supplied_trials.by_support[support]
     else:
-        phases, repeated, identities = supplied.applicable(item, bank, support)
-        if supplied.witnesses is bank:
-            supplied.by_support[support] = phases, repeated, identities
+        phases, repeated, identities = supplied_trials.applicable(item, bank, support)
+        if supplied_trials.witnesses is bank:
+            supplied_trials.by_support[support] = phases, repeated, identities
     evidence = dict(declared=len(bank), excluded=len(bank) - len(repeated), counts={},
                     minimum_tpd_over_rt=None, negative_trials=[], incomplete_trials=[])
     if recorded is not None:
@@ -62,10 +64,10 @@ def supplied_dispositions(item, state, parent, compiled, *, recorded=None):
         evidence["counts"] = {"evaluated": 0}
         return evidence
     prepared_key = parent.temperature, identities
-    if supplied.prepared is None or supplied.prepared[0] != prepared_key:
-        supplied.prepared = prepared_key, eq.prepare_supplied_trials(spec.model, parent.temperature, phases)
+    if supplied_trials.prepared is None or supplied_trials.prepared[0] != prepared_key:
+        supplied_trials.prepared = prepared_key, eq.prepare_supplied_trials(spec.model, parent.temperature, phases)
     options = eq.StabilityOptions()
-    options.prepared_trials = supplied.prepared[1]
+    options.prepared_trials = supplied_trials.prepared[1]
     report = eq.stability_test(compiled, parent, options)
     if len(report.trials) != len(phases):
         evidence["message"] = report.message
@@ -84,6 +86,12 @@ def supplied_dispositions(item, state, parent, compiled, *, recorded=None):
             evidence["negative_trials"].append(dict(index=index, witness=witness, quantities=dict(trial.quantities)))
     evidence["counts"] = dict(counts)
     return evidence
+
+
+def finite_negative(parent, native, bank):
+    return (parent["physical_checks_pass"] and phase.no_descent(native["completed"], native["trials"])
+            and phase.supplied_complete(bank["counts"], bank["excluded"], bank["declared"])
+            and not bank["negative_trials"])
 
 
 def replay_search(task):
@@ -131,14 +139,7 @@ def replay_search(task):
             assert supplied_result["counts"]["evaluated"] == prior["supplied_trial_counts"]["available"]
             supplied_result["submitted_minimum_reproduced"] = True
         output["supplied"] = supplied_result
-        negative = (
-            output["parent"]["physical_checks_pass"]
-            and supplied_parent_closed
-            and phase.no_descent(report.completed, trials)
-            and phase.supplied_complete(supplied_result["counts"], supplied_result["excluded"], supplied_result["declared"])
-            and not supplied_result["negative_trials"]
-        )
-        if negative:
+        if supplied_parent_closed and finite_negative(output["parent"], output["native"], supplied_result):
             output["outcome"] = FINITE_NEGATIVE
     except (ValueError, RuntimeError) as exc:
         output["error"] = str(exc)
@@ -181,12 +182,13 @@ def replay_task(task):
     return dict(record, cpu_seconds=process_time()-begin)
 
 
-def run(amine, name, protocol, target, *, workers=3):
+def run(amine, name, protocol, target, *, workers=3, declaration=None, endpoint=None, source=None):
     module = importlib.import_module(f"{__package__}.{amine}")
-    declaration = module.FIT_SETS[name]
-    point, selection = fit.retained_endpoint(declaration)
+    declaration = declaration if declaration is not None else module.FIT_SETS[name]
+    point, selection = fit.retained_endpoint(declaration) if endpoint is None else endpoint
     route = fit.route_for(declaration)
-    source = declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
+    source = source or declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
+    new_screen = endpoint is not None or source != declaration["retained"].parent / "phase" / f"{protocol}.json.gz"
     submitted = read(source)
     assert verify() == submitted["wheel"]
     assert selection["endpoint_fingerprint"] == submitted["endpoint_fingerprint"]
@@ -206,7 +208,7 @@ def run(amine, name, protocol, target, *, workers=3):
         tasks = [(by_key[row["key"]], row.get("search", row), None) for row in submitted["rows"]
                  if row["key"] not in aliases and (amine != "mdea" or not row["key"].startswith("grid:"))
                  and (protocol == "reactive-zero-loading" or not phase.search_descent(row))]
-    if (amine, name, protocol) == ("amp", "reported", "supplied"):
+    if not new_screen and (amine, name, protocol) == ("amp", "reported", "supplied"):
         # The submitted report already accounts for every supplied trial.
         # Replay the supplied parent and native report, and reproduce minima
         # at both ends of each applicable-trial count before reusing counts.
@@ -237,6 +239,8 @@ def run(amine, name, protocol, target, *, workers=3):
     record = dict(submission=SUBMISSION, wheel=verify(), engine_commit=locked_archive()[0].parent.name.removeprefix("main-"),
                   endpoint_fingerprint=selection["endpoint_fingerprint"], source=source.relative_to(ROOT).as_posix(),
                   bank_fingerprint=fit.fingerprint(bank), aliases=aliases, workers=workers, rows=[])
+    if new_screen:
+        record["stage_fingerprint"] = fit.fingerprint(submitted)
     begin = monotonic()
     with ProcessPoolExecutor(max_workers=workers, mp_context=get_context("fork"), initializer=bind_worker,
                              initargs=(declaration, point, bank)) as pool:
@@ -247,6 +251,7 @@ def run(amine, name, protocol, target, *, workers=3):
     record.update(seconds=monotonic()-begin, outcomes=dict(Counter(r.get("outcome", "open") for r in record["rows"])))
     fit.save(target, record)
     print(target, record["outcomes"], round(record["seconds"], 1), flush=True)
+    return record
 
 
 def main():

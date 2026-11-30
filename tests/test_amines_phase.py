@@ -107,3 +107,50 @@ def test_dea_lawson_trace_species_reconstruction():
     result = native_search(route, spec, state)["search"]
     assert result["completed"] and result["available"]
     assert "reconstruction destroys support" not in (result.get("cause") or "")
+
+
+def test_mdea_pair_dispatch_preserves_qualified_second_liquid_without_vapor():
+    from analyses.amines.phase_pairs import bind, recover_descent
+
+    design = mdea.FIT_SETS["without-binary-gap-bound"]
+    point, selection = retained_endpoint(design)
+    evidence = read(design["retained"].parent / "phase/reactive-zero-loading-pairs.json.gz")
+    assert evidence["wheel"] == verify()
+    assert evidence["endpoint_fingerprint"] == selection["endpoint_fingerprint"]
+    row = next(r for r in evidence["rows"] if r["key"] == "binary:422.04:0.07")
+    assert row["pair"]["Gibbs_decrease_over_RT_mol"] > row["pair"]["numerical_error_over_RT_mol"]
+    source = read(design["retained"].parent / "phase/reactive-zero-loading.json.gz")
+    observed = next(r for r in source["rows"] if r["key"] == row["key"])
+    bind(design, point, {row["key"]: dict(T=observed["T_K"], P=observed["pressure_Pa"],
+                                         binary_x=observed["x_MDEA"])}, [])
+    result = recover_descent(observed)
+    recovered = [p for trial in result["carved_starts"] for p in trial["pairs"] if p["confirmed"]]
+    assert result["outcome"] == "two liquids"
+    assert any(abs(pair["Gibbs_decrease_over_RT_mol"] - row["pair"]["Gibbs_decrease_over_RT_mol"])
+               <= pair["numerical_error_over_RT_mol"] + row["pair"]["numerical_error_over_RT_mol"]
+               for pair in recovered)
+    preserved = recover_descent(dict(key=row["key"], attempts=[row["pair"]], parent=row["parent"]))
+    assert preserved["pair"] == row["pair"]
+
+
+def test_fixed_pressure_negative_accounts_for_full_declared_bank():
+    from analyses.amines import amp
+    from analyses.amines.phase import fixed_control
+
+    design = amp.FIT_SETS["reported"]
+    point, selection = retained_endpoint(design)
+    route = route_for(design)
+    spec = route.bind(point)
+    completion = read(MOVE / "amp/reported/phase/supplied-completion.json.gz")
+    assert completion["endpoint_fingerprint"] == selection["endpoint_fingerprint"]
+    row = next(r for r in completion["rows"] if r["key"] == "kundu-2003:0:problem")
+    state = next(s for s in states(route, spec) if s["key"] == row["key"])
+    bank = trial_bank("amp", route, "supplied")
+    pressure = row["P_Pa"]
+    bubble = row["prediction"]["pressure_Pa"]
+    result = fixed_control(route, spec, state, pressure, None,
+                           bank=SuppliedTrials(spec, bank), bubble_pressure=bubble)
+    assert result["outcome"] == FINITE_NEGATIVE
+    assert result["supplied"]["declared"] == len(bank) > 1
+    assert result["supplied"]["counts"] == row["supplied"]["counts"]
+    assert result["supplied"]["excluded"] == row["supplied"]["excluded"]

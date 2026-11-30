@@ -355,6 +355,15 @@ def fixed_r4_properties(reported, route, point, folder):
     return result
 
 
+def kuranov_72(spec, *, predict=True):
+    from . import mdea
+
+    published = mdea.FIT_SETS["published"]
+    row = next(r for r in mdea.kuranov_rows(published["observations"]) if r["row"] == published["restored_row"])
+    declaration = mdea.replay_records(spec, dict(row, alpha=row["m_co2"] / row["m_mdea"]))[-1]
+    return declaration, spec.prediction(declaration) if predict else None
+
+
 def control_properties(amine, reported, declaration, folder):
     """Compare the control and reported endpoint on matched pressure and species observations."""
     from collections import defaultdict
@@ -426,12 +435,8 @@ def control_properties(amine, reported, declaration, folder):
                 carbonate[side] = dict(rows=rows, geometric_mean_ratio=exp(fsum(map(log, ratios)) / len(rows))
                                        if len(ratios) == len(rows) else None)
     elif amine == "mdea":
-        from . import mdea
-
-        row = next(row for row in mdea.kuranov_rows(mdea.FIT_SETS["published"]["observations"])
-                   if row["row"] == mdea.FIT_SETS["published"]["restored_row"])
-        record = mdea.replay_records(spec, dict(row, alpha=row["m_co2"] / row["m_mdea"]))[-1]
-        pair = dict(before=retained_properties["additional_Kuranov_72"], after=spec.prediction(record))
+        _, after = kuranov_72(spec)
+        pair = dict(before=retained_properties["additional_Kuranov_72"], after=after)
         pressures[("comparisons", "Kuranov-393K", "pressure")].append(pair)
         loaded[("comparisons", "pressure")].append(pair)
 
@@ -457,20 +462,21 @@ def control_properties(amine, reported, declaration, folder):
         for ion in (salt.HCO3, salt.CO3):
             identity = salt.LAWS[ion]
             law = laws[ion]
-            values = {}
+            values, slopes = {}, {}
             for side, record in (("before", baseline), ("after", trial)):
                 mapping = record["endpoint"]["parameters"]
                 (coefficient,) = (c for pair in mapping["pairs"] for c in pair["coefficients"]
                                   if c["identity"] == identity)
                 reference = coefficient["temperature_law"]["reference_temperature"]["magnitude"]
                 a0, a1 = (parameter_values(mapping)[f"{identity}/a{i}"] for i in (0, 1))
-                if a1 != law["a1"]:
-                    raise ValueError(f"{ion}: expected the same slope as the sodium-salt fit")
+                slopes[side] = a1
                 values[side] = a0 + a1 * (law["t_ref"] - reference)
-            water_anion[ion] = dict(reference_K=law["t_ref"], a0_salt=law["a0"], a1=law["a1"],
+            water_anion[ion] = dict(reference_K=law["t_ref"], a0_salt=law["a0"], a1=slopes["after"],
                                     a0_before=values["before"], a0_after=values["after"],
                                     standard_error=parameters[f"{identity}/a0"]["after"]["standard_error"],
                                     bound=parameters[f"{identity}/a0"]["after"]["bound"])
+            if slopes["before"] != slopes["after"]:
+                water_anion[ion]["a1_before"] = slopes["before"]
     return dict(wheel=verify(), endpoint_fingerprint=selected["endpoint_fingerprint"],
                 reported_endpoint_fingerprint=original["endpoint_fingerprint"],
                 objective_before=original["cost"], objective_after=selected["cost"], parameters=parameters,

@@ -405,7 +405,7 @@ class SuppliedTrials:
         return details
 
 
-def native_search(route, spec, state, *, supplied=None):
+def native_search(route, spec, state, *, supplied=None, conditions=False):
     wheel = verify()
     metadata = {}
     try:
@@ -426,6 +426,10 @@ def native_search(route, spec, state, *, supplied=None):
                 if t.resolved_descent and t.split_coordinates
             ]
         search["parent_kind"] = item.problem.phases[0].kind.name
+        if conditions:
+            parent = item.problem
+            search["conditions"] = dict(T_K=parent.temperature.value, feed_mol=list(parent.feed.values),
+                                        P_Pa=prediction.solved.pressure if prediction.solved is not None else None)
         if supplied is not None:
             search["optimized_available"] = search["available"]
             search.update(supplied.evaluate(item, prediction, state["key"]))
@@ -727,10 +731,10 @@ def liquid_vapor(spec, route, parent, guess, parent_g, *, incipient=False, seed=
     if incipient:
         vapor.amount = type(vapor.amount).pinned(0.)
         problem.pressure = type(problem.pressure).variable(problem.pressure.value)
-        if seed and seed.get('phases'):
-            liquid.composition_guess = [seed['phases'][0]['x'][j] for j in liquid.support]
-            vapor.composition_guess = [seed['phases'][1]['x'][j] for j in vapor.support]
-            liquid.packing_guess, vapor.packing_guess = seed['packings']
+    if seed and seed.get('phases'):
+        liquid.composition_guess = [seed['phases'][0]['x'][j] for j in liquid.support]
+        vapor.composition_guess = [seed['phases'][1]['x'][j] for j in vapor.support]
+        liquid.packing_guess, vapor.packing_guess = seed['packings']
     problem.phases = [liquid, vapor]
     try:
         result = eq.solve_equilibrium(spec.model, problem)
@@ -768,7 +772,7 @@ def density_branch(trials):
     return {1: 'vapor', 2: 'liquid'}.get(next(iter(sides)), 'unresolved')
 
 
-def confirm_descents(route, point, rows, states):
+def confirm_descents(route, point, rows, states, *, historical=True):
     """Re-solve coexistence for the distinct state keys with a recorded descent."""
     from .properties import marks
 
@@ -846,7 +850,8 @@ def confirm_descents(route, point, rows, states):
                         phases = [primary,(list(trial.composition),math.exp(z[-1]))]
                     guesses.insert(0,phases)
             entry['liquid_directed'] = bool(guesses)
-            for guess in guesses if row['key'] not in ('weiland-1998:31:problem','lawson-1976-viii:0:problem') else []:
+            defer = historical and row['key'] in ('weiland-1998:31:problem', 'lawson-1976-viii:0:problem')
+            for guess in () if defer else guesses:
                 attempt = coexistence(spec,parent,parent_g,guess,inspect=inspect)
                 entry['attempts'].append(attempt)
                 if attempt['confirmed']:
@@ -858,7 +863,7 @@ def confirm_descents(route, point, rows, states):
             entry['classification_error'] = str(error)
     for entry,parent,parent_g in sorted(unresolved,key=lambda item: item[0]['key'] in (
             'weiland-1998:31:problem','lawson-1976-viii:0:problem')):
-        if entry['key']=='weiland-1998:31:problem':
+        if historical and entry['key']=='weiland-1998:31:problem':
             target = entry['feed_mol']
             carbon = spec.parameters.component_ids.index('carbon-dioxide')
             other, seed = min(
@@ -906,7 +911,7 @@ def confirm_descents(route, point, rows, states):
             key=lambda pair: (abs(entry['temperature_K']-pair[0]['temperature_K']),
                               abs(math.log(entry['pressure_Pa']/pair[0]['pressure_Pa']))),
         )[:3]
-        if entry['key']=='lawson-1976-viii:0:problem':
+        if historical and entry['key']=='lawson-1976-viii:0:problem':
             neighbors.sort(key=lambda pair: pair[0]['key']!='weiland-1998:32:problem')
         for other,seed in neighbors:
             attempt = coexistence(spec,parent,parent_g,list(zip(seed['phases'],seed['packings'],strict=True)),inspect=inspect)
@@ -924,7 +929,9 @@ def trials(report):
             for t in report.trials]
 
 
-def fixed_control(route, spec, state, P, seed, *, mdea=False, assemblages=False):
+def fixed_control(route, spec, state, P, seed, *, mdea=False, assemblages=False, bank=None, bubble_pressure=None):
+    if bank is not None:
+        return fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure)
     item = stability_row(route, spec, state, 1.)
     problem, model = item.problem, spec.model
     problem.pressure = type(problem.pressure).fixed(P)
@@ -1004,6 +1011,80 @@ def fixed_control(route, spec, state, P, seed, *, mdea=False, assemblages=False)
         if assemblages:
             amp_candidates(spec, route, problem, out, pair_solution)
     return out
+
+
+def completion_blocker(parent, native, bank):
+    if not parent["physical_checks_pass"]:
+        return "Search parent misses scaled closure"
+    if any(t["descent"] for t in native["trials"]) or bank["negative_trials"]:
+        return "Descent lacks a distinct, closed lower-Gibbs pair"
+    if not no_descent(native["completed"], native["trials"]):
+        return "Native trial bank lacks a converged nonnegative disposition"
+    if not supplied_complete(bank["counts"], bank["excluded"], bank["declared"]):
+        return "Supplied trial bank lacks a complete disposition"
+    raise AssertionError("Search has sufficient negative evidence")
+
+
+def supplied_liquid_seed(evidence, size):
+    trial = min((trial for trial in evidence["negative_trials"]
+                 if trial["quantities"].get("density_side") == 2
+                 and len(trial["witness"]["composition"]) == size),
+                key=lambda trial: trial["quantities"]["tpd_over_rt"], default=None)
+    if trial is None:
+        return None
+    witness = trial["witness"]
+    return witness["composition"], witness["packing"]
+
+
+def fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure):
+    """Search at the specified pressure, including the entire supplied bank."""
+    from .phase_completion import finite_negative, supplied_dispositions
+
+    item = stability_row(route, spec, state, 1.)
+    problem = item.problem
+    problem.pressure = type(problem.pressure).fixed(P)
+    item.pressure_reference = None
+    model = spec.model
+    result = eq.solve_equilibrium(model, problem)
+    out = dict(T_K=result.temperature, P_Pa=P, bubble_Pa=bubble_pressure,
+               feed_mol=list(problem.feed.values), status=result.message,
+               row_tolerance=problem.row_tolerance, residuals=list(result.residuals), attempts=[], outcome="open")
+    if not result.amounts or not result.molar_densities:
+        return dict(out, blocker="Fixed-pressure solve returned no liquid inventory")
+    out["parent"] = physical(spec, problem, result)
+    if not out["parent"]["physical_checks_pass"]:
+        return dict(out, blocker="Fixed-pressure liquid misses scaled closure")
+    compiled = eq.compile_problem(model, problem)
+    x = list(result.phase_mole_fractions(0))
+    guess = x, result.packing_fractions[0]
+    if bubble_pressure is not None and P < bubble_pressure:
+        parent_g = gibbs(compiled, result)
+        vapor_seed = (seed or {}).get("liquid_vapor")
+        out["liquid_vapor"] = liquid_vapor(spec, route, problem, guess, parent_g, seed=vapor_seed)
+        if not out["liquid_vapor"]["qualified"]:
+            out["blocker"] = "Pressure below bubble point but positive L+V parent did not qualify"
+        return out
+
+    report = eq.stability_test(compiled, result, item.stability_options)
+    native = out["native"] = dict(completed=report.completed, message=report.message, trials=trials(report))
+    supplied = out["supplied"] = supplied_dispositions(item, state, result, compiled, bank_trials=bank)
+    guesses = []
+    if seed and seed.get("pair"):
+        guesses.append(list(zip(seed["pair"]["phases"], seed["pair"]["packings"], strict=True)))
+    guesses.extend([guess, (list(t.composition), math.exp(t.split_coordinates[-1]))]
+                   for t in report.trials if t.resolved_descent and t.split_coordinates
+                   and t.quantities.get("density_side") == 2 and len(t.composition) == len(x))
+    if liquid_seed := supplied_liquid_seed(supplied, len(x)):
+        guesses.append([guess, liquid_seed])
+    parent_g = gibbs(compiled, result, report)
+    for compositions in guesses:
+        pair = coexistence(spec, problem, parent_g, compositions)
+        out["attempts"].append(pair)
+        if pair["confirmed"]:
+            return dict(out, outcome="two liquids")
+    if finite_negative(out["parent"], native, supplied):
+        return dict(out, outcome=FINITE_NEGATIVE)
+    return dict(out, blocker=completion_blocker(out["parent"], native, supplied))
 
 
 def assemblage_phase(template, name, kind, support, guess=(None, None), *, pinned=False):
@@ -1122,15 +1203,16 @@ def mdea_predicates(outcome, *, tolerance):
     return outcome
 
 
-def _bind_search(route, point, witnesses):
-    global _route, _spec, _supplied
+def _bind_search(route, point, witnesses, conditions=False):
+    global _route, _spec, _supplied, _conditions
     verify()
     _route, _spec = route, route.bind(point)
+    _conditions = conditions
     _supplied = SuppliedTrials(_spec, witnesses) if witnesses else None
 
 
 def _search(state):
-    return native_search(_route, _spec, state, supplied=_supplied)
+    return native_search(_route, _spec, state, supplied=_supplied, conditions=_conditions)
 
 
 def measured_parent(spec, row):
@@ -1311,7 +1393,7 @@ def amp_measured_controls(route, point, first):
                 first_fit_fingerprint=first["endpoint_fingerprint"], rows=rows)
 
 
-def amp_third_liquid(route, point, controls):
+def amp_third_liquid(route, point, controls, *, bank=None):
     """Search for a second liquid at the measured-pressure L+V parents."""
     from .fit import fingerprint
 
@@ -1320,13 +1402,19 @@ def amp_third_liquid(route, point, controls):
         raise ValueError("The AMP measured controls use a different wheel or endpoint")
     spec = route.bind(point)
     vapor_support = [spec.parameters.component_ids.index(c) for c in route.config["vapor_species"]]
+    if bank is not None:
+        from .phase_completion import finite_negative, supplied_dispositions
+
+        supplied_bank = SuppliedTrials(spec, bank)
     rows = {}
     for key, control in controls["rows"].items():
         retained = control["result"].get("liquid_vapor", {})
         if not retained.get("qualified"):
             continue
         pressure = control["pressure_Pa"]
-        problem = stability_row(route, spec, dict(key=key, problem=key), 1.).problem
+        state = dict(key=key, problem=key)
+        item = stability_row(route, spec, state, 1.)
+        problem = item.problem
         problem.pressure = type(problem.pressure).fixed(pressure)
         template = problem.phases[0]
         support = template.support
@@ -1338,8 +1426,9 @@ def amp_third_liquid(route, point, controls):
         parent = eq.solve_equilibrium(spec.model, problem, prepared=compiled)
         feed = list(problem.feed.values)
         ids = list(spec.parameters.component_ids)
+        amine = feed[ids.index(route.config["amine"])]
         row = rows[key] = dict(T_K=parent.temperature, P_Pa=pressure, feed_mol=dict(zip(ids, feed, strict=True)),
-                               loading=feed[ids.index("carbon-dioxide")]/feed[ids.index(route.config["amine"])],
+                               loading=feed[ids.index("carbon-dioxide")] / amine if amine else None,
                                declaration=calculation_declaration(problem), candidates=[])
         parent_record = row["parent"] = dict(message=parent.message, amounts_mol=list(parent.amounts),
                                              requested_tolerance_met=parent.requested_tolerance_met,
@@ -1358,7 +1447,7 @@ def amp_third_liquid(route, point, controls):
         except (ValueError, RuntimeError) as error:
             search.update(completed=False, message=str(error), error_type=type(error).__name__)
             row["outcome"] = "Engine error during the two-phase-parent search"
-            break
+            continue
         search.update(completed=report.completed, message=report.message,
                       no_descent_in_trial_set=report.no_descent_in_trial_set, trials=trials(report))
         g, error = gibbs(compiled, parent, report)
@@ -1367,6 +1456,14 @@ def amp_third_liquid(route, point, controls):
         if not parent_record["physical_checks_pass"] or abs(g-retained["Gibbs_over_RT_mol"]) > error+retained["error"]:
             row["outcome"] = "The reconstructed L+V parent did not reproduce the retained parent within error"
             continue
+        if bank is not None:
+            row["supplied"] = supplied_dispositions(item, state, parent, compiled, bank_trials=supplied_bank)
+        liquid_seeds = []
+        pair = control.get("seed", {}).get("pair")
+        if pair:
+            liquid_seeds.extend(zip(pair["phases"], pair["packings"], strict=True))
+        if bank is not None and (liquid_seed := supplied_liquid_seed(row["supplied"], len(ids))):
+            liquid_seeds.append(liquid_seed)
         dense_trials = []
         for trial in search["trials"]:
             q = trial["quantities"]
@@ -1383,25 +1480,32 @@ def amp_third_liquid(route, point, controls):
             trial["distinct"] = all(distinct_phases((p["x"], x), (p["density_mol_m3"], rho)) for p in phases)
             if trial["distinct"] and q["tpd_over_rt"] < -q["plane_value_error_estimate_over_rt"]:
                 packing = rho * spec.model._model.packing_fraction_coefficient(parent.temperature, x)
-                second = assemblage_phase(template, "L2", "Liquid", support, (x, packing))
-                candidate = amp_assemblage(spec, problem, "L1+L2+V", [liquid, second, vapor])
-                candidate["seed"] = trial["seed"]
-                if "Gibbs_over_RT_mol" in candidate:
-                    first_liquid, second_liquid = candidate["phases"][:2]
-                    candidate["distinct_liquids"] = distinct_phases(
-                        (first_liquid["x"], second_liquid["x"]),
-                        (first_liquid["density_mol_m3"], second_liquid["density_mol_m3"]),
-                    )
-                    candidate["Gibbs_decrease_over_RT_mol"] = g-candidate["Gibbs_over_RT_mol"]
-                    candidate["numerical_error_over_RT_mol"] = error+candidate["error"]
-                    candidate["qualified"] &= (candidate["distinct_liquids"] and
-                                               candidate["Gibbs_decrease_over_RT_mol"] > candidate["numerical_error_over_RT_mol"])
-                else:
-                    candidate["qualified"] = False
-                row["candidates"].append(candidate)
+                liquid_seeds.append((x, packing))
+        for index, seed in enumerate(liquid_seeds):
+            second = assemblage_phase(template, "L2", "Liquid", support, seed)
+            candidate = amp_assemblage(spec, problem, "L1+L2+V", [liquid, second, vapor])
+            candidate["seed"] = index
+            if "Gibbs_over_RT_mol" in candidate:
+                first_liquid, second_liquid = candidate["phases"][:2]
+                candidate["distinct_liquids"] = distinct_phases(
+                    (first_liquid["x"], second_liquid["x"]),
+                    (first_liquid["density_mol_m3"], second_liquid["density_mol_m3"]),
+                )
+                candidate["Gibbs_decrease_over_RT_mol"] = g-candidate["Gibbs_over_RT_mol"]
+                candidate["numerical_error_over_RT_mol"] = error+candidate["error"]
+                candidate["qualified"] &= (candidate["distinct_liquids"] and
+                                           candidate["Gibbs_decrease_over_RT_mol"] > candidate["numerical_error_over_RT_mol"])
+            else:
+                candidate["qualified"] = False
+            row["candidates"].append(candidate)
         search["minimum_liquid_trial"] = min(dense_trials, key=lambda t: t["quantities"]["tpd_over_rt"], default=None)
         if any(candidate["qualified"] for candidate in row["candidates"]):
             row["outcome"] = "Confirmed L1+L2+V"
+        elif bank is not None:
+            if finite_negative(parent_record, search, row["supplied"]):
+                row["outcome"] = "No resolved additional liquid descent in the finite search"
+            else:
+                row["outcome"] = completion_blocker(parent_record, search, row["supplied"])
         elif row["candidates"]:
             row["outcome"] = "Distinct liquid descent without a qualified L1+L2+V result"
         elif report.completed and report.no_descent_in_trial_set and dense_trials:
@@ -1545,7 +1649,7 @@ def phase_trial_banks(amine, route):
     return protocols
 
 
-def fresh_searches(amine, route, point, target):
+def fresh_searches(amine, route, point, target, *, resume=False):
     """Search the W declarations at the selected endpoint."""
     from time import monotonic
 
@@ -1562,10 +1666,24 @@ def fresh_searches(amine, route, point, target):
     unique = [state for state in declared if state["key"] not in aliases]
     settings = dict(max_workers=int(os.environ["AGENT_HEAVY_CORES"]), mp_context=get_context("fork"),
                     initializer=_bind_search)
+    def existing(protocol):
+        path = target / f"{protocol}.json.gz"
+        if not resume or not path.is_file():
+            return None
+        record = read(path)
+        if (record["wheel"], record["endpoint_fingerprint"]) != (wheel, endpoint):
+            raise ValueError(f"{path}: stage belongs to another wheel or endpoint")
+        return record
+
     for protocol, witnesses in protocols.items():
+        record = existing(protocol)
+        if record and "classifications" in record:
+            checks[protocol] = dict(counts=dict(Counter(search_class(r) for r in record["rows"])),
+                                    seconds=record["seconds"])
+            continue
         start = monotonic()
         searches = {}
-        with ProcessPoolExecutor(**settings, initargs=(route, point, witnesses)) as pool:
+        with ProcessPoolExecutor(**settings, initargs=(route, point, witnesses, resume)) as pool:
             for row in pool.map(_search, unique, chunksize=4):
                 searches[row["key"]] = row["search"]
                 if len(searches) % 100 == 0:
@@ -1579,7 +1697,7 @@ def fresh_searches(amine, route, point, target):
         payload = dict(wheel=wheel, endpoint_fingerprint=endpoint, rows=rows, aliases=aliases,
                        seconds=monotonic() - start)
         save(target / f"{protocol}.json.gz", payload)
-        confirmations = confirm_descents(route, point, descents, declared) if amine != "mea" else []
+        confirmations = confirm_descents(route, point, descents, declared, historical=not resume) if amine != "mea" or resume else []
         save(target / f"{protocol}.json.gz", dict(payload, classifications=confirmations, seconds=monotonic() - start))
         checks[protocol] = dict(counts=dict(Counter(search_class(row) for row in rows)),
                                seconds=monotonic() - start)
@@ -1589,6 +1707,8 @@ def fresh_searches(amine, route, point, target):
         requests = RESULTS / "mea/reported/phase/requests"
         bank = measured_trial_bank()
         for protocol, calculate in (("measured", _measured), ("census", _census)):
+            if existing(protocol):
+                continue
             start = monotonic()
             with ProcessPoolExecutor(**settings, initargs=(route, point, bank)) as pool:
                 rows = list(pool.map(calculate, read(requests / f"{protocol}.json.gz"), chunksize=4))

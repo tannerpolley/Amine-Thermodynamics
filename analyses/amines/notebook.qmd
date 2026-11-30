@@ -796,3 +796,30 @@ with fit status shown separately. The method does not measure phase
 stability between search points. The main-text descriptions of the DEA
 binary, the old DEA splits, and MDEA's previously unsearched grid states
 require the Writer's update before the W manuscript is submitted.
+
+## Transfer controls on wheel W
+
+The controls in [issue #424](https://github.com/tannerpolley/Amine-Thermodynamics/issues/424)
+compare each reported DEA, MDEA and AMP fit with an intercept release, a
+full release and a fit using the retained MEA donor. The intercept-release
+criterion was applied after the single-start results were seen. The DEA and
+AMP donor controls change several held quantities together.
+
+The [paired predictions](results/move/shared/transfer-control/paired-properties.csv)
+and [group statistics](results/move/shared/transfer-control/source-groups.csv)
+give the movements and errors on identical observations in each temperature
+band. R divides the mean absolute movement by the mean reported error. A
+divides the mean control error by the same denominator. The experiment
+requires R ≥ 1 and at least a factor of two in A for a material accuracy gain
+or loss. Each fit folder gives its four starts and their physical values,
+objectives, active bounds and conditional uncertainty. The
+[summary](results/move/shared/transfer-control/summary.json.gz) links the
+property and phase records of each screened endpoint and the corresponding
+decision line.
+
+Phase comparisons record the temperature, liquid feed and consumed pressure
+of each search. Total-pressure candidates are checked at the source pressure.
+Bubble-pressure confirmations for partial-pressure observations characterize
+the model at its own saturation pressure. Finite phase searches and replayed
+objectives supply numerical evidence. The paired observations outside the
+objective supply the empirical comparison.

@@ -56,6 +56,27 @@ def run_start(fit_set, start_directory, label):
     return fit.continue_fit(fit_set, declaration, label, path, attempt)
 
 
+def read_start(spec, native, start, path):
+    chart = reg.evaluate_coordinates(spec.parameters, native, start, [], thermochemistry=spec.thermal)
+    size = len(native)
+    physical = []
+    for i, (coordinate, u) in enumerate(zip(native, start, strict=True)):
+        # The Engine chart groups parameter targets before reaction targets.
+        # Invert a nonzero target derivative to recover each coordinate.
+        readbacks = [value * coordinate.scale / derivative
+                     for value, derivative in zip(chart.physical, chart.map[i::size], strict=True)
+                     if derivative]
+        expected = coordinate.origin + coordinate.scale * u
+        if not readbacks or any(abs(x - expected) > 1e-12 * (coordinate.upper - coordinate.lower)
+                                for x in readbacks):
+            raise ValueError(f"{path}: Engine start readback differs in coordinate {i}")
+        physical.append(readbacks[0])
+    normalized = [(x - q.lower) / (q.upper - q.lower) for q, x in zip(native, physical, strict=True)]
+    if not all(-1e-12 <= x <= 1 + 1e-12 for x in normalized):
+        raise ValueError(f"{path}: optimizer readback lies outside the coordinate bounds")
+    return physical, normalized
+
+
 def run_records(fit_set, source, labels, reported):
     manifest = read(source / "manifest.json.gz")
     for key in ("wheel", "start_A_declaration", "rows"):
@@ -71,23 +92,7 @@ def run_records(fit_set, source, labels, reported):
         if (attempt["wheel"] != WHEEL or attempt["manifest_fingerprint"] != fit.fingerprint(manifest)
                 or attempt["optimizer_start"] != start or attempt["start"] != label):
             raise ValueError(f"{path}: mismatched start provenance")
-        chart = reg.evaluate_coordinates(spec.parameters, native, start, [], thermochemistry=spec.thermal)
-        size = len(native)
-        physical = []
-        for i, (coordinate, u) in enumerate(zip(native, start, strict=True)):
-            # The Engine chart groups parameter targets before reaction targets.
-            # Invert a nonzero target derivative to recover each coordinate.
-            readbacks = [value * coordinate.scale / derivative
-                         for value, derivative in zip(chart.physical, chart.map[i::size], strict=True)
-                         if derivative]
-            expected = coordinate.origin + coordinate.scale * u
-            if not readbacks or any(abs(x - expected) > 1e-12 * (coordinate.upper - coordinate.lower)
-                                    for x in readbacks):
-                raise ValueError(f"{path}: Engine start readback differs in coordinate {i}")
-            physical.append(readbacks[0])
-        normalized = [(x - q.lower) / (q.upper - q.lower) for q, x in zip(native, physical, strict=True)]
-        if not all(-1e-12 <= x <= 1 + 1e-12 for x in normalized):
-            raise ValueError(f"{path}: optimizer readback lies outside the submitted box")
+        physical, normalized = read_start(spec, native, start, path)
         yield label, (attempt, dict(
             source=str(path.relative_to(ROOT)), source_fingerprint=fit.fingerprint(attempt),
             start_coordinates=dict(zip((q["identity"] for q in coords), physical, strict=True)),
@@ -148,10 +153,24 @@ def quantity(declaration):
     return None
 
 
-def property_population(amine, route, point, fit_record, manifest, *, retained=None):
+def property_population(amine, route, point, fit_record, manifest, *, retained=None, transfer=False):
     measured = {row["identity"]: row for population in manifest["rows"].values() for row in population}
     records = retained or properties.property_rows(route, point, fit_record["replay"]["rows"])
     rows = [dict(r, property=quantity(measured[r["identity"]])) for r in records["rows"]]
+    if transfer:
+        if amine == "mdea":
+            extra = (retained["additional_Kuranov_72"] if retained else
+                     properties.kuranov_72(route.bind(point))[1])
+            declaration = properties.kuranov_72(route.bind(point), predict=False)[0]
+            measured[extra["identity"]] = declaration
+            rows.append(dict(extra, T_K=393.15, role=declaration["role"]))
+        for row in rows:
+            declaration = measured[row["identity"]]
+            kind = declaration["kind"]
+            if declaration["constructor"] in ("addition_enthalpy", "saturation_capped_addition_enthalpy"):
+                kind = "heat"
+            row.update(property=kind, species=tuple(declaration["arguments"].get("species", ())))
+        return {r["identity"]: r for r in rows}
     if amine != "mea":
         return {r["identity"]: r for r in rows if r["property"]}
     mea = import_module("analyses.amines.mea")
@@ -180,9 +199,11 @@ def property_population(amine, route, point, fit_record, manifest, *, retained=N
     return {r["identity"]: r for r in rows if r["property"]}
 
 
-def compare_properties(baseline, candidate, pressure_se):
+def compare_properties(baseline, candidate, pressure_se=None, *, transfer=False):
     if baseline.keys() != candidate.keys():
         raise ValueError("The property populations must have identical row identities")
+    if transfer:
+        return transfer_property_comparison(baseline, candidate)
     groups = defaultdict(list)
     for key, before in baseline.items():
         after = candidate[key]
@@ -226,6 +247,78 @@ def compare_properties(baseline, candidate, pressure_se):
                           heat_sign_changes=sum(r["heat_sign_change"] for r in pairs))
         summary.append(counts)
     return dict(bands=summary, rows=[r for group in groups.values() for r in group])
+
+
+def transfer_property_comparison(baseline, candidate):
+    """Pair all declared observables on the reported temperature bands."""
+    from collections import Counter
+    from statistics import fmean
+
+    from .summaries import available
+
+    source_groups = defaultdict(list)
+    for key, before in baseline.items():
+        after = candidate[key]
+        fields = ("observed", "unit", "role", "group", "property", "species")
+        if any(before[k] != after[k] for k in fields):
+            raise ValueError(f"{key}: property row declaration differs")
+        T = before["T_K"]
+        band = ("unavailable temperature" if T is None else
+                "absorber" if T <= 353.2 else "stripper" if T >= 370 else "between")
+        observed, unit, role, source, kind, species = (before[k] for k in fields)
+        left, right = available(before), available(after)
+        pairing = "paired" if left and right else "lost" if left else "gained" if right else "unavailable at both"
+        row = dict(identity=key, group=source, property=kind, species=species, role=role, band=band,
+                   unit=unit, T_K=T, candidate_T_K=after["T_K"], observed=observed, pairing=pairing,
+                   reported=before["value"], candidate=after["value"],
+                   reported_status=before["status"], candidate_status=after["status"],
+                   reported_message=before.get("message"), candidate_message=after.get("message"))
+        source_groups[role, kind, unit, species, band, source].append(row)
+    groups = defaultdict(list)
+    for key, rows in source_groups.items():
+        if sum(row["pairing"] == "paired" for row in rows) < 5:
+            role, kind, unit, _, band, _ = key
+            key = (role, kind, unit, (), band, "other sources")
+        groups[key].extend(rows)
+    summary = []
+    for (role, kind, unit, species, band, source), rows in sorted(groups.items()):
+        if source == "other sources":
+            species = tuple(sorted({name for row in rows for name in row["species"]}))
+        paired = [r for r in rows if r["pairing"] == "paired"]
+        counts = Counter(r["pairing"] for r in rows)
+        relative = kind in ("pressure", "partial_pressure", "phase_density", "equilibrium_isobaric_heat_capacity")
+        relative &= all(r["observed"] != 0 for r in rows)
+        energy = kind in ("heat", "residual_excess_enthalpy")
+        for row in rows:
+            row.update(decision_group=source, normalization="relative" if relative else "absolute")
+        for row in paired:
+            observed, ref, arm = (row[k] for k in ("observed", "reported", "candidate"))
+            factor = 1 / abs(observed) if relative else 0.001 if energy else 1
+            row.update(d=abs(arm - ref) * factor, e_ref=abs(ref - observed) * factor,
+                       e_arm=abs(arm - observed) * factor,
+                       heat_sign_change=kind == "heat" and ref * arm < 0)
+        means = [fmean(r[k] for r in paired) for k in ("d", "e_ref", "e_arm")] if paired else [None] * 3
+        D, E_ref, E_arm = means
+        R, A = (D / E_ref, E_arm / E_ref) if E_ref else (None, None)
+        deciding = len(paired) >= 5 and E_ref not in (None, 0) and band != "unavailable temperature"
+        summary.append(dict(role=role, property=kind, unit=unit, species=species, band=band, group=source,
+                            mean_unit="relative" if relative else unit.replace("J/", "kJ/", 1) if energy else unit,
+                            n=len(rows), paired=len(paired), counts=dict(counts), D=D, E_ref=E_ref, E_arm=E_arm,
+                            R=R, A=A, decides=deciding, material_movement=deciding and R >= 1,
+                            accuracy=("gain" if A <= 0.5 else "loss" if A >= 2 else "no change")
+                            if deciding and R >= 1 else "no change"))
+    unsplit = defaultdict(list)
+    for (role, _, unit, _, _, source), rows in source_groups.items():
+        unsplit[role, source, unit].extend(rows)
+    source_summary = []
+    for (role, source, unit), rows in sorted(unsplit.items()):
+        paired = [r for r in rows if r["pairing"] == "paired" and r["observed"] != 0]
+        aard = {side: 100 * fmean(abs(r[side] / r["observed"] - 1) for r in paired)
+                if paired else None for side in ("reported", "candidate")}
+        source_summary.append(dict(role=role, group=source, unit=unit, n=len(rows),
+                                   paired=sum(r["pairing"] == "paired" for r in rows),
+                                   n_for_AARD=len(paired), AARD_percent=aard))
+    return dict(rows=[r for rows in source_groups.values() for r in rows], groups=summary, unsplit=source_summary)
 
 
 def loading_shifts(reported, candidate, measured_ranges):

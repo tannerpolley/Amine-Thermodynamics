@@ -577,7 +577,7 @@ def loaded_split_state(route, point):
     return dict(source=source.relative_to(ROOT).as_posix(), state=state, fixed=fixed, relative=relative)
 
 
-def binary_gap(point):
+def binary_gap(point, *, measured=(), measured_only=False):
     """Replay the isothermal binary bounds and follow the fitted law through onset."""
     import numpy as np
 
@@ -625,6 +625,13 @@ def binary_gap(point):
                                      max_g_excess_over_RT=float(max(excess))))
         return gaps
 
+    measured_gaps = []
+    for key, temperature, observed_pressure in measured:
+        gap = hull(temperature, observed_pressure, refined=True)
+        measured_gaps.append(dict(key=key, T_K=temperature, P_Pa=observed_pressure, gaps=gap))
+    if measured_only:
+        return measured_gaps
+
     rows = []
     intercept = terms[0]["magnitude"]
     try:
@@ -662,7 +669,8 @@ def binary_gap(point):
             onset.append([lo, hi])
         brackets[str(int(p))] = onset
     return dict(wheel=verify(), endpoint_fingerprint=fingerprint(point),
-                pressure_Pa=pressure, compositions=len(x), rows=rows, brackets_K=brackets, onset_tests=tested)
+                pressure_Pa=pressure, compositions=len(x), rows=rows, brackets_K=brackets, onset_tests=tested,
+                **({"measured": measured_gaps} if measured else {}))
 
 
 def zheng_saturation(route, point):

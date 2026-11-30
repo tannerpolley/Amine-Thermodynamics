@@ -680,6 +680,7 @@ class MEARoute(Route):
         self.path = declaration
         self.fixed_reference_pressure_pa = reference_pressure_pa
         self.config = {
+            "vapor_species": COMPONENT_IDS[:3],
             "reaction_ranges_K": {
                 row["reaction_id"]: row["temperature_range_k"]
                 for row in json.loads(REACTION_CONTRACT_PATH.read_text())["reactions"]

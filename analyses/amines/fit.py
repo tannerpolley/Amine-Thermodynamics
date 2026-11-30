@@ -103,7 +103,9 @@ def retained_endpoint(fit_set):
     path = fit_set["retained"]
     selection = read(path / "selection.json")
     endpoint = selection["endpoint_fingerprint"]
-    (label,) = (label for label, attempt in selection["attempts"].items() if attempt["endpoint"] == endpoint)
+    label = selection["selected"]
+    if selection["attempts"][label]["endpoint"] != endpoint:
+        raise ValueError(f"{path}: selection and attempt identities differ")
     record = read(path / f"{label}.json.gz")
     if record["wheel"] != verify() or fingerprint(record["endpoint"]) != endpoint:
         raise ValueError(f"{path}: selected endpoint identity does not match the retained fit")
@@ -202,6 +204,44 @@ def reported_manifest(amine, fit_set, output):
     return declaration
 
 
+def transfer_donor(amine, point, donor_mapping, *, held_only=False):
+    from . import salt
+
+    mapping = point["parameters"]
+    transferred = set()
+    for pair in donor_mapping["pairs"]:
+        a, b = pair["component_id_a"], pair["component_id_b"]
+        if {a, b} in ({salt.W, salt.HCO3}, {salt.W, salt.CO3}):
+            node = pair["coefficients"][0]
+            salt.set_pair(mapping, a, b, node)
+            transferred.add(node["identity"])
+    if amine in ("amp", "dea"):
+        values = parameter_values(donor_mapping)
+        carbamate = "component/carbamate-anion/"
+        size = values[carbamate + "segment_diameter"]
+        changes = {carbamate + "dispersion_energy_over_k": values[carbamate + "dispersion_energy_over_k"]}
+        if amine == "amp":
+            coordinate = next(q for q in point["coordinates"] if q["identity"] == "AMPCOO-segment-diameter")
+            coordinate["bounds"][0] = size
+            coordinate["origin"] = max(coordinate["origin"], size)
+            size = coordinate["origin"]
+        else:
+            neutral, mea = "component/diethanolamine/", "component/monoethanolamine/"
+            model = parameter_values(mapping)
+            ratio = model[neutral + "segment_count"] / values[mea + "segment_count"]
+            size *= ratio**(1 / 3) * model[neutral + "segment_diameter"] / values[mea + "segment_diameter"]
+            changes["pair/bicarbonate-anion/protonated-diethanolamine/k_ij"] = values[
+                "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij"]
+        changes.update({carbamate + k: size * factor for k, factor in (
+            ("segment_diameter", 1), ("debye_huckel_diameter", 1),
+            ("born_diameter", 1), ("packing_diameter", 0.88))})
+        if amine == "amp" or not held_only:
+            changes["pair/carbamate-anion/water/k_ij"] = values["pair/carbamate-anion/water/k_ij"]
+        point["parameters"] = with_parameter_values(mapping, changes)
+        transferred.update(changes)
+    return transferred
+
+
 def move_manifest(amine, fit_set, output, *, ablation=False):
     """Declare the W fit from the prescribed retained start and current donor."""
     from . import dea, salt
@@ -248,32 +288,7 @@ def move_manifest(amine, fit_set, output, *, ablation=False):
             donor_mapping = donor["endpoint"]["parameters"]
             if fingerprint(donor["endpoint"]) != selection["endpoint_fingerprint"]:
                 raise ValueError("MEA donor fingerprint differs from the selected endpoint")
-            for pair in donor_mapping["pairs"]:
-                a, b = pair["component_id_a"], pair["component_id_b"]
-                if {a, b} in ({salt.W, salt.HCO3}, {salt.W, salt.CO3}):
-                    salt.set_pair(mapping, a, b, pair["coefficients"][0])
-            if amine in ("amp", "dea"):
-                values = parameter_values(donor_mapping)
-                carbamate = "component/carbamate-anion/"
-                size = values[carbamate + "segment_diameter"]
-                changes = {carbamate + "dispersion_energy_over_k": values[carbamate + "dispersion_energy_over_k"]}
-                if amine == "amp":
-                    coordinate = next(q for q in point["coordinates"] if q["identity"] == "AMPCOO-segment-diameter")
-                    coordinate["bounds"][0] = size
-                    coordinate["origin"] = max(coordinate["origin"], size)
-                    size = coordinate["origin"]
-                else:
-                    neutral, mea = "component/diethanolamine/", "component/monoethanolamine/"
-                    model = parameter_values(mapping)
-                    ratio = model[neutral + "segment_count"] / values[mea + "segment_count"]
-                    size *= ratio**(1 / 3) * model[neutral + "segment_diameter"] / values[mea + "segment_diameter"]
-                    changes["pair/bicarbonate-anion/protonated-diethanolamine/k_ij"] = values[
-                        "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij"]
-                changes.update({carbamate + k: size * factor for k, factor in (
-                    ("segment_diameter", 1), ("debye_huckel_diameter", 1),
-                    ("born_diameter", 1), ("packing_diameter", 0.88))})
-                changes["pair/carbamate-anion/water/k_ij"] = values["pair/carbamate-anion/water/k_ij"]
-                point["parameters"] = with_parameter_values(mapping, changes)
+            transfer_donor(amine, point, donor_mapping)
         if donor["wheel"] != wheel:
             raise ValueError("The fitted donor uses another wheel")
     if amine == "dea":
@@ -401,7 +416,9 @@ def mdea_without_gap_bound(fit_set, target):
 
 
 def control_manifest(reported, fit_set, *, bicarbonate_donor=None):
-    """Start the control at the selected reported endpoint on the locked wheel."""
+    """Declare a transfer-control fit or reproduce a historical control."""
+    if "transfer_control" in fit_set:
+        return transfer_control_manifest(reported, fit_set)
     point, selection = retained_endpoint(reported)
     if bicarbonate_donor is not None:
         from . import salt
@@ -443,6 +460,145 @@ def control_manifest(reported, fit_set, *, bicarbonate_donor=None):
     )
 
 
+TRANSFER_CONTROLS = ("intercept-release", "full-release", "mea-fitted-base")
+
+
+def transfer_fit_set(amine, name, reported):
+    return reported | dict(transfer_control=name, amine=amine, maximum_seconds=900,
+                           retained=RESULTS / f"move/{amine}/{name}/fit")
+
+
+def transfer_control_manifest(reported, fit_set):
+    from . import salt, three_starts
+
+    folder = reported["retained"]
+    _, selection = retained_endpoint(reported)
+    source = folder / f'{selection["selected"]}.json.gz'
+    baseline = read(source)
+    original = read(folder / "manifest.json.gz")
+    point = deepcopy(original["start_A_declaration"])
+    common = original["start_A_declaration"]["coordinates"]
+    amine, arm = fit_set["amine"], fit_set["transfer_control"]
+    values = parameter_values(point["parameters"])
+    donor_identity = {}
+    if arm == "mea-fitted-base":
+        donor_path = RESULTS / "move/mea/water-bicarbonate-ablation/fit"
+        donor, chosen = retained_endpoint({"retained": donor_path})
+        transferred = transfer_donor(amine, point, donor["parameters"], held_only=True)
+        after = parameter_values(point["parameters"])
+        transferred.update(key for key in values.keys() | after.keys() if values.get(key) != after.get(key))
+        donor_identity = dict(
+            donor_endpoint_fingerprint=chosen["endpoint_fingerprint"],
+            transferred={key: dict(reported=values.get(key), donor=after.get(key))
+                         for key in sorted(transferred)},
+            diameter_chart=next((dict(reported=q, donor=a) for q, a in zip(common, point["coordinates"])
+                                 if q != a), None),
+        )
+    else:
+        releases = [(salt.HCO3, 0), (salt.CO3, 0)]
+        if arm == "full-release":
+            mea = read(RESULTS / "move/mea/reported/fit/manifest.json.gz")["start_A_declaration"]
+            carbamate = "component/carbamate-anion/dispersion_energy_over_k"
+            recipients = {
+                "dea": (carbamate, "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij"),
+                "amp": (carbamate, "pair/carbamate-anion/water/k_ij"),
+                "mdea": (),
+            }
+            for key in recipients[amine]:
+                coordinate = deepcopy(next(q for q in mea["coordinates"] if q["identity"] == key))
+                if "protonated-monoethanolamine" in key:
+                    key = key.replace("monoethanolamine", "diethanolamine")
+                    coordinate["targets"][0][1][1] = "protonated-diethanolamine"
+                coordinate.update(identity=key, origin=values[key])
+                # Added below after the two intercepts.
+                releases.append(coordinate)
+            if amine != "dea":
+                releases.append((salt.HCO3 if amine == "mdea" else salt.CO3, 1))
+        for release in releases:
+            if isinstance(release, dict):
+                point["coordinates"].append(release)
+            else:
+                ion, index = release
+                key = f"{salt.LAWS[ion]}/a{index}"
+                point["coordinates"].append(dict(identity=key, origin=values[key], scale=salt.SCALES[index],
+                    bounds=salt.BOUNDS[index], targets=[("temperature_law_coefficient", key, 1.0)]))
+
+    retained = read(folder / "three-starts/summary.json.gz")
+    if (baseline.get("previous_stage")
+            or baseline["manifest_fingerprint"] != fingerprint(original)
+            or {original["wheel"], retained["wheel"], verify()} != {three_starts.WHEEL}):
+        raise ValueError(f"{amine}: control starts require the submitted chart and wheel W")
+    starts = {"E": baseline["report"]["optimizer"], "A": original["starts"]["A"]["optimizer"]}
+    for label, entry in retained["endpoints"].items():
+        if label == "A":
+            continue
+        path = ROOT / entry["source"]
+        attempt = read(path)
+        alternate = read(path.parent / "manifest.json.gz")
+        if (alternate["start_A_declaration"] != original["start_A_declaration"]
+                or fingerprint(attempt) != entry["source_fingerprint"]):
+            raise ValueError(f"{path}: alternate start belongs to another chart or attempt")
+        starts[label] = alternate["starts"][label]["optimizer"]
+    engine = bind_fit(fit_set, point)
+    coordinates = engine.coordinates()
+    readbacks = {}
+    for index, (label, optimizer) in enumerate(starts.items()):
+        target = []
+        for j, (q, r, u) in enumerate(zip(point["coordinates"], common, optimizer)):
+            x = r["origin"] + r["scale"] * u
+            if index >= 2:
+                x = retained["endpoints"][label]["start_coordinates"][q["identity"]]
+            value = max(x, q["bounds"][0])
+            target.append(value)
+            if q != r:
+                optimizer[j] = (value - q["origin"]) / q["scale"]
+        for j, q in enumerate(point["coordinates"][len(common):]):
+            lo, hi = q["bounds"]
+            value = q["origin"] if index < 2 else lo + (hi - lo) * (0.25 if (index + j) % 2 == 0 else 0.75)
+            target.append(value)
+            optimizer.append((value - q["origin"]) / q["scale"])
+        actual, _ = three_starts.read_start(engine, coordinates, optimizer, label)
+        for q, x, y in zip(coordinates, target, actual, strict=True):
+            if abs(x - y) > 1e-12 * (q.upper - q.lower):
+                raise ValueError(f"{amine}/{arm}/{label}: expected {x}, read {y}")
+        readbacks[label] = dict(zip((q["identity"] for q in point["coordinates"]), actual, strict=True))
+    if amine == "amp" and arm == "mea-fitted-base":
+        observed = [round(values["AMPCOO-segment-diameter"], 6) for values in readbacks.values()]
+        if observed != [5.231707, 5.231707, 5.811528, 6.499322]:
+            raise ValueError(f"AMP donor diameter readbacks: {observed}")
+    template = row_manifest(engine)
+    if template != original["rows"]:
+        raise ValueError(f"{amine}/{arm}: changed observation declarations")
+    return dict(wheel=verify(), engine_commit=three_starts.ENGINE, source_wheel=selection["wheel"],
+                source=str(source.relative_to(ROOT)), source_endpoint_fingerprint=selection["endpoint_fingerprint"],
+                start_A_declaration=point, fit_controls=original["fit_controls"],
+                starts={k: dict(optimizer=v) for k, v in starts.items()}, diagnostic_starts={},
+                start_coordinates=readbacks, rows=template, **donor_identity)
+
+
+def check_control_start(fit_set, declaration, record):
+    arm = fit_set["transfer_control"]
+    if record["report"]["status"] != "converged" or not record.get("replay_passed"):
+        raise ValueError(f'{fit_set["amine"]}/{arm}: E was ineligible, see E.json.gz')
+    first = record
+    while first.get("previous_stage"):
+        first = first["previous_stage"]
+    source = read(ROOT / declaration["source"])
+    if arm != "mea-fitted-base":
+        expected = source["replay"]["cost"]
+        actual = first["report"]["initial_cost"]
+        if abs(actual - expected) > 1e-8 * expected:
+            raise ValueError(f"E cost on reported chart: {actual:.15g}, expected {expected:.15g}")
+    if arm == "intercept-release":
+        legacy = read(RESULTS / f'move/{fit_set["amine"]}/water-anion-control/fit/A.json.gz')
+        expected = legacy["replay"]["cost"]
+        actual = record["replay"]["cost"]
+        bounds = record["diagnostics"]["active_bounds"]
+        if abs(actual - expected) > 1e-8 * expected or bounds != legacy["diagnostics"]["active_bounds"]:
+            raise ValueError(f"Retrospective E reproduction: {actual:.15g}, expected {expected:.15g}; "
+                             f"bounds {bounds}, expected {legacy['diagnostics']['active_bounds']}")
+
+
 def reported_fit(fit_set, declaration, target):
     attempts = {}
     for label in declaration["starts"] | declaration["diagnostic_starts"]:
@@ -450,6 +606,11 @@ def reported_fit(fit_set, declaration, target):
         record = attempt(fit_set, declaration, label, path)
         if label in declaration["starts"]:
             attempts[label] = continue_fit(fit_set, declaration, label, path, record)
+            if "transfer_control" in fit_set:
+                if label == "E":
+                    check_control_start(fit_set, declaration, attempts[label])
+                attempt_record = attempts[label]
+                print(label, attempt_record["report"]["status"], attempt_record.get("replay", {}).get("cost"), flush=True)
     selection = select(declaration, attempts)
     save(target / "selection.json", selection)
     if selection["selected"] is None:

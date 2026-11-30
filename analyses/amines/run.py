@@ -20,17 +20,36 @@ def main():
     parser.add_argument("amine", choices=("salt", "mea", "dea", "mdea", "amp"))
     parser.add_argument("fit_set")
     parser.add_argument("stage", choices=(*studies, "rows", "fit", "replay", "phase", "properties", "alternate-starts",
-                                          "water-calibration", "born-sensitivity", "held-out-pressures", "third-liquid"))
+                                          "water-calibration", "born-sensitivity", "held-out-pressures", "third-liquid", "starts"))
     parser.add_argument("--output", type=Path, default=ROOT / "build/amine-reproduction")
+    parser.add_argument("--start", help="Screen a near-equal transfer-control endpoint")
     args = parser.parse_args()
     module = import_module(f"{__package__}.{args.amine}")
-    if args.fit_set not in module.FIT_SETS:
+    control = args.amine in ("dea", "mdea", "amp") and args.fit_set in fit.TRANSFER_CONTROLS
+    if not control and args.fit_set not in module.FIT_SETS:
         parser.error(f"{args.amine} fit sets: {', '.join(module.FIT_SETS)}")
-    declaration = module.FIT_SETS[args.fit_set]
+    declaration = (fit.transfer_fit_set(args.amine, args.fit_set, module.FIT_SETS["reported"])
+                   if control else module.FIT_SETS[args.fit_set])
     verify()
     target = args.output.resolve() / args.amine / args.fit_set / args.stage
     name = "summary.json.gz"
-    if args.stage == "third-liquid":
+    donor = (args.amine, args.fit_set, args.stage) == ("mea", "water-bicarbonate-ablation", "phase")
+    if control or donor:
+        from . import transfer_control
+
+        # A resumed run and a near-equal screen consume the sibling fits of this output tree.
+        local = target.parent / "fit"
+        if args.stage == "fit" or (local / "selection.json").is_file():
+            declaration = declaration | {"retained": local}
+        if donor:
+            declaration.update(transfer_control=args.fit_set, retained=module.FIT_SETS[args.fit_set]["retained"])
+        if args.start is not None:
+            if not control or args.stage not in ("phase", "properties"):
+                parser.error("--start requires a transfer-control phase or property stage")
+            target = target.parent / "alternates" / args.start / args.stage
+        record = transfer_control.run(args.amine, declaration, module.FIT_SETS["reported"], args.stage,
+                                      target, label=args.start)
+    elif args.stage == "third-liquid":
         if (args.amine, args.fit_set) != ("amp", "reported"):
             parser.error("The third-liquid controls are declared for the reported AMP fit")
         target, name = target.parent / "phase", "third-liquid.json.gz"
