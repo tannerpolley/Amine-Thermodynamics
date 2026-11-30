@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from numpy.linalg import matrix_rank
 
-from analyses.amines.phase import search_class
+from analyses.amines.phase import FINITE_NEGATIVE, search_class
 from analyses.amines.wheel import verify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,6 +39,8 @@ KURANOV_DATA = "data/reference/MDEA/Kuranov_1996_CO2_MDEA_total_pressure.csv"
 AMP_PURE_INPUT = "analyses/amp_transfer/inputs/amp-pure-endpoint.json"
 MOVE = "analyses/amines/results/move/"
 W_AMP_WITHOUT_HOT = MOVE + "amp/without-hot-pressures/phase/supplied.json.gz"
+W_AMP_WITHOUT_HOT_PAIRS = MOVE + "amp/without-hot-pressures/phase/two-liquid-pairs.json.gz"
+W_AMP_SCREEN = MOVE + "amp/reported/phase/supplied.json.gz"
 W_AMP_WITHOUT_HOT_PROPERTIES = MOVE + "amp/without-hot-pressures/properties/summary.json.gz"
 W_AMP_WITHOUT_HOT_REPLAY = MOVE + "amp/without-hot-pressures/replay/endpoint.json.gz"
 W_AMP_WITHOUT_HOT_FIT = MOVE + "amp/without-hot-pressures/fit/A.json.gz"
@@ -46,7 +48,10 @@ W_AMP_WITHOUT_HOT_CONTROLS = MOVE + "amp/without-hot-pressures/phase/measured-co
 W_AMP_CONTROLS = MOVE + "amp/reported/phase/measured-controls.json.gz"
 W_DEA_BINARY = MOVE + "dea/binary-temperature-dependent/replay/endpoint.json.gz"
 W_DEA_SCREEN = MOVE + "dea/reported/phase/declared.json.gz"
+W_DEA_WITHOUT_LAWSON = MOVE + "dea/without-lawson/phase/declared.json.gz"
+W_DEA_WITHOUT_LAWSON_PAIRS = MOVE + "dea/without-lawson/phase/two-liquid-pairs.json.gz"
 W_MDEA_SCREEN = MOVE + "mdea/reported/phase/declared.json.gz"
+W_MDEA_VAPOR_PAIRS = MOVE + "mdea/reported/phase/vapor-connected-pairs.json.gz"
 W_MDEA_PROPERTIES = MOVE + "mdea/reported/properties/summary.json.gz"
 W_MEA_PHASE = MOVE + "mea/reported/phase/"
 W_SALT = MOVE + "salt/sodium-salts/fit/summary.json.gz"
@@ -54,6 +59,7 @@ W_MDEA_BINARY = MOVE + "mdea/reported/phase/binary-gap.json.gz"
 W_MDEA_NEUTRAL = MOVE + "mdea/reported/phase/binary-neutral.json.gz"
 W_MDEA_REACTIVE = MOVE + "mdea/reported/phase/reactive-zero-loading.json.gz"
 W_MDEA_UNWEIGHTED_REACTIVE = MOVE + "mdea/without-binary-gap-bound/phase/reactive-zero-loading.json.gz"
+W_MDEA_UNWEIGHTED_REACTIVE_PAIRS = MOVE + "mdea/without-binary-gap-bound/phase/reactive-zero-loading-pairs.json.gz"
 W_MDEA_PUBLISHED = MOVE + "mdea/published/replay/endpoint.json.gz"
 W_MDEA_WITHOUT_GAP_BOUND = MOVE + "mdea/without-binary-gap-bound/phase/summary.json.gz"
 W_ABLATION = MOVE + "shared/properties/water-bicarbonate-ablation.json.gz"
@@ -219,16 +225,52 @@ def distinct_phase_rows(record):
     return [row for row in record["rows"] if row["key"] not in record["aliases"]]
 
 
+def completion_path(record):
+    return record.removesuffix(".json.gz") + "-completion.json.gz"
+
+
+def phase_outcomes(record, pairs=None, *, measured_only=False, retained_splits=False):
+    """Reconcile the completed searches and checked pairs to the submitted state keys."""
+    submitted = read(record)
+    keys = {row.get("key", row.get("identity")) for row in submitted["rows"]}
+    keys.difference_update(submitted.get("aliases", {}))
+    if measured_only:
+        keys = {key for key in keys if not key.startswith("grid:")}
+
+    outcomes = {}
+    if retained_splits:
+        outcomes.update((row["key"], dict(outcome="two liquids", T_K=row["temperature_K"]))
+                        for row in submitted["classifications"] if confirmed_split(row))
+    for source in filter(None, (completion_path(record), pairs)):
+        replay = read(source)
+        if (replay["source"] != record or replay["wheel"] != submitted["wheel"]
+                or replay["endpoint_fingerprint"] != submitted["endpoint_fingerprint"]):
+            raise ValueError(f"Wrong submitted population for {source}")
+        seen = set()
+        for row in replay["rows"]:
+            key = row["key"]
+            # The binary pair continuation includes intermediate compositions outside the screen.
+            if source == W_MDEA_UNWEIGHTED_REACTIVE_PAIRS and key not in keys:
+                continue
+            if key in seen or outcomes.get(key, {}).get("outcome") is not None:
+                raise ValueError(f"Repeated phase outcome in {source}: {key}")
+            seen.add(key)
+            outcomes[key] = row
+    if outcomes.keys() != keys or any("outcome" not in row for row in outcomes.values()):
+        raise ValueError(f"Incomplete phase dispositions for {record}")
+    return outcomes
+
+
 def distinct_mea_measured_rows(record):
     states = {}
-    for row in record["rows"]:
+    for row in record.values():
         feed = row["feed_mol"]
         total = fsum(feed.values())
         composition = tuple(sorted((species, amount / total) for species, amount in feed.items()))
         key = row["T_K"], row["P_Pa"], composition
         first = states.setdefault(key, row)
-        if (row["available"], row["descent"]) != (first["available"], first["descent"]):
-            raise ValueError(f"Repeated MEA search has a different outcome: {row['identity']}")
+        if row["outcome"] != first["outcome"]:
+            raise ValueError(f"Repeated MEA search has a different outcome: {row['key']}")
     return list(states.values())
 
 
@@ -838,10 +880,10 @@ def transfer_displays(outputs):
     # MDEA data sets whose measured or assigned pressure the model puts in its liquid-vapor region.
     mdea_groups = {r['identity']: r['group'] for r in read(W_MDEA_PROPERTIES)['rows']}
     vapor_states = collections.Counter()
-    for state in read(W_MDEA_SCREEN)['classifications']:
+    for state in read(W_MDEA_VAPOR_PAIRS)['rows']:
         identity = state['key'].rsplit(':', 1)[0]
         group = mdea_groups.get(identity) or mdea_groups.get(identity.rsplit(':', 1)[0])
-        if group in MSETS and state['liquid_vapor']['qualified'] and min(state['liquid_vapor']['amounts_mol']) > 0:
+        if group in MSETS and state["outcome"] == "liquid plus vapor-connected phase":
             vapor_states[group] += 1
     for group in [g for g in MSETS if g.startswith('Bottinger-bicarbonate-')]:
         # The bicarbonate rows are the same NMR states as the amine-sum rows, which carry the search.
@@ -1151,32 +1193,22 @@ def transfer_displays(outputs):
         [(ptotal + r', \COtwo-free', amp_free),
          (pco2, [r for r in arows if r['group'] == 'kundu'])], amp_inside)
 
-    unclassified = []
-    def measured_coverage(record):
-        phase = read(record)
-        measured = [row for row in distinct_phase_rows(phase) if not row["key"].startswith("grid:")]
-        classified = {row["key"] for row in measured if search_class(row) in ("descent", "searched, no instability")}
-        splits = str(sum(row["key"] in classified and confirmed_split(row) for row in phase["classifications"]))
-        if len(classified) < len(measured):
-            unclassified.append((len(classified), len(measured)))
-            splits += r'\textsuperscript{a}'
-        return splits
+    def measured_splits(outcomes):
+        return str(sum(row["outcome"] == "two liquids" for key, row in outcomes.items()
+                       if not key.startswith("grid:")))
 
-    amp_w = MOVE + 'amp/reported/phase/supplied.json.gz'
-    mea_measured = [row for row in distinct_mea_measured_rows(read(W_MEA_PHASE + 'measured.json.gz'))
-                    if row["available"]]
-    mea_no_detection = str(sum(row['descent'] for row in mea_measured))
+    mea_measured = phase_outcomes(W_MEA_PHASE + "measured.json.gz")
     rows = [
         ['MEA', len(mea_stage['coordinates']), len(mea_stage['active_bounds']),
-         pco2 + ': ' + pressure_cell(efit), mea_within, mea_no_detection],
+         pco2 + ': ' + pressure_cell(efit), mea_within, measured_splits(mea_measured)],
         ['DEA', len(dcoords), sum(r['on_bound'] for r in dcoords.values()),
          pco2 + ': ' + pressure_cell(dfit), dea_within,
-         measured_coverage(W_DEA_SCREEN)],
+         measured_splits(phase_outcomes(W_DEA_SCREEN))],
         ['MDEA', len(mfit), sum(r['on_bound'] for r in mfit),
          ptotal + ': ' + pressure_cell(mloaded), mdea_within,
-         measured_coverage(W_MDEA_SCREEN)],
+         measured_splits(phase_outcomes(W_MDEA_SCREEN, W_MDEA_VAPOR_PAIRS, measured_only=True))],
         ['AMP', len(acoords), len(aunc['active_bounds']), ptotal + ': ' + pressure_cell(aloaded), amp_within,
-         measured_coverage(amp_w)],
+         measured_splits(phase_outcomes(W_AMP_SCREEN))],
     ]
     salt_data = read(W_SALT)['rows']
     salt_temperatures = sorted({float(r['T']) for group in ('NaHCO3', 'Na2CO3', 'mixed')
@@ -1215,8 +1247,7 @@ def transfer_displays(outputs):
           notes=pressure_note + r' The fitted conditions are the temperatures and nominal unloaded amine contents of the fitted loaded-solution pressures, listed below. '
                 r'Held-out pressures lie within them, except those marked b; Supplementary Table~\ref{supp-tab:transfer-deviations} gives deviations outside them.'
                 + conditions + r'\par '
-                + ''.join(rf'\textsuperscript{{a}}At the {c} of {n} measured states that the search classified (Section~\ref{{supp-sec:s-phase}}).' for c, n in unclassified)
-                + r' \textsuperscript{b}Above the fitted MEA temperatures and not among the deviations outside the fitted conditions.')
+                + r'\textsuperscript{b}Above the fitted MEA temperatures and not among the deviations outside the fitted conditions.')
     pooled = [head('Pooled pressure deviations outside the fitted conditions', 10)]
     for label, deviation in zip(('MEA', 'DEA', 'MDEA', 'AMP'),
                                 (mea_outside, dea_outside, mdea_outside, amp_outside), strict=True):
@@ -2475,8 +2506,8 @@ def mea_held_out_absorber_split():
 def result_values(required):
     values = {}
 
-    def add(name, record, key, value):
-        if name not in required:
+    def add(name, record, key, value, *, pending=False):
+        if name not in required and not pending:
             return
         def stage_path(locator):
             if locator in record_paths:
@@ -2486,6 +2517,9 @@ def result_values(required):
 
         record = [stage_path(locator) for locator in record] if isinstance(record, (list, tuple)) else stage_path(record)
         values[name] = dict(value=value, record=record, key=key)
+        # Issue #445 stages new results for the manuscript revision.
+        if pending and name not in required:
+            values[name]["pending"] = True
 
     starts = {name: read(STUDY + f"results/{name}/selection.json")["selected"] for name in ("MEA", "AMP_free")}
     fit_record = STUDY + f"results/MEA/{starts['MEA']}.json.gz"
@@ -2602,34 +2636,36 @@ def result_values(required):
     add("mea-responsive-to-all-row-standard-error-ratio", record,
         "sqrt(variance / raw_row_variance)", f"{sqrt(reported['variance'] / reported['raw_row_variance']):.4f}")
 
-    record = MOVE + "amp/reported/phase/supplied.json.gz"
-    screen = distinct_phase_rows(read(record))
-    grid = sum(row["key"].startswith("grid:") for row in screen)
+    record = completion_path(W_AMP_SCREEN)
+    screen = phase_outcomes(W_AMP_SCREEN)
+    grid = sum(key.startswith("grid:") for key in screen)
     for passage in ("transfer", "supplement"):
         add(f"amp-reported-screen-grid-states-{passage}", record, "distinct rows[grid].count", str(grid))
         add(f"amp-reported-screen-measured-states-{passage}", record, "distinct rows[measurement-derived].count",
             str(len(screen) - grid))
     add("amp-reported-screen-states-transfer", record, "distinct rows.count", str(len(screen)))
 
-    record = W_AMP_WITHOUT_HOT
-    search = read(record)
-    split_states = [row for row in search["classifications"] if row["liquid_directed"] and confirmed_split(row)]
-    temperatures = [row["temperature_K"] for row in split_states]
+    search = phase_outcomes(W_AMP_WITHOUT_HOT, W_AMP_WITHOUT_HOT_PAIRS, retained_splits=True)
+    record = (W_AMP_WITHOUT_HOT, completion_path(W_AMP_WITHOUT_HOT), W_AMP_WITHOUT_HOT_PAIRS)
+    split_states = [key for key, row in search.items() if row["outcome"] == "two liquids"]
+    temperatures = [search[key]["T_K"] for key in split_states]
     for bound, fun in (("minimum", min), ("maximum", max)):
         add(f"amp-without-hot-{bound}-split-temperature-supplement", record,
-            f"classifications[confirmed splits].temperature_K: {bound}", f"{fun(temperatures):.2f}")
+            f"merged outcomes[two liquids].temperature: {bound}", f"{fun(temperatures):.2f}")
         for passage in ("conclusion", "transfer"):
             add(f"amp-without-hot-{bound}-split-temperature-{passage}", record,
-                f"classifications[confirmed splits].temperature_K: {bound}", f"{fun(temperatures):.0f}")
+                f"merged outcomes[two liquids].temperature: {bound}", f"{fun(temperatures):.0f}")
     for passage in ("transfer", "supplement"):
-        add(f"amp-without-hot-split-states-{passage}", record, "classifications[confirmed splits].count",
+        add(f"amp-without-hot-split-states-{passage}", record, "merged outcomes[two liquids].count",
             str(len(split_states)))
         add(f"amp-without-hot-screen-states-{passage}", record, "distinct rows.count",
-            str(len(distinct_phase_rows(search))))
-    add("amp-without-hot-measured-split-states-supplement", record, "classifications[measured, confirmed splits].count",
-        count_word(sum(not row["key"].startswith("grid:") for row in split_states)))
-    record = STUDY + "results/AMP_free/screen/selected/native/state-inventory.json.gz"
-    maximum = max(row["T_K"] for row in read(record)["rows"])
+            str(len(search)))
+    add("amp-without-hot-measured-split-states-supplement", record, "merged outcomes[measurement-derived, two liquids].count",
+        count_word(sum(not key.startswith("grid:") for key in split_states)))
+    add("amp-without-hot-no-descent-states", record, "merged outcomes[finite-search no descent].count",
+        str(sum(row["outcome"] == FINITE_NEGATIVE for row in search.values())), pending=True)
+    record = completion_path(W_AMP_SCREEN)
+    maximum = max(row["T_K"] for row in screen.values())
     add("amp-reported-screen-maximum-temperature", record, "rows[].T_K: max", f"{maximum:.2f}")
     record = W_AMP_WITHOUT_HOT_CONTROLS
     controls = read(record)["rows"]
@@ -2834,18 +2870,22 @@ def result_values(required):
     mdea_screen = read(W_MDEA_SCREEN)
     mdea_rows = mdea_screen["rows"]
     mdea_grid = [r for r in mdea_rows if r["key"].startswith("grid:")]
-    measured = [row for row in distinct_phase_rows(mdea_screen) if not row["key"].startswith("grid:")]
-    measured_counts = collections.Counter(search_class(row) for row in measured)
+    measured = phase_outcomes(W_MDEA_SCREEN, W_MDEA_VAPOR_PAIRS, measured_only=True)
+    measured_records = (completion_path(W_MDEA_SCREEN), W_MDEA_VAPOR_PAIRS)
+    measured_counts = collections.Counter(row["outcome"] for row in measured.values())
+    vapor_count = measured_counts["liquid plus vapor-connected phase"]
+    blockers = len(measured) - measured_counts[FINITE_NEGATIVE] - vapor_count
     for passage in ("transfer", "supplement-design"):
-        add(f"mdea-measured-states-{passage}", W_MDEA_SCREEN,
+        add(f"mdea-measured-states-{passage}", measured_records,
             "distinct rows[measurement-derived].count", str(len(measured)))
     for passage in ("transfer", "supplement"):
-        add(f"mdea-measured-states-without-instability-{passage}", W_MDEA_SCREEN,
-            "distinct measured rows[searched, no instability].count",
-            str(measured_counts["searched, no instability"]))
+        add(f"mdea-measured-states-without-instability-{passage}", measured_records[0],
+            "rows[finite-search no descent].count", str(measured_counts[FINITE_NEGATIVE]))
     for passage in ("supplement", "transfer", "abstract", "limits", "conclusion"):
-        add(f"mdea-measured-states-unclassified-{passage}", W_MDEA_SCREEN,
-            "distinct measured rows[unavailable].count", count_word(measured_counts["unavailable"], zero="zero"))
+        add(f"mdea-measured-states-unclassified-{passage}", measured_records,
+            "measured states without a finite-search or pair disposition", count_word(blockers, zero="zero"))
+    add("mdea-measured-states-blockers", measured_records,
+        "measured states without a finite-search or pair disposition", count_word(blockers, zero="zero"), pending=True)
     record = MOVE + "mdea/reported/phase/capped-heat-diagnosis.json.gz"
     diagnosis = read(record)["rows"]
     outside = [row for row in diagnosis if row["key"] not in mdea_screen["aliases"]
@@ -2857,24 +2897,24 @@ def result_values(required):
     add("mdea-merkley-searches-within-resolution-supplement", record,
         "rows[abs(minimum) <= uncertainty].count", count_word(len(within), zero="zero"))
     keys = {row["key"] for row in within}
-    supplied = {row["supplied_trial_counts"]["available"] for row in mdea_rows
-                if row["key"] in keys and "supplied_trial_counts" in row}
+    supplied = {measured[key]["supplied"]["counts"]["evaluated"] for key in keys}
     if len(supplied) == 1:
-        add("mdea-supplied-trial-count-supplement", (record, W_MDEA_SCREEN),
-            "rows[abs(minimum) <= uncertainty].supplied_trial_counts.available (per state)", str(supplied.pop()))
+        add("mdea-supplied-trial-count-supplement", (record, measured_records[0]),
+            "supplied.counts.evaluated at previously unresolved states (per state)", str(supplied.pop()))
     observations = {row["identity"]: row["row"] for row in read(W_MDEA_PROPERTIES)["rows"]}
     states = []
-    for row in mdea_screen["classifications"]:
-        identity = row["key"].rsplit(":", 1)[0]
+    for key, row in measured.items():
+        if row["outcome"] != "liquid plus vapor-connected phase":
+            continue
+        identity = key.rsplit(":", 1)[0]
         if identity.startswith("Merkley-capped:"):
             source = {"source_key": "Merkley1987"}
         else:
             source = observations.get(identity) or observations[identity.rsplit(":", 1)[0]]
         states.append(dict(row, source=source))
-    if len(states) != measured_counts["descent"]:
-        raise ValueError("The MDEA classifications differ from the distinct descent states")
     for passage in ("transfer", "supplement-total", "supplement-by-source", "limits"):
-        add(f"mdea-distinct-descent-states-{passage}", W_MDEA_SCREEN, "len(classifications)", str(len(states)))
+        add(f"mdea-distinct-descent-states-{passage}", W_MDEA_VAPOR_PAIRS,
+            "rows[liquid plus vapor-connected phase].count", str(vapor_count))
     mdea_bubbles = read(W_MDEA_PROPERTIES)["mdea_bubble"]
     zheng = {str(observations[key.rsplit(":", 1)[0]]["source_row"]): key
              for key in mdea_bubbles
@@ -2887,11 +2927,12 @@ def result_values(required):
         for passage in passages:
             add(f"mdea-zheng-row-{row}-bubble-pressure-{passage}", W_MDEA_PROPERTIES,
                 f"mdea_bubble[{key}].bubble_Pa / 1e6", f"{result['bubble_Pa']/1e6:.{digits}f}")
-    mea_grid = W_MEA_PHASE + "grid.json.gz"
-    mea_measured = W_MEA_PHASE + "measured.json.gz"
+    mea_grid = completion_path(W_MEA_PHASE + "grid.json.gz")
+    mea_measured = completion_path(W_MEA_PHASE + "measured.json.gz")
     mea_census = W_MEA_PHASE + "census.json.gz"
-    grid_rows, census_rows = (read(p)["rows"] for p in (mea_grid, mea_census))
-    measured_rows = distinct_mea_measured_rows(read(mea_measured))
+    grid_rows = phase_outcomes(W_MEA_PHASE + "grid.json.gz").values()
+    census_rows = read(mea_census)["rows"]
+    measured_rows = distinct_mea_measured_rows(phase_outcomes(W_MEA_PHASE + "measured.json.gz"))
     census_classes = collections.Counter(row["classification"] for row in census_rows)
     for passage in ("transfer", "supplement", "limits"):
         add(f"mea-liquid-grid-requests-{passage}", mea_grid, "len(rows)", str(len(grid_rows)))
@@ -2903,21 +2944,17 @@ def result_values(required):
     for population, count in collections.Counter(r["key"].split("|", 1)[0] for r in grid_rows).items():
         add(f"mea-liquid-grid-{population}-requests", mea_grid, f"rows[{population}].count", str(count))
 
-    record = W_DEA_SCREEN
-    dea_screen = read(record)
-    dea_rows = distinct_phase_rows(dea_screen)
-    grid = sum(row["key"].startswith("grid:") for row in dea_rows)
+    record = completion_path(W_DEA_SCREEN)
+    dea_rows = phase_outcomes(W_DEA_SCREEN)
+    grid = sum(key.startswith("grid:") for key in dea_rows)
     for label, key, count in (
         ("grid-requests", "rows[grid].count", grid),
         ("measurement-requests", "rows[measurement-derived].count", len(dea_rows) - grid),
-        ("transfer-requests", "len(rows)", len(dea_screen["rows"])),
-        ("transfer-completed", "rows[available].count", sum(row["available"] for row in dea_screen["rows"])),
-        ("supplement-completed", "rows[available].count", sum(row["available"] for row in dea_screen["rows"])),
     ):
         add(f"dea-phase-search-{label}", record, key, str(count))
-    add("dea-measured-state-search-count-transfer", W_DEA_SCREEN, "rows[measurement-derived].count",
+    add("dea-measured-state-search-count-transfer", record, "rows[measurement-derived].count",
         str(len(dea_rows) - grid))
-    add("dea-grid-state-search-count-transfer", W_DEA_SCREEN, "rows[grid].count", str(grid))
+    add("dea-grid-state-search-count-transfer", record, "rows[grid].count", str(grid))
 
     record = STUDY + "results/DEA/property-comparisons/selected.json.gz"
     fitted = [row for row in read(record)["rows"] if row["role"] == "fitted"]
@@ -3115,13 +3152,27 @@ def result_values(required):
     add("mdea-unbounded-binary-minimum-instability-temperature", record, "rows[search.value < 0].T_K: min",
         f"{min(unstable):.0f}")
 
-    for key, source in (("reported", W_MDEA_NEUTRAL),
-                        ("unweighted-reactive", W_MDEA_UNWEIGHTED_REACTIVE),
-                        ("reported-reactive", W_MDEA_REACTIVE)):
+    for key, source in (("reported", W_MDEA_NEUTRAL), ("reported-reactive", W_MDEA_REACTIVE)):
         search = read(source)
         add(f"mdea-{key}-binary-states-searched", source, "searched", str(search["searched"]))
         add(f"mdea-{key}-binary-instabilities", source, "liquid_descent", str(search["liquid_descent"]))
         add(f"mdea-{key}-binary-instabilities-words", source, "liquid_descent", count_word(search["liquid_descent"]))
+    binary = phase_outcomes(W_MDEA_UNWEIGHTED_REACTIVE, W_MDEA_UNWEIGHTED_REACTIVE_PAIRS)
+    records = (completion_path(W_MDEA_UNWEIGHTED_REACTIVE), W_MDEA_UNWEIGHTED_REACTIVE_PAIRS)
+    binary_counts = collections.Counter(row["outcome"] for row in binary.values())
+    add("mdea-unweighted-reactive-binary-states-searched", records[0], "len(rows)", str(len(binary)))
+    add("mdea-unweighted-reactive-binary-instabilities-words", records,
+        "on-grid rows[two liquids].count", count_word(binary_counts["two liquids"]))
+    add("mdea-unweighted-reactive-binary-no-descent-states", records[0],
+        "rows[finite-search no descent].count", str(binary_counts[FINITE_NEGATIVE]), pending=True)
+    blocker_keys = [key for key, row in binary.items()
+                    if row["outcome"] == "paired Gibbs decrease below numerical resolution"]
+    add("mdea-unweighted-reactive-binary-blockers", records,
+        "on-grid rows[paired Gibbs decrease below numerical resolution].count",
+        count_word(len(blocker_keys), zero="zero"), pending=True)
+    add("mdea-unweighted-reactive-binary-blocker-keys", records,
+        "on-grid rows[paired Gibbs decrease below numerical resolution].key",
+        ", ".join(rf"\texttt{{{key}}}" for key in blocker_keys), pending=True)
     for name in ("without-binary-gap-bound", "reported"):
         manifest = MOVE + f"mdea/{name}/fit/manifest.json.gz"
         for passage in ("", "-transfer"):
@@ -3958,13 +4009,16 @@ def result_values(required):
     add("dea-without-lawson-r4-standard-error-transfer", record,
         "diagnostics.uncertainty.conditional_standard_error[hydrolysis-a]",
         format(without["diagnostics"]["uncertainty"]["conditional_standard_error"]["hydrolysis-a"], ".2f"))
-    record = base + "phase/declared.json.gz"
-    phase = read(record)
-    without_states = {row["key"] for row in distinct_phase_rows(phase)}
-    split = str(sum(confirmed_split(c) for c in phase["classifications"] if c["key"] in without_states))
+    without = phase_outcomes(W_DEA_WITHOUT_LAWSON, W_DEA_WITHOUT_LAWSON_PAIRS, retained_splits=True)
+    record = (W_DEA_WITHOUT_LAWSON, completion_path(W_DEA_WITHOUT_LAWSON), W_DEA_WITHOUT_LAWSON_PAIRS)
+    counts = collections.Counter(row["outcome"] for row in without.values())
     for place in ("transfer", "supplement"):
-        add(f"dea-without-lawson-split-states-{place}", record, "classifications[distinct rows, confirmed split].count", split)
-        add(f"dea-without-lawson-searched-states-{place}", record, "len(distinct rows)", str(len(without_states)))
+        add(f"dea-without-lawson-split-states-{place}", record, "merged outcomes[two liquids].count", str(counts["two liquids"]))
+        add(f"dea-without-lawson-searched-states-{place}", record, "len(distinct rows)", str(len(without)))
+    add("dea-without-lawson-no-descent-states", record[1],
+        "rows[finite-search no descent].count", str(counts[FINITE_NEGATIVE]), pending=True)
+    add("dea-without-lawson-blockers", record, "states without a finite-search or pair disposition",
+        count_word(len(without) - counts["two liquids"] - counts[FINITE_NEGATIVE], zero="zero"), pending=True)
     record = MOVE + "dea/reported/held-out-pressures/summary.json.gz"
     held = read(record)["sources"]
     for name, label in (("HajiSulaiman1998", "hajisulaiman"), ("Lee1972", "lee"), ("KennardMeisen1984", "kennard")):
@@ -4065,10 +4119,10 @@ def result_values(required):
     for label, source in (("sobrino", "Sobrino2016"), ("bottinger", "BottingerMDEA2008"),
                           ("zheng", "Zheng2020"), ("merkley", "Merkley1987")):
         count = descent_sources[source]
-        add(f"mdea-distinct-descents-{label}-supplement", (W_MDEA_SCREEN, W_MDEA_PROPERTIES),
+        add(f"mdea-distinct-descents-{label}-supplement", (W_MDEA_VAPOR_PAIRS, W_MDEA_PROPERTIES),
             f"classifications joined to measured rows with source_key={source}",
             str(count) if label == "bottinger" else count_word(count, zero="zero"))
-    add("mdea-distinct-descents-sobrino-transfer", (W_MDEA_SCREEN, W_MDEA_PROPERTIES),
+    add("mdea-distinct-descents-sobrino-transfer", (W_MDEA_VAPOR_PAIRS, W_MDEA_PROPERTIES),
         "classifications joined to measured rows with source_key=Sobrino2016",
         count_word(descent_sources["Sobrino2016"], zero="zero"))
     add('mdea-source-matched-kuranov-count-supplement', (W_MDEA_PROPERTIES, KURANOV_DATA), 'matched Kuranov Table 2 rows.count', str(len(mdea_kuranov_rows(read(W_MDEA_PROPERTIES)))))
@@ -4118,8 +4172,8 @@ def result_values(required):
             'endpoint.coordinates plus neutral fitted dielectric coefficients and prior binary or pure fit coordinates',
             str(adjusted))
 
-    for amine, record, endpoint_record in (("dea", W_DEA_SCREEN, dea_fit),
-                                            ("amp", MOVE + "amp/reported/phase/supplied.json.gz", amp_fit)):
+    for amine, record, endpoint_record in (("dea", completion_path(W_DEA_SCREEN), dea_fit),
+                                            ("amp", completion_path(W_AMP_SCREEN), amp_fit)):
         grid_keys = [row["key"][len("grid:"):] for row in read(record)["rows"] if row["key"].startswith("grid:")]
         stocks, temperatures, loadings, _ = zip(*(key.rsplit(":", 3) for key in grid_keys), strict=True)
         axes = dict(stocks=NUMBER_WORDS[len(set(stocks))], loadings=str(len(set(loadings))),
@@ -4384,7 +4438,7 @@ def main():
             errors.append("Stale tables/number-sources.json")
         if args.check:
             unpaired = {name: occurrences[name] for name in occurrences.keys() | values.keys()
-                        if name not in values or occurrences[name] != 1}
+                        if name not in values or occurrences[name] != (0 if values[name].get("pending") else 1)}
             if unpaired:
                 errors.append(f"Each result requires exactly one occurrence: {unpaired}")
             collisions = json.loads(Path(__file__).with_name("number-collisions.json").read_text())
@@ -4397,7 +4451,9 @@ def main():
     outputs[values_path] = values_text
     outputs[source_path] = source_text
     for path, content in outputs.items():
-        path.write_bytes(content if isinstance(content, bytes) else content.encode())
+        data = content if isinstance(content, bytes) else content.encode()
+        if not path.is_file() or path.read_bytes() != data:
+            path.write_bytes(data)
 
 
 if __name__ == "__main__":
