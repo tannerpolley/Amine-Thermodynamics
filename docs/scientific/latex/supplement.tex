@@ -527,7 +527,7 @@ Each phase density matches a liquid root of the equation of state at its composi
 The decrease in Gibbs energy exceeds the summed numerical error estimates of the single liquid and the split.
 A trial that returns to the present liquid has a tangent-plane distance of zero and counts as no descent.
 A negative distance without a confirmed split does not identify the new phase.
-A smallest distance of zero within its numerical resolution counts as no descent even when the search does not assign it to the liquid or the vapor density root.
+A search detects no instability when the initial state satisfies the equilibrium and balance tolerances, all applicable phase trials converge, and neither those trials nor any applicable supplied composition gives a negative tangent-plane distance beyond numerical resolution.
 
 % P:supplement-phase-grid
 For MEA, the liquid grid contains \res{mea-liquid-grid-dense-requests} states at 15, 25, 35 and 45 wt\% MEA, 313.15--\SI{393.15}{\kelvin} in \SI{10}{\kelvin} steps, and loading $10^{-5}$ plus 0.025--0.6 mol/mol in 0.025 steps, at 1.05 and 3.0 times the bubble pressure of the parameter set being searched.
