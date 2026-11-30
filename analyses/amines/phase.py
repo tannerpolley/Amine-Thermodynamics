@@ -17,7 +17,7 @@ from .model import calculation_declaration
 from .wheel import verify
 
 import epcsaft
-from epcsaft import equilibrium as eq, regression as reg
+from epcsaft import _core, equilibrium as eq, regression as reg
 from MEA.solvent_specification import jsonable, stability_payload, supplied_negative
 
 LOWEST_LOADING = 1e-5
@@ -716,7 +716,7 @@ def vapor_trace_connected(trace, rho):
             and all(b>a for a,b in zip(pressure,pressure[1:])))
 
 
-def liquid_vapor(spec, route, parent, guess, parent_g, *, incipient=False, seed=None):
+def liquid_vapor(spec, route, parent, guess, parent_g, *, incipient=False, seed=None, solution=None):
     problem = parent
     original = parent.phases
     pressure = type(parent.pressure).fixed(parent.pressure.value)
@@ -760,6 +760,8 @@ def liquid_vapor(spec, route, parent, guess, parent_g, *, incipient=False, seed=
             out['qualified'] &= out['Gibbs_decrease_over_RT_mol']>out['numerical_error_over_RT_mol']
         else:
             out['qualified'] = False
+    if out['qualified'] and solution is not None:
+        solution.append((compiled, result))
     return out
 
 
@@ -929,9 +931,9 @@ def trials(report):
             for t in report.trials]
 
 
-def fixed_control(route, spec, state, P, seed, *, mdea=False, assemblages=False, bank=None, bubble_pressure=None):
+def fixed_control(route, spec, state, P, seed, *, mdea=False, assemblages=False, bank=None, bubble_pressure=None, solution=None):
     if bank is not None:
-        return fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure)
+        return fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure, solution=solution)
     item = stability_row(route, spec, state, 1.)
     problem, model = item.problem, spec.model
     problem.pressure = type(problem.pressure).fixed(P)
@@ -1036,7 +1038,7 @@ def supplied_liquid_seed(evidence, size):
     return witness["composition"], witness["packing"]
 
 
-def fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure):
+def fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure, *, solution=None):
     """Search at the specified pressure, including the entire supplied bank."""
     from .phase_completion import finite_negative, supplied_dispositions
 
@@ -1060,7 +1062,7 @@ def fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure):
     if bubble_pressure is not None and P < bubble_pressure:
         parent_g = gibbs(compiled, result)
         vapor_seed = (seed or {}).get("liquid_vapor")
-        out["liquid_vapor"] = liquid_vapor(spec, route, problem, guess, parent_g, seed=vapor_seed)
+        out["liquid_vapor"] = liquid_vapor(spec, route, problem, guess, parent_g, seed=vapor_seed, solution=solution)
         if not out["liquid_vapor"]["qualified"]:
             out["blocker"] = "Pressure below bubble point but positive L+V parent did not qualify"
         return out
@@ -1084,6 +1086,12 @@ def fixed_pressure_search(route, spec, state, P, seed, bank, bubble_pressure):
             return dict(out, outcome="two liquids")
     if finite_negative(out["parent"], native, supplied):
         return dict(out, outcome=FINITE_NEGATIVE)
+    if any(t.resolved_descent and t.quantities.get("density_side") == 2 for t in report.trials):
+        from .phase_pairs import split_starts
+
+        out["carved_starts"], recovered = split_starts(spec, problem, result, parent_g, report)
+        if recovered:
+            return dict(out, outcome="two liquids")
     return dict(out, blocker=completion_blocker(out["parent"], native, supplied))
 
 
@@ -1099,7 +1107,7 @@ def assemblage_phase(template, name, kind, support, guess=(None, None), *, pinne
     return phase
 
 
-def amp_assemblage(spec, problem, kind, phases):
+def amp_assemblage(spec, problem, kind, phases, *, start=None):
     entry = dict(support=kind, qualified=False)
     original, pressure = problem.phases, problem.pressure
     incipient = 'incipient' in kind
@@ -1108,7 +1116,16 @@ def amp_assemblage(spec, problem, kind, phases):
         problem.phases = phases
         problem.pressure = (type(pressure).variable(pressure.value) if incipient
                             else type(pressure).fixed(pressure.value))
-        solved = eq.solve_equilibrium(model, problem)
+        if start is None:
+            solved = eq.solve_equilibrium(model, problem)
+        else:
+            limits = eq.EquilibriumWorkLimits(attempts=1, attempt_iterations=400, iterations=400)
+            batch = _core.solve_equilibrium_starts(model._model, problem, [start], limits)
+            solved, = batch.results
+            entry["start_amounts_mol"] = list(start.amounts)
+            entry["start_causes"] = list(batch.causes)
+            if solved is None:
+                return entry
         entry.update(message=solved.message, pressure_Pa=solved.pressure, amounts_mol=list(solved.amounts),
                      requested_tolerance_met=solved.requested_tolerance_met, residuals=list(solved.residuals))
         if solved.requested_tolerance_met and len(solved.amounts) == len(phases):
@@ -1116,9 +1133,15 @@ def amp_assemblage(spec, problem, kind, phases):
             roots = [pressure_roots(model, solved.temperature, solved.pressure, p['x'], p['density_mol_m3'])
                      for p in entry['phases']]
             entry['roots'] = roots
-            wanted = ['liquid']*(len(phases)-1)+['vapor']
-            entry['root_checks_pass'] = all(any(r['returned']==branch for r in matched(test, problem.row_tolerance))
-                                            for branch, test in zip(wanted, roots, strict=True))
+            branches = [[r['returned'] for r in matched(test, problem.row_tolerance)] for test in roots]
+            vapor_connected = False
+            if 'vapor' not in branches[-1] and 'unspecified' in branches[-1]:
+                vapor_phase = entry['phases'][-1]
+                trace, vapor_connected = dilute_vapor_connection(
+                    model, solved.temperature, vapor_phase['x'], vapor_phase['density_mol_m3'])
+                entry['vapor_trace'] = trace
+            entry['root_checks_pass'] = (all('liquid' in found for found in branches[:-1])
+                                         and ('vapor' in branches[-1] or vapor_connected))
             entry['qualified'] = (entry['physical_checks_pass'] and entry['root_checks_pass']
                                   and min(solved.amounts[:(-1 if incipient else None)])>0)
             if not incipient:
@@ -1393,14 +1416,39 @@ def amp_measured_controls(route, point, first):
                 first_fit_fingerprint=first["endpoint_fingerprint"], rows=rows)
 
 
-def amp_third_liquid(route, point, controls, *, bank=None):
+def qualify_third_liquid(candidate, parent_g, parent_error):
+    if "Gibbs_over_RT_mol" not in candidate:
+        candidate["qualified"] = False
+        return
+    first, second = candidate["phases"][:2]
+    candidate["distinct_liquids"] = distinct_phases(
+        (first["x"], second["x"]), (first["density_mol_m3"], second["density_mol_m3"]))
+    decrease, error = parent_g - candidate["Gibbs_over_RT_mol"], parent_error + candidate["error"]
+    candidate.update(Gibbs_decrease_over_RT_mol=decrease, numerical_error_over_RT_mol=error)
+    candidate["qualified"] &= candidate["distinct_liquids"] and decrease > error
+
+
+def third_liquid_starts(parent, second_x, second_packing, support, vapor_support):
+    x, amount, packing = parent.phase_mole_fractions(0), parent.amounts[0], parent.packing_fractions[0]
+    limit = min(x[i]/second_x[i] for i in support if second_x[i] > 0)
+    vapor_x = parent.phase_mole_fractions(1)
+    for multiplier in (0.01, 0.1, 0.5, 0.9):
+        fraction = multiplier * limit
+        if 0 < fraction < 1:
+            yield eq.EquilibriumStart(
+                amounts=[amount*(1-fraction), amount*fraction, parent.amounts[1]],
+                compositions=[[(x[i]-fraction*second_x[i])/(1-fraction) for i in support],
+                              [second_x[i] for i in support], [vapor_x[i] for i in vapor_support]],
+                packing_fractions=[packing, second_packing, parent.packing_fractions[1]])
+
+def amp_third_liquid(route, point, controls, *, bank=None, spec=None, parents=None):
     """Search for a second liquid at the measured-pressure L+V parents."""
     from .fit import fingerprint
 
     wheel, endpoint = verify(), fingerprint(point)
     if (controls["wheel"], controls["endpoint_fingerprint"]) != (wheel, endpoint):
         raise ValueError("The AMP measured controls use a different wheel or endpoint")
-    spec = route.bind(point)
+    spec = route.bind(point) if spec is None else spec
     vapor_support = [spec.parameters.component_ids.index(c) for c in route.config["vapor_species"]]
     if bank is not None:
         from .phase_completion import finite_negative, supplied_dispositions
@@ -1419,11 +1467,15 @@ def amp_third_liquid(route, point, controls, *, bank=None):
         template = problem.phases[0]
         support = template.support
         guesses = [(p["x"], packing) for p, packing in zip(retained["phases"], retained["packings"], strict=True)]
-        liquid = assemblage_phase(template, "L1", "Liquid", support, guesses[0])
+        name = "L1" if parents is None else "L"
+        liquid = assemblage_phase(template, name, "Liquid", support, guesses[0])
         vapor = assemblage_phase(template, "V", "Vapor", vapor_support, guesses[1])
         problem.phases = [liquid, vapor]
-        compiled = eq.compile_problem(spec.model, problem)
-        parent = eq.solve_equilibrium(spec.model, problem, prepared=compiled)
+        if parents is None:
+            compiled = eq.compile_problem(spec.model, problem)
+            parent = eq.solve_equilibrium(spec.model, problem, prepared=compiled)
+        else:
+            compiled, parent = parents[key]
         feed = list(problem.feed.values)
         ids = list(spec.parameters.component_ids)
         amine = feed[ids.index(route.config["amine"])]
@@ -1465,6 +1517,7 @@ def amp_third_liquid(route, point, controls, *, bank=None):
         if bank is not None and (liquid_seed := supplied_liquid_seed(row["supplied"], len(ids))):
             liquid_seeds.append(liquid_seed)
         dense_trials = []
+        descending = []
         for trial in search["trials"]:
             q = trial["quantities"]
             if "tpd_over_rt" not in q or "plane_value_error_estimate_over_rt" not in q:
@@ -1481,23 +1534,23 @@ def amp_third_liquid(route, point, controls, *, bank=None):
             if trial["distinct"] and q["tpd_over_rt"] < -q["plane_value_error_estimate_over_rt"]:
                 packing = rho * spec.model._model.packing_fraction_coefficient(parent.temperature, x)
                 liquid_seeds.append((x, packing))
+                descending.append((q["tpd_over_rt"], x, packing))
+        liquid.name = "L1"
         for index, seed in enumerate(liquid_seeds):
             second = assemblage_phase(template, "L2", "Liquid", support, seed)
             candidate = amp_assemblage(spec, problem, "L1+L2+V", [liquid, second, vapor])
             candidate["seed"] = index
-            if "Gibbs_over_RT_mol" in candidate:
-                first_liquid, second_liquid = candidate["phases"][:2]
-                candidate["distinct_liquids"] = distinct_phases(
-                    (first_liquid["x"], second_liquid["x"]),
-                    (first_liquid["density_mol_m3"], second_liquid["density_mol_m3"]),
-                )
-                candidate["Gibbs_decrease_over_RT_mol"] = g-candidate["Gibbs_over_RT_mol"]
-                candidate["numerical_error_over_RT_mol"] = error+candidate["error"]
-                candidate["qualified"] &= (candidate["distinct_liquids"] and
-                                           candidate["Gibbs_decrease_over_RT_mol"] > candidate["numerical_error_over_RT_mol"])
-            else:
-                candidate["qualified"] = False
+            qualify_third_liquid(candidate, g, error)
             row["candidates"].append(candidate)
+        if bank is not None and descending and not any(candidate["qualified"] for candidate in row["candidates"]):
+            _, x, packing = min(descending, key=lambda trial: trial[0])
+            second = assemblage_phase(template, "L2", "Liquid", support, (x, packing))
+            for start in third_liquid_starts(parent, x, packing, support, vapor_support):
+                candidate = amp_assemblage(spec, problem, "L1+L2+V", [liquid, second, vapor], start=start)
+                qualify_third_liquid(candidate, g, error)
+                row["candidates"].append(candidate)
+                if candidate["qualified"]:
+                    break
         search["minimum_liquid_trial"] = min(dense_trials, key=lambda t: t["quantities"]["tpd_over_rt"], default=None)
         if any(candidate["qualified"] for candidate in row["candidates"]):
             row["outcome"] = "Confirmed L1+L2+V"

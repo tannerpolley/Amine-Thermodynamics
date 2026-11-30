@@ -154,3 +154,16 @@ def test_fixed_pressure_negative_accounts_for_full_declared_bank():
     assert result["supplied"]["declared"] == len(bank) > 1
     assert result["supplied"]["counts"] == row["supplied"]["counts"]
     assert result["supplied"]["excluded"] == row["supplied"]["excluded"]
+
+
+def test_amp_third_liquid_at_hartono_observed_pressure():
+    from analyses.amines.transfer_control import recover_amp_confirmations
+
+    key = "hartono-2021:28:problem"
+    recovery = recover_amp_confirmations("full-release", keys=[key])["rows"][key]["control"]
+    assert recovery["pressure_Pa"] == 341600.0
+    assert recovery["outcome"] == "two liquids"
+    candidate = next(row for row in recovery["third_liquid"]["candidates"] if row["qualified"])
+    assert candidate["pressure_Pa"] == recovery["pressure_Pa"]
+    assert candidate["physical_checks_pass"] and candidate["distinct_liquids"]
+    assert candidate["Gibbs_decrease_over_RT_mol"] > candidate["numerical_error_over_RT_mol"]

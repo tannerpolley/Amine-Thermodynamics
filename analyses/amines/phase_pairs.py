@@ -11,7 +11,7 @@ from pathlib import Path
 from time import monotonic, process_time
 import warnings
 
-from epcsaft import equilibrium as eq, regression as reg
+from epcsaft import _core, equilibrium as eq, regression as reg
 
 from . import fit, phase
 from .phase_completion import SUBMISSION
@@ -111,16 +111,23 @@ def continuation(entry, target, parent_g):
     return paths, False
 
 
-def split_starts(problem, original, parent_g, report):
+def split_starts(spec, problem, original, parent_g, report):
     """Carve a positive fraction of a trial out of the original phase inventory."""
-    model, ids = spec.model, spec.parameters.component_ids
+    model = spec.model
     compiled = eq.compile_problem(model, problem)
-    support = [i for i in range(len(ids)) if i not in compiled.removed_species]
-    pair_problem = copy.copy(problem)
-    pair_problem.phases = [eq.Phase(name, kind="liquid", support=[ids[i] for i in support]) for name in ("L1", "L2")]
-    pair_compiled = eq.compile_problem(model, pair_problem)
-    native = pair_problem._native(model)
+    support = [i for i in range(len(spec.parameters.component_ids)) if i not in compiled.removed_species]
+    native = problem._native(model) if isinstance(problem, eq.Problem) else problem
+    phases = native.phases
+    native.phases = [phase.assemblage_phase(phases[0], name, "Liquid", support) for name in ("L1", "L2")]
+    try:
+        return split_start_attempts(spec, native, support, original, parent_g, report)
+    finally:
+        native.phases = phases
 
+
+def split_start_attempts(spec, native, support, original, parent_g, report):
+    model = spec.model
+    pair_compiled = eq.compile_problem(model, native)
     x0, total = original.phase_mole_fractions(0), original.amounts[0]
     trials = [
         t for t in report.trials
@@ -132,7 +139,7 @@ def split_starts(problem, original, parent_g, report):
     for trial in sorted(trials, key=lambda t: t.quantities["tpd_over_rt"])[:3]:
         q, x = trial.quantities, list(trial.composition)
         rho = 1 / q["volume_m3_per_mol"]
-        packing = q.get("packing_fraction", rho * model._model.packing_fraction_coefficient(problem.T, x))
+        packing = q.get("packing_fraction", rho * model._model.packing_fraction_coefficient(original.temperature, x))
         largest = min(x0[i] / x[i] for i in support if x[i] > 0)
         fractions = [ratio * largest for ratio in (0.01, 0.1, 0.5, 0.9) if 0 < ratio * largest < 1]
         row = dict(seed=trial.seed, composition=x, packing=packing, quantities=dict(q),
@@ -147,7 +154,7 @@ def split_starts(problem, original, parent_g, report):
             for f in fractions
         ]
         limits = eq.EquilibriumWorkLimits(attempts=len(starts), attempt_iterations=400, iterations=400 * len(starts))
-        batch = eq.solve_equilibrium_starts(model, pair_problem, starts, limits)
+        batch = _core.solve_equilibrium_starts(model._model, native, starts, limits)
         row["causes"] = list(batch.causes)
         row["pairs"] = [
             phase.coexistence_result(spec, native, parent_g, pair_compiled, result, inspect=solve_record)
@@ -187,7 +194,7 @@ def search_entry(entry):
         reconstructed = eq.solve_equilibrium(spec.model, problem)
         assert math.dist(original.mole_fractions, reconstructed.mole_fractions) < 1e-10
         assert abs(original.molar_densities[0] / reconstructed.molar_densities[0] - 1) < 1e-10
-        row["carved_starts"], found = split_starts(problem, original, parent_g, report)
+        row["carved_starts"], found = split_starts(spec, problem, original, parent_g, report)
     return dict(row, outcome="two liquids" if found else "open", cpu_seconds=process_time()-start)
 
 
@@ -237,7 +244,7 @@ def binary(declaration, point):
                 previous = latest[0]
                 seed_guesses = list(zip(candidate["phases"], candidate["packings"], strict=True))
         elif x == 0.12:
-            row["carved_starts"], recovered = split_starts(high, central, g, report)
+            row["carved_starts"], recovered = split_starts(spec, high, central, g, report)
             row["molar_gibbs_error_terms"] = [
                 {term: values[term] for term in phase.ERROR_TERMS} for values in report.present_phases]
             if recovered:
@@ -316,7 +323,7 @@ def recover_descent(entry):
             return dict(row, blocker="Reactive binary parent misses scaled closure")
         report = prediction.stability.report
         parent_g = phase.gibbs(eq.compile_problem(spec.model, item.problem), result, report)
-        carved, recovered = split_starts(problem, result, parent_g, report)
+        carved, recovered = split_starts(spec, problem, result, parent_g, report)
         row.update(parent_gibbs_RT_mol=parent_g, native=phase.trials(report), carved_starts=carved)
         return dict(row, outcome="two liquids") if recovered else dict(
             row, blocker="Reactive binary descent lacks a distinct, closed lower-Gibbs pair")

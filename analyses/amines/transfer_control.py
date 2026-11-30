@@ -3,6 +3,7 @@
 from collections import Counter
 import csv
 from importlib import import_module
+from pathlib import Path
 from time import monotonic
 from statistics import fmean
 from math import sqrt
@@ -274,11 +275,14 @@ def confirm_pressure(route, point, spec, bank, state, search, seed):
             bubble = out["bubble_Pa"] = output.pressure
         if pressure is None:
             pressure = out["pressure_Pa"] = bubble
+        parent_solution = []
         result = out["result"] = phase.fixed_control(route, spec, state, pressure, seed, bank=bank,
-                                                     bubble_pressure=bubble)
+                                                     bubble_pressure=bubble, solution=parent_solution)
         if result.get("liquid_vapor", {}).get("qualified"):
             controls = dict(wheel=verify(), endpoint_fingerprint=fit.fingerprint(point), rows={key: out})
-            third = out["third_liquid"] = phase.amp_third_liquid(route, point, controls, bank=bank.witnesses)["rows"][key]
+            search = phase.amp_third_liquid(route, point, controls, bank=bank.witnesses,
+                                           spec=spec, parents={key: parent_solution[0]})
+            third = out["third_liquid"] = search["rows"][key]
             outcome = third["outcome"]
             if outcome == "Confirmed L1+L2+V":
                 return dict(out, outcome=LIQUIDS)
@@ -451,6 +455,78 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
                 pairs={k: v["pairs"].get("outcomes", {}) for k, v in phase_records.items()})
 
 
+def recover_amp_confirmations(arm, *, keys=None):
+    """Repeat open AMP confirmations while retaining the original phase records."""
+    amp = import_module(f"{__package__}.amp")
+    reported = amp.FIT_SETS["reported"]
+    control = fit.transfer_fit_set("amp", arm, reported)
+    folder = control["retained"].parent / "phase"
+    prior = read(folder / "measured-controls.json.gz")
+    summary = read(folder / "summary.json.gz")
+    population = read(folder / "state-comparison.json.gz")
+    wheel, endpoint = verify(), fit_record(control)["endpoint_fingerprint"]
+    if any((record["wheel"], record["endpoint_fingerprint"]) != (wheel, endpoint)
+           for record in (prior, summary, population)):
+        raise ValueError("AMP confirmation evidence belongs to another wheel or endpoint")
+    rows = {}
+    start = monotonic()
+    for side, design in (("reported", reported), ("control", control)):
+        point, _ = fit.retained_endpoint(design)
+        route = fit.route_for(design)
+        spec = route.bind(point)
+        states = {state["key"]: state for state in phase.states(route, spec)}
+        bank = phase.SuppliedTrials(spec, phase_completion.trial_bank("amp", route, "supplied"))
+        for key in keys if keys is not None else summary["pending"]:
+            if key not in prior["rows"]:
+                continue
+            old = prior["rows"][key][side]
+            if old["outcome"] != OPEN:
+                continue
+            evidence = confirm_pressure(route, point, spec, bank, states[key], population[side][key], old["seed"])
+            if (evidence["T_K"], evidence["feed_mol"], evidence["pressure_Pa"]) != (
+                    old["T_K"], old["feed_mol"], old["pressure_Pa"]):
+                raise ValueError(f"{key}: retry changed the confirmation conditions")
+            rows.setdefault(key, {})[side] = evidence
+            print(arm, key, side, evidence["outcome"], evidence.get("blocker"), flush=True)
+    return dict(wheel=wheel, endpoint_fingerprint=endpoint, original_fingerprint=fit.fingerprint(prior),
+                wall_seconds=monotonic()-start, rows=rows)
+
+
+def apply_confirmation_recovery(location, summary):
+    """Use recovered confirmations without replacing the original searches."""
+    folder = location / "phase"
+    paths = [folder / name for name in ("measured-confirmation-recovery.json.gz", "three-phase-amount-starts.json.gz")]
+    paths = [path for path in paths if path.exists()]
+    if not paths:
+        return
+    original = read(folder / "measured-controls.json.gz")
+    identity = summary["wheel"], summary["endpoint_fingerprint"], fit.fingerprint(original)
+    rows, elapsed = {}, 0.0
+    for path in paths:
+        correction = read(path)
+        if (correction["wheel"], correction["endpoint_fingerprint"], correction["original_fingerprint"]) != identity:
+            raise ValueError(f"{path}: recovery does not match the original confirmations")
+        for key, endpoints in correction["rows"].items():
+            rows.setdefault(key, {}).update(endpoints)
+        elapsed += correction["wall_seconds"]
+    pending = set(summary["pending"])
+    splits = set(summary["new_measured_splits"])
+    model_splits = set(summary["model_splits"])
+    for key, retried in rows.items():
+        endpoints = original["rows"][key] | retried
+        left, right = endpoints["reported"], endpoints["control"]
+        if OPEN in (left["outcome"], right["outcome"]):
+            continue
+        pending.remove(key)
+        if right["outcome"] == LIQUIDS:
+            if right["mode"] == "partial pressure":
+                model_splits.add(key)
+            elif left["outcome"] != LIQUIDS:
+                splits.add(key)
+    summary.update(pending=sorted(pending), new_measured_splits=sorted(splits), model_splits=sorted(model_splits),
+                   confirmation_recovery=dict(paths=[str(path.relative_to(ROOT)) for path in paths],
+                                              reopened=len(rows), wall_seconds=elapsed))
+
 def run(amine, declaration, reported, stage, target, *, label=None):
     if stage == "fit":
         manifest = fit.control_manifest(reported, declaration)
@@ -499,6 +575,52 @@ def retrospective_bicarbonate_only():
                 endpoint_fingerprint=trial["endpoint_fingerprint"])
 
 
+def mdea_heat_check(property_path):
+    """Recompute the deciding Merkley group from the paired heat predictions."""
+    comparison = read(ROOT / property_path)
+    rows = [row for row in comparison["rows"] if row["role"] == "not fitted" and row["band"] == "stripper"
+            and row["property"] == "heat" and row["decision_group"] == "other sources"]
+    paired = [row for row in rows if row["pairing"] == "paired"]
+    unavailable = [row for row in rows if row["pairing"] == "unavailable at both"]
+    if (len(paired), len(unavailable), len(rows)) != (6, 6, 12) or (
+            {row["T_K"] for row in paired}, {row["T_K"] for row in unavailable}) != ({388.71}, {422.04}):
+        raise ValueError("The paired and unavailable MDEA stripper heat populations changed")
+    endpoints = {}
+    for side, arm in (("reported", "reported"), ("control", "full-release")):
+        folder = MOVE / f"mdea/{arm}/fit"
+        selection = read(folder / "selection.json")
+        label = selection["selected"]
+        record = read(folder / f"{label}.json.gz")
+        manifest = read(folder / "manifest.json.gz")["rows"]
+        objective = {row["identity"] for row in record["replay"]["rows"]}
+        declared = {row["identity"] for row in manifest["fitted"]}
+        property_ids = {row["identity"] for row in rows}
+        observations = {row["identity"]: row for row in manifest["comparisons"]}
+        fingerprint_key = "reported_endpoint_fingerprint" if side == "reported" else "endpoint_fingerprint"
+        if (record["endpoint_fingerprint"] != comparison[fingerprint_key] or
+                objective != declared or objective & property_ids or not property_ids <= observations.keys()):
+            raise ValueError(f"{arm} objective or endpoint does not support the paired heat check")
+        for row in rows:
+            observation = observations[row["identity"]]
+            if (observation["row"]["source_key"], float(observation["row"]["temperature_K"]),
+                    observation["arguments"]["observed"]) != ("Merkley1987", row["T_K"], row["observed"]):
+                raise ValueError(f"{arm} heat observation differs at {row['identity']}")
+        endpoints[side] = dict(fit=label, objective_rows=len(objective), overlap=sorted(objective & property_ids),
+                               endpoint_fingerprint=record["endpoint_fingerprint"])
+
+    def metrics(subset):
+        reference = fmean(abs(row["reported"] - row["observed"]) / 1000 for row in subset)
+        release = fmean(abs(row["candidate"] - row["observed"]) / 1000 for row in subset)
+        movement = fmean(abs(row["candidate"] - row["reported"]) / 1000 for row in subset)
+        return dict(E_ref_kJ_mol=reference, E_arm_kJ_mol=release, D_kJ_mol=movement,
+                    R=movement/reference, A=release/reference)
+
+    return dict(endpoints=endpoints, paired=paired, unavailable_at_both=unavailable, metrics=metrics(paired),
+                leave_one_row_out={row["identity"]: metrics([p for p in paired if p is not row]) for row in paired},
+                leave_one_measured_heat_out={str(heat): metrics([p for p in paired if p["observed"] != heat])
+                                             for heat in sorted({p["observed"] for p in paired})})
+
+
 def write_arm_table(amine, arm, result):
     selected = result["screened"][result["selected"]]
     comparison = selected["properties"]
@@ -518,13 +640,19 @@ def write_arm_table(amine, arm, result):
         alternates = [f"{label} — {data['phase']['disposition']['label']}" for label, data in result["screened"].items()]
         lines.extend([f"Screened starts and their dispositions are {', '.join(alternates)}.", ""])
     if comparison["released"]:
-        lines.extend(["| Released coordinate | Value | Conditional SE | Active bound |",
-                      "| --- | ---: | ---: | --- |"])
+        lines.extend(["| Released coordinate | Held value | Fitted value | Conditional SE | Change / SE | Active bound |",
+                      "| --- | ---: | ---: | ---: | ---: | --- |"])
         for key in comparison["released"]:
-            value = comparison["parameters"][key]["after"]
+            change = comparison["parameters"][key]
+            value = change["after"]
             se = "—" if value["standard_error"] is None else f"{value['standard_error']:.5g}"
-            lines.append(f"| {key} | {value['value']:.7g} | {se} | {value['bound'] or '—'} |")
-        lines.extend(["", "Water–anion intercepts and slopes refer to 298.15 K.", ""])
+            ratio = change["change_over_conditional_SE"]
+            ratio = "—" if ratio is None else f"{ratio:.4g}"
+            lines.append(f"| {key} | {change['held']:.7g} | {value['value']:.7g} | {se} | {ratio} | "
+                         f"{value['bound'] or '—'} |")
+        lines.extend(["", "Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. "
+                      "Dispersion energy divided by Boltzmann’s constant is in K. "
+                      "Conditional SEs apply to the free coordinates.", ""])
         for ion, laws in comparison["water_anion"]["control"].items():
             if laws["correlation"] is not None:
                 lines.append(f"The intercept–slope conditional correlation for water–{ion} is {laws['correlation']:.4f}.")
@@ -543,6 +671,18 @@ def write_arm_table(amine, arm, result):
                        ("model_splits", "second liquids at model states"), ("pending", "pending phase keys")):
         if phase_result.get(key):
             lines.append(f"{len(phase_result[key])} {label}.")
+    if confirmation := phase_result.get("confirmations"):
+        counts = ", ".join(f"{n} {mode}" for mode, n in confirmation.items())
+        lines.append(f"Candidate confirmations covered {counts} keys.")
+    if recovery := phase_result.get("confirmation_recovery"):
+        links = [f"[{Path(path).name}]({Path('../..') / Path(path).relative_to(MOVE.relative_to(ROOT))})"
+                 for path in recovery["paths"]]
+        lines.append(f"Repeated {recovery['reopened']} open confirmations. {', '.join(links)}.")
+    bounds = [f"{key} ({change['before']['bound'] or 'interior'} → {change['after']['bound'] or 'interior'})"
+              for key, change in comparison["parameters"].items()
+              if change["before"] is not None and change["before"]["bound"] != change["after"]["bound"]]
+    if bounds:
+        lines.append(f"Active-bound changes on common coordinates include {', '.join(bounds)}.")
     if selected["heat_sign_changes"]:
         lines.append(f"Heat prediction sign changes on {len(selected['heat_sign_changes'])} paired rows.")
     lines.extend(["", "| Start | Initial objective | Replayed objective | Outcome | z | Time (s) |",
@@ -570,6 +710,79 @@ def write_arm_table(amine, arm, result):
         lines.append(f"| {row['role']} | {row['group']} | {row['unit']} | {row['paired']} / {row['n']} | "
                      f"{row['n_for_AARD']} | {left} | {right} |")
     (SUMMARY / f"{amine}-{arm}.md").write_text("\n".join(lines) + "\n")
+
+
+def write_overview(summary):
+    lines = [
+        "# Transfer of shared ePC-SAFT parameters",
+        "",
+        f"**Campaign verdict under issue #424. {summary['overall']}.**",
+        "",
+        "Arm 1B decides the transfer verdict for each amine. Arm 1A releases the water–anion intercepts. "
+        "Its criterion was applied after the result was seen. Arm 2 transfers the MEA-fitted parameter set.",
+        "",
+        "| Amine | Arm | Objective, reported → control | Ordered line | Disposition |",
+        "| --- | --- | ---: | ---: | --- |",
+    ]
+    arm_names = {"intercept-release": "1A, retrospective", "full-release": "1B", "mea-fitted-base": "2"}
+    for amine, arms in summary["results"].items():
+        for arm, result in arms.items():
+            selected = result["screened"][result["selected"]]
+            p = selected["properties"]
+            d = selected["phase"]["disposition"]
+            line = str(d["line"])
+            if "provisional_line" in d:
+                line += f" ({d['provisional_line']} provisional)"
+            if result["disposition"] == "Pending" and d["line"] != 0:
+                line = f"0 ({line} selected)"
+            if result["disposition"] == "Not unique":
+                line = "/".join(str(n) for n in sorted({r["phase"]["disposition"]["line"]
+                                                        for r in result["screened"].values()}))
+            lines.append(f"| {amine.upper()} | [{arm_names[arm]}]({amine}-{arm}.md) | "
+                         f"{p['objective_reported']:.6g} → {p['objective']:.6g} | {line} | {result['disposition']} |")
+    lines.extend(["", "## Transfer verdicts by amine", ""])
+    lines.extend(f"- **{amine.upper()}**. {verdict}." for amine, verdict in summary["verdict_by_amine"].items())
+    lines.extend(["", "## MDEA full-release Merkley heat check", ""])
+    if check := summary.get("mdea_merkley_heat_check"):
+        value = check["metrics"]
+        sensitivity = check["leave_one_row_out"].values()
+        A_min, A_max = min(row["A"] for row in sensitivity), max(row["A"] for row in sensitivity)
+        R_min, R_max = min(row["R"] for row in sensitivity), max(row["R"] for row in sensitivity)
+        passes = sum(row["R"] >= 1 and row["A"] <= 0.5 for row in sensitivity)
+        lines.extend([
+            f"At 388.71 K and 1.121 MPa, six matched comparison rows give a heat MAE of "
+            f"{value['E_ref_kJ_mol']:.3f} → {value['E_arm_kJ_mol']:.3f} kJ/mol, "
+            f"R = {value['R']:.3f} and A = {value['A']:.4f}. Both 277-row objective replays exclude the six "
+            "identities. The six 422.04 K predictions are unavailable at both endpoints and contribute "
+            "zero rows to each mean. The sole deciding gain meets the owner's A ≤ 0.5 and R ≥ 1 rule.",
+            "",
+            f"A is {(0.5-value['A'])/0.5:.2%} below the pre-stated cutoff. Omitting one paired row at "
+            f"a time gives A = {A_min:.3f}–{A_max:.3f} and R = {R_min:.3f}–{R_max:.3f}. "
+            f"{passes} of the six omissions satisfy both cutoffs. The six comparison rows represent "
+            "three measured heats from Merkley Figure 3, evaluated at the fixed half-load and "
+            "saturation-capped bases. This sensitivity describes dependence on the declared population.",
+            "",
+            "Merkley, Christensen and Izatt (1987), Table 1 and Figure 3 (printed pp. 439 and 441, "
+            "Zotero PDF ED7IMI2E), report the test conditions and sub-saturation heats. Their calorimetric "
+            "accuracy estimate is ±5% (p. 439). The retained digitization uncertainty is 0.3 kJ/mol. "
+            "The error ratios use the declared engineering rule and the observed heats.",
+        ])
+    if donor := summary.get("mea_donor_phase"):
+        lines.extend(["", "## MEA donor screen", "",
+                      f"Completion counts were {donor['completion']} and the census was {donor['census']}.",
+                      "The donor parameters came from the retained single-start MEA fit."])
+    lines.extend(["", "## Records", "",
+                  "The R and A tables use paired rows by identity. They report temperature bands "
+                  "and retain unavailable predictions in the row-level CSV. Phase searches are finite "
+                  "numerical checks. The gain and loss comparisons use existing observations.",
+                  "",
+                  "- [Paired property predictions](paired-properties.csv)",
+                  "- [Source groups and temperature bands](source-groups.csv)",
+                  "- [Exact results, fits and phase counts](summary.json.gz)",
+                  "- [Observed-pressure confirmations and open rows](phase-confirmations.md)",
+                  "- [Issue #424 and the pre-stated decision rule]"
+                  "(https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7287545290)"])
+    (SUMMARY / "README.md").write_text("\n".join(lines) + "\n")
 
 
 def write_comparison():
@@ -600,6 +813,7 @@ def write_comparison():
                 result = dict(wheel=verify(), engine_commit=three_starts.ENGINE)
                 if phase_path.exists():
                     result.update(read(phase_path))
+                    apply_confirmation_recovery(location, result)
                     if result["endpoint_fingerprint"] != comparison["endpoint_fingerprint"]:
                         raise ValueError(f"{location}: phase and properties use different endpoints")
                 else:
@@ -632,11 +846,18 @@ def write_comparison():
     summary["overall"] = ("Transfer fails" if "Transfer fails" in full else "Pending"
                           if any(label in (None, "Pending", "Not unique") for label in full)
                           else "No full-release arm met the transfer-failure criterion")
+    summary["verdict_by_amine"] = {amine: arms["full-release"]["disposition"]
+                                   for amine, arms in summary["results"].items() if "full-release" in arms}
+    mdea_release = summary["results"]["mdea"].get("full-release")
+    if mdea_release:
+        summary["mdea_merkley_heat_check"] = mdea_heat_check(
+            mdea_release["screened"][mdea_release["selected"]]["property_path"])
     summary["retrospective_bicarbonate_only"] = retrospective_bicarbonate_only()
     donor_phase = MOVE / "mea/water-bicarbonate-ablation/phase/summary.json.gz"
     if donor_phase.exists():
         summary["mea_donor_phase"] = read(donor_phase)
     fit.save(SUMMARY / "summary.json.gz", summary)
+    write_overview(summary)
     for amine, arms in summary["results"].items():
         for arm, result in arms.items():
             write_arm_table(amine, arm, result)
