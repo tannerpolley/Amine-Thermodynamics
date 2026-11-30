@@ -1,6 +1,7 @@
 from analyses.amines import dea, mdea
 from analyses.amines.fit import retained_endpoint, route_for
 from analyses.amines.phase import SuppliedTrials, measured_search_class, native_search, search_class, states
+from analyses.amines.phase_completion import FINITE_NEGATIVE, bind_worker, replay_search, trial_bank
 from analyses.amines.wheel import ROOT, verify
 from analyses.amines.records import RESULTS, read
 
@@ -60,6 +61,20 @@ def test_mdea_carbon_free_parent_excludes_carbon_bearing_supplied_trials():
         "not_applicable": row["supplied_trial_counts"]["unavailable"],
     }
     assert search_class(result) == "searched, no instability"
+
+
+def test_mdea_capped_phase_search_completes_outside_caloric_range():
+    design = mdea.FIT_SETS["reported"]
+    point, _ = selected(design, "mdea")
+    route = route_for(design)
+    key = "comparison:362:cap"
+    (state,) = (row for row in states(route, route.bind(point)) if row["key"] == key)
+    submitted = read(MOVE / "mdea/reported/phase/declared.json.gz")
+    (prior,) = (row for row in submitted["rows"] if row["key"] == key)
+    bind_worker(design, point, trial_bank("mdea", route, "declared"))
+    result = replay_search((state, prior, None))
+    assert round(result["capped_feed"]["loading"], 6) == 1.147771  # #441 delivered review on W
+    assert result["outcome"] == FINITE_NEGATIVE
 
 
 def test_mea_measured_parent_uses_density_scaled_pressure_closure():
