@@ -223,7 +223,7 @@ def phase_population(amine, route, point, screen, completion, pairs):
         pressure = conditions.get("P_Pa") or pressure
         evidence = replay or pair or search
         outcome = pair.get("outcome", replay.get("outcome", OPEN))
-        if key.startswith("grid:") and not pair:
+        if key.startswith("grid:") and not pair and not replay:
             outcome = phase.search_class(search)
         membership = ("outside the screened interval" if amine == "mdea" and key.startswith("grid:")
                       and pressure is not None and pressure > 5_036_700.0 else "screened")
@@ -290,9 +290,20 @@ def confirm_pressure(route, point, spec, bank, state, search, seed):
         return dict(out, blocker=f"{type(error).__name__}: {error}")
 
 
+def replay_phase_stage(runner, amine, name, protocol, target, identity, **options):
+    if target.exists():
+        record = read(target)
+        if tuple(record[field] for field in ("wheel", "endpoint_fingerprint", "stage_fingerprint")) != identity:
+            raise ValueError(f"{target}: phase evidence differs from the screened endpoint or stage")
+        return record
+    return runner.run(amine, name, protocol, target, **options)
+
+
 def screen_endpoint(amine, declaration, reported, point, selection, target):
     route = fit.route_for(declaration)
     begin = monotonic()
+    prior_summary = target / "summary.json.gz"
+    previous_seconds = read(prior_summary)["wall_seconds"] if prior_summary.exists() else 0.0
     spec = route.bind(point)
     endpoint = point, selection
     donor = amine == "mea"
@@ -330,18 +341,20 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
     phase_records = {}
     for name in protocols:
         source = target / f"{name}.json.gz"
+        stage = read(source)
+        identity = verify(), selection["endpoint_fingerprint"], fit.fingerprint(stage)
         options = dict(declaration=declaration, endpoint=endpoint, source=source)
-        completion = phase_completion.run(amine, declaration["transfer_control"], name,
-                                          target / f"{name}-completion.json.gz", **options)
-        pairs = (dict(rows=[]) if name == "measured" else
-                 phase_pairs.run(amine, declaration["transfer_control"], name,
-                                 target / f"{name}-pairs.json.gz", **options))
-        phase_records[name] = dict(completion=completion, pairs=pairs, screen=read(source))
+        completion = replay_phase_stage(phase_completion, amine, declaration["transfer_control"], name,
+                                        target / f"{name}-completion.json.gz", identity, **options)
+        pairs = (dict(rows=[]) if name == "measured" else replay_phase_stage(
+            phase_pairs, amine, declaration["transfer_control"], name, target / f"{name}-pairs.json.gz",
+            identity, **options))
+        phase_records[name] = dict(completion=completion, pairs=pairs, screen=stage)
     provenance = dict(wheel=verify(), engine_commit=three_starts.ENGINE,
                       endpoint_fingerprint=selection["endpoint_fingerprint"])
     if donor:
         census = read(target / "census.json.gz")
-        return dict(summary, **provenance, wall_seconds=monotonic()-begin,
+        return dict(summary, **provenance, wall_seconds=previous_seconds+monotonic()-begin,
                     completion={k: v["completion"]["outcomes"] for k, v in phase_records.items()},
                     pairs=phase_records["grid"]["pairs"].get("outcomes", {}),
                     census=dict(Counter(phase.census_class(row) for row in census["rows"])))
@@ -424,7 +437,8 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
     fit.save(target / "state-comparison.json.gz", dict(provenance, species=list(spec.parameters.component_ids),
              reported=reference, control=current, changes=changes))
     outcome_counts = Counter(row["outcome"] for row in current.values() if row["alias_of"] is None)
-    return dict(summary, **provenance, wall_seconds=monotonic()-begin, outcome_counts=dict(outcome_counts), pending=sorted(set(pending)),
+    return dict(summary, **provenance, wall_seconds=previous_seconds+monotonic()-begin,
+                outcome_counts=dict(outcome_counts), pending=sorted(set(pending)),
                 new_measured_splits=sorted(set(splits)), model_splits=sorted(set(model_splits)),
                 state_classes=dict(Counter(f"{row['mode']} / {row['pressure_basis']}" for row in current.values())),
                 phase_declarations=dict(Counter(row["pressure_basis"] for key, row in current.items()
