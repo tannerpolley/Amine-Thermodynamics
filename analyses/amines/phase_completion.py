@@ -111,7 +111,7 @@ def replay_search(task):
         prediction = reg.predict(spec.model, item)
         output["prediction"] = phase.stability_payload(prediction)
         if prediction.solved is None or prediction.stability is None:
-            return dict(output, seconds=monotonic()-begin)
+            return dict(output, error=prediction.message, seconds=monotonic()-begin)
         problem, parent = item.problem, prediction.solved
         if prediction.pressure_reference is not None:
             problem.pressure = type(problem.pressure).fixed(prediction.pressure_reference.value * item.pressure_ratio)
@@ -149,6 +149,8 @@ def replay_search(task):
 def replay_measured(prior):
     begin = monotonic()
     base = dict(key=prior["identity"], T_K=prior["T_K"], P_Pa=prior["P_Pa"], feed_mol=prior["feed_mol"])
+    if "parent" not in prior:
+        return dict(base, outcome="open", blocker=prior["cause"], seconds=monotonic()-begin)
     problem, bubble_pressure = phase.measured_parent(spec, prior)
     parent = eq.solve_equilibrium(spec.model, problem)
     closure = phase.physical(spec, problem._native(spec.parameters), parent)
@@ -156,20 +158,24 @@ def replay_measured(prior):
     exact = bubble_pressure == prior["bubble_Pa"] and closure == prior["parent"]
     report = eq.stability_test(eq.compile_problem(spec.model, problem), parent, eq.StabilityOptions())
     trials = phase.trials(report)
-    counts = prior["supplied_counts"]
     bank_size = len(supplied.witnesses) + 1  # The ion-rich trial constructed per measured parent.
     if not exact:
         replay = phase.measured_search(spec, prior, supplied.witnesses)
         assert replay.get("parent") == closure
-        counts = replay["supplied_counts"]
-        supplied_clean = replay["available"] and not replay["descent"]
     else:
-        supplied_clean = prior["available"] and not prior["descent"]
+        replay = prior
+    counts = replay["supplied_counts"]
+    supplied_clean = replay["available"] and not replay["descent"]
     base.update(parent=closure, exact_parent_reuse=exact, supplied_counts=counts, supplied_declared=bank_size,
                 native=dict(completed=report.completed, no_descent=report.no_descent_in_trial_set, trials=trials))
     if (closure["physical_checks_pass"] and phase.no_descent(report.completed, trials)
             and phase.supplied_complete(counts, 0, bank_size) and supplied_clean):
         base["outcome"] = FINITE_NEGATIVE
+    else:
+        evidence = dict(counts=counts, excluded=0, declared=bank_size,
+                        negative_trials=[prior["identity"]] if replay["descent"] else [])
+        base["blocker"] = (phase.completion_blocker(closure, base["native"], evidence)
+                           if supplied_clean or evidence["negative_trials"] else replay["cause"])
     return dict(base, seconds=monotonic()-begin)
 
 

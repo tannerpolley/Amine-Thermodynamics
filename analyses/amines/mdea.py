@@ -505,11 +505,11 @@ def pressure_deviation(rows, name):
     )
 
 
-def binary_stability_search(route, point, *, reactive=False):
+def binary_stability_search(route, point, *, reactive=False, conditions=False):
     """Search the declared CO₂-free liquids at the fixed binary pressure."""
     from time import monotonic
 
-    from .phase import native_search, search_descent
+    from .phase import native_search, search_class, search_descent
 
     design = read(ROOT / "analyses/mdea_mea_workflow/inputs/retransfer-343-binary-penalty.json")["binary_penalty"]
     pressure = design["pressure_Pa"]
@@ -527,7 +527,11 @@ def binary_stability_search(route, point, *, reactive=False):
             if reactive:
                 spec.problems[key] = spec.problem("zero-liquid", dict(T=T, P=pressure, water=(1 - x) / x))
                 state = dict(key=key, problem=key)
-            rows.append(dict(native_search(route, spec, state), T_K=T, x_MDEA=x, pressure_Pa=pressure))
+            record = dict(native_search(route, spec, state, conditions=conditions),
+                          T_K=T, x_MDEA=x, pressure_Pa=pressure)
+            if conditions:
+                record["classification"] = search_class(record["search"])
+            rows.append(record)
     available = [row["search"] for row in rows if row["search"]["available"]]
     descents = [search for search in available if search_descent(search)]
     result = dict(rows=rows, searched=len(rows), available=len(available), descent=len(descents),

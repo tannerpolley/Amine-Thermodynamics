@@ -44,6 +44,13 @@ def start_results(declaration):
         eligible = result["status"] == "converged" and result["replay_passed"]
         result["class"] = ("ineligible" if not eligible else "same minimum" if result.get("same_minimum")
                            else "near-equal" if result["z"] <= 1 else "distinct worse")
+        if not eligible:
+            report = record["report"]
+            diagnostics = record.get("diagnostics", {})
+            result["ineligibility"] = dict(message=report["message"], optimizer_cost=report["data_cost"],
+                                           projected_gradient=diagnostics.get("optimizer_projected_gradient_inf"),
+                                           trial_failures=report["trial_failures"],
+                                           last_failure=(report["failures"] or [None])[-1])
         summary[label] = result
     return summary
 
@@ -256,7 +263,8 @@ def confirm_pressure(route, point, spec, bank, state, search, seed):
     mode = search["mode"]
     bubble = search["bubble_Pa"]
     pressure = search["observed_Pa"] if mode == "total pressure" else bubble
-    out = dict(key=key, seed=seed, mode=mode, pressure_Pa=pressure, bubble_Pa=bubble, outcome=OPEN)
+    out = dict(key=key, seed=seed, mode=mode, T_K=search["T_K"], feed_mol=search["feed_mol"],
+               pressure_Pa=pressure, bubble_Pa=bubble, outcome=OPEN)
     try:
         if bubble is None:
             output = eq.solve_equilibrium(spec.model, spec.problems[state["problem"]])
@@ -291,12 +299,14 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
     protocol = "grid" if donor else "supplied" if amine == "amp" else "declared"
     summary = phase.fresh_searches(amine, route, point, target, resume=True)
     binary_gaps = []
+    phase_classes = {}
     if amine == "mdea":
         mdea = import_module(f"{__package__}.mdea")
         for reactive, name in ((False, "binary-neutral"), (True, "reactive-zero-loading")):
-            search = mdea.binary_stability_search(route, point, reactive=reactive)
+            search = mdea.binary_stability_search(route, point, reactive=reactive, conditions=True)
             fit.save(target / f"{name}.json.gz", dict(search, wheel=verify(),
                      endpoint_fingerprint=selection["endpoint_fingerprint"]))
+            phase_classes[name] = dict(Counter(row["classification"] for row in search["rows"]))
         measured = []
         for row in spec.inputs["observations"]["fitted"]:
             if row["constructor"] != "observation" or row["kind"] != "pressure":
@@ -411,12 +421,18 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
         fit.save(target / "third-liquid.json.gz", dict(provenance, rows={
             key: record["control"]["third_liquid"] for key, record in confirmations.items()
             if "third_liquid" in record["control"]}))
-    fit.save(target / "state-comparison.json.gz", dict(provenance, reported=reference, control=current, changes=changes))
+    fit.save(target / "state-comparison.json.gz", dict(provenance, species=list(spec.parameters.component_ids),
+             reported=reference, control=current, changes=changes))
     outcome_counts = Counter(row["outcome"] for row in current.values() if row["alias_of"] is None)
     return dict(summary, **provenance, wall_seconds=monotonic()-begin, outcome_counts=dict(outcome_counts), pending=sorted(set(pending)),
                 new_measured_splits=sorted(set(splits)), model_splits=sorted(set(model_splits)),
                 state_classes=dict(Counter(f"{row['mode']} / {row['pressure_basis']}" for row in current.values())),
+                phase_declarations=dict(Counter(row["pressure_basis"] for key, row in current.items()
+                                                if key.endswith(":phase"))),
+                binary_classes=phase_classes,
                 confirmations=dict(Counter(row["control"]["mode"] for row in confirmations.values())),
+                distinct_confirmations={side: dict(Counter(r["mode"] for r in cache.values()))
+                                        for side, cache in caches.items()},
                 completion={k: v["completion"]["outcomes"] for k, v in phase_records.items()},
                 pairs={k: v["pairs"].get("outcomes", {}) for k, v in phase_records.items()})
 
@@ -480,6 +496,13 @@ def write_arm_table(amine, arm, result):
         lines.extend(["Criterion applied after the result was seen.", ""])
     if arm == "mea-fitted-base" and amine in ("dea", "amp"):
         lines.extend(["This comparison changes the shared water–anion and carbamate parameters together.", ""])
+    disposition_record = phase_result["disposition"]
+    if "provisional_line" in disposition_record:
+        label = label_line(arm, disposition_record["provisional_line"])
+        lines.extend([f"Provisional disposition is **{label}**. {disposition_record['reason'].capitalize()}.", ""])
+    if len(result["screened"]) > 1:
+        alternates = [f"{label} — {data['phase']['disposition']['label']}" for label, data in result["screened"].items()]
+        lines.extend([f"Screened starts and their dispositions are {', '.join(alternates)}.", ""])
     if comparison["released"]:
         lines.extend(["| Released coordinate | Value | Conditional SE | Active bound |",
                       "| --- | ---: | ---: | --- |"])
@@ -488,6 +511,10 @@ def write_arm_table(amine, arm, result):
             se = "—" if value["standard_error"] is None else f"{value['standard_error']:.5g}"
             lines.append(f"| {key} | {value['value']:.7g} | {se} | {value['bound'] or '—'} |")
         lines.extend(["", "Water–anion intercepts and slopes refer to 298.15 K.", ""])
+        for ion, laws in comparison["water_anion"]["control"].items():
+            if laws["correlation"] is not None:
+                lines.append(f"The intercept–slope conditional correlation for water–{ion} is {laws['correlation']:.4f}.")
+        lines.append("")
     lines.extend(["| Water interaction | T (K) | Reported k | Control k | Conditional SE |",
                   "| --- | ---: | ---: | ---: | ---: |"])
     for ion, laws in comparison["water_anion"]["control"].items():
@@ -497,7 +524,24 @@ def write_arm_table(amine, arm, result):
             lines.append(f"| {ion} | {right['T_K']} | {left['k']:.6g} | {right['k']:.6g} | {se} |")
     phase_counts = phase_result.get("outcome_counts", {})
     phase_text = ", ".join(f"{value} {key}" for key, value in phase_counts.items())
-    lines.extend(["", phase_text or "Phase screen pending.", "",
+    lines.extend(["", phase_text or "Phase screen pending."])
+    for key, label in (("new_measured_splits", "second liquids at measured states"),
+                       ("model_splits", "second liquids at model states"), ("pending", "pending phase keys")):
+        if phase_result.get(key):
+            lines.append(f"{len(phase_result[key])} {label}.")
+    if selected["heat_sign_changes"]:
+        lines.append(f"Heat prediction sign changes on {len(selected['heat_sign_changes'])} paired rows.")
+    lines.extend(["", "| Start | Initial objective | Replayed objective | Outcome | z | Time (s) |",
+                  "| --- | ---: | ---: | --- | ---: | ---: |"])
+    for label, start in result["starts"].items():
+        stages = start["stages"]
+        wall = sum(stage.get(field, 0) for stage in stages
+                   for field in ("fit_seconds", "replay_seconds", "diagnostic_seconds"))
+        initial = stages[0]["initial_cost"]
+        initial, cost, z = ("—" if value is None else f"{value:.6g}"
+                            for value in (initial, start["cost"], start.get("z")))
+        lines.append(f"| {label} | {initial} | {cost} | {start['class']} ({start['status']}) | {z} | {wall:.0f} |")
+    lines.extend(["",
                   "| Role | Source | Observable | Species | Band | Paired / N | R | A |",
                   "| --- | --- | --- | --- | --- | ---: | ---: | ---: |"])
     for row in comparison["groups"]:
@@ -575,6 +619,9 @@ def write_comparison():
                           if any(label in (None, "Pending", "Not unique") for label in full)
                           else "No full-release arm met the transfer-failure criterion")
     summary["retrospective_bicarbonate_only"] = retrospective_bicarbonate_only()
+    donor_phase = MOVE / "mea/water-bicarbonate-ablation/phase/summary.json.gz"
+    if donor_phase.exists():
+        summary["mea_donor_phase"] = read(donor_phase)
     fit.save(SUMMARY / "summary.json.gz", summary)
     for amine, arms in summary["results"].items():
         for arm, result in arms.items():
