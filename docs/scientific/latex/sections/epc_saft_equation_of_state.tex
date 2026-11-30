@@ -102,6 +102,8 @@ No amine species bonds with \COtwo.
 The MEA and AMP cations and the three carbamates are single spheres; the DEA and MDEA cations keep the segment count and association sites of their amine, with zero self-association energy.
 For every amine ion the Debye--H\"uckel and Born diameters equal the segment diameter, so no amine ion has a separately fitted Born diameter.
 For the two chain cations the tied Born diameter is therefore that of one segment, \SI{2.948}{\angstrom} for \ce{DEAH+} and \SI{\res{mdea-cation-segment-diameter-equation}}{\angstrom} for \ce{MDEAH+}, not the volume-equivalent diameter $\sigma(m^{\mathrm{seg}})^{1/3}$ of \res{dea-cation-volume-equivalent-diameter} and \SI{\res{mdea-cation-volume-equivalent-diameter-equation}}{\angstrom}.
+The tie assumes that the solvation of a chain cation is set by a sphere of one segment diameter centered on its protonated nitrogen, where the charge sits, while the whole chain enters the hard-chain, dispersion and association terms.
+Every term of \cref{eq:born-ssm-ds} varies as $1/d_i^{\mathrm{Born}}$ at a given state, so the volume-equivalent diameter, which would make the whole chain the charged sphere, would reduce the Born contribution of these cations by the factor $(m^{\mathrm{seg}})^{-1/3}$.
 
 % P:theory-permittivity-inputs
 The permittivity coefficients of each amine were fitted beforehand to measured permittivities without \COtwo: for MEA those of the aqueous solution at \SI{298.15}{\kelvin} \cite{agieienkoWhatGasStream2024a}, and for DEA, MDEA and AMP those of Hsieh et al.\ \cite{hsiehDielectricConstantsAqueous2007}.

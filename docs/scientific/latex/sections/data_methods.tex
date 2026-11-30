@@ -109,8 +109,8 @@ The MDEA grid is restricted to the concentrations and loadings of the measured l
 The states of measured pressures are searched as liquids at 1.05 times the calculated bubble pressure, and for AMP also at 3 times, so that such a state has the measured temperature and liquid composition but a calculated pressure.
 The states of heat, density and species measurements are searched at their measured or assigned pressure.
 The grid states are searched at 1.05 and 3 times the calculated bubble pressure, with further MEA states at 1.5 times and below it.
-Each searched state has one of four outcomes: no detected instability, a detected instability toward a vapor, a detected instability toward a second liquid, or unclassified.
-A state is unclassified when the search ends in an exception or cannot assign the searched phase or a trial at its smallest distance to the liquid or the vapor density root.
+A completed search either detects no instability or confirms a lower-energy state containing a second liquid or a vapor.
+Where the Gibbs-energy difference is smaller than its estimated numerical error, the calculation cannot establish a split.
 
 % P:methods-stability-in-fits
 No objective contains a stability condition, and no parameter bound is set from a search.
