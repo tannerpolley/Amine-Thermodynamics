@@ -195,7 +195,7 @@ def states(route, spec):
     return list({r["key"]: r for r in states}.values())
 
 
-def stability_row(route, spec, state, scale, *, metadata=None, cap_from_prediction=False):
+def stability_row(route, spec, state, scale, *, metadata=None):
     from .mea import MEARoute
 
     if isinstance(route, MEARoute):
@@ -208,18 +208,7 @@ def stability_row(route, spec, state, scale, *, metadata=None, cap_from_predicti
             if r["identity"] == state["cap_record"]
         )
         parent = copy.copy(spec.problems[record["initial"]])
-        if cap_from_prediction:
-            prediction = reg.predict(spec.model, spec.observation(record))
-            if prediction.status.name != "Available":
-                raise ValueError(prediction.message)
-            args = record["arguments"]
-            parent.feed = eq.Amounts({
-                c: parent.feed.values.get(c, 0.0) + prediction.endpoint_loading * args["basis_amount"] * args["feed"].get(c, 0.0)
-                for c in spec.parameters.component_ids
-            })
-            evidence = dict(loading=prediction.endpoint_loading)
-        else:
-            evidence = capped_feed(spec, record, parent)
+        evidence = capped_feed(spec, record, parent)
         if metadata is not None:
             metadata["capped_feed"] = evidence
         bubble = None
@@ -416,11 +405,11 @@ class SuppliedTrials:
         return details
 
 
-def native_search(route, spec, state, *, supplied=None, cap_from_prediction=False):
+def native_search(route, spec, state, *, supplied=None):
     wheel = verify()
     metadata = {}
     try:
-        item = stability_row(route, spec, state, 1.0, metadata=metadata, cap_from_prediction=cap_from_prediction)
+        item = stability_row(route, spec, state, 1.0, metadata=metadata)
         prediction = reg.predict(spec.model, item)
         search = stability_payload(prediction)
         if prediction.stability is not None:
@@ -1141,8 +1130,7 @@ def _bind_search(route, point, witnesses):
 
 
 def _search(state):
-    return native_search(_route, _spec, state, supplied=_supplied,
-                         cap_from_prediction=_route.config.get("amine") == "methyldiethanolamine")
+    return native_search(_route, _spec, state, supplied=_supplied)
 
 
 def measured_parent(spec, row):
@@ -1520,7 +1508,7 @@ def capped_heat_diagnosis(route, point, screen):
                          minimum=search.get("raw_minimum"), uncertainty=search.get("uncertainty")))
         if search.get("raw_minimum") is not None:
             state = dict(key=search["key"], cap_record=identity)
-            item = stability_row(route, spec, state, 1.0, cap_from_prediction=True)
+            item = stability_row(route, spec, state, 1.0)
             prediction = reg.predict(spec.model, item)
             rows[-1]["trials"] = [dict(evidence=trial.evidence, message=trial.message,
                                        support=list(trial.phase.support), quantities=dict(trial.quantities))

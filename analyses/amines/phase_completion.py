@@ -98,7 +98,7 @@ def replay_search(task):
         state = dict(key=key, problem=key)
     metadata = {}
     try:
-        item = phase.stability_row(route, spec, state, 1.0, metadata=metadata, cap_from_prediction=True)
+        item = phase.stability_row(route, spec, state, 1.0, metadata=metadata)
         output.update(metadata)
         prediction = reg.predict(spec.model, item)
         output["prediction"] = phase.stability_payload(prediction)
@@ -142,18 +142,6 @@ def replay_search(task):
             output["outcome"] = FINITE_NEGATIVE
     except (ValueError, RuntimeError) as exc:
         output["error"] = str(exc)
-        if "thermochemistry_unavailable: outside_interval:" in str(exc) and "cap_record" in state:
-            record = next(r for role in ("fitted", "comparisons") for r in spec.inputs["observations"][role]
-                          if r["identity"] == state["cap_record"])
-            output["T_K"] = spec.problems[record["initial"]].T
-            output["P_Pa"] = record["arguments"]["P"]
-            output["caloric_range_violations"] = {
-                species: dict(range_K=interval, excess_K=max(interval[0]-output["T_K"], output["T_K"]-interval[1]))
-                for species, source in spec.inputs["caloric"]["components"].items()
-                if not (interval := source["range_k"])[0] <= output["T_K"] <= interval[1]
-            }
-            assert output["caloric_range_violations"]
-            output["outcome"] = "outside declared caloric range"
     return dict(output, seconds=monotonic()-begin)
 
 
