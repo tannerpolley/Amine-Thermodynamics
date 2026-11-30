@@ -7,7 +7,7 @@ Selected start E.
 
 Criterion applied after the result was seen.
 
-Provisional disposition is **Transfer holds at the reported model resolution**. Property evidence incomplete.
+Provisional disposition is **Transfer holds at the reported model resolution**. Phase evidence incomplete.
 
 Screened starts and their dispositions are E — Pending, LHS-46-displaced — Transfer holds at the reported model resolution.
 
@@ -27,6 +27,7 @@ Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. Dis
 | carbonate-anion | 393.15 | -0.813503 | 1.1865 | — |
 
 582 no descent in the finite search, 26 liquid plus vapor-connected phase, 1 open, 918 searched, no instability
+2 pending phase keys.
 
 | Start | Initial objective | Replayed objective | Outcome | z | Time (s) |
 | --- | ---: | ---: | --- | ---: | ---: |

@@ -27,8 +27,8 @@ The intercept–slope conditional correlation for water–carbonate-anion is -0.
 | carbonate-anion | 393.15 | -0.813503 | -0.71288 | 21.158 |
 
 468 two liquids, 162 no descent in the finite search
-86 second liquids at measured states.
-478 second liquids at model states.
+143 keys with new second liquids at experiment-supported pressures.
+421 keys with second liquids at model states.
 2 pending phase keys.
 Candidate confirmations covered 89 total pressure, 51 partial pressure keys.
 Repeated 21 open confirmations. [measured-confirmation-recovery.json.gz](../../amp/full-release/phase/measured-confirmation-recovery.json.gz), [three-phase-amount-starts.json.gz](../../amp/full-release/phase/three-phase-amount-starts.json.gz).

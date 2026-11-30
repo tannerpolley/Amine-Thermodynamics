@@ -20,6 +20,7 @@ SUMMARY = MOVE / "shared/transfer-control"
 LIQUIDS = "two liquids"
 VAPOR = "liquid plus vapor-connected phase"
 OPEN = "open"
+STATE_CONDITIONS = ("T_K", "P_Pa", "feed_mol", "pressure_basis", "feed_basis")
 
 
 def fit_record(declaration, label=None):
@@ -303,6 +304,41 @@ def replay_phase_stage(runner, amine, name, protocol, target, identity, **option
     return runner.run(amine, name, protocol, target, **options)
 
 
+def phase_status(current, reference, confirmations, binary_gaps=()):
+    pending, splits, model_splits = [], [f"binary gap at {r['key']}" for r in binary_gaps], []
+    for key, endpoints in confirmations.items():
+        left, right = endpoints["reported"]["outcome"], endpoints["control"]["outcome"]
+        if OPEN in (left, right):
+            pending.append(key)
+        elif right == LIQUIDS:
+            if current[key]["mode"] == "partial pressure":
+                model_splits.append(key)
+            elif left != LIQUIDS:
+                splits.append(key)
+    for key, row in current.items():
+        other = reference[key]
+        mode, basis = row["mode"], row["pressure_basis"]
+        source_feed = row["feed_basis"] == "source"
+        experimental = source_feed and (
+            mode == "fixed pressure" and basis in ("measured", "assigned")
+            or mode == "total pressure" and basis == "measured" and row["observed_Pa"] == row["P_Pa"])
+        if experimental:
+            if row["outcome"] == OPEN:
+                pending.append(key)
+            elif row["outcome"] == LIQUIDS:
+                if any(row[field] != other[field] for field in STATE_CONDITIONS) or other["outcome"] == OPEN:
+                    pending.append(key)
+                elif other["outcome"] != LIQUIDS:
+                    splits.append(key)
+        elif row["outcome"] == LIQUIDS:
+            model_splits.append(key)
+        elif (row["outcome"] == OPEN and source_feed and mode == "total pressure"
+              and basis == "calculated" and key not in confirmations):
+            pending.append(key)
+    return dict(pending=sorted(set(pending)), new_measured_splits=sorted(set(splits)),
+                model_splits=sorted(set(model_splits)))
+
+
 def screen_endpoint(amine, declaration, reported, point, selection, target):
     route = fit.route_for(declaration)
     begin = monotonic()
@@ -400,39 +436,20 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
         evidence = cache[state]
         return evidence if evidence["key"] == key else dict(evidence, key=key, alias_of=evidence["key"])
 
-    pending, splits, model_splits, changes = [], [f"binary gap at {r['key']}" for r in binary_gaps], [], []
     for key in sorted(candidate_keys):
-        row = current[key]
         left = (dict(outcome=VAPOR, retained=historical[key]) if key in historical else
                 dict(outcome=phase.FINITE_NEGATIVE, retained=historic_controls[key])
                 if amine == "amp" and key in historic_controls else
                 confirm_once("reported", key, reference, (ref_screen, ref_pairs), ref_point, ref_spec, ref_bank_trials))
         right = confirm_once("control", key, current, (data["screen"], data["pairs"]), point, spec, bank_trials)
         confirmations[key] = dict(reported=left, control=right)
-        if OPEN in (left["outcome"], right["outcome"]):
-            pending.append(key)
-        elif right["outcome"] == LIQUIDS:
-            if row["mode"] == "partial pressure":
-                model_splits.append(key)
-            elif left["outcome"] != LIQUIDS:
-                splits.append(key)
+    changes = []
     for key, row in current.items():
         other = reference[key]
-        matched = ((row["T_K"], row["P_Pa"], row["feed_mol"], row["pressure_basis"], row["feed_basis"]) ==
-                   (other["T_K"], other["P_Pa"], other["feed_mol"], other["pressure_basis"], other["feed_basis"]))
         if row["outcome"] != other["outcome"]:
             changes.append(dict(key=key, reported=other["outcome"], control=row["outcome"],
                                 reported_Pa=other["P_Pa"], control_Pa=row["P_Pa"],
-                                same_phase_conditions=matched))
-        experimental = row["feed_basis"] == "source" and row["pressure_basis"] == "measured" and (
-            row["mode"] == "fixed pressure" or row["mode"] == "total pressure" and row["observed_Pa"] == row["P_Pa"])
-        if experimental and (row["outcome"] == OPEN or row["outcome"] == LIQUIDS and (
-                not matched or other["outcome"] == OPEN)):
-            pending.append(key)
-        elif experimental and row["outcome"] == LIQUIDS and other["outcome"] != LIQUIDS:
-            splits.append(key)
-        elif not experimental and row["outcome"] == LIQUIDS:
-            model_splits.append(key)
+                                same_phase_conditions=all(row[field] == other[field] for field in STATE_CONDITIONS)))
     fit.save(target / "measured-controls.json.gz", dict(provenance, rows=confirmations))
     if amine == "amp":
         fit.save(target / "third-liquid.json.gz", dict(provenance, rows={
@@ -442,8 +459,7 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
              reported=reference, control=current, changes=changes))
     outcome_counts = Counter(row["outcome"] for row in current.values() if row["alias_of"] is None)
     return dict(summary, **provenance, wall_seconds=previous_seconds+monotonic()-begin,
-                outcome_counts=dict(outcome_counts), pending=sorted(set(pending)),
-                new_measured_splits=sorted(set(splits)), model_splits=sorted(set(model_splits)),
+                outcome_counts=dict(outcome_counts), **phase_status(current, reference, confirmations, binary_gaps),
                 state_classes=dict(Counter(f"{row['mode']} / {row['pressure_basis']}" for row in current.values())),
                 phase_declarations=dict(Counter(row["pressure_basis"] for key, row in current.items()
                                                 if key.endswith(":phase"))),
@@ -688,8 +704,8 @@ def write_arm_table(amine, arm, result):
     phase_counts = phase_result.get("outcome_counts", {})
     phase_text = ", ".join(f"{value} {key}" for key, value in phase_counts.items())
     lines.extend(["", phase_text or "Phase screen pending."])
-    for key, label in (("new_measured_splits", "second liquids at measured states"),
-                       ("model_splits", "second liquids at model states"), ("pending", "pending phase keys")):
+    for key, label in (("new_measured_splits", "keys with new second liquids at experiment-supported pressures"),
+                       ("model_splits", "keys with second liquids at model states"), ("pending", "pending phase keys")):
         if phase_result.get(key):
             lines.append(f"{len(phase_result[key])} {label}.")
     if confirmation := phase_result.get("confirmations"):
@@ -747,7 +763,7 @@ def write_overview(summary):
         "A is the control model's mean error divided by the same denominator. "
         "The arm tables retain all groups, their row counts and ratios.",
         "",
-        "| Amine | Arm | Objective, reported → control | Largest R | A at largest R | New splits at observed pressures | Ordered line | Disposition |",
+        "| Amine | Arm | Objective, reported → control | Largest R | A at largest R | New split keys at experiment-supported pressures | Ordered line | Disposition |",
         "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     arm_names = {"intercept-release": "1A, retrospective", "full-release": "1B", "mea-fitted-base": "2"}
@@ -769,7 +785,10 @@ def write_overview(summary):
             lines.append(f"| {amine.upper()} | [{arm_names[arm]}]({amine}-{arm}.md) | "
                          f"{p['objective_reported']:.6g} → {p['objective']:.6g} | {group['R']:.4f} | {group['A']:.4f} | "
                          f"{splits} | {line} | {result['disposition']} |")
-    lines.extend(["", "## Transfer verdicts by amine", ""])
+    lines.extend(["", "Split counts are by observation key, including aliases. "
+                  "Fixed-pressure observations can count at measured or assigned pressures. "
+                  "Total-pressure observations count at their observed pressures.", "",
+                  "## Transfer verdicts by amine", ""])
     lines.extend(f"- **{amine.upper()}**. {verdict}." for amine, verdict in summary["verdict_by_amine"].items())
     lines.extend(["", "## MDEA full-release Merkley heat check", ""])
     if check := summary.get("mdea_merkley_heat_check"):
@@ -815,7 +834,7 @@ def write_overview(summary):
         lines.extend(["", "## Arm 2 starting points", "",
                       "AMP starts below are recipient refits with the same MEA donor. The donor itself was fitted once "
                       "and carried into all three amines.", "",
-                      "| AMP start | Largest R | A at largest R | Supplied searches with no descent | New splits at observed pressures | Line |",
+                      "| AMP start | Largest R | A at largest R | Supplied searches with no descent | New split keys at experiment-supported pressures | Line |",
                       "| --- | ---: | ---: | ---: | ---: | ---: |"])
         for label, endpoint in amp_donor["screened"].items():
             group = max((g for g in endpoint["properties"]["groups"] if g["decides"]),
@@ -844,7 +863,7 @@ def write_overview(summary):
                   "- [Paired property predictions](paired-properties.csv)",
                   "- [Source groups and temperature bands](source-groups.csv)",
                   "- [Exact results, fits and phase counts](summary.json.gz)",
-                  "- [Observed-pressure confirmations and open rows](phase-confirmations.md)",
+                  "- [Phase confirmations and open rows](phase-confirmations.md)",
                   "- [Issue #424 and the pre-stated decision rule]"
                   "(https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7287545290)"])
     (SUMMARY / "README.md").write_text("\n".join(lines) + "\n")

@@ -167,3 +167,27 @@ def test_amp_third_liquid_at_hartono_observed_pressure():
     assert candidate["pressure_Pa"] == recovery["pressure_Pa"]
     assert candidate["physical_checks_pass"] and candidate["distinct_liquids"]
     assert candidate["Gibbs_decrease_over_RT_mol"] > candidate["numerical_error_over_RT_mol"]
+
+
+def test_amp_assigned_pressure_nmr_split_counts_toward_line_1():
+    from analyses.amines.transfer_control import disposition, phase_status
+
+    folder = MOVE / "amp/intercept-release/phase"
+    states = read(folder / "state-comparison.json.gz")
+    key = "ciftja-2014:2:problem"
+    result = phase_status({key: states["control"][key]}, states["reported"], {})
+    assert result["new_measured_splits"] == [key]
+    assert result["model_splits"] == []
+    assert disposition([], result)["line"] == 1
+
+
+def test_mdea_open_total_pressure_search_counts_toward_line_0():
+    from analyses.amines.transfer_control import disposition, phase_status
+
+    folder = MOVE / "mdea/intercept-release/phase"
+    states = read(folder / "state-comparison.json.gz")
+    key = "comparison:113:problem"
+    result = phase_status({key: states["control"][key]}, states["reported"],
+                          read(folder / "measured-controls.json.gz")["rows"])
+    assert result["pending"] == [key]
+    assert disposition([], result)["line"] == 0

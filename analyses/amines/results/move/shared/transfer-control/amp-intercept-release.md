@@ -23,8 +23,8 @@ Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. Dis
 | carbonate-anion | 393.15 | -0.813503 | -0.469337 | 0.072577 |
 
 562 no descent in the finite search, 68 two liquids
-6 second liquids at measured states.
-77 second liquids at model states.
+41 keys with new second liquids at experiment-supported pressures.
+42 keys with second liquids at model states.
 Candidate confirmations covered 15 total pressure, 20 partial pressure keys.
 Repeated 12 open confirmations. [measured-confirmation-recovery.json.gz](../../amp/intercept-release/phase/measured-confirmation-recovery.json.gz).
 Active-bound changes on common coordinates include AMPH-segment-diameter (interior → lower), AMPCOO-segment-diameter (lower → upper), AMP-hydrolysis-enthalpy-increment (lower → upper).

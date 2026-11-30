@@ -6,7 +6,7 @@ Arm 1B decides the transfer verdict for each amine. Arm 1A releases the water–
 
 R and A in this table are from the selected endpoint's eligible group with the largest R. R is the mean change in prediction divided by the reported model's mean error. A is the control model's mean error divided by the same denominator. The arm tables retain all groups, their row counts and ratios.
 
-| Amine | Arm | Objective, reported → control | Largest R | A at largest R | New splits at observed pressures | Ordered line | Disposition |
+| Amine | Arm | Objective, reported → control | Largest R | A at largest R | New split keys at experiment-supported pressures | Ordered line | Disposition |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | DEA | [1A, retrospective](dea-intercept-release.md) | 2.60812 → 2.59088 | 0.0451 | 0.9906 | 0 | 6 | Transfer holds at the reported model resolution |
 | DEA | [1B](dea-full-release.md) | 2.60812 → 2.02415 | 0.8375 | 0.9676 | 0 | 6 | Transfer holds at the reported model resolution |
@@ -14,9 +14,11 @@ R and A in this table are from the selected endpoint's eligible group with the l
 | MDEA | [1A, retrospective](mdea-intercept-release.md) | 17.4651 → 15.5701 | 0.9994 | 0.9666 | 0 | 0 (6 provisional) | Pending |
 | MDEA | [1B](mdea-full-release.md) | 17.4651 → 14.9736 | 1.0948 | 0.4972 | 0 | 3 | Transfer fails |
 | MDEA | [2](mdea-mea-fitted-base.md) | 17.4651 → 21.1282 | 0.8864 | 1.8811 | 0 | 6 | Bases not discriminated |
-| AMP | [1A, retrospective](amp-intercept-release.md) | 74.9282 → 51.8695 | 2.1124 | 2.1636 | 6 | 1 | Release not admissible |
-| AMP | [1B](amp-full-release.md) | 74.9282 → 48.4349 | 2.9402 | 2.9117 | 86 | 0 (1 provisional) | Pending |
+| AMP | [1A, retrospective](amp-intercept-release.md) | 74.9282 → 51.8695 | 2.1124 | 2.1636 | 41 | 1 | Release not admissible |
+| AMP | [1B](amp-full-release.md) | 74.9282 → 48.4349 | 2.9402 | 2.9117 | 143 | 0 (1 provisional) | Pending |
 | AMP | [2](amp-mea-fitted-base.md) | 74.9282 → 72.8243 | 0.2791 | 0.8770 | 0 | 6 | Bases not discriminated |
+
+Split counts are by observation key, including aliases. Fixed-pressure observations can count at measured or assigned pressures. Total-pressure observations count at their observed pressures.
 
 ## Transfer verdicts by amine
 
@@ -49,7 +51,7 @@ Each sensitivity calculation uses the same reported predictions on its row set. 
 
 AMP starts below are recipient refits with the same MEA donor. The donor itself was fitted once and carried into all three amines.
 
-| AMP start | Largest R | A at largest R | Supplied searches with no descent | New splits at observed pressures | Line |
+| AMP start | Largest R | A at largest R | Supplied searches with no descent | New split keys at experiment-supported pressures | Line |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | LHS-06 | 0.2791 | 0.8770 | 630 | 0 | 6 |
 | E | 0.2788 | 0.8771 | 630 | 0 | 6 |
@@ -69,5 +71,5 @@ The R and A tables use paired rows by identity. They report temperature bands an
 - [Paired property predictions](paired-properties.csv)
 - [Source groups and temperature bands](source-groups.csv)
 - [Exact results, fits and phase counts](summary.json.gz)
-- [Observed-pressure confirmations and open rows](phase-confirmations.md)
+- [Phase confirmations and open rows](phase-confirmations.md)
 - [Issue #424 and the pre-stated decision rule](https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7287545290)
