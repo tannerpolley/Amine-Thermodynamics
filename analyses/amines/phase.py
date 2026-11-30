@@ -676,6 +676,11 @@ def coexistence(spec, parent, parent_g, guesses, *, inspect=None, start=None):
         result = eq.solve_equilibrium(spec.model,parent,start)
     finally:
         parent.phases = original
+    return coexistence_result(spec, parent, parent_g, compiled, result, inspect=inspect)
+
+
+def coexistence_result(spec, parent, parent_g, compiled, result, *, inspect=None):
+    """Apply the same pair checks to a solution from any declared start."""
     out = dict(message=result.message, requested_tolerance_met=result.requested_tolerance_met,
                amounts_mol=list(result.amounts))
     if inspect is not None:
@@ -1140,34 +1145,42 @@ def _search(state):
                          cap_from_prediction=_route.config.get("amine") == "methyldiethanolamine")
 
 
-def measured_search(spec, row, bank):
-    """Re-evaluate the recorded absolute-pressure request and its trial bank."""
-    verify()
+def measured_parent(spec, row):
+    """Select the parent and initialize it from the bubble calculation."""
     ids = spec.parameters.component_ids
     template = next(problem for problem in spec.problems.values() if len(problem.phases) == 2)
     liquid = eq.Phase("L", kind="liquid", support=ids)
     vapor = eq.Phase("V", kind="vapor", support=ids[:3], amount=eq.Pinned(0.0))
     T, P = row["T_K"], row["P_Pa"]
-    basis = dict(identity=row["identity"], T_K=T, P_Pa=P, feed_mol=row["feed_mol"], row_tolerance=row["row_tolerance"])
     problem = eq.Problem(T=T, P=eq.Free(1e5), feed=eq.Amounts(row["feed_mol"]),
                          reactions=template.reactions, neutral_reference=template.neutral_reference,
                          row_tolerance=row["row_tolerance"], phases=[liquid, vapor])
+    bubble = eq.solve_equilibrium(spec.model, problem)
+    if not bubble.requested_tolerance_met:
+        raise ValueError("Candidate bubble: " + bubble.message)
+    problem.P = P
+    liquid.composition_guess = list(bubble.phase_mole_fractions(0))
+    liquid.packing_guess = bubble.packing_fractions[0]
+    liquid_parent = P >= bubble.pressure
+    if liquid_parent:
+        problem.phases = [liquid]
+    else:
+        vapor.amount = eq.Free()
+        vapor.composition_guess = {species: bubble.phase_mole_fractions(1)[i] for i, species in enumerate(ids[:3])}
+        vapor.packing_guess = bubble.packing_fractions[1]
+        problem.phases = [liquid, vapor]
+    return problem, bubble.pressure
+
+
+def measured_search(spec, row, bank):
+    """Re-evaluate the recorded absolute-pressure request and its trial bank."""
+    verify()
+    ids = spec.parameters.component_ids
+    T, P = row["T_K"], row["P_Pa"]
+    basis = dict(identity=row["identity"], T_K=T, P_Pa=P, feed_mol=row["feed_mol"], row_tolerance=row["row_tolerance"])
     try:
-        bubble = eq.solve_equilibrium(spec.model, problem)
-        if not bubble.requested_tolerance_met:
-            raise ValueError("Candidate bubble: " + bubble.message)
-        problem.P = P
-        liquid.composition_guess = list(bubble.phase_mole_fractions(0))
-        liquid.packing_guess = bubble.packing_fractions[0]
-        liquid_parent = P >= bubble.pressure
-        if liquid_parent:
-            problem.phases = [liquid]
-        else:
-            vapor.amount = eq.Free()
-            vapor.composition_guess = {species: bubble.phase_mole_fractions(1)[i] for i, species in enumerate(ids[:3])}
-            vapor.packing_guess = bubble.packing_fractions[1]
-            problem.phases = [liquid, vapor]
-        basis.update(bubble_Pa=bubble.pressure, declared_parent="liquid" if liquid_parent else "liquid-vapour")
+        problem, bubble_pressure = measured_parent(spec, row)
+        basis.update(bubble_Pa=bubble_pressure, declared_parent="liquid" if P >= bubble_pressure else "liquid-vapour")
         parent = eq.solve_equilibrium(spec.model, problem)
         if not parent.requested_tolerance_met or min(parent.amounts) <= 0:
             raise ValueError(parent.message)
@@ -1515,17 +1528,16 @@ def capped_heat_diagnosis(route, point, screen):
     return dict(wheel=screen["wheel"], endpoint_fingerprint=screen["endpoint_fingerprint"], rows=rows)
 
 
-def fresh_searches(amine, route, point, target):
-    """Search the W declarations at the selected endpoint."""
-    from time import monotonic
+def measured_trial_bank():
+    from .records import ROOT, read
 
-    from .fit import fingerprint, save
-    from .records import RESULTS, ROOT, read
+    bank = read(ROOT / "analyses/mea_parameter_bundle/results/reduced-refit/split-registry.json")["trials"]
+    return [dict(witness, kind=witness["kind"].capitalize()) for witness in bank]
 
-    wheel, endpoint = verify(), fingerprint(point)
-    spec = route.bind(point)
-    declared = states(route, spec)
-    aliases = same_calculations(route, point, declared)
+
+def phase_trial_banks(amine, route):
+    from .records import ROOT, read
+
     if amine == "mea":
         bank = read(ROOT / "analyses/mea_parameter_bundle/results/reduced-refit/split-trials.json")
         protocols = {"grid": bank}
@@ -1541,6 +1553,22 @@ def fresh_searches(amine, route, point, target):
             protocols = {"native": [], "supplied": bank + saved["additional"][:count - saved["initial"]]}
         else:
             protocols = {"declared": bank}
+
+    return protocols
+
+
+def fresh_searches(amine, route, point, target):
+    """Search the W declarations at the selected endpoint."""
+    from time import monotonic
+
+    from .fit import fingerprint, save
+    from .records import RESULTS, read
+
+    wheel, endpoint = verify(), fingerprint(point)
+    spec = route.bind(point)
+    declared = states(route, spec)
+    aliases = same_calculations(route, point, declared)
+    protocols = phase_trial_banks(amine, route)
 
     checks = {}
     unique = [state for state in declared if state["key"] not in aliases]
@@ -1571,8 +1599,7 @@ def fresh_searches(amine, route, point, target):
             save(target / "capped-heat-diagnosis.json.gz", capped_heat_diagnosis(route, point, payload))
     if amine == "mea":
         requests = RESULTS / "mea/reported/phase/requests"
-        bank = read(ROOT / "analyses/mea_parameter_bundle/results/reduced-refit/split-registry.json")["trials"]
-        bank = [dict(witness, kind=witness["kind"].capitalize()) for witness in bank]
+        bank = measured_trial_bank()
         for protocol, calculate in (("measured", _measured), ("census", _census)):
             start = monotonic()
             with ProcessPoolExecutor(**settings, initargs=(route, point, bank)) as pool:
@@ -1650,8 +1677,7 @@ def reported_searches(amine, fit_set, route, point, target):
 
         folder = RESULTS / "mea/reported/phase"
         held = [row for path in sorted((folder / "measured").glob("*.json.gz")) for row in read(path)]
-        bank = read(ROOT / "analyses/mea_parameter_bundle/results/reduced-refit/split-registry.json")["trials"]
-        bank = [dict(witness, kind=witness["kind"].capitalize()) for witness in bank]
+        bank = measured_trial_bank()
         census = read(folder / "screen/census-raw.json.gz")["data"]
         with ProcessPoolExecutor(max_workers=int(os.environ["AGENT_HEAVY_CORES"]), mp_context=get_context("fork"),
                                  initializer=_bind_search, initargs=(route, point, bank)) as pool:
