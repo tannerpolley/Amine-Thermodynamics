@@ -239,7 +239,7 @@ def phase_outcomes(record, pairs=None, *, measured_only=False, retained_splits=F
 
     outcomes = {}
     if retained_splits:
-        outcomes.update((row["key"], dict(outcome="two liquids", T_K=row["temperature_K"]))
+        outcomes.update((row["key"], dict(outcome="two liquids", T_K=row["temperature_K"], feed_mol=row["feed_mol"]))
                         for row in submitted["classifications"] if confirmed_split(row))
     for source in filter(None, (completion_path(record), pairs)):
         replay = read(source)
@@ -1087,8 +1087,6 @@ def transfer_displays(outputs):
                loc='outside lower center', ncols=len(stock_styles))
     figure(fig, 'mdea-speciation.pdf')
 
-    # The AMP fit without the Tong and hot Hartono pressures is the comparison whose splits the paper names.
-    aclass = read(W_AMP_WITHOUT_HOT)
     cell = lambda s: num(s['AARD_percent'],2) + ' (' + str(s['rows']) + ')'
     def pressure_cell(rows):
         available = [r for r in rows if r.get('status', 'Available').lower() == 'available']
@@ -1411,21 +1409,18 @@ def transfer_displays(outputs):
           notes=r'AARD of this work follows main-text Eq.~(\ref{main-eq:aard}); published values are those reported in each source. ' + TERMS + r'Unclear: see the text. This work: MEA at nominal 30 wt\%; sets I and II: the two parameter sets of Ermatchkov et al. '
                 r'\textsuperscript{a}15--60 wt\% MEA. \textsuperscript{b}Used to choose the initial parameters.')
     # Where the AMP splits lie: retained search states, projected onto temperature and loading.
+    outcomes = phase_outcomes(W_AMP_WITHOUT_HOT, W_AMP_WITHOUT_HOT_PAIRS, retained_splits=True)
+    states = [row for row in outcomes.values() if row['outcome'] == 'two liquids']
     acomponents = [c['component_id'] for c in adoc['parameters']['components']]
-    def astate(s):
-        """Temperature, loading and AMP content of one state with a liquid-directed instability, and its confirmed two-liquid calculation, if any."""
-        feed = dict(zip(acomponents, s['feed_mol']))
-        confirmed = [a for a in s['attempts'] if a['confirmed']]
-        return dict(T_K=s['temperature_K'], loading_mol_CO2_per_mol_AMP=feed['carbon-dioxide'] / feed['aminomethylpropanol'], P_Pa=s['pressure_Pa'], outside=s['outside_ranges'],
-                    wt=100 * amass['aminomethylpropanol'] / (amass['aminomethylpropanol'] + amass['water'] * feed['water'] / feed['aminomethylpropanol']), split=confirmed[0] if confirmed else None)
-    states = [astate(s) for s in aclass['classifications'] if s['liquid_directed'] and confirmed_split(s)]
+    co2 = acomponents.index('carbon-dioxide')
+    amp = acomponents.index('aminomethylpropanol')
     fitted_T = [float(r['row']['T_K']) for r in arows if r['group'] == 'loaded-pressure']  # the Hartono pressures that both AMP fits contain
     fig, ax = plt.subplots(figsize=(4.6, 3.5), constrained_layout=True)
     ax.axhspan(min(fitted_T), max(fitted_T), color='0.87', lw=0, label='Temperatures of the fitted Hartono et al. pressures')
     ax.axhline(read('analyses/amp_transfer/inputs/retransfer-344/phase-2/AMP-05e94210.json')['reaction_ranges_K']['AMP-dissociation'][1], color='k', ls=(0, (5, 2)), lw=1.3, zorder=4, label='Upper temperature limit for the measured AMP dissociation constant')
     mstates = [r for r in arows if r['group'] in ('loaded-pressure', 'hartono-2021-supplemental', 'tong')]
     ax.scatter([amp_loading(r) for r in mstates], [float(r['T_K']) for r in mstates], s=14, marker='+', color='0.45', linewidths=.7, zorder=2, label='Measured total-pressure states (Hartono, Tong)')
-    ax.scatter([r['loading_mol_CO2_per_mol_AMP'] for r in states], [r['T_K'] for r in states],
+    ax.scatter([r['feed_mol'][co2] / r['feed_mol'][amp] for r in states], [r['T_K'] for r in states],
                label='Confirmed liquid–liquid split', s=28, facecolors='none', edgecolors=colors[0])
     ax.set(xlabel='Loading (mol CO$_2$/mol AMP)', ylabel='Temperature (K)', xlim=(0, 1.02), ylim=(308, 398))
     ax.legend(loc='upper center', bbox_to_anchor=(.5, -.18), frameon=False, ncol=1, handletextpad=.5)
