@@ -2072,8 +2072,7 @@ def mea_tables(outputs):
               ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], data, [.24,'r',.12,'r','r',.08,'r','r'])
         table('supplement_mea_extrapolation.tex',
               r"Deviations of the MEA model and of Polley and Hedengren " + CITE14
-              + r" on identical \ce{CO2} partial pressures outside the conditions fitted in this work. || The six-source and Wagner rows are at nominal 30 wt\% MEA. All rows are held out in this work. For the six-source data, "
-              + CITE14 + r" does not give the role of every observation.",
+              + r" on identical \ce{CO2} partial pressures outside the conditions fitted in this work. || The six-source and Wagner rows are at nominal 30 wt\% MEA. All rows are held out in this work.",
               ['Data set', '$N$', r'\makecell[rb]{AARD\\(\%)}', 'Role in ' + CITE14,
                r'\makecell[rb]{AARD (\%)\\' + CITE14 + '}'],
               outside, [.46, 'r', 'r', .14, 'r'])
