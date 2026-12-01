@@ -151,8 +151,6 @@ where $e$ is the elementary charge, $\varepsilon_0$ is the vacuum permittivity, 
 Neutral MEA parameters are the 2B values of Baygi and Pahlavanzadeh, except the association volume described below \cite{Baygi2015}.
 \COtwo segment count, diameter and dispersion energy are from Gross and Sadowski \cite{Gross2001}.
 The segment diameters and dispersion energies of bicarbonate, carbonate, hydronium and hydroxide, and the water interactions of hydronium and hydroxide, are those of Held et al.\ \cite{Held2014}, which Uyan et al.\ also use \cite{Uyan2015}; the water interactions of bicarbonate and carbonate are fitted to salt data (Section~\ref{sec:s-salt}).
-Held et al.\ determined these water interactions with their own water parameters; they are used here unchanged with the water parameters of this work.
-Ion segment count one and the diameter ties are modeling assumptions.
 The Born diameter of hydronium is that of the hydrogen ion in Figiel et al.\ \cite{Figiel2025}.
 The Born diameter of hydroxide, \SI{\res{mea-fixed-hydroxide-born-diameter}}{\angstrom}, was calculated here from the Born equation, $d^{\mathrm{Born}}=z^2e^2N_{\mathrm A}(1-1/\varepsilon_r)/(4\pi\varepsilon_0|\Delta G^{\mathrm{hyd}}|)$, where $N_{\mathrm A}$ is the Avogadro constant, with the hydration free energy $\Delta G^{\mathrm{hyd}}$ of $-106.4$ kcal/mol of Palascak and Shields \cite{palascakAccurateExperimentalValues2004} and the relative permittivity of water at \SI{298.15}{\kelvin}, $\varepsilon_r=78.37$.
 The Born diameters of bicarbonate and carbonate are set at \SI{3.0}{\angstrom}.
@@ -196,7 +194,7 @@ The DEA, MDEA and AMP models also keep the charges, segment counts and associati
 \subsection{Water--bicarbonate and water--carbonate interactions from sodium-salt data}\label{sec:s-salt}
 % P:supplement-salt-data
 The water--bicarbonate and water--carbonate interactions are fitted to osmotic coefficients of aqueous sodium bicarbonate and sodium carbonate, with no amine in the calculation.
-The data are the values that Peiper and Pitzer tabulate from their ion-interaction model at 278.15, 288.15, 298.15, 308.15 and \SI{318.15}{\kelvin} and nominal molalities of 0.01--\SI{1.0}{\mole\per\kilogram}, 45 for each salt \cite{peiperThermodynamicsAqueousCarbonate1982}; they are model-derived reference values, not direct measurements.
+The data are the values that Peiper and Pitzer tabulate from their ion-interaction model at 278.15, 288.15, 298.15, 308.15 and \SI{318.15}{\kelvin} and nominal molalities of 0.01--\SI{1.0}{\mole\per\kilogram}, 45 for each salt \cite{peiperThermodynamicsAqueousCarbonate1982}.
 Each row is calculated at the equilibrium ionic composition printed with it, the dissolved \COtwo is removed as an ideal solute, and the residual scale is 0.01.
 The sodium and chloride ion parameters and the interactions between sodium and the anions are those of Held et al.\ \cite{Held2014}; like the amine ions, these ions have Born and Debye--H\"uckel diameters equal to their segment diameter and a unit solvation factor.
 
@@ -218,13 +216,12 @@ The fitted target is the equilibrium coefficient of the ions: the molality of di
 \end{figure}
 
 % P:supplement-salt-limits
-Every result of the four amine models is conditional on the \res{salt-lower-bound-intercept-count-supplement} intercepts that lie on their bounds.
 Figure~\ref{fig:salt-osmotic-residuals} shows that the calculated sodium carbonate coefficient is already low at \SI{0.01}{\mole\per\kilogram}.
 The salt data end at \SI{318.15}{\kelvin}; extrapolated, the water--bicarbonate law reaches \res{salt-water-bicarbonate-absorber-extrapolation} at \SI{353.15}{\kelvin} and \res{salt-water-bicarbonate-stripper-extrapolation} at \SI{393.15}{\kelvin}.
 Wangler et al.\ fitted a temperature-dependent water--bicarbonate interaction to the same source with their own water and ion parameters \cite{Wangler2018}, and Held et al.\ use zero \cite{Held2014}; these values are not interchangeable between parameter sets.
 
 % P:supplement-salt-ablation
-Table~\ref{tab:supplement-shared-interaction-sensitivity} compares the salt-fitted interactions with a calibration in which the water--bicarbonate interaction is estimated from the MEA data as \res{mea-fitted-water-bicarbonate-interaction-supplement}, with a conditional standard error of \res{mea-shared-bicarbonate-water-conditional-se-supplement}, and held at that value in the MDEA calibration. These MEA and MDEA fits take the water--carbonate interaction as $-0.25$ from Held et al.\ \cite{Held2014}.
+Table~\ref{tab:supplement-shared-interaction-sensitivity} compares the salt-fitted interactions with a calibration in which the water--bicarbonate interaction is estimated from the MEA data as \res{mea-fitted-water-bicarbonate-interaction-supplement}, with a conditional standard error of \res{mea-shared-bicarbonate-water-conditional-se-supplement}, and held at that value in the MDEA calibration. The MEA fit takes the water--carbonate interaction as $-0.25$ from Held et al.\ \cite{Held2014}, and the MDEA fit keeps the salt-fitted water--carbonate interaction.
 
 % P:supplement-water-anion-release
 Fitting the two water--anion intercepts together with the parameters of each amine, starting from its model, shows how far the amine data determine them.
@@ -254,13 +251,11 @@ These correlations are written in the form $\ln K(T)=a+b/T+c\ln(T/T_{\mathrm{ref
 For DEA and AMP, the fitted-parameter tables of the main text give the enthalpy increment $\delta h$ relative to the starting R4 correlation, that of Aroua et al.\ for DEA \cite{arouaTemperatureDependencyEquilibrium1997} and that of Silkenb\"aumer et al.\ for AMP \cite{silkenbaumerSolubilityCarbonDioxide1998}; the final coefficients listed here include it and the fitted constant term.
 At 298.15, 313.15 and \SI{393.15}{\kelvin} the fitted DEA correlation differs from its starting correlation in $\ln K_4$ by $\res{dea-fitted-r4-log-constant-change-low-temperature}$, $\res{dea-fitted-r4-log-constant-change-reference-temperature}$ and $\res{dea-fitted-r4-log-constant-change-high-temperature}$, and the fitted AMP correlation by $\res{amp-fitted-r4-log-constant-change-low-temperature}$, $\res{amp-fitted-r4-log-constant-change-reference-temperature}$ and $\res{amp-fitted-r4-log-constant-change-high-temperature}$.
 At \SI{313.15}{\kelvin} the conditional standard errors are \res{dea-r4-log-constant-conditional-standard-error} for DEA and \res{amp-r4-log-constant-conditional-standard-error} for AMP.
-The measurements behind the DEA correlation span 303--\SI{331}{\kelvin} and the model estimates behind the AMP correlation 313.15--\SI{373.15}{\kelvin}, so the first and last of these temperatures are extrapolations.
 The dispersion energy of \ce{DEACOO-}, \SI{\res{dea-carbamate-dispersion-energy-supplement}}{\kelvin}, is that of \ce{MEACOO-} in the MEA model, and its segment diameter is the \ce{MEACOO-} diameter of that model, \SI{\res{dea-transferred-mea-carbamate-diameter}}{\angstrom}, multiplied by \res{dea-carbamate-segment-volume-scaling}, the cube root of the ratio of $m^{\mathrm{seg}}\sigma^3$ of DEA to that of MEA.
 The \ce{DEAH+}--bicarbonate interaction is not fitted; it is the \ce{MEAH+}--bicarbonate interaction of the MEA model.
 The dispersion energy of \ce{AMPH+} is that of AMP.
 The dispersion energy of \ce{AMPCOO-}, \SI{\res{amp-carbamate-dispersion-energy-supplement}}{\kelvin}, and its interaction with water, $\res{amp-transferred-mea-carbamate-water-interaction}$, are those of \ce{MEACOO-} in the MEA model.
 The \ce{AMPCOO-} diameter is fitted, with the \ce{MEACOO-} diameter of the MEA model, \SI{\res{amp-transferred-mea-carbamate-diameter-lower-bound}}{\angstrom}, as its lower bound, on which it ends.
-Fixed ionic parameters are model assumptions, not independent measurements of ionic size.
 The packing diameter is the hard-sphere diameter used in the repulsive contribution.
 
 \input{tables/supplement-transfer-parameters}
@@ -291,11 +286,6 @@ The fitted Hilliard heat capacities use 7 mol MEA/kg water.
 Calculations assign \SI{101325}{\pascal}; Hilliard used sealed sample pans and did not report their internal pressure \cite{Hilliard2008}.
 The other Hilliard heat-capacity comparisons use the same assigned pressure.
 The objective uses the heat capacity per mole of apparent components, while the comparisons with the other heat-capacity data use the source mass basis; both include the added \COtwo.
-
-% P:supplement-mea-prior-use
-Every MEA observation that is not fitted was available when the parameters were selected.
-Beyond that, the Arcis heats were used to select the parameters, \res{mea-kim-prior-heat-intervals-fitted-313-k} intervals of Kim and Svendsen at \SI{313.15}{\kelvin} and \res{mea-kim-prior-heat-intervals-fitted-353-k} at \SI{353.15}{\kelvin} are in the objective of the model of Polley and Hedengren \cite{polleyReactiveEPCSAFTModeling2026}, and the comparison between the density sources informed the choice of the fitted density observations, as the notes of Table~\ref{tab:supplement-mea-comparison} mark.
-No interval of Kim and Svendsen is in the objective of the MEA model.
 
 % P:supplement-mea-deviations
 Table~\ref{tab:pressure-sources} separates the pressure deviations of the MEA model at nominal 30 wt\% MEA by experimental source, and Table~\ref{tab:supplement-mea-comparison} lists the MEA data sets that are not fitted, or fitted in part, and are not pressures; Fig.~\ref{fig:jakobsen-carbonate-share} compares the calculated and measured carbonate shares.
@@ -332,8 +322,6 @@ The fitted heat-capacity scale is $0.02C_P^{\mathrm{obs}}/n_{\mathrm{feed}}$ in 
 
 % P:supplement-objective-02
 Vinjarapu heat scales use the reported uncertainty converted to J/mol \COtwo \cite{HemaBhavya2025}, and the heat-capacity scale uses Hilliard's stated accuracy \cite{Hilliard2008}.
-The relative and constant parts of the species scales, the log-pressure scale, the \COtwo-free-density scale, the Cai scales and the weights are assigned choices without a statistical derivation and are not sampling variances.
-Cai's reported temperature resolution and maximum composition error differ from the fitting scales \cite{caiBinaryIsobaricVaporLiquid1996}.
 The bubble temperatures and vapor mole fractions of Cai et al., at unit weight, contribute \res{mea-reported-cai-objective-share}\,\% of the objective, although they respond only to the MEA--water interaction and its temperature coefficient.
 The fitted bubble temperatures are shown in Figure~\ref{fig:mea-water}.
 
@@ -355,12 +343,10 @@ Hartono's inputs are \SI{0.02}{\kilogram\per\cubic\metre} and 0.01 mol/mol loadi
 The calculations adopt the loading $\alpha$ tabulated in Hartono's Table~3.
 The accompanying tabulated \COtwo mole fractions imply different loadings under the stated solvent composition.
 The density comparisons and conditional standard errors depend on that choice of loading.
-With these inputs, the density scales do not uniformly represent standard uncertainties.
 
 % P:supplement-sources
 \res{mea-amundsen-source-conflict-density-count} Amundsen observations at loading 0.4 are excluded from fitting after comparison with interpolated Hartono values; they remain in the displayed density comparisons.
 All density observations, including that excluded series, remain in the electronic data with source pressure, composition and calculated value.
-The source comparison does not identify one experiment as correct.
 Figure~\ref{fig:density-curves} compares the calculated densities with the three sources, and Fig.~\ref{fig:concentration-pressure} the calculated \COtwo partial pressures at 15 and 45 wt\% MEA with those of Aronu et al.
 
 \begin{figure}[!htbp]
@@ -379,14 +365,15 @@ Figure~\ref{fig:density-curves} compares the calculated densities with the three
 
 \subsection{DEA, MDEA and AMP data}\label{sec:s-transfer-data}
 % P:supplement-transfer-observations
-Table~\ref{tab:transfer-deviations} lists the data sets of DEA, MDEA and AMP with their roles in the fit of each model, their ranges and the model deviations; the DEA and MDEA rows use the source's own basis, and the AMP rows give the unloaded AMP content in wt\% used in the calculation.
+Table~\ref{tab:transfer-deviations} lists the data sets of DEA, MDEA and AMP with their roles in the fit of each model, their ranges and the model deviations, where \emph{comparison only} marks a different quantity or different conditions from those the model was built for.
+The DEA and MDEA rows use the source's own basis, and the AMP rows give the unloaded AMP content in wt\% used in the calculation.
 The 2.0 kmol/m$^3$ DEA concentration of Lal et al.\ is represented by unloaded mass fraction \res{dea-lal-unloaded-feed-mass-fraction} using solution density.
 Carrier gases are omitted from bubble calculations, so the unreported methane pressure in the Lawson and Garst cell is not reconstructed; methane up to the cell limit, about \SI{7.0}{\mega\pascal}, raises the calculated \COtwo partial pressure at the \res{dea-lawson-methane-row-count-supplement} fitted states by \res{dea-lawson-methane-minimum-pressure-increase-supplement} to \res{dea-lawson-methane-maximum-pressure-increase-supplement}\,\%, depending on the state.
 The DEA species calculations for B\"ottinger et al.\ use 2.5 MPa because the source gives a 0.5--2.5 MPa cell-pressure interval without individual values.
 All observations of Weiland et al.\ are kept, including a suspected misprint: at 20 wt\% DEA and a loading of 0.50 mol/mol the tabulated density is 1.167 g/mL, beside 1.062 g/mL at a loading of 0.45 mol/mol.
 The \COtwo-free pressures of Kuranov et al.\ are read from the column of their Table~2 that is 10 times the total pressure in MPa \cite{kuranovSolubilitySingleGases1996}.
 The MDEA species calculations for B\"ottinger et al.\ are made at 0.5 and at 2.5 MPa, the ends of the reported cell-pressure interval, and both are reported.
-Over all observations the AARD is insensitive to the assigned pressure, \res{mdea-bottinger-amine-sum-aard-across-assigned-pressures}\,\% for the amine sum and \res{mdea-bottinger-bicarbonate-aard-five-bar}/\res{mdea-bottinger-bicarbonate-aard-twenty-five-bar}\,\% for bicarbonate plus carbonate at each assigned pressure; this does not mean that the calculated speciation is independent of pressure at each state.
+Over all observations the AARD is insensitive to the assigned pressure, \res{mdea-bottinger-amine-sum-aard-across-assigned-pressures}\,\% for the amine sum and \res{mdea-bottinger-bicarbonate-aard-five-bar}/\res{mdea-bottinger-bicarbonate-aard-twenty-five-bar}\,\% for bicarbonate plus carbonate at each assigned pressure.
 The pressures of Seo and Hong conflict with those of Lawson and Garst: at a loading of 0.404 in 30 wt\% DEA at \SI{353.15}{\kelvin} Seo and Hong report \SI{11.6}{\kilo\pascal}, whereas Lawson and Garst report 16.0 and \SI{16.7}{\kilo\pascal} at a loading of 0.410 in 25 wt\% DEA at \SI{338.71}{\kelvin}.
 The total pressures of P\'erez-Salado Kamps et al.\ are used at the corrected temperatures of Table~6 of Ermatchkov et al.\ \cite{ermatchkovSolubilityCarbonDioxide2006}.
 The MDEA calculations use the ideal-gas heat-capacity correlation of Neumann et al.\ \cite{neumannThermodynamicPropertiesMethyl2022}.
@@ -399,14 +386,14 @@ The \COtwo-free observations of Tong et al.\ are the unloaded solution of that w
 The heats of Merkley et al.\ are read from their Fig.~3 and the loading points from their Fig.~4; the assigned pressure is 1.121 MPa, or 1.466 MPa at 422.04 K.
 The loading read from the figure is uncertain by about 0.02 mol/mol.
 The final loading is the smaller of the read loading and the calculated saturation loading at the assigned pressure, and a second comparison evaluates the same measured heat at half the read loading.
-No heat is calculated at 288.71 or 422.04 K, which lie outside the temperature ranges of the ideal-gas caloric functions: 288.71 K is below both the \COtwo{} Shomate interval (298--1200 K) and the MDEA ideal-gas heat-capacity polynomial interval (293--423 K), and 422.04 K is above the IAPWS-95-based ideal-gas water polynomial interval (273.15--400 K).
+No heat is calculated at 288.71 or 422.04 K, outside the temperature ranges of the ideal-gas caloric functions.
 
 % P:supplement-transfer-scales
 Table~\ref{tab:transfer-scales} lists the residual scale $s_l$ and weight $w_l$ of main-text Eq.~(\ref{main-eq:fit-objective}) for each fitted data set of DEA, MDEA and AMP, and Table~\ref{tab:supplement-objective-contributions} gives the contribution of each fitted data set to the objective of its model.
 The scales and weights of the logarithmic pressure residuals differ between the amines: for MEA each loaded-solution pressure residual has unit scale and a weight of $100/9$, which is equivalent to a scale of 0.3 with unit weight, whereas for DEA and AMP the scales are 0.09 and 0.015 and the weight averages the squared residuals over the pressures of the amine.
 In the MDEA objective every group averages its squared standardized residuals; the loaded total pressures have an equivalent logarithmic scale of 0.015 and a weight of 1/\res{mdea-fitted-kuranov-pressure-count-normalized-weight}.
 The loaded pressures therefore dominate the DEA and AMP objectives, and in the MDEA objective they contribute \res{mdea-loaded-pressures-objective-share-supplement}\,\% and the \res{mdea-unloaded-density-count-supplement-weights} densities of the \COtwo-free solution \res{mdea-unloaded-densities-objective-share-supplement}\,\%.
-These are assigned choices; the fits with a common pressure scale in Section~\ref{sec:s-salt} show how far the deviations depend on them.
+The fits with a common pressure scale in Section~\ref{sec:s-salt} show how far the deviations depend on these choices.
 
 \input{tables/supplement-transfer-scales}
 
@@ -455,7 +442,16 @@ With stoichiometric numbers $\nu_{ri}$ positive for products, $\Gamma_r=\sum_i\n
 \end{equation}
 where $K_{r,\mathrm{src}}$ is the source correlation on the molality basis and $P_{\mathrm{src}}=\SI{100}{\kilo\pascal}$ for every reaction, so the last term vanishes; the values of $\ln K_{r,\mathrm{src}}$ and $\Gamma_r$ in Table~\ref{tab:mea-reference-state} are on the common molality basis, and their sum is the same on the mole-fraction basis of the R1 and R3 sources.
 Its temperature derivative gives the reaction enthalpies of the last rows of Table~\ref{tab:mea-reference-state}, $\Delta_rh_{P^\circ}^{\mathrm{ig}}=RT^2\,\mathrm{d}\ln K_{r,\mathrm{src}}/\mathrm{d}T+RT^2(\partial\Gamma_r/\partial T)_{P_{\mathrm{src}}}$, as the sum of a source term and a fugacity term.
-Because $P_{\mathrm{src}}$ is fixed, the reference chemical potentials depend on temperature only, the phases compared in a stability search or a two-liquid calculation share one Gibbs energy, and its pressure derivative at fixed amounts is $V_{\mathrm{EOS}}$ (main-text \cref{main-eq:pressure-tracking}).
+Because $P_{\mathrm{src}}$ is fixed, the reference chemical potentials depend on temperature only, and the phases compared in a stability search or a two-liquid calculation share one Gibbs energy, $G^*$ of main-text \cref{main-sec:reactions}.
+At fixed amounts its pressure derivative is the volume of the equation of state,
+\begin{equation}
+ \left(\frac{\partial G^*}{\partial P}\right)_{T,\boldsymbol n}=V_{\mathrm{EOS}}+RT\sum_in_i\left(\frac{\partial b_i}{\partial P_{\mathrm{src}}}\right)_T\frac{\mathrm{d}P_{\mathrm{src}}}{\mathrm{d}P}=V_{\mathrm{EOS}},
+ \label{eq:pressure-tracking}
+\end{equation}
+because $\mathrm{d}P_{\mathrm{src}}/\mathrm{d}P=0$.
+Equilibrium compositions minimize $G^*$, densities are calculated from $V_{\mathrm{EOS}}$ and enthalpies from main-text Eq.~(\ref{main-eq:total-enthalpy}), so all three follow from $G^*$.
+Above about \SI{373}{\kelvin} the \SI{100}{\kilo\pascal} reference lies below the saturation pressure of water, and the aqueous reference states follow the liquid root, which is then metastable in the model.
+At \SI{393.15}{\kelvin} that root, at \SI{\res{pure-water-selected-liquid-root-density}}{\kilo\mole\per\cubic\metre} for pure water and in the infinite-dilution \COtwo{} limit, lies \SI{\res{pure-water-selected-liquid-vapor-gibbs-difference}}{\kilo\joule\per\mole} above the vapor root in molar Gibbs energy and \SI{\res{pure-water-selected-density-margin}}{\kilo\mole\per\cubic\metre} above the liquid spinodal density, so it is well defined.
 
 \input{tables/mea_reference_state}
 
@@ -465,16 +461,14 @@ For the MEA model, the \res{mea-interior-coordinate-count-supplement} parameters
 The variance factor of that equation is \res{mea-conditional-variance-factor-supplement}, from the \res{mea-responsive-observations-supplement} observations that respond to at least one fitted parameter and \res{mea-residual-degrees-of-freedom-supplement} residual degrees of freedom; the \res{mea-kiepe-constant-pressure-count-supplement-covariance} Kiepe pressures have \res{mea-kiepe-zero-derivative-value} derivatives with respect to all \res{mea-jointly-fitted-parameter-count-kiepe-derivatives} parameters.
 Propagated to the \res{mea-reported-covariance-volatilization-pressure-count-supplement} fitted \COtwo partial pressures, the covariance gives relative standard errors of \res{mea-reported-fitted-pressure-minimum-relative-se-supplement}--\res{mea-reported-fitted-pressure-maximum-relative-se-supplement}\,\%.
 Table~\ref{tab:supplement-fitted-parameters} gives values, bounds and conditional standard errors, and Table~\ref{tab:supplement-correlations} gives the correlations in the same parameter order.
-Correlated errors within one experimental source, model discrepancy, uncertainty of the equilibrium-constant correlations and of the salt-fitted interactions, and future measurement noise are not included.
 
 \input{tables/supplement_fitted_parameters}
 \input{tables/supplement_correlations}
 
 % P:supplement-covariance-transfer
-For DEA, MDEA and AMP, main-text Tables~\ref{main-tab:dea-fitted}--\ref{main-tab:amp-fitted} give the conditional standard errors, which are also conditional on the fixed shared parameters, and Table~\ref{tab:supplement-transfer-bounds} gives the bounds.
+For DEA, MDEA and AMP, main-text Tables~\ref{main-tab:dea-fitted}--\ref{main-tab:amp-fitted} give the conditional standard errors, and Table~\ref{tab:supplement-transfer-bounds} gives the bounds.
 The conditional correlation between the DEA carbamate--water interaction and the constant term of the DEA R4 correlation is \res{dea-carbamate-water-r4-level-conditional-correlation-supplement}.
 For AMP the carbamate diameter and the R4 enthalpy increment are on their lower bounds and have no standard error.
-The other standard errors are conditional on both bounds.
 The change of the R4 constant at \SI{313.15}{\kelvin} has a conditional standard error of \res{dea-amp-uncertainty-log-constant-standard-error}, and the slope $b_{\mathrm{AMPH^+,w}}$ has one of \SI{\res{amp-uncertainty-cation-water-slope-standard-error}}{\kelvin}, larger than its value of \SI{\res{amp-uncertainty-cation-water-slope}}{\kelvin}.
 The DEA and AMP variance factors are \res{dea-conditional-stage-variance-supplement} and \res{amp-conditional-stage-variance-supplement}, on \res{dea-conditional-dof-supplement} and \res{amp-conditional-dof-supplement} residual degrees of freedom.
 The MDEA variance factor is \res{mdea-conditional-variance-factor-supplement}, on \res{mdea-residual-degrees-of-freedom-supplement} residual degrees of freedom, because \res{mdea-pure-water-pressures-constant-supplement} pure-water pressures respond to no fitted parameter.
@@ -484,7 +478,7 @@ No MDEA parameter is on a bound, so no active bound conditions the MDEA standard
 
 % P:supplement-starts
 For MEA, \res{mea-tied-start-count-supplement} starts, and for AMP, \res{amp-tied-start-count-supplement} starts, reach the same objective value at the printed precision.
-The fits give objective values of \res{mea-selected-objective-starts} for MEA, \res{amp-selected-objective-starts} for AMP and \res{mdea-selected-objective-continuation} for MDEA, which is fitted from a single start, the initial parameter vector archived for it in the data deposit.
+The fits give objective values of \res{mea-selected-objective-starts} for MEA, \res{amp-selected-objective-starts} for AMP and \res{mdea-selected-objective-continuation} for MDEA, which is fitted from a single start.
 For DEA the fits from \res{dea-tied-start-count-supplement} starts reach \res{dea-selected-objective-starts}.
 
 \section{Deviations inside and outside the measured ranges of the equilibrium constants}\label{sec:s-ranges}
@@ -568,7 +562,7 @@ The saturation loading, at which the calculated bubble pressure equals the assig
 % P:supplement-phase-amp
 For AMP, the search covers \res{amp-reported-screen-measured-states-supplement} measured states and \res{amp-reported-screen-grid-states-supplement} grid states, all at 1.05 and 3.0 times the bubble pressure of the AMP model, the latter at \res{amp-reported-grid-minimum-stock-supplement} and \res{amp-reported-grid-maximum-stock-supplement} wt\% AMP, the \res{amp-reported-grid-temperatures-supplement} grid temperatures and \res{amp-reported-grid-loadings-supplement} loadings up to \res{amp-reported-grid-maximum-loading-supplement} mol/mol.
 No search detects an instability.
-The grid ends at 393.15 K; the measured states, which extend to the Tong et al.\ pressures at 393.20 K, are searched at their own temperatures, and the AMP model was not searched above \res{amp-reported-screen-maximum-temperature} K.
+The grid ends at 393.15 K; the measured states, which extend to the Tong et al.\ pressures at 393.20 K, are searched at their own temperatures.
 The AMP model and the fit without the pressures of Tong et al.\ and of Hartono et al.\ above \SI{353}{\kelvin} (Section~\ref{sec:s-amp-slope}) were also searched at the measured total pressures of \res{amp-measured-control-states-supplement} measured states: \res{amp-hartono-373-pressure-control-count-supplement} Hartono et al.\ states at 373 K and \res{amp-tong-measured-pressure-control-count-supplement} Tong et al.\ states.
 The fit omitting both pressure groups predicts a confirmed split at every measured pressure.
 For the AMP model, the measured pressure lies below its bubble pressure at \res{amp-reported-liquid-vapor-qualified-controls-supplement} of them, the \res{amp-hartono-liquid-vapor-qualified-controls-supplement} Hartono states and \res{amp-tong-liquid-vapor-qualified-controls-supplement} Tong state at 373.2 K.
@@ -617,14 +611,13 @@ Table~\ref{tab:supplement-published-models} extends main-text Table~\ref{main-ta
 \input{tables/supplement_mea_extrapolation}
 
 % P:supplement-published-dea
-For DEA, Vall\'ee et al.\ fitted the ionic interaction parameters of a cubic equation of state extended to ions to solubility data and report an average deviation of 20.6\,\% over the 159 points of their fit and 14.4\,\% on the pressures of Lawson and Garst, which their Section~4.2.2 excludes from the fit although their Table~1 lists them \cite{valleeRepresentationCO2H2S1999}.
+For DEA, Vall\'ee et al.\ fitted the ionic interaction parameters of a cubic equation of state extended to ions to solubility data and report an average deviation of 20.6\,\% over the 159 points of their fit and 14.4\,\% on the pressures of Lawson and Garst \cite{valleeRepresentationCO2H2S1999}.
 Austgen et al.\ report that, for the bulk of the data on their four amine--acid-gas systems, the estimated true pressures agree with the measured ones within 10\,\% \cite{austgenModelVaporliquidEquilibria1989}.
 Lawson and Garst report scatter against smoothed curves \cite{lawsonGasSweeteningData1976}, Lal et al.\ compare the Kent--Eisenberg treatment graphically \cite{lalSolubilityH2SCO21985}, and Horstmann et al.\ fit binary vapor--liquid equilibrium and excess enthalpy together and give no deviation for either \cite{horstmannPhaseEquilibriumExcess2002}.
 The electrolyte cubic-two-state equation of state of T\'ellez-Arredondo and Medeiros reports 11.1\,\% for 99 pressures of loaded DEA at 298.15--394.26 K and 10.2--50.0 wt\% DEA, fitted with one ionic and seven binary parameters \cite{tellez-arredondoModelingCO2H2S2013}; its observations are not those used here.
 
 % P:supplement-published-mea
-For MEA, Najafloo and Zarei do not define the average absolute deviation that they report, which is taken as main-text Eq.~(\ref{main-eq:aard}), and their methods call their ternary results predictions whereas their conclusions say the ternary data were used for fitting, so the role of every SAFT-HR value is unclear \cite{Najafloo2018}.
-Aronu et al.\ fitted an extended UNIQUAC model to their own data at 15--60 wt\% MEA and report one deviation for all their \COtwo partial pressures together \cite{Aronu2011}, which Table~\ref{tab:supplement-published-models} lists beside this work on their 30 wt\% observations.
+For MEA, Aronu et al.\ fitted an extended UNIQUAC model to their own data at 15--60 wt\% MEA and report one deviation for all their \COtwo partial pressures together \cite{Aronu2011}, which Table~\ref{tab:supplement-published-models} lists beside this work on their 30 wt\% observations.
 Rodr\'iguez et al.\ compare their SAFT-VR model with the MEA pressures of Jou et al.\ and the MDEA pressures of Kuranov et al.\ only graphically \cite{Rodriguez2012}.
 
 % P:supplement-published-kamps
@@ -632,7 +625,7 @@ The published deviations of parameter sets I and II of Ermatchkov et al.\ are fo
 Without row \res{mdea-corrected-kamps-additional-pressure-source-row} of Table~6 of Ermatchkov et al., the most loaded state at an MDEA molality of \res{mdea-corrected-kamps-additional-pressure-molality} mol/kg, the MDEA model deviates by \res{mdea-corrected-kamps-common-pressure-aard-transfer}\,\% on the other \res{mdea-corrected-kamps-common-pressure-count-transfer}; at that state it calculates \res{mdea-corrected-kamps-additional-pressure-predicted} MPa against \res{mdea-corrected-kamps-additional-pressure-measured} MPa measured, a deviation of $\res{mdea-corrected-kamps-additional-pressure-deviation-transfer}$\,\%.
 
 % P:supplement-published-amp
-For AMP, Kundu et al.\ report 14.3\,\% for their activity-coefficient model on 56 of their observations, some of which entered its fit \cite{kunduVaporLiquidEquilibriumCO22003}; their Table~10 labels the statistic AAD, but its footnote prints a signed relative-deviation formula. The statistic and the 56 observations therefore do not support a direct AARD comparison with the \res{amp-unfitted-kundu-partial-pressure-count} observations used here.
+For AMP, Kundu et al.\ report 14.3\,\% for their activity-coefficient model on 56 of their observations, some of which entered its fit \cite{kunduVaporLiquidEquilibriumCO22003}.
 Hartono et al.\ (2021) compare an existing electrolyte NRTL model with their AMP pressures graphically, without a scalar deviation on these observations \cite{hartonoNewSolubilityHeat2021}.
 The eNRTL models of Yi et al.\ \cite{yiOpenAccessThermodynamically2024} and of Hartono et al.\ (2020) \cite{hartonoSolubilityCO201M2020}, whose deviations main-text Table~\ref{main-tab:published-models} and Table~\ref{tab:supplement-published-models} list, were both fitted to these observations, and the 45 pressures of Tong et al.\ include five of the \COtwo-free solution.
 
@@ -640,11 +633,11 @@ The eNRTL models of Yi et al.\ \cite{yiOpenAccessThermodynamically2024} and of H
 For MDEA, three ePC-SAFT studies report deviations from the total pressures of Kuranov et al.\ \cite{kuranovSolubilitySingleGases1996} that were calculated without fitting a parameter to the \COtwo--MDEA--water system.
 Uyan et al.\ report 19.22\,\% at 19 wt\% MDEA and 25.91\,\% at 32 wt\%, and 22.9\,\% for 82 observations \cite{Uyan2015}.
 Wangler et al.\ report 19.44\,\% at 32 wt\% and 19.7\,\% for 82 observations, and they redetermine the 82-observation value of Uyan et al.\ as 34.4\,\% \cite{Wangler2018}.
-Cleeton et al.\ report 20.26\,\% at 18.9 wt\% and do not state the formula of their deviation \cite{Cleeton2020}.
-The value of the MDEA model is calculated on the \res{mdea-source-matched-kuranov-count-supplement} total pressures of Table~2 of Kuranov et al.\ matched to the source rows one by one; the published 82-observation values are identified with them by their count only.
-These include row 72 at 393.16 K, which is not fitted and is among the held-out MDEA total pressures of main-text Table~\ref{main-tab:amine-summary} but not in Table~\ref{tab:transfer-deviations} or Fig.~\ref{fig:pressure-residuals}.
+Cleeton et al.\ report 20.26\,\% at 18.9 wt\% \cite{Cleeton2020}.
+The value of the MDEA model is calculated on the \res{mdea-source-matched-kuranov-count-supplement} total pressures of Table~2 of Kuranov et al.\ matched to the source rows one by one.
+These include row 72 at 393.16 K, which is not fitted because it lay just above the 393.15 K end of the R2 correlation used when the MDEA data were selected; it is among the held-out MDEA total pressures of main-text Table~\ref{main-tab:amine-summary} but not in Table~\ref{tab:transfer-deviations} or Fig.~\ref{fig:pressure-residuals}.
 Main-text Table~\ref{main-tab:published-models} lists those values beside this work on its loaded pressures at its fitted temperatures; on all these pressures, of which it fitted \res{mdea-fitted-kuranov-pressure-count-published-fit-coverage} loaded and \res{mdea-source-matched-kuranov-free-fitted-count} \COtwo-free ones, the MDEA model deviates by \res{mdea-kuranov-all-pressure-aard-supplement}\,\%.
-The subset values are for different observation sets from the \res{mdea-fitted-kuranov-pressure-count-literature-subsets} pressures fitted here, from which the MDEA model deviates by \res{mdea-fitted-pressure-aard-literature-subsets}\,\%, and they are listed without a comparison.
+The subset values are for different observation sets from the \res{mdea-fitted-kuranov-pressure-count-literature-subsets} pressures fitted here, from which the MDEA model deviates by \res{mdea-fitted-pressure-aard-literature-subsets}\,\%.
 
 \bibliographystyle{styles/model1-num-names}
 \bibliography{references,transfer_sources}

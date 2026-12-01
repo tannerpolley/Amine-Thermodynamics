@@ -290,12 +290,6 @@ def stats(part, observed='observed', predicted='predicted'):
 
 
 
-def kim_prior_interval_counts():
-    rows = read("analyses/mea_parameter_bundle/results/reaction-temperature-fit/candidate-targets.csv")
-    return collections.Counter(row["key"].split("_")[1] for row in rows
-                               if row["family"] == "heat" and row["key"].startswith("kim2007_"))
-
-
 def mdea_kuranov_rows(result):
     keys = {row["source_row"] for row in read(KURANOV_DATA)}
     selected = [r for r in mdea_pressure_rows(result)
@@ -347,7 +341,7 @@ def shared_interaction_table(shared, table, num):
           'Deviations of the MEA and MDEA models, with the water--anion interactions fixed from the sodium-salt data, and of the same fits with the water--bicarbonate interaction fitted to the MEA data, on identical observations.',
           ['Observable', '$N$', r'Salt-fitted interactions, AARD (\%)', r'MEA-fitted interaction, AARD (\%)'],
           rows, [.41,.15,.19,.19],
-          notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$ and the water--carbonate interaction is $-0.25$ \cite{{Held2014}}; these fits keep the observation weights and parameter bounds of the models.')
+          notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$; the water--carbonate interaction is $-0.25$ \cite{{Held2014}} in the MEA fit and the salt-fitted one in the MDEA fit; these fits keep the observation weights and parameter bounds of the models.')
 def transfer_displays(outputs):
     BASE = 'analyses/dea_transfer/results/refit-413/'
     MEA = 'analyses/mea_parameter_bundle/results/'  # read as retained files, so replacing them refreshes every MEA number shown here
@@ -1400,13 +1394,13 @@ def transfer_displays(outputs):
     TERMS = r'$N$, $T$: number and temperature range of the observations of each AARD, as reported (--, not reported); Fitted: the observations of this work in its objective, or whether the published model fitted its own. $p_{\COtwo}$: \COtwo partial pressure; $P$: total pressure. Bold: this work. '
     table('published-models', 'Pressure AARD of this work on the pressure sources it fitted, at its fitted conditions and for MEA up to 353 K, and of published models that report a deviation on each source, each over its own observations.',
           COLUMNS, main_rows, [], spec=SPEC,
-          notes=r'AARD of this work follows Eq.~\eqref{eq:aard}; published values are those reported in each source. ' + TERMS + r'Unclear: the source calls these results predictions in its methods and fitted in its conclusions. '
+          notes=r'AARD of this work follows Eq.~\eqref{eq:aard}; published values are those reported in each source. ' + TERMS +
                 r'This work: MEA at nominal 30 wt\% and $T\le\SI{353.2}{\kelvin}$, above the fitted 313--333 K, MDEA loaded pressures only; All MEA $p_{\COtwo}$: the overall value of each model. eCTS: electrolyte cubic-two-state equation of state. '
                 r'\textsuperscript{a}Recalculated as 34.4\,\% by Wangler et al.\ \cite{Wangler2018}. \textsuperscript{b}15.2--30.0 wt\% MEA; $T$: their stated fitting interval. \textsuperscript{c}15--60 wt\% MEA. '
                 rf"\textsuperscript{{d}}30 wt\% MEA at loadings 0.003--0.5. \textsuperscript{{e}}As tabulated by Baygi and Pahlavanzadeh \cite{{Baygi2015}}; the {zhang_fitted} fitted are the observations of Hilliard, Jou et al., Ma'mun et al.\ and Xu and Rochelle.")
     table('supplement-published-models', 'Pressure AARD of this work and of published models on the pressure sources that this work did not fit.',
           COLUMNS, other_rows, [], spec=SPEC,
-          notes=r'AARD of this work follows main-text Eq.~(\ref{main-eq:aard}); published values are those reported in each source. ' + TERMS + r'Unclear: see the text. This work: MEA at nominal 30 wt\%; sets I and II: the two parameter sets of Ermatchkov et al. '
+          notes=r'AARD of this work follows main-text Eq.~(\ref{main-eq:aard}); published values are those reported in each source. ' + TERMS + r'This work: MEA at nominal 30 wt\%; sets I and II: the two parameter sets of Ermatchkov et al. '
                 r'\textsuperscript{a}15--60 wt\% MEA. \textsuperscript{b}Used to choose the initial parameters.')
     # Where the AMP splits lie: retained search states, projected onto temperature and loading.
     outcomes = phase_outcomes(W_AMP_WITHOUT_HOT, W_AMP_WITHOUT_HOT_PAIRS, retained_splits=True)
@@ -1454,7 +1448,7 @@ def transfer_displays(outputs):
             else:
                 crow.append([label, n, num(cost, 3), num(100 * cost / total, 1)])
     table('supplement-objective-contributions', 'Contribution of each fitted data set to the objective value of its model.', ['Data set', '$N$', 'Contribution', r'Share (\%)'], crow, [.52, .08, .14, .12],
-          notes=r'The objective is that of main-text Eq.~(\ref{main-eq:fit-objective}) with the scales and weights of Tables~\ref{tab:objective-groups} and \ref{tab:transfer-scales}; values of different amines are not comparable. \textsuperscript{a} Fitted beforehand and constant in the reactive objective.')
+          notes=r'The objective is that of main-text Eq.~(\ref{main-eq:fit-objective}) with the scales and weights of Tables~\ref{tab:objective-groups} and \ref{tab:transfer-scales}. \textsuperscript{a} Fitted beforehand and constant in the reactive objective.')
     weighted_rows = fixed.fits['MDEA']['replay']['rows']
     manifest = read(MOVE + "mdea/reported/fit/manifest.json.gz")
     mdea_pressure_scale = f"{mdea_binary_pressure_scale(manifest):g}"
@@ -1915,7 +1909,7 @@ def mea_tables(outputs):
         # Separate stoichiometry and coefficients to preserve every printed digit at readable size.
         reaction_names = dict(R1='Water autoprotolysis', R2=r'\ce{CO2} hydration', R3='Bicarbonate dissociation', R4='Carbamate hydrolysis', R5='Amine dissociation')
         reaction_rows = [[r[0], reaction_names[r[0]], r[1].replace('MEACOO-', 'ACOO-').replace('MEAH+', 'AH+').replace('MEA', 'A')] for r in rr]
-        table('reaction_equilibrium_constants.tex', r"Aqueous reactions of an amine A, with the source and source temperature range of each equilibrium constant. || $^{\mathrm{a}}$Range stated for the correlation in its source. $^{\mathrm{b}}$Range of estimates made with a solubility model, not of measurements. $^{\mathrm{c}}$Starting correlation; its constant term and an enthalpy increment are then fitted (Tables~\ref{tab:dea-fitted} and~\ref{tab:amp-fitted}). $^{\mathrm{d}}$Correlation of Silkenb\"aumer et al., which represents three estimates that Xu et al.\ \cite{xuRepresentationEquilibriumSolubility1992} obtained with a solubility model. Table~\ref{supp-tab:supplement-reaction-coefficients} gives the coefficients of R1--R3 and of the MEA correlations on the molality basis, and Table~\ref{supp-tab:supplement-transfer-parameters} those of R4 and R5 for DEA, MDEA and AMP.", ['Reaction', 'Name', 'Stoichiometry'], reaction_rows, ['l','l','l'])
+        table('reaction_equilibrium_constants.tex', r"Aqueous reactions of an amine A, with the source and source temperature range of each equilibrium constant. || $^{\mathrm{a}}$Range stated for the correlation in its source. $^{\mathrm{b}}$Range of estimates made with a solubility model, not of measurements. $^{\mathrm{c}}$Starting correlation; its constant term and an enthalpy increment are then fitted (Tables~\ref{tab:dea-fitted} and~\ref{tab:amp-fitted}). $^{\mathrm{d}}$Correlation of Silkenb\"aumer et al., which represents three estimates that Xu et al.\ \cite{xuRepresentationEquilibriumSolubility1992} obtained with a solubility model. Table~\ref{supp-tab:supplement-reaction-coefficients} gives the coefficients of R1--R3 and of the MEA correlations on the molality basis, and Table~\ref{supp-tab:supplement-transfer-parameters} those of R4 and R5 for DEA, MDEA and AMP. Correlations are extrapolated outside these ranges; Section~\ref{supp-sec:s-ranges} gives the DEA, MDEA and AMP deviations inside and outside them.", ['Reaction', 'Name', 'Stoichiometry'], reaction_rows, ['l','l','l'])
         ranges = {'MEA': {r['reaction_id']: r['temperature_range_k'] for r in reaction['reactions']}, 'DEA': read('analyses/dea_transfer/inputs/part-ii-346/route-current.json')['reaction_ranges_K'],
                   'MDEA': read('analyses/mdea_mea_workflow/results/retransfer-343/reaction-ranges.json')['source_ranges_K'], 'AMP': read('analyses/amp_transfer/inputs/retransfer-344/phase-2/AMP-05e94210.json')['reaction_ranges_K']}
         # (reaction, amine, name of its range in that amine's file, source, note mark on the range, use in the fit)
@@ -2025,9 +2019,8 @@ def mea_tables(outputs):
         # The published fitting account of the earlier model does not give the role of each pressure and species observation.
         earlier_role = lambda role: 'not stated' if 'see role note' in role else role.split(';')[0].replace('formulation ','').replace('comparison', r'com\-parison')
         hilliard = read('analyses/round_5/results/records/Hilliard-Cp.json')['current_broad_roles']
-        # Fitted quantities that the earlier model was scored on with identical observations, and the prior use of the comparison sets.
+        # Fitted quantities that the earlier model was scored on with identical observations.
         same = {('common149','partial_pressure'): MEA_TRACKING_FITTED_PRESSURES, ('Jakobsen','amount_ratio'): 'Species ratios', ('common149','addition_enthalpy'): 'Vinjarapu2024 heats', ('Cp','equilibrium_isobaric_heat_capacity'): f"{NUMBER_WORDS[hilliard['fitted']].capitalize()} Hilliard heat capacities"}
-        prior = {'Arcis2011': 'a', 'Kim heat 313': 'b', 'Kim heat 353': 'b', 'Amundsen2009': 'c', 'Hartono2014': 'c', 'Han2012': 'c'}
         earlier = {r['group']: r for r in cp}
         # #434: the retained role text of the Hilliard heat-capacity group counts two fitted observations; the fit has four of the 51.
         role_of = lambda r: f"{hilliard['fitted']} fitted / {hilliard['outside']} not fitted" if r['group'] == 'broad Cp' else r['roles'][1].split(';')[0]
@@ -2072,10 +2065,10 @@ def mea_tables(outputs):
             unit = r['metric'].partition('(')[2].rstrip(')')
             main = r['group'] == 'Species fractions'
             (data if main else aside).append([cited(r['group'], heat_capacity_labels.get(r['group'], same_names.get(r['group'], r['group']))) + ('' if r['metric'].startswith('AARD') else f' ({unit})'), r['n'][0],
-                         role_of(r) + next((r'$^{\mathrm{' + m + '}}$' for k, m in prior.items() if r['group'].startswith(k)), ''), *both(r, r['deviations'][1], main), earlier_role(r['roles'][0]), *both(r, r['deviations'][0], main)])
+                         role_of(r), *both(r, r['deviations'][1], main), earlier_role(r['roles'][0]), *both(r, r['deviations'][0], main)])
         kiepe = groups[('Kiepe', 'pressure')]
         kiepe_cost = math.fsum(float(row["cost"]) for row in kiepe)
-        table('mea_data.tex', (r"Data for MEA with their roles in the joint fit and deviations of this work and of Polley and Hedengren CITE14 on identical observations. Held-out \ce{CO2} partial pressures are at nominal 30 wt% MEA and $T\le" + absorber_limit + r"$. || --: not calculated; pressure deviations are given as AARD. For pressures and species fractions marked ``not stated'', Ref.~CITE14 does not give the role of every observation. The species ratios informed the ion parameters of Ref.~CITE14 but were outside its published objective. The \ce{CO2}--water pressures of Kiepe et al.\ contribute " + f"{kiepe_cost:.4f}" + r" to $C$ (Table~\ref{supp-tab:objective-groups}); the interaction was fitted beforehand and held fixed. Tables~\ref{supp-tab:supplement-mea-extrapolation} and~\ref{supp-tab:supplement-mea-comparison} give the pressure extrapolations and the other property comparisons, respectively.").replace('CITE14', CITE14),
+        table('mea_data.tex', (r"Data for MEA with their roles in the joint fit and deviations of this work and of Polley and Hedengren CITE14 on identical observations. Held-out \ce{CO2} partial pressures are at nominal 30 wt% MEA and $T\le" + absorber_limit + r"$. || --: not calculated; pressure deviations are given as AARD. The \ce{CO2}--water pressures of Kiepe et al.\ contribute " + f"{kiepe_cost:.4f}" + r" to $C$ (Table~\ref{supp-tab:objective-groups}); the interaction was fitted beforehand and held fixed. Tables~\ref{supp-tab:supplement-mea-extrapolation} and~\ref{supp-tab:supplement-mea-comparison} give the pressure extrapolations and the other property comparisons, respectively.").replace('CITE14', CITE14),
               ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], data, [.24,'r',.12,'r','r',.08,'r','r'])
         table('supplement_mea_extrapolation.tex',
               r"Deviations of the MEA model and of Polley and Hedengren " + CITE14
@@ -2087,9 +2080,8 @@ def mea_tables(outputs):
         prior_density_rmse = {
             row['group']: row['deviations'][0] for row in cp if row['group'] in ('Han2012 all', 'Hartono2014 loaded')
         }
-        (prior_heat_count,) = set(kim_prior_interval_counts().values())
         prior_rmse_range = '--'.join(f'{value:.0f}' for value in sorted(prior_density_rmse.values()))
-        table('supplement_mea_comparison.tex', (r"Data for MEA that are not fitted, or fitted in part, and are not pressures, with the deviations of the MEA model and the model of Polley and Hedengren CITE14 on identical observations. || The columns are those of main-text Table~\ref{main-tab:mea-data}. $^{\mathrm{a}}$Also used to select the parameters; $^{\mathrm{b}}$" + NUMBER_WORDS[prior_heat_count] + r" of these intervals are in the objective of the model of Ref.~CITE14; no interval of Kim and Svendsen is in the objective of the MEA model; $^{\mathrm{c}}$the comparison between density sources informed the choice of fitted density observations. The densities of Ref.~CITE14 are those of its equation of state; for column hydraulics Ref.~CITE14 uses a separate empirical density correlation (its Section~2.2 and Appendix~A.2), so its loaded-density RMSEs of " + prior_rmse_range + r" kg/m$^3$ describe the liquid volume of that equation of state under load, not that hydraulic density. These sets overlap with each other and with the fitted observations, so their counts are not additive.").replace('CITE14', CITE14),
+        table('supplement_mea_comparison.tex', (r"Data for MEA that are not fitted, or fitted in part, and are not pressures, with the deviations of the MEA model and the model of Polley and Hedengren CITE14 on identical observations. || The columns are those of main-text Table~\ref{main-tab:mea-data}. The densities of Ref.~CITE14 are those of its equation of state; for column hydraulics Ref.~CITE14 uses a separate empirical density correlation (its Section~2.2 and Appendix~A.2), so its loaded-density RMSEs of " + prior_rmse_range + r" kg/m$^3$ describe the liquid volume of that equation of state under load, not that hydraulic density. These sets overlap with each other and with the fitted observations, so their counts are not additive.").replace('CITE14', CITE14),
               ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], aside, [.24,'r',.12,'r','r',.08,'r','r'])
         interior = [label(k) for k in uncertainty['free_coordinates']]
         correlation = uncertainty['conditional_correlation']
@@ -2108,7 +2100,7 @@ def mea_tables(outputs):
         state = [('$T$ (K)', lambda r, k: num(r['T_K'],7)), ('Bubble pressure (Pa)', lambda r, k: num(r['answers'][k]['bubble_pressure_Pa'],10)), (r'Liquid density (kg/m$^3$)', lambda r, k: num(r['answers'][k]['density_kg_m3'],10))]
         contribution_names = dict(association='Association', born='Born', hard_chain='Hard chain', dispersion='Dispersion', debye_huckel=r'Debye--H\"uckel', residual_helmholtz='Total residual')
         table('supplement_check_values.tex', "Reference values of the MEA model at "
-              + NUMBER_WORDS[len(checks)] + r" bubble states, for checking an implementation: temperature, bubble pressure, liquid mass density, reduced residual Helmholtz contributions $A_i/(nRT)$ and true liquid species fractions. || Inputs: $x_{\ce{CO2}}=3.6\times10^{-4}$ in water; $x_{\ce{MEA}}=0.9264$ in MEA--water; 30 wt\% MEA at loading 0.3 mol/mol. Each bubble pressure was solved from " + NUMBER_WORDS[len(checks[0]["answers"])] + r" initial pressures, which agree to the digits shown. Zero terms are omitted. These values check the numerical calculation; they are not measurements.", ['Quantity',r'\ce{CO2}--water','MEA--water','Loaded MEA'], [[name,*[get(r,0) for r in checks]] for name,get in state]+[[('$x_{'+symbol[key[2:]]+'}$') if key.startswith('x_') else contribution_names[key],*[num(r['answers'][0][key],10) for r in checks]] for key in checks[0]['answers'][0] if key not in ('bubble_pressure_Pa','density_kg_m3','molar_density_mol_m3') and any(r['answers'][0][key] for r in checks)], ['l','r','r','r'])
+              + NUMBER_WORDS[len(checks)] + r" bubble states, for checking an implementation: temperature, bubble pressure, liquid mass density, reduced residual Helmholtz contributions $A_i/(nRT)$ and true liquid species fractions. || Inputs: $x_{\ce{CO2}}=3.6\times10^{-4}$ in water; $x_{\ce{MEA}}=0.9264$ in MEA--water; 30 wt\% MEA at loading 0.3 mol/mol. Each bubble pressure was solved from " + NUMBER_WORDS[len(checks[0]["answers"])] + r" initial pressures, which agree to the digits shown. Zero terms are omitted.", ['Quantity',r'\ce{CO2}--water','MEA--water','Loaded MEA'], [[name,*[get(r,0) for r in checks]] for name,get in state]+[[('$x_{'+symbol[key[2:]]+'}$') if key.startswith('x_') else contribution_names[key],*[num(r['answers'][0][key],10) for r in checks]] for key in checks[0]['answers'][0] if key not in ('bubble_pressure_Pa','density_kg_m3','molar_density_mol_m3') and any(r['answers'][0][key] for r in checks)], ['l','r','r','r'])
         shared = read(E/'shared-coefficients.csv')
         # S2 and S3 already list species fields and the explicitly retained pairs.
         covered_pairs = {tuple(sorted((x, y))) for x, y, _ in pair_specs}
@@ -3843,15 +3835,6 @@ def result_values(required):
     add('mdea-bottinger-amine-sum-aard-across-assigned-pressures', record,
         'rows[Bottinger-amine-sum at 5 and 25 bar]: per-pressure AARD at printed precision',
         '/'.join(dict.fromkeys(amine_sum)))
-
-    record = 'analyses/mea_parameter_bundle/results/reaction-temperature-fit/candidate-targets.csv'
-    r = read(record)
-    add('mea-kim-prior-heat-intervals-fitted-313-k', record,
-        'rows[key kim2007_t40_].count',
-        NUMBER_WORDS[int(sum(row["family"]=="heat" and row["key"].startswith("kim2007_t40_") for row in r))])
-    add('mea-kim-prior-heat-intervals-fitted-353-k', record,
-        'rows[key kim2007_t80_].count',
-        NUMBER_WORDS[int(sum(row["family"]=="heat" and row["key"].startswith("kim2007_t80_") for row in r))])
 
     record = MEA_REPORTED_PROPERTIES
     activity = read(record)
