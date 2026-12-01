@@ -342,6 +342,68 @@ def shared_interaction_table(shared, table, num):
           ['Observable', '$N$', r'Salt-fitted interactions, AARD (\%)', r'MEA-fitted interaction, AARD (\%)'],
           rows, [.41,.15,.19,.19],
           notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$; the water--carbonate interaction is $-0.25$ \cite{{Held2014}} in the MEA fit and the salt-fitted one in the MDEA fit; these fits keep the observation weights and parameter bounds of the models.')
+PAIR_ARMS = ("mea/shared-ion-diameter", "mea/neutral-cation-dispersion", "mea/wider-carbamate-interaction",
+             "mea/zero-ion-pair-interactions", "mdea/neutral-cation-dispersion")
+PAIR_GROUPS = {"mea": ("Hilliard2008", "Jou1995", "Hilliard + Jou"), "mdea": ("Kuranov", "Kim", "Kuranov-binary")}
+WIDER_BOUND = "pair/carbamate-anion/protonated-monoethanolamine/k_ij"
+
+
+def correlated_pairs():
+    """Issue #446 refits, each paired with the reported fit on the same observations and weights."""
+    reported = {amine: read(STUDY + f"results/{name}/A.json.gz") for amine, name in (("mea", "MEA"), ("mdea", "MDEA"))}
+    arms = {}
+    for arm in PAIR_ARMS:
+        summary = read(MOVE + arm + "/properties/summary.json.gz")
+        selection = read(MOVE + arm + "/fit/selection.json")
+        fit = reported[arm.split("/")[0]]
+        if (summary["endpoint_fingerprint"], summary["reported_endpoint_fingerprint"]) != (
+                selection["endpoint_fingerprint"], fit["endpoint_fingerprint"]):
+            raise ValueError(f"{arm}: the comparison does not pair the selected refit with the reported fit")
+        aard = {g["group"]: g["AARD_percent"] for g in summary["pressure_groups"] if g["role"] == "fitted"}
+        arms[arm] = dict(summary=summary, selection=selection, count=fit["replay"]["attempted"], aard=aard,
+                         objective_change=100 * (summary["objective"] / summary["objective_reported"] - 1),
+                         pressure_shift=max(abs(aard[g]["candidate"] - aard[g]["reported"])
+                                            for g in PAIR_GROUPS[arm.split("/")[0]][:2]))
+    return arms
+
+
+def wider_bound(arm):
+    selected = read(MOVE + "mea/wider-carbamate-interaction/fit/" + arm["selection"]["selected"] + ".json.gz")
+    return next(c["bounds"][0] for c in selected["endpoint"]["coordinates"] if c["identity"] == WIDER_BOUND)
+
+
+def correlated_pairs_table(table, num):
+    arms = correlated_pairs()
+    bound = wider_bound(arms["mea/wider-carbamate-interaction"])
+    labels = {"mea/shared-ion-diameter": r'One diameter for \MEAH and \MEACOO',
+              "mea/neutral-cation-dispersion": r'$u_{\mathrm{MEAH^+}}/k_B$ at the MEA value',
+              "mea/wider-carbamate-interaction": rf'\MEAH--\MEACOO lower bound at ${bound:.0f}$',
+              "mea/zero-ion-pair-interactions": r'\MEAH--\MEACOO and \MEAH--bicarbonate at zero',
+              "mdea/neutral-cation-dispersion": r'$u_{\mathrm{MDEAH^+}}/k_B$ at the MDEA value'}
+    heads = {"mea": (r'Hilliard \cite{Hilliard2008}', r'Jou et al.\ \cite{Jou1995}', 'Hilliard and Jou'),
+             "mdea": (r'Kuranov et al., loaded \cite{kuranovSolubilitySingleGases1996}',
+                      r'Kim et al.\ \cite{kimEbulliometricDeterminationVaporLiquid2008}', r'Kuranov et al., \COtwo-free')}
+
+    def cells(arm, side):
+        row = arms[arm]
+        objective = row["summary"]["objective_reported" if side == "reported" else "objective"]
+        return [num(objective, 3), num(sqrt(2 * objective / row["count"]), 4),
+                *(num(row["aard"][g][side], 2) for g in PAIR_GROUPS[arm.split("/")[0]])]
+
+    rows = []
+    for amine, first in (("mea", PAIR_ARMS[0]), ("mdea", PAIR_ARMS[-1])):
+        rows.append([(r'\addlinespace ' if rows else '') + rf'\textit{{{amine.upper()}}}', '', '', *heads[amine]])
+        rows.append(['Reported model', *cells(first, "reported")])
+        rows.extend([labels[arm], *cells(arm, "candidate")] for arm in PAIR_ARMS if arm.startswith(amine + "/"))
+    diameter = arms["mea/shared-ion-diameter"]["summary"]["parameters"]["component/protonated-monoethanolamine/segment_diameter"]["after"]
+    table('supplement-correlated-pairs',
+          'Reported MEA and MDEA models and refits in which one parameter of a strongly correlated pair is tied or held, or the MEA ion-pair interactions are freed further or removed.',
+          ['Model', r'$C$', 'Weighted RMSE', r'\multicolumn{3}{c}{Fitted pressure AARD (\%)}'], rows, [],
+          spec=r'>{\raggedright\arraybackslash}p{0.33\linewidth}' + r'>{\raggedleft\arraybackslash}p{0.09\linewidth}' * 2
+               + r'>{\raggedleft\arraybackslash}p{0.14\linewidth}' * 3,
+          notes=rf'$C$ is the objective of main-text Eq.~(\ref{{main-eq:fit-objective}}) and the weighted RMSE is $\sqrt{{2C/N}}$, with the observations and weights of the reported model in every refit. The shared MEA ion diameter is ${diameter["value"]:.3f}\pm{diameter["standard_error"]:.3f}$~\AA. The \COtwo--water pressures of Kiepe et al.\ depend on no amine parameter and are not shown.')
+
+
 def transfer_displays(outputs):
     BASE = 'analyses/dea_transfer/results/refit-413/'
     MEA = 'analyses/mea_parameter_bundle/results/'  # read as retained files, so replacing them refreshes every MEA number shown here
@@ -1485,6 +1547,7 @@ def transfer_displays(outputs):
     outputs[scales_path] = outputs[scales_path].replace('tab:supplement-transfer-scales', 'tab:transfer-scales')
 
     shared_interaction_table(read(W_ABLATION), table, num)
+    correlated_pairs_table(table, num)
 
     # MEA model by temperature band (#409): every row recomputed from the retained points.
     BAND_CITE = dict(Hilliard2008='Hilliard2008', Jou1995='Jou1995', Aronu2011='Aronu2011', Idris2014='idrisSpeciationMEACO2Adducts2014', Wagner2013='wagnerSolubilityCarbonDioxide2013', Mamun2005='Mamun2005',
@@ -4063,6 +4126,29 @@ def result_values(required):
     ):
         add(f'mea-active-interaction-{end}-value-results', mea_fit, f'endpoint.coordinates[{identity}].origin',
             f'{mea_coordinates[identity]:+.0f}')
+    uncertainty = mea_fit_data['diagnostics']['uncertainty']
+    i, j = (uncertainty['free_coordinates'].index(f'component/{s}/segment_diameter')
+            for s in ('protonated-monoethanolamine', 'carbamate-anion'))
+    add('mea-ion-diameter-conditional-correlation-results', mea_fit,
+        'diagnostics.uncertainty.conditional_correlation: MEAH+ and MEACOO- segment diameters',
+        f"{uncertainty['conditional_correlation'][i][j]:+.3f}")
+    pairs = correlated_pairs()
+    for name, arm, quantity, digits in (
+        ('mea-shared-ion-diameter-objective-change-results', 'mea/shared-ion-diameter', 'objective_change', 2),
+        ('mea-shared-ion-diameter-pressure-shift-results', 'mea/shared-ion-diameter', 'pressure_shift', 2),
+        ('mea-wider-carbamate-objective-decrease-results', 'mea/wider-carbamate-interaction', 'objective_change', 2),
+        ('mea-zero-ion-pair-objective-change-results', 'mea/zero-ion-pair-interactions', 'objective_change', 1),
+        ('mdea-neutral-cation-dispersion-objective-change-results', 'mdea/neutral-cation-dispersion', 'objective_change', 2),
+        ('mdea-neutral-cation-dispersion-pressure-shift-results', 'mdea/neutral-cation-dispersion', 'pressure_shift', 2),
+    ):
+        add(name, MOVE + arm + '/properties/summary.json.gz',
+            ('100*(objective/objective_reported-1)' if quantity == 'objective_change' else
+             'max |AARD_percent.candidate-reported| over pressure_groups[fitted, by source]'),
+            f'{abs(pairs[arm][quantity]):.{digits}f}')
+    wider = pairs['mea/wider-carbamate-interaction']
+    add('mea-wider-carbamate-bound-results',
+        MOVE + 'mea/wider-carbamate-interaction/fit/' + wider['selection']['selected'] + '.json.gz',
+        f'endpoint.coordinates[{WIDER_BOUND}].bounds[0]', f'{wider_bound(wider):+.0f}')
     identity = 'pair/bicarbonate-anion/protonated-monoethanolamine/k_ij'
     mea_canonical = 'analyses/fixed_reaction_reference/results/E/MEA/replay.json.gz'
     mea_canonical_data = read(mea_canonical)
