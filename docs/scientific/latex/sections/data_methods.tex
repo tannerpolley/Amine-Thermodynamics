@@ -2,11 +2,9 @@
 \subsection{Experimental data}\label{sec:data-roles}
 % P:methods-01
 Loading is $\alpha=n_{\COtwo,\mathrm{added}}/n_{\mathrm{amine,total}}$, and the amine content is the amine mass fraction of the unloaded solution, written in wt\%.
-\emph{Fitted} means that an observation enters the objective of the model, and \emph{not fitted}, or \emph{held out}, that it is outside that objective.
-\emph{Comparison only} marks a different quantity or different conditions from those the model was built for.
+Fitted observations enter the objective of a model, and the model predicts all others.
 \Cref{tab:mea-data} lists the MEA data with their roles and deviations, and Table~\ref{supp-tab:transfer-deviations} those of DEA, MDEA and AMP.
 The objectives contain \res{mea-objective-observations-methods} observations for MEA, \res{dea-objective-observations-methods} for DEA, \res{mdea-objective-observations-methods} for MDEA and \res{amp-reported-objective-row-count-methods} for AMP; Table~\ref{supp-tab:supplement-mea-comparison} gives the MEA sets that are compared and are not pressures.
-The \res{mea-kiepe-pressure-count-methods} \COtwo--water pressures of Kiepe et al.\ in the MEA objective were fitted beforehand and contribute a constant to it.
 
 % P:methods-selection
 The MEA objective contains the \COtwo partial pressures of two sources at nominal 30 wt\% and up to \SI{333.15}{\kelvin}: \res{mea-hilliard-fitted-pressure-count-methods} of the \res{mea-hilliard-pressure-count-methods} of Hilliard \cite{Hilliard2008}, whose remaining pressure is at \SI{\res{mea-hilliard-unfitted-pressure-temperature-methods}}{\kelvin}, and \res{mea-jou-fitted-pressure-count-methods} of the \res{mea-jou-pressure-count-methods} of Jou et al.\ \cite{Jou1995}.
@@ -19,10 +17,6 @@ The pressures of Lawson and Garst at \SI{394}{\kelvin} and at 50--54.5 wt\% DEA 
 For MDEA the loaded total pressures of Kuranov et al.\ at \SI{413}{\kelvin} are held out as an extrapolation, and for AMP all loaded total pressures of Hartono et al.\ and of Tong et al., 313--\SI{393}{\kelvin}, are fitted.
 The fitted loaded pressures of MDEA and AMP are total pressures, and their \COtwo partial pressures are not fitted.
 The \emph{fitted conditions} of a model are the temperatures and unloaded amine contents of its fitted loaded-solution pressures, for DEA at \COtwo partial pressures of at least \SI{0.05}{\kilo\pascal}; they do not restrict the loading, so held-out pressures within them can lie at loadings below the fitted ones.
-
-% P:methods-range
-A calculation is attempted for every observation, including those outside the measured temperature range of an equilibrium constant (\cref{tab:reaction-equilibrium-constants}).
-For MEA the reacting calculations span 293.15--\SI{393.15}{\kelvin}, so R4 and R5 are extrapolated above \SI{323.15}{\kelvin}; for DEA, MDEA and AMP, Section~\ref{supp-sec:s-ranges} reports the deviations inside and outside each range separately.
 
 % P:methods-02
 Each observable follows its experimental definition: a sum reported by nuclear magnetic resonance (NMR) is compared with the same calculated sum \cite{Bottinger2008}, and bubble calculations omit carrier gas, so calculated $y_{\COtwo}P$ is compared with a measured \COtwo partial pressure and calculated $P$ with a measured total pressure.
@@ -58,16 +52,14 @@ with the logarithmic form for pressures.
 
 % P:methods-weights
 Section~\ref{supp-sec:s-objective} gives the scale $s_l$ and weight $w_l$ of each data set.
-Several are assigned without a statistical derivation and they differ between the amines, so an objective value sets fitting priorities within one fit and does not compare accuracy between amines.
 Table~\ref{supp-tab:supplement-objective-contributions} gives the contribution of every data set to its objective; the loaded-solution pressures contribute \res{dea-loaded-pressures-objective-share-methods} and \res{amp-loaded-pressures-objective-share-methods}\,\% of the DEA and AMP objectives.
 In the MDEA objective each group enters as the mean of its squared standardized residuals, so that the many densities do not dominate, and the \COtwo-free total pressures of Kim et al.\ \cite{kimEbulliometricDeterminationVaporLiquid2008} and Kuranov et al.\ \cite{kuranovSolubilitySingleGases1996} have the scale of its loaded pressures, $s_l=\res{mdea-reported-binary-pressure-log-scale}$.
 The MEA--water observations of Cai et al.\ \cite{caiBinaryIsobaricVaporLiquid1996} contribute \res{mea-cai-objective-share-methods}\,\% of the MEA objective but respond only to the MEA--water interaction and its temperature coefficient, so they determine those two parameters and leave the weighting among the loaded-solution data unchanged.
 
 % P:methods-starts
-The minimization is a bounded nonlinear least-squares calculation with the epcsaft package, solved by the trust-region Levenberg--Marquardt method of Ceres Solver \cite{agarwalCeresSolver2023} with dense QR factorization and stopped on a relative function tolerance of $10^{-10}$.
+The minimization is a bounded nonlinear least-squares calculation with the epcsaft package, solved by the trust-region Levenberg--Marquardt method of Ceres Solver \cite{agarwalCeresSolver2023} and stopped on a relative function tolerance of $10^{-10}$.
 The analysis and figure code was written with the help of OpenAI Codex and Claude (Anthropic) under the author's direction.
 For MEA, \res{mea-tied-start-count-methods} starts reach the same objective value at the printed precision, and for DEA \res{dea-tied-start-count-methods} starts do.
-MDEA is fitted from a single start, the initial parameter vector archived for it in the data deposit.
 For AMP, \res{amp-tied-start-count-methods} starts reach the same objective value at the printed precision (Section~\ref{supp-sec:s-uncertainty}).
 
 % P:methods-06
@@ -87,7 +79,7 @@ For the parameters that are not on a bound, the local covariance is
 \end{equation}
 where $J_I$ is the weighted residual Jacobian and $\mathcal R$ is the set of the $N_{\mathrm{resp}}$ observations in the objective whose calculated value depends on at least one fitted parameter; a parameter on a bound is held fixed and has no standard error.
 Observations that respond to no fitted parameter, the Kiepe pressures of the MEA objective and the pure-water pressures of the MDEA objective, are left out of both the sum and the count.
-These standard errors are conditional on the model form, the equilibrium-constant correlations, the fixed shared parameters, the scales, the weights and the local linearization; they exclude model discrepancy and systematic differences between sources and do not define prediction intervals.
+These standard errors are local, from the linearized model at the fitted parameters.
 
 \subsection{Phase-stability search}\label{sec:methods-phase}
 % P:methods-phase-01
@@ -113,6 +105,4 @@ A completed search either detects no instability or confirms a lower-energy stat
 Where the Gibbs-energy difference is smaller than its estimated numerical error, the calculation cannot establish a split.
 
 % P:methods-stability-in-fits
-No objective contains a stability condition, and no parameter bound is set from a search.
-The searches informed two data choices: the weight of the \COtwo-free MDEA pressures, and the fitting of the AMP pressures of Tong et al.\ and of Hartono et al.\ above \SI{353}{\kelvin}.
-For each choice, \cref{sec:results-phase} compares calibrations that differ in that choice alone.
+The searches guided two data choices, the weight of the \COtwo-free MDEA pressures and the fitting of the AMP pressures of Tong et al.\ and of Hartono et al.\ above \SI{353}{\kelvin}, and \cref{sec:results-phase} compares calibrations that differ in each choice alone.

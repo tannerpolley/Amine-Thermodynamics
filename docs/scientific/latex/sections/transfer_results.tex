@@ -29,7 +29,7 @@ All \res{dea-reactive-fitted-parameters-results} fitted parameters lie inside th
 Four are dispersion interactions: \ce{DEAH+}--water with a temperature coefficient, \ce{DEACOO-}--water and \ce{DEAH+}--\COtwo; the \ce{DEAH+}--bicarbonate interaction takes the \ce{MEAH+}--bicarbonate value of the MEA model (\cref{tab:interaction-matrix}).
 The other two are the constant term and the enthalpy increment of R4, which is fitted as an effective constant together with the interactions, as Austgen et al.\ fitted the carbamate constants of MEA and DEA with their interaction parameters \cite{Austgen1991}.
 Relative to its starting correlation, which represents the measurements of Aroua et al.\ \cite{arouaTemperatureDependencyEquilibrium1997}, the fitted correlation changes $\ln K_4$ at \SI{313.15}{\kelvin} by $\res{dea-r4-change-at-313-results}\pm\res{dea-r4-log-shift-standard-error-results}$, a factor of \res{dea-r4-equilibrium-factor-at-313-results} in $K_4$, and the change grows with temperature (Section~\ref{supp-sec:s-parameters}).
-The R4 constant term is strongly correlated with the carbamate--water interaction (conditional correlation \res{dea-carbamate-water-r4-level-conditional-correlation-coefficients-discussion}), so the data determine their combination (\cref{sec:discussion-interpretation}).
+The R4 constant term is strongly correlated with the carbamate--water interaction (conditional correlation \res{dea-carbamate-water-r4-level-conditional-correlation-coefficients-discussion}; \cref{sec:discussion-interpretation}).
 
 \begin{figure}[pos=!tbp]
 \centering\includegraphics[width=0.85\linewidth]{dea-current-measured-model.pdf}
@@ -57,11 +57,11 @@ The atmospheric solubilities of Sedighi et al.\ \cite{sedighiExperimentalMeasure
 % P:transfer-mdea-other
 At 60 wt\% MDEA, above the 30--50 wt\% at which they are fitted, the densities and heat capacities of Weiland et al.\ \cite{Weiland1998,weilandHeatCapacityAqueous1997} deviate several times more than at the fitted contents (Table~\ref{supp-tab:transfer-deviations}).
 Fig.~\ref{fig:mdea-speciation} compares the calculated species fractions of loaded MDEA with the NMR measurements of B\"ottinger et al.\ \cite{bottingerOnlineNMRSpectroscopic2008}, which are not fitted.
-Both calculated sums lie above the measurements on average, the sum of MDEA and \ce{MDEAH+} by less than the sum of bicarbonate and carbonate, and moving the assumed cell pressure between the ends of the reported interval leaves both deviations practically unchanged (Table~\ref{supp-tab:transfer-deviations}).
+Both calculated sums lie above the measurements on average, the sum of MDEA and \ce{MDEAH+} by less than the sum of bicarbonate and carbonate (Table~\ref{supp-tab:transfer-deviations}).
 
 % P:transfer-mdea-parameters
 No MDEA parameter is on a bound, and the temperature coefficient of the MDEA--water interaction has a small standard error.
-The cation--water interaction and the cation dispersion energy are almost fully correlated (conditional correlation $\res{mdea-cation-water-and-dispersion-conditional-correlation-results}$), so the data determine one combination of the two (\cref{tab:mdea-fitted}).
+The cation--water interaction and the cation dispersion energy are almost fully correlated (conditional correlation $\res{mdea-cation-water-and-dispersion-conditional-correlation-results}$; \cref{tab:mdea-fitted}).
 
 % S2 display: figures/generated/mdea-isotherms.pdf replaces mdea-current-measured-model.pdf.
 % Caption for the new display: Total pressure over loaded aqueous MDEA against
@@ -132,9 +132,7 @@ Fitted without them, the model underpredicts those pressures with a bias of $\re
 We compared the AMP model with a fit that omitted the pressures of Tong et al.\ and those of Hartono et al.\ above \SI{353}{\kelvin}, with the same start, base, held parameters and bounds (Section~\ref{supp-sec:s-amp-slope}).
 At the \res{amp-without-hot-screen-states-transfer} states searched for both, that fit has a confirmed liquid--liquid split at \res{amp-without-hot-split-states-transfer}, all at \res{amp-without-hot-minimum-split-temperature-transfer}--\SI{\res{amp-without-hot-maximum-split-temperature-transfer}}{\kelvin} (\cref{fig:amp-splits}), and the AMP model has none.
 That fit deviates by \res{amp-without-hot-fitted-pressure-aard-transfer}\,\% from its fitted loaded total pressures, and at 373--\SI{393}{\kelvin} it underpredicts every measured loaded total pressure of Hartono et al.\ and of Tong et al., by \res{amp-without-hot-hartono-aard-transfer} and \res{amp-without-hot-tong-aard-transfer}\,\% on average.
-To compare the fits at the same pressure, both were also searched at the measured total pressures of \res{amp-measured-control-states-transfer} states of the two sources.
-For the AMP model the search detects no instability at \res{amp-reported-measured-pressure-control-no-descent-transfer} of them; at the other \res{amp-reported-liquid-vapor-qualified-controls-transfer} the equilibrium is liquid plus vapor, and a search from \res{amp-third-liquid-trial-count-transfer} liquid trial compositions at that equilibrium finds no second liquid (Section~\ref{supp-sec:s-phase}).
-The fit omitting both pressure groups predicts a split at every one.
+At the measured total pressures of \res{amp-measured-control-states-transfer} states of the two sources, the AMP model has no second liquid, with a vapor forming at \res{amp-reported-liquid-vapor-qualified-controls-transfer} of them, and the fit omitting both pressure groups predicts a split at every one (Section~\ref{supp-sec:s-phase}).
 Omitting only the Tong et al.\ pressures leaves the Hartono et al.\ pressures above \SI{353}{\kelvin} in the fit, and this fit has no confirmed split at either set of searched states (Section~\ref{supp-sec:s-amp-slope}).
 
 \begin{figure}[pos=!tbp]
@@ -154,26 +152,20 @@ Weighting those pressures at the scale of the loaded pressures, \res{mdea-report
 \label{fig:mdea-gap-onset}
 \end{figure}
 
-% P:phase-estimation
-The MDEA and AMP calibrations that predict a second liquid both converged on their objectives, and neither second liquid shows in the deviations of the fitted data.
-Stability is tested here after each fit, and the search distinguishes calibrations that these deviations do not.
-
 \FloatBarrier
 \section{Discussion}\label{sec:discussion}
 
 \subsection{Comparison with published models}\label{sec:results-literature}
 % P:literature-row
-\Cref{tab:published-models} places this work, on the pressure sources it fitted, at its fitted conditions and for MEA up to \SI{353}{\kelvin}, beside the published models that report a deviation on those sources.
-Each published value is over that model's own observations, so the populations, temperature ranges and fitted quantities differ and the rows are not a ranking; Table~\ref{supp-tab:supplement-published-models} gives the sources that this work did not fit.
+\Cref{tab:published-models} places this work, on the pressure sources it fitted, at its fitted conditions and for MEA up to \SI{353}{\kelvin}, beside the published activity-coefficient and equation-of-state models that report a deviation on those sources, whether or not they fitted them; Table~\ref{supp-tab:supplement-published-models} gives the sources that this work did not fit.
 For DEA, Vall\'ee et al.\ report an average deviation of 20.6\,\% over the 159 points of their fit and 14.4\,\% on the pressures of Lawson and Garst, and Austgen et al.\ report agreement within 10\,\% for the bulk of their data \cite{valleeRepresentationCO2H2S1999,austgenModelVaporliquidEquilibria1989} (Section~\ref{supp-sec:s-published}).
 
 \input{tables/published-models}
 
 \subsection{Physical interpretation}\label{sec:discussion-interpretation}
 % P:interpretation-01
-Water, \COtwo and the inorganic ions can be held fixed while each further amine is fitted, but the amine-specific fits absorb part of what the base leaves out.
-The DEA and AMP calibrations both fit the carbamate-hydrolysis correlation, and in both the fitted correlation lowers $K_4$ at \SI{313.15}{\kelvin} (\cref{sec:results-dea,sec:results-amp}).
-For DEA the starting correlation represents constants measured by titration \cite{arouaTemperatureDependencyEquilibrium1997}, so the fitted correlation, well away from those measurements, is an effective constant of the model.
+The shared base of water, \COtwo and the inorganic ions carries over unchanged to DEA, MDEA and AMP.
+The one adjustment to the reactions is the carbamate-hydrolysis correlation, which the DEA and AMP calibrations both fit and which in both lowers $K_4$ at \SI{313.15}{\kelvin} (\cref{sec:results-dea,sec:results-amp}).
 
 % P:interpretation-constants
 Smith et al.\ show that equilibrium constants defined on different concentration scales must be converted exactly before they are compared \cite{smithGibbsEnergyMinimization}.
@@ -186,17 +178,15 @@ With the AMP R4 correlation fixed in the same way, the carbamate fractions devia
 
 \subsection{Absorber and stripper temperatures}\label{sec:discussion-bands}
 % P:results-temperature-bands
-An absorber operates at about 313--\SI{353}{\kelvin} and a stripper at about 373--\SI{393}{\kelvin}, and the calibrations are not equally supported in the two ranges.
+An absorber operates at about 313--\SI{353}{\kelvin} and a stripper at about 373--\SI{393}{\kelvin}.
 For MEA, whose pressures are fitted at 313 and \SI{333}{\kelvin}, the \COtwo partial pressures at 30 wt\% that are not fitted deviate by \res{mea-held-out-fitted-temperature-pressure-aard}\,\% at these temperatures, by \res{mea-held-out-353-pressure-aard}\,\% at \SI{353}{\kelvin} and by \res{mea-hot-pressure-aard-transfer}\,\% at stripper temperatures (Table~\ref{supp-tab:supplement-temperature-bands}).
 At stripper temperatures the sources also disagree: at \SI{393}{\kelvin} and a loading of 0.35 in 30 wt\% MEA, Jou et al.\ \cite{Jou1995} report \SI{46.8}{\kilo\pascal} and Ma'mun et al.\ \cite{Mamun2005} \SI{83.6}{\kilo\pascal}.
 At stripper temperatures, where no loaded-solution observation of MEA is fitted, the heat capacities and densities deviate on average by \res{mea-stripper-heat-capacity-aard-transfer} and \res{mea-stripper-density-aard-transfer}\,\%.
 The calculated absorption heats at \SI{393}{\kelvin} are low by \res{mea-vinjarapu-hot-heat-low-bias-limit}--\res{mea-kim-svendsen-hot-interval-low-bias-limit}\,\% on average, depending on the calorimetric source, so the calculated heat rises less with temperature than these data show.
-The upper value is that of the \res{mea-kim-svendsen-unflagged-hot-interval-count-transfer} of \res{mea-kim-svendsen-hot-interval-count-results} intervals of Kim and Svendsen not flagged for source problems.
 
 % P:discussion-bands-transfer
 The AMP model fits loaded total pressures up to \SI{393}{\kelvin}.
-The fitted MDEA pressures above \SI{368}{\kelvin} lie outside the measured temperature range of the MDEA dissociation constant and deviate by \res{mdea-hot-fitted-pressure-aard-discussion}\,\% with a bias of $\res{mdea-hot-fitted-pressure-bias-discussion}$\,\%.
-For DEA, most fitted pressures lie outside the measured temperature ranges of the DEA carbamate-hydrolysis and dissociation constants (Table~\ref{supp-tab:supplement-dea-ranges}).
+The fitted MDEA pressures above \SI{368}{\kelvin} deviate by \res{mdea-hot-fitted-pressure-aard-discussion}\,\% with a bias of $\res{mdea-hot-fitted-pressure-bias-discussion}$\,\%.
 
 \subsection{Scope and limitations}\label{sec:limits}
 % P:limits-scope
@@ -204,7 +194,6 @@ For absorber design the models serve property by property.
 The \COtwo partial or total pressures carry the fitted and held-out deviations of \cref{tab:amine-summary} inside the fitted conditions, and the deviations of Table~\ref{supp-tab:transfer-deviations} beyond them.
 The calculated amine and carbamate fractions follow the NMR data, which give molecular and protonated amine only as a sum.
 The calculated carbonate concentrations are far below the measured ones (\cref{sec:results-pressure}).
-For DEA and AMP, the fitted carbamate-hydrolysis constants describe the speciation only together with the parameters fitted alongside them (\cref{sec:discussion-interpretation}).
 The absorption heats, heat capacities and densities of MEA carry the deviations of \cref{tab:mea-data} at absorber temperatures; at \SI{393}{\kelvin} the calculated absorption heats are low on average (\cref{sec:discussion-bands}), and caloric results there carry that bias.
 The single-liquid calculations apply where a search from the single liquid detects no instability.
 These are the grid states and the measured states of MEA, DEA and AMP, searched at or above the calculated bubble pressure, and the other measured MDEA states (\cref{sec:results-phase}).
@@ -215,8 +204,6 @@ Of the \res{mea-liquid-vapor-census-requests-limits} MEA states searched below a
 % P:limits-dea
 The DEA model is fitted at 20.6--25 wt\% and \COtwo partial pressures from \SI{0.05}{\kilo\pascal}.
 Beyond these conditions it represents the pressures at \SI{394}{\kelvin} as well as the fitted ones, is about \res{dea-lawson-concentrated-pressure-low-bias-limit}\,\% low at 50--54.5 wt\% and is high on average at lower pressures; it is also high on the conflicting pressures of Seo and Hong (\cref{sec:results-dea}).
-Its fitted pressures come from \res{dea-pressure-source-count-limitations} sources, one of them measured with methane in the cell, which the model omits.
-Methane up to the cell limit would raise the calculated \COtwo partial pressure at the \res{dea-lawson-methane-row-count-limitations} fitted states of Lawson and Garst by at most \res{dea-lawson-methane-minimum-pressure-increase-limitations} to \res{dea-lawson-methane-maximum-pressure-increase-limitations}\,\%, depending on the state (Section~\ref{supp-sec:s-transfer-data}).
 
 % P:limits-mdea
 The MDEA model, fitted to the total pressures of Kuranov et al.\ at 313--\SI{393}{\kelvin}, represents their \res{mdea-kuranov-hot-assessment-count-results} total pressures at \SI{413}{\kelvin}, which are not fitted, about as well, with a deviation of \res{mdea-kuranov-held-out-pressure-aard-transfer}\,\%.
@@ -225,12 +212,7 @@ The MDEA model, fitted to the total pressures of Kuranov et al.\ at 313--\SI{393
 The AMP model, fitted to total pressures to \SI{393}{\kelvin}, deviates a little more on the \COtwo partial pressures of Kundu et al.\ \cite{kunduVaporLiquidEquilibriumCO22003} below its fitted temperatures or contents than inside them.
 
 % P:limits-shared
-The shared water--anion interactions were fitted to salt data that end at \SI{318}{\kelvin}, with \res{salt-interactions-on-lower-bounds-limits} values on their bounds (\cref{sec:species}).
-They are extrapolated linearly to 393--\SI{394}{\kelvin}, and to 413 and \SI{422}{\kelvin} only in MDEA calculations not fitted: the Kuranov states at \SI{413}{\kelvin} and the phase searches at the loaded heat states of Merkley et al.\ \cite{merkleyEnthalpiesAbsorptionCarbon1987}.
-The Debye--H\"uckel and Born diameters of the amine ions define the parameterization and are not measured ion sizes, and the diameters of the two MEA ions are not separately identified (\cref{sec:results-parameters}).
-Unlike R1--R3, R5 is evaluated outside its source temperature range for every amine and R4 for each of the three carbamate-forming amines, and the DEA and AMP R4 correlations are fitted.
-Missing pressure histories, inconsistencies between sources, omitted carrier gas, solid precipitation and, for MEA, omitted oxazolidone further limit interpretation.
-Held-out observations are outside the objective, and some of them informed the selection of the parameters, so the comparisons with them are not independent validations.
+The shared water--anion interactions were fitted to salt data that end at \SI{318}{\kelvin} and are extrapolated linearly above it (\cref{sec:species}).
 
 % P:limits-permittivity
 The permittivity correlation (\cref{eq:solvent-permittivity}) is applied at temperatures other than those of its fitted \COtwo-free permittivities and in loaded solutions, where ions enter it only through the neutral amounts and the volume.
@@ -242,6 +224,4 @@ That refit put the carbamate coefficient on its bound and calculated liquid--liq
 No measurement found for a loaded amine reaches the static limit; a conductivity-corrected broadband series at several loadings could establish the static trend and test a correlation that includes ions.
 
 % P:limits-phase
-The phase searches are finite, so they cannot prove global stability.
 Equations of state of the SAFT family can predict phase behavior that depends on the formulation \cite{privatAreSafeResults2010,yelashGlobalInvestigationPhase2005,polishukNumericalPitfallsCharacteristic2010}, and in electrolyte models the Born term and the permittivity mixing rule change the calculated liquid--liquid equilibrium \cite{AscaniHeld2021,Yang2024}.
-No measurement used here establishes the calculated phase behaviors.

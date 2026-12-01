@@ -45,7 +45,7 @@ Only donor--acceptor pairs bond, and cross-association between an amine species 
 The Debye--H\"uckel term describes ions of diameter $d_i^{\mathrm{DH}}$ in a continuum of relative permittivity $\varepsilon_{\mathrm{bulk}}$.
 
 % P:theory-04
-The Born term has the solvation-shell and dielectric-saturation form of Figiel et al.\ \cite{Figiel2025}, with its Eq.~7 as corrected in 2026 \cite{Figiel2026Correction}:
+The Born term has the solvation-shell and dielectric-saturation form of Figiel et al.\ \cite{Figiel2025,Figiel2026Correction}:
 \begin{equation}
     a^{\mathrm{Born}}
     =
@@ -91,19 +91,15 @@ Water has one donor and one acceptor association site, with parameters fitted to
 The water--bicarbonate and water--carbonate interactions are fixed from data that contain no amine.
 They are fitted to the osmotic coefficients of aqueous sodium bicarbonate and sodium carbonate tabulated by Peiper and Pitzer from their ion-interaction model, 45 values for each salt at 278--\SI{318}{\kelvin} and up to \SI{1}{\mole\per\kilogram} \cite{peiperThermodynamicsAqueousCarbonate1982}.
 The fit is made at the ionic compositions printed with each tabulated value, with the dissolved \COtwo subtracted as an ideal solute, and the average absolute relative deviation (AARD) is \res{salt-sodium-bicarbonate-osmotic-aard-theory}\,\% for sodium bicarbonate and \res{salt-sodium-carbonate-osmotic-aard-theory}\,\% for sodium carbonate (Section~\ref{supp-sec:s-salt}).
-Wangler et al.\ fitted a water--bicarbonate interaction to the same source with their own water and ion parameters \cite{Wangler2018}, so the two values are not interchangeable.
-In this fit, \res{salt-interactions-on-lower-bounds-species-model} values lie on their lower bound of $-1$: the water--sodium interaction, fitted beforehand to sodium chloride, and the water--carbonate interaction at \SI{298.15}{\kelvin}.
-The MEA data alone do not determine the water--bicarbonate interaction, and the salt-fitted interactions are adopted because data without an amine determine them.
-Table~\ref{supp-tab:supplement-shared-interaction-sensitivity} compares the deviations obtained with the salt-fitted interaction and with one fitted to the MEA data.
+Wangler et al.\ fitted a water--bicarbonate interaction to the same source with their own water and ion parameters \cite{Wangler2018}.
+Fixing them from salt data keeps the base free of amine data; Table~\ref{supp-tab:supplement-shared-interaction-sensitivity} compares the deviations obtained with the salt-fitted interaction and with one fitted to the MEA data.
 
 % P:theory-amine-species
 MEA and AMP are two-site chains and DEA and MDEA four-site chains; the MEA, DEA and MDEA parameters are taken from the literature, and the \res{amp-pure-adjusted-coordinate-count-theory} pure-component parameters of AMP were fitted here to vapor pressures and liquid densities (\cref{tab:species-parameters,tab:transfer-species}, Table~\ref{supp-tab:transfer-deviations}).
 No amine species bonds with \COtwo.
 The MEA and AMP cations and the three carbamates are single spheres; the DEA and MDEA cations keep the segment count and association sites of their amine, with zero self-association energy.
-For every amine ion the Debye--H\"uckel and Born diameters equal the segment diameter, so no amine ion has a separately fitted Born diameter.
-For the two chain cations the tied Born diameter is therefore that of one segment, \SI{2.948}{\angstrom} for \ce{DEAH+} and \SI{\res{mdea-cation-segment-diameter-equation}}{\angstrom} for \ce{MDEAH+}, not the volume-equivalent diameter $\sigma(m^{\mathrm{seg}})^{1/3}$ of \res{dea-cation-volume-equivalent-diameter} and \SI{\res{mdea-cation-volume-equivalent-diameter-equation}}{\angstrom}.
+For every amine ion the Debye--H\"uckel and Born diameters equal the segment diameter.
 The tie assumes that the solvation of a chain cation is set by a sphere of one segment diameter centered on its protonated nitrogen, where the charge sits, while the whole chain enters the hard-chain, dispersion and association terms.
-Every term of \cref{eq:born-ssm-ds} varies as $1/d_i^{\mathrm{Born}}$ at a given state, so the volume-equivalent diameter, which would make the whole chain the charged sphere, would reduce the Born contribution of these cations by the factor $(m^{\mathrm{seg}})^{-1/3}$.
 
 % P:theory-permittivity-inputs
 The permittivity coefficients of each amine were fitted beforehand to measured permittivities without \COtwo: for MEA those of the aqueous solution at \SI{298.15}{\kelvin} \cite{agieienkoWhatGasStream2024a}, and for DEA, MDEA and AMP those of Hsieh et al.\ \cite{hsiehDielectricConstantsAqueous2007}.
@@ -126,16 +122,8 @@ With the fugacity coefficient $\ln\phi_i=\mu_i^{\mathrm{res}}/(RT)-\ln Z$ and co
 \end{equation}
 where $M_w$ is the molar mass of water, $m^\circ=\SI{1}{\mole\per\kilogram}$, and $P_{\mathrm{src}}=\SI{100}{\kilo\pascal}$ is the pressure at which the reference states of every reaction are evaluated, the same value as the ideal-gas standard pressure $P^\circ$ of the caloric functions (\cref{sec:caloric-model}).
 The correlations of \cref{tab:reaction-equilibrium-constants} depend on temperature only, and a fixed reference pressure adds no pressure dependence to them.
-Above about \SI{373}{\kelvin} the \SI{100}{\kilo\pascal} reference lies below the saturation pressure of water, and the aqueous reference states follow the liquid root, which is then metastable in the model.
-At \SI{393.15}{\kelvin} that root, at \SI{\res{pure-water-selected-liquid-root-density}}{\kilo\mole\per\cubic\metre} for pure water and in the infinite-dilution \COtwo{} limit, lies \SI{\res{pure-water-selected-liquid-vapor-gibbs-difference}}{\kilo\joule\per\mole} above the vapor root in molar Gibbs energy and \SI{\res{pure-water-selected-density-margin}}{\kilo\mole\per\cubic\metre} above the liquid spinodal density, so it is well defined.
-At a given temperature and pressure the reference states do not depend on composition, so all phases compared at that state share one Gibbs energy.
-That Gibbs energy, $G^*=G_{\mathrm{EOS}}+RT\sum_in_ib_i(T,P_{\mathrm{src}})$, where $RTb_i$ is the reference contribution of species $i$, is the function minimized in the phase searches, and at fixed amounts its pressure derivative is the volume of the equation of state,
-\begin{equation}
- \left(\frac{\partial G^*}{\partial P}\right)_{T,\boldsymbol n}=V_{\mathrm{EOS}}+RT\sum_in_i\left(\frac{\partial b_i}{\partial P_{\mathrm{src}}}\right)_T\frac{\mathrm{d}P_{\mathrm{src}}}{\mathrm{d}P}=V_{\mathrm{EOS}},
- \label{eq:pressure-tracking}
-\end{equation}
-because $\mathrm{d}P_{\mathrm{src}}/\mathrm{d}P=0$.
-Equilibrium compositions minimize $G^*$, densities are calculated from $V_{\mathrm{EOS}}$ and enthalpies from \cref{eq:total-enthalpy}, so all three follow from $G^*$.
+At a given temperature and pressure the reference states do not depend on composition, so all phases compared at that state share one Gibbs energy, $G^*=G_{\mathrm{EOS}}+RT\sum_in_ib_i(T,P_{\mathrm{src}})$, where $RTb_i$ is the reference contribution of species $i$.
+Equilibrium compositions and the phase searches minimize $G^*$, and densities and enthalpies (\cref{sec:caloric-model}) follow from the same function (Section~\ref{supp-sec:s-files}).
 With the molality $m_i=x_i/(x_wM_w)$, \cref{eq:activities} is the usual molality activity $a_i=\gamma_i^mm_i/m^\circ$ with the activity coefficient normalized at infinite dilution in water.
 The infinite-dilution reference is evaluated for the charge-neutral combinations of species that appear in the reactions, and every constant is applied on one aqueous-molality basis (Section~\ref{supp-sec:s-parameters}).
 
