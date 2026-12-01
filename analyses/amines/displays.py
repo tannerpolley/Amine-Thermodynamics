@@ -342,6 +342,8 @@ def shared_interaction_table(shared, table, num):
           ['Observable', '$N$', r'Salt-fitted interactions, AARD (\%)', r'MEA-fitted interaction, AARD (\%)'],
           rows, [.41,.15,.19,.19],
           notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$; the water--carbonate interaction is $-0.25$ \cite{{Held2014}} in the MEA fit and the salt-fitted one in the MDEA fit; these fits keep the observation weights and parameter bounds of the models.')
+# This work's AARD and the published AARDs on each source of the main published-models table, by source, for the discussion.
+PUBLISHED_COMPARISON = {}
 PAIR_ARMS = ("mea/shared-ion-diameter", "mea/neutral-cation-dispersion", "mea/wider-carbamate-interaction",
              "mea/zero-ion-pair-interactions", "mdea/neutral-cation-dispersion")
 PAIR_GROUPS = {"mea": ("Hilliard2008", "Jou1995", "Hilliard + Jou"), "mdea": ("Kuranov", "Kim", "Kuranov-binary")}
@@ -1370,7 +1372,7 @@ def transfer_displays(outputs):
         return [r'\quad This work' + mark, f'{fitted} of {len(points)}' if fitted else 'no', len(points), kelvin([p[1] for p in points]),
                 f'{100 * fsum(abs(value / observed - 1) for _, _, observed, value in points) / len(points):.2f}']
     published = collections.defaultdict(list)
-    for r in read(MEA + 'paper-evidence-341/same-data-comparison/published-deviations.json'):
+    for r in read(MEA_PUBLISHED_DEVIATIONS):
         if r['property'] == 'pressure':
             published[source_key(r['source'])].append(r)
 
@@ -1450,6 +1452,13 @@ def transfer_displays(outputs):
                   theirs(by_model['Najafloo2018 SAFT-HR'], PUB['Najafloo2018 SAFT-HR'], 'unclear'), theirs(by_model['Baygi2015 PC-SAFT'], PUB['Baygi2015 PC-SAFT']),
                   theirs(by_model['Akula2023 modified eNRTL'], r'modified eNRTL \cite{Akula2023a}\textsuperscript{d}'),
                   [r'\quad ' + PUB['Zhang2011 eNRTL'] + r'\textsuperscript{e}', f'{zhang_fitted} of 725', 725, '--', '42.29']]
+    for row in main_rows:
+        if len(row) == 1:
+            source = PUBLISHED_COMPARISON.setdefault(re.search(r'\\textit\{(\w+)', row[0])[1], dict(published=[]))
+        elif row[0].startswith(r'\quad This work'):
+            source['ours'] = row[4]
+        else:
+            source['published'].append(row[4])
     COLUMNS = ['Source and model', 'Fitted', '$N$', '$T$ (K)', r'{AARD (\%)}']
     SPEC = r'>{\raggedright\arraybackslash}p{0.46\linewidth}lccS[table-format=2.2,detect-weight]'
     main_rows, other_rows = ([[r'\bfseries ' + str(c) for c in row] if str(row[0]).startswith(r'\quad This work') else row for row in rows] for rows in (main_rows, other_rows))
@@ -2519,6 +2528,7 @@ MEA_NOMINAL_PRESSURE_RECORDS = (
     STUDY + "results/display-replays/wagner.json.gz",
 )
 MEA_ABSORBER_MAX_K = 353.2
+MEA_PUBLISHED_DEVIATIONS = 'analyses/mea_parameter_bundle/results/paper-evidence-341/same-data-comparison/published-deviations.json'
 
 
 def mea_nominal_pressure_rows():
@@ -2713,9 +2723,6 @@ def result_values(required):
         count_word(sum(not key.startswith("grid:") for key in split_states)))
     add("amp-without-hot-no-descent-states", record, "merged outcomes[finite-search no descent].count",
         str(sum(row["outcome"] == FINITE_NEGATIVE for row in search.values())), pending=True)
-    record = completion_path(W_AMP_SCREEN)
-    maximum = max(row["T_K"] for row in screen.values())
-    add("amp-reported-screen-maximum-temperature", record, "rows[].T_K: max", f"{maximum:.2f}")
     record = W_AMP_WITHOUT_HOT_CONTROLS
     controls = read(record)["rows"]
     if controls.keys() != read(W_AMP_CONTROLS)["rows"].keys() or any(
@@ -2753,9 +2760,8 @@ def result_values(required):
                    or abs(t["quantities"]["tpd_over_rt"]) > t["quantities"]["plane_value_error_estimate_over_rt"]
                    for t in row["search"]["trials"]) for row in third.values()):
         raise ValueError("The additional-liquid search no longer finds no descent at every liquid-vapor AMP control")
-    for passage in ("abstract", "transfer", "limits", "conclusion", "supplement"):
-        add(f"amp-third-liquid-trial-count-{passage}", record, "rows[].search.trials.count (per state)",
-            count_word(next(iter(trials))))
+    add("amp-third-liquid-trial-count-supplement", record, "rows[].search.trials.count (per state)",
+        count_word(next(iter(trials))))
 
     # AMP fit without the Tong et al. pressures: Hartono et al. above 353 K fitted, Tong et al. predicted.
     record = MOVE + "amp/without-tong/phase/supplied.json.gz"
@@ -3021,25 +3027,13 @@ def result_values(required):
     record = STUDY + "results/display-replays/mea-comparisons.json.gz"
     kim = read(record)["kim_2007"]
     hot = [row for row in kim if row["T_K"].startswith("393.15") and row["interval_status"] == "available"]
-    for passage in ("results", "limits"):
-        add(f"mea-kim-svendsen-hot-interval-count-{passage}", record, "kim_2007[393.15 K,available].count", str(len(hot)))
     rmse = sqrt(fsum((float(row["predicted"]) - float(row["observed"]))**2 for row in hot) / len(hot))
     add("mea-kim-svendsen-hot-interval-rmse-results", record,
         "kim_2007[393.15 K,available].predicted,observed: RMSE (kJ/mol)", f"{rmse:.2f}")
     clean_hot = [row for row in hot if 'True' not in (row["source_inconsistent"], row["first_120"])]
     key = "kim_2007[393.15 K, available, unflagged]"
-    for passage in ("transfer", "limits"):
-        add(f"mea-kim-svendsen-unflagged-hot-interval-count-{passage}", record, key + ".count", str(len(clean_hot)))
     kim_svendsen_bias = 100 * fsum(1 - float(row["predicted"]) / float(row["observed"]) for row in clean_hot) / len(clean_hot)
-    add("mea-kim-svendsen-hot-interval-low-bias-transfer", record, key + ": negative signed deviation %", f"{kim_svendsen_bias:.1f}")
     add("mea-kim-svendsen-hot-interval-low-bias-limit", record, key + ": negative signed deviation %", f"{kim_svendsen_bias:.1f}")
-    for flag, label in (("source_inconsistent", "inconsistent"), ("first_120", "first-additions")):
-        count = sum(row[flag] == "True" for row in hot)
-        add(f"mea-kim-svendsen-hot-{label}-intervals-transfer", record,
-            f"kim_2007[393.15 K,available].{flag}: count", NUMBER_WORDS[count])
-    add("mea-kim-svendsen-hot-flagged-intervals-transfer", record,
-        "kim_2007[393.15 K,available]: count flagged by either source_inconsistent or first_120",
-        NUMBER_WORDS[len(hot) - len(clean_hot)])
     record = STUDY + "results/MEA/heat-comparison.json.gz"
     heats = read(record)["rows"]["rows"]
     for source, label in (("Kim2014", "kim"), ("Vinjarapu2024", "vinjarapu")):
@@ -3429,9 +3423,6 @@ def result_values(required):
     add('mea-jointly-fitted-parameter-count-conclusion', record,
         'endpoint.coordinates.count',
         format((len(r["endpoint"]["coordinates"])), '.0f'))
-    add('mea-kiepe-pressure-count-methods', record,
-        'replay.rows[Kiepe].count',
-        format((sum(x["group"]=='Kiepe' for x in r["replay"]["rows"])), '.0f'))
     add('mea-cai-binary-observation-count-methods', record,
         'replay.rows[Cai].count',
         format((sum(x["group"]=='Cai' for x in r["replay"]["rows"])), '.0f'))
@@ -3495,12 +3486,6 @@ def result_values(required):
     add('mea-cai-bubble-temperature-rmse', record,
         'RMSE available Cai rows with unit K',
         f"{math.sqrt(math.fsum((x['value']-x['observed'])**2 for x in r['replay']['rows'] if x['group']=='Cai' and x['unit']=='K' and x['status']=='Available')/sum(x['group']=='Cai' and x['unit']=='K' and x['status']=='Available' for x in r['replay']['rows'])):.3f}")
-    uncertainty = r['diagnostics']['uncertainty']
-    ions = ('protonated-monoethanolamine', 'carbamate-anion')
-    i, j = (uncertainty['free_coordinates'].index(f'component/{ion}/segment_diameter') for ion in ions)
-    add('mea-ion-segment-diameter-conditional-correlation', record,
-        'diagnostics.uncertainty.conditional_correlation: free coordinates for protonated MEA and carbamate segment diameters',
-        f"{uncertainty['conditional_correlation'][i][j]:.3f}")
 
     record = 'analyses/fixed_reaction_reference/results/DEA/A.json.gz'
     r = read(record)
@@ -3513,9 +3498,6 @@ def result_values(required):
     add('dea-lal-fitted-pressure-count-methods', record,
         'replay.rows[Lal].count',
         format((sum(x["group"]=='Lal' for x in r["replay"]["rows"])), '.0f'))
-    add('dea-cation-volume-equivalent-diameter', record,
-        'endpoint.parameters.components[protonated-diethanolamine]: segment_diameter * segment_count**(1/3)',
-        format((next(c['value']['magnitude'] for part in r['endpoint']['parameters']['components'] if part['component_id']=='protonated-diethanolamine' for c in part['coefficients'] if c['identity']=='component/protonated-diethanolamine/segment_diameter') * next(c['value']['magnitude'] for part in r['endpoint']['parameters']['components'] if part['component_id']=='protonated-diethanolamine' for c in part['coefficients'] if c['identity']=='component/protonated-diethanolamine/segment_count')**(1/3)), '.3f'))
     add('dea-hydrolysis-enthalpy-shift-transfer', (record, DEA_R4_SOURCE),
         'endpoint.reactions.aqueous[carbamate-hydrolysis].correlation.b minus the source R4 b, times -R',
         format((-8.31446261815324 * (next(x['correlation']['b'] for x in r['endpoint']['reactions']['aqueous'] if x['name']=='carbamate-hydrolysis') - source_r4(DEA_R4_SOURCE)['b'])), '.0f'))
@@ -3602,10 +3584,9 @@ def result_values(required):
     add('amp-reported-measured-pressure-control-vapor-directed-supplement', W_AMP_CONTROLS,
         'rows[outcome L+V passed or vapor-directed].count',
         NUMBER_WORDS[sum(amp_vapor_outcome(r['outcome']) for r in amp_controls.values())])
-    for passage in ("supplement", "transfer", "abstract", "limits", "conclusion"):
-        add(f'amp-reported-measured-pressure-control-no-descent-{passage}', W_AMP_CONTROLS,
-            'rows[outcome no resolved descent].count',
-            NUMBER_WORDS[sum(r['outcome'] == 'No resolved descent' for r in amp_controls.values())])
+    add('amp-reported-measured-pressure-control-no-descent-supplement', W_AMP_CONTROLS,
+        'rows[outcome no resolved descent].count',
+        NUMBER_WORDS[sum(r['outcome'] == 'No resolved descent' for r in amp_controls.values())])
     liquid_vapor = 'L+V passed; L+L unresolved'
     for source, prefix, passages in (("hartono", "hartono-2021:", ("supplement",)), ("tong", "tong-2012:", ("supplement",)),
                                      ("reported", "", ("supplement", "transfer", "abstract", "limits", "conclusion"))):
@@ -3716,10 +3697,6 @@ def result_values(required):
         value = r["stages"][stage]["laws"][ion]["a0"]
         add(f"salt-{name}-intercept-at-lower-bound-supplement", record, f"stages[{stage}].laws[{ion}].a0",
             f"{value:.0f}")
-    count = sum(len(stage["on_bound"]) for stage in r["stages"].values())
-    for name in ("lower-bound-intercept-count-supplement", "interactions-on-lower-bounds-species-model",
-                 "interactions-on-lower-bounds-limits"):
-        add(f"salt-{name}", record, "stages[].on_bound.count", NUMBER_WORDS[count])
 
     record = 'analyses/fixed_reaction_reference/results/display-replays/caloric-and-species.json.gz'
     r = read(record)
@@ -4012,10 +3989,8 @@ def result_values(required):
     add('dea-carson-heats-results-intro', dea_fit, 'len(replay.rows[group=Carson])', str(sum(row["group"]=="Carson" for row in dea_fit_data["replay"]["rows"])))
     dea_pressure_sources = collections.Counter(row["group"] for row in dea_fit_data["replay"]["rows"] if row["unit"] == "Pa")
     add('dea-pressure-source-count-fit-results', dea_fit, 'len(distinct replay.rows[unit=Pa].group)', NUMBER_WORDS[len(dea_pressure_sources)])
-    add('dea-pressure-source-count-limitations', dea_fit, 'len(distinct replay.rows[unit=Pa].group)', NUMBER_WORDS[len(dea_pressure_sources)])
     add('dea-lawson-pressure-count-fit-results', dea_fit, 'len(replay.rows[unit=Pa,group=Lawson])', str(dea_pressure_sources['Lawson']))
     add('dea-lal-pressure-count-fit-results', dea_fit, 'len(replay.rows[unit=Pa,group=Lal])', str(dea_pressure_sources['Lal']))
-    add('dea-lawson-pressure-count-methane-sensitivity', dea_fit, 'len(replay.rows[unit=Pa,group=Lawson])', str(dea_pressure_sources['Lawson']))
     add('dea-negative-horstmann-assessment-count', dea_properties, 'len(rows[Horstmann,observed<0])', str(sum(row["group"]=="Horstmann" and row["observed"]<0 for row in dea_properties_data["rows"])))
     dea_r4 = DEA_R4_SOURCE
     dea_r4_data = source_r4(dea_r4)
@@ -4091,13 +4066,11 @@ def result_values(required):
     add('mdea-kuranov-source-matched-count-literature-results', (W_MDEA_PROPERTIES, KURANOV_DATA), 'matched Kuranov Table 2 rows.count', str(len(mdea_kuranov_rows(read(W_MDEA_PROPERTIES)))))
     dea_methane = MOVE + "dea/reported/properties/lawson-methane.json.gz"
     dea_methane_data = read(dea_methane)
-    add('dea-largest-lawson-methane-pressure-change', dea_methane, 'maximum |pCO2_change_Pa| / 1e6', format(max(abs(change) for q in dea_methane_data["rows"] for change in q["pCO2_change_Pa"])/1e6, '.3f'))
     increases = [100 * math.expm1(max(q["node_log_corrections"])) for q in dea_methane_data["rows"]]
-    for passage in ("limitations", "supplement"):
-        add(f'dea-lawson-methane-row-count-{passage}', dea_methane, 'len(rows)', str(len(increases)))
-        for name, value in (("minimum", min(increases)), ("maximum", max(increases))):
-            add(f'dea-lawson-methane-{name}-pressure-increase-{passage}', dea_methane,
-                f'{name} over rows of 100 (exp(max node_log_corrections) - 1)', f'{value:.1f}')
+    add('dea-lawson-methane-row-count-supplement', dea_methane, 'len(rows)', str(len(increases)))
+    for name, value in (("minimum", min(increases)), ("maximum", max(increases))):
+        add(f'dea-lawson-methane-{name}-pressure-increase-supplement', dea_methane,
+            f'{name} over rows of 100 (exp(max node_log_corrections) - 1)', f'{value:.1f}')
     earlier = "analyses/amines/results/dea/reported/"
     record = earlier + "fit/manifest.json.gz"
     earlier_fit = read(record)
@@ -4157,10 +4130,6 @@ def result_values(required):
     mea_comparisons = 'analyses/fixed_reaction_reference/results/display-replays/mea-comparisons.json.gz'
     mea_comparisons_data = read(mea_comparisons)
     add('mea-kim-hot-flagged-interval-count-results', mea_comparisons, 'kim_2007[393.15 K,source_inconsistent or first_120].count', NUMBER_WORDS[sum(float(q["T_K"])==393.15 and "True" in (q["source_inconsistent"],q["first_120"]) for q in mea_comparisons_data["kim_2007"])])
-    mdea_cation = next(q for q in mdea_fit_data["endpoint"]["parameters"]["components"] if q["component_id"]=="protonated-methyldiethanolamine")
-    mdea_segment = {q["family"]: q["value"]["magnitude"] for q in mdea_cation["coefficients"]}
-    add('mdea-cation-segment-diameter-equation', mdea_fit, 'endpoint.parameters.components[protonated-methyldiethanolamine].segment_diameter', format(mdea_segment["segment_diameter"], '.3f'))
-    add('mdea-cation-volume-equivalent-diameter-equation', mdea_fit, 'MDEA cation segment_diameter times segment_count^(1/3)', format(mdea_segment["segment_diameter"] * mdea_segment["segment_count"]**(1/3), '.3f'))
     phase_summary = 'analyses/amines/results/shared/phase/display-summary.json.gz'
     phase_summary_data = read(phase_summary)
     mdea_fit = 'analyses/fixed_reaction_reference/results/MDEA/A.json.gz'
@@ -4171,6 +4140,25 @@ def result_values(required):
     mdea_properties_data = read(mdea_properties)
     mea_comparisons = 'analyses/fixed_reaction_reference/results/display-replays/mea-comparisons.json.gz'
     mea_comparisons_data = read(mea_comparisons)
+    add('mea-fitted-loaded-density-aard-results', mea_fit, 'replay.rows[loaded density,kg/m^3,Available]: AARD %',
+        f'{stats([q for q in mea_fit_data["replay"]["rows"] if q["group"]=="loaded density" and q["unit"]=="kg/m^3" and q["status"]=="Available"], predicted="value")["AARD_percent"]:.2f}')
+    for name, source, loaded in (('amundsen-loaded', 'Amundsen2009', True), ('han', 'Han2012', None)):
+        add(f'mea-{name}-density-aard-results', mea_comparisons, f'density[row.source={source}{", loading>0" if loaded else ""}]: AARD %',
+            f'{stats([q for q in mea_comparisons_data["density"] if q["row"]["source"]==source and (loaded is None or float(q["row"]["loading"])>0)], predicted="value")["AARD_percent"]:.2f}')
+    tong = values['amp-reported-tong-total-pressure-aard-literature']
+    for amine, source, records, ours in (
+        ('mea', 'Hilliard', (*MEA_NOMINAL_PRESSURE_RECORDS, MEA_PUBLISHED_DEVIATIONS), None),
+        ('mea', 'Jou', (*MEA_NOMINAL_PRESSURE_RECORDS, MEA_PUBLISHED_DEVIATIONS), None),
+        ('mdea', 'Kuranov', (W_MDEA_PROPERTIES, KURANOV_DATA), None),
+        ('amp', 'Tong', tong['record'], tong['value']),
+    ):
+        row = PUBLISHED_COMPARISON[source]
+        published = sorted(row['published'], key=float)
+        add(f'{amine}-{source.lower()}-pressure-aard-discussion', records,
+            tong['key'] if ours else 'published-models table: this work AARD', ours or row['ours'])
+        for end, value in (('minimum', published[0]), ('maximum', published[-1])):
+            add(f'{amine}-{source.lower()}-published-{end}-aard-discussion', records,
+                f'published-models table: {end} published AARD on {source}', value)
     add('mea-carbonate-share-maximum-calculated-to-observed-ratio', mea_comparisons, 'max(carbonate_share[].value / observed)', format(max(q["value"]/q["observed"] for q in mea_comparisons_data["carbonate_share"]), '.3f'))
     add('mea-carbonate-share-geometric-mean-detailed-supplement', mea_comparisons, 'exp(mean(log(carbonate_share[].value / observed)))', format(math.exp(mean(math.log(q["value"]/q["observed"]) for q in mea_comparisons_data["carbonate_share"])), '.4f'))
     add('mdea-bottinger-bicarbonate-aard-five-bar', mdea_properties, 'rows[Bottinger-bicarbonate-5bar,value,observed].AARD percent', format(stats([q for q in mdea_properties_data["rows"] if q["group"]=="Bottinger-bicarbonate-5bar" and q["observed"] and q["status"]=="Available"],predicted="value")["AARD_percent"], '.2f'))
@@ -4200,9 +4188,6 @@ def result_values(required):
     amp_hot = 'analyses/round_3/results/q2.json'
     amp_hot_data = read(amp_hot)
     amp_hot_descents, = {q["fixed_pressure_outcomes"]["resolved descent"] for q in amp_hot_data["scores"].values()}
-    amp_assessed = 'analyses/fixed_reaction_reference/results/AMP_free/properties.json.gz'
-    amp_assessed_data = read(amp_assessed)
-    add('amp-unfitted-kundu-partial-pressure-count', amp_assessed, 'rows[group=kundu,role=not fitted] count', str(sum(q["group"]=="kundu" and q["role"]=="not fitted" for q in amp_assessed_data["rows"])))
     add('mdea-sobrino-example-bubble-pressure-transfer', W_MDEA_PROPERTIES, 'mdea_bubble[fit:218:problem].bubble_Pa / 1e6',
         format(read(W_MDEA_PROPERTIES)["mdea_bubble"]["fit:218:problem"]["bubble_Pa"]/1e6, '.2f'))
 
