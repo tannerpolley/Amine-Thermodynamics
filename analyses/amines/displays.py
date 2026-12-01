@@ -4105,10 +4105,17 @@ def result_values(required):
     add('mea-ion-diameter-conditional-correlation-results', mea_fit,
         'diagnostics.uncertainty.conditional_correlation: MEAH+ and MEACOO- segment diameters',
         f"{uncertainty['conditional_correlation'][i][j]:+.3f}")
+    i, j = (uncertainty['free_coordinates'].index(identity) for identity in (
+        'component/protonated-monoethanolamine/dispersion_energy_over_k', 'pair/protonated-monoethanolamine/water/k_ij'))
+    add('mea-cation-water-and-dispersion-conditional-correlation-results', mea_fit,
+        'diagnostics.uncertainty.conditional_correlation: MEAH+ dispersion energy and MEAH+-water k_ij',
+        f"{uncertainty['conditional_correlation'][i][j]:+.3f}")
     pairs = correlated_pairs()
     for name, arm, quantity, digits in (
         ('mea-shared-ion-diameter-objective-change-results', 'mea/shared-ion-diameter', 'objective_change', 2),
         ('mea-shared-ion-diameter-pressure-shift-results', 'mea/shared-ion-diameter', 'pressure_shift', 2),
+        ('mea-neutral-cation-dispersion-objective-change-results', 'mea/neutral-cation-dispersion', 'objective_change', 2),
+        ('mea-neutral-cation-dispersion-pressure-shift-results', 'mea/neutral-cation-dispersion', 'pressure_shift', 2),
         ('mea-wider-carbamate-objective-decrease-results', 'mea/wider-carbamate-interaction', 'objective_change', 2),
         ('mea-zero-ion-pair-objective-change-results', 'mea/zero-ion-pair-interactions', 'objective_change', 1),
         ('mdea-neutral-cation-dispersion-objective-change-results', 'mdea/neutral-cation-dispersion', 'objective_change', 2),
