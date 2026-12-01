@@ -543,16 +543,37 @@ def apply_confirmation_recovery(location, summary):
                    confirmation_recovery=dict(paths=[str(path.relative_to(ROOT)) for path in paths],
                                               reopened=len(rows), wall_seconds=elapsed))
 
+def check_sensitivity_nesting(arm, reported, selection, target):
+    reference = fit_record(reported)
+    cost = reference["replay"]["cost"]
+    variance = reference["diagnostics"]["uncertainty"]["residual_variance"]
+    minimum = selection["numerical_minimum"]
+    delta = minimum - cost
+    z = sqrt(2 * abs(delta) / variance)
+    passed = z <= 0.1 or (delta <= 0 if arm == "M2" else delta >= 0)
+    fit.save(target / "nesting.json", dict(arm=arm, reported=cost, minimum=minimum, delta=delta, z=z, passed=passed))
+    if not passed:
+        raise ValueError(f"{arm} nesting check: minimum {minimum}, reported {cost}, z={z}")
+
+
 def run(amine, declaration, reported, stage, target, *, label=None):
     if stage == "fit":
         manifest = fit.control_manifest(reported, declaration)
         fit.save(target / "manifest.json.gz", manifest)
-        return fit.reported_fit(declaration, manifest, target)
+        selection = fit.reported_fit(declaration, manifest, target)
+        if arm := fit.SENSITIVITY_ARMS.get((amine, declaration["transfer_control"])):
+            check_sensitivity_nesting(arm, reported, selection, target)
+        return selection
     if stage == "starts":
         return dict(wheel=verify(), engine_commit=three_starts.ENGINE, starts=start_results(declaration))
     record = fit_record(declaration, label)
     if stage == "properties":
-        return property_comparison(amine, reported, declaration, record)
+        result = property_comparison(amine, reported, declaration, record)
+        if (amine, declaration["transfer_control"]) in fit.SENSITIVITY_ARMS:
+            from . import correlated_pairs
+
+            result.update(correlated_pairs.pressure_comparison(amine, reported, declaration, record, result))
+        return result
     if stage == "phase":
         selection = dict(endpoint_fingerprint=record["endpoint_fingerprint"])
         return screen_endpoint(amine, declaration, reported, record["endpoint"], selection, target)

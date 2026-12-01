@@ -25,7 +25,8 @@ def main():
     parser.add_argument("--start", help="Screen a near-equal transfer-control endpoint")
     args = parser.parse_args()
     module = import_module(f"{__package__}.{args.amine}")
-    control = args.amine in ("dea", "mdea", "amp") and args.fit_set in fit.TRANSFER_CONTROLS
+    control = ((args.amine, args.fit_set) in fit.SENSITIVITY_ARMS
+               or args.amine in ("dea", "mdea", "amp") and args.fit_set in fit.TRANSFER_CONTROLS)
     if not control and args.fit_set not in module.FIT_SETS:
         parser.error(f"{args.amine} fit sets: {', '.join(module.FIT_SETS)}")
     declaration = (fit.transfer_fit_set(args.amine, args.fit_set, module.FIT_SETS["reported"])

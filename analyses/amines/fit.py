@@ -6,11 +6,12 @@ from copy import deepcopy
 import gzip
 from hashlib import sha256
 import json
+from math import isclose
 import os
 from time import monotonic
 import tomllib
 
-from .model import parameter_values, replay, row_manifest, with_parameter_values
+from .model import parameter_values, replay, row_manifest, target_identity, with_parameter_values
 from .properties import endpoint_diagnostics, property_rows
 from .wheel import verify
 from .records import ROOT, RESULTS, input_path, read
@@ -461,11 +462,87 @@ def control_manifest(reported, fit_set, *, bicarbonate_donor=None):
 
 
 TRANSFER_CONTROLS = ("intercept-release", "full-release", "mea-fitted-base")
+MEA_CATION_DIAMETER = "component/protonated-monoethanolamine/segment_diameter"
+MEA_CARBAMATE_DIAMETER = "component/carbamate-anion/segment_diameter"
+MEA_CARBAMATE_INTERACTION = "pair/carbamate-anion/protonated-monoethanolamine/k_ij"
+MEA_BICARBONATE_INTERACTION = "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij"
+SENSITIVITY_ARMS = {
+    ("mea", "shared-ion-diameter"): "M1",
+    ("mdea", "neutral-cation-dispersion"): "D1",
+    ("mea", "wider-carbamate-interaction"): "M2",
+    ("mea", "zero-ion-pair-interactions"): "M3",
+    ("mea", "neutral-cation-dispersion"): "M4",
+}
 
 
 def transfer_fit_set(amine, name, reported):
     return reported | dict(transfer_control=name, amine=amine, maximum_seconds=900,
                            retained=RESULTS / f"move/{amine}/{name}/fit")
+
+
+def sensitivity_chart(point, amine, arm):
+    """Apply the declared coordinate restrictions and identify their parameter targets."""
+    shared, held = {}, {}
+    coordinates = {q["identity"]: q for q in point["coordinates"]}
+    if arm == "shared-ion-diameter":
+        first, second = coordinates[MEA_CATION_DIAMETER], coordinates.pop(MEA_CARBAMATE_DIAMETER)
+        first["origin"] = (first["origin"] + second["origin"]) / 2
+        first["targets"].extend(second["targets"])
+        shared[first["identity"]] = second["identity"]
+        changed = {target_identity(point["parameters"], family, target)
+                   for family, target, _ in first["targets"]}
+    elif arm == "wider-carbamate-interaction":
+        coordinates[MEA_CARBAMATE_INTERACTION]["bounds"] = [-2.0, 1.0]
+        changed = set()
+    elif arm == "zero-ion-pair-interactions":
+        held = {key: 0.0 for key in (MEA_CARBAMATE_INTERACTION, MEA_BICARBONATE_INTERACTION)}
+        for key in held:
+            del coordinates[key]
+        changed = set(held)
+    else:
+        neutral = {"mea": "monoethanolamine", "mdea": "methyldiethanolamine"}[amine]
+        key = next(key for key, q in coordinates.items()
+                   if q["targets"] == [["dispersion_energy_over_k", f"protonated-{neutral}", 1.0]])
+        (family, target, _) = coordinates.pop(key)["targets"][0]
+        values = parameter_values(point["parameters"])
+        held[target_identity(point["parameters"], family, target)] = values[f"component/{neutral}/{family}"]
+        changed = set(held)
+    point["coordinates"] = list(coordinates.values())
+    point["parameters"] = with_parameter_values(point["parameters"], held)
+    return shared, changed
+
+
+def sensitivity_starts(fit_set, point, common, starts, alternates, baseline, shared, changed):
+    from .three_starts import read_start, reg
+
+    engine = bind_fit(fit_set, point)
+    coordinates = engine.coordinates()
+    readbacks, optimizers = {}, {}
+    identities = [q["identity"] for q in point["coordinates"]]
+    for label, optimizer in starts.items():
+        physical = (alternates[label]["start_coordinates"] if label not in ("E", "A") else
+                    {q["identity"]: q["origin"] + q["scale"] * u
+                     for q, u in zip(common, optimizer, strict=True)})
+        targets = dict(physical)
+        for first, second in shared.items():
+            targets[first] = (physical[first] + physical[second]) / 2
+        u = [(targets[q["identity"]] - q["origin"]) / q["scale"] for q in point["coordinates"]]
+        actual, _ = read_start(engine, coordinates, u, label)
+        optimizers[label] = u
+        readbacks[label] = dict(zip(identities, actual, strict=True))
+
+    chart = reg.evaluate_coordinates(engine.parameters, coordinates, optimizers["E"], [],
+                                     thermochemistry=engine.thermal)
+    endpoint = route_for(fit_set).endpoint_mapping(
+        point, dict(physical=chart.physical, optimizer=optimizers["E"], reactions=point["reactions"]),
+        point["coordinates"])
+    before = parameter_values(baseline["endpoint"]["parameters"])
+    after = parameter_values(endpoint["parameters"])
+    differences = {key: [before[key], after[key]] for key in before
+                   if not isclose(before[key], after[key], rel_tol=1e-12, abs_tol=1e-12)}
+    if before.keys() != after.keys() or differences.keys() != changed:
+        raise ValueError(f'E parameter changes {sorted(differences)}, expected {sorted(changed)}')
+    return optimizers, readbacks, differences
 
 
 def transfer_control_manifest(reported, fit_set):
@@ -481,7 +558,10 @@ def transfer_control_manifest(reported, fit_set):
     amine, arm = fit_set["amine"], fit_set["transfer_control"]
     values = parameter_values(point["parameters"])
     donor_identity = {}
-    if arm == "mea-fitted-base":
+    sensitivity = (amine, arm) in SENSITIVITY_ARMS
+    if sensitivity:
+        shared, changed = sensitivity_chart(point, amine, arm)
+    elif arm == "mea-fitted-base":
         donor_path = RESULTS / "move/mea/water-bicarbonate-ablation/fit"
         donor, chosen = retained_endpoint({"retained": donor_path})
         transferred = transfer_donor(amine, point, donor["parameters"], held_only=True)
@@ -539,6 +619,26 @@ def transfer_control_manifest(reported, fit_set):
                 or fingerprint(attempt) != entry["source_fingerprint"]):
             raise ValueError(f"{path}: alternate start belongs to another chart or attempt")
         starts[label] = alternate["starts"][label]["optimizer"]
+    if sensitivity:
+        starts, readbacks, differences = sensitivity_starts(
+            fit_set, point, common, starts, retained["endpoints"], baseline, shared, changed)
+        donor_identity["E_parameter_changes"] = differences
+    else:
+        readbacks = transfer_start_readbacks(fit_set, point, common, starts, retained)
+    template = row_manifest(bind_fit(fit_set, point))
+    if template != original["rows"]:
+        raise ValueError(f"{amine}/{arm}: changed observation declarations")
+    return dict(wheel=verify(), engine_commit=three_starts.ENGINE, source_wheel=selection["wheel"],
+                source=str(source.relative_to(ROOT)), source_endpoint_fingerprint=selection["endpoint_fingerprint"],
+                start_A_declaration=point, fit_controls=original["fit_controls"],
+                starts={k: dict(optimizer=v) for k, v in starts.items()}, diagnostic_starts={},
+                start_coordinates=readbacks, rows=template, **donor_identity)
+
+
+def transfer_start_readbacks(fit_set, point, common, starts, retained):
+    from .three_starts import read_start
+
+    amine, arm = fit_set["amine"], fit_set["transfer_control"]
     engine = bind_fit(fit_set, point)
     coordinates = engine.coordinates()
     readbacks = {}
@@ -557,7 +657,7 @@ def transfer_control_manifest(reported, fit_set):
             value = q["origin"] if index < 2 else lo + (hi - lo) * (0.25 if (index + j) % 2 == 0 else 0.75)
             target.append(value)
             optimizer.append((value - q["origin"]) / q["scale"])
-        actual, _ = three_starts.read_start(engine, coordinates, optimizer, label)
+        actual, _ = read_start(engine, coordinates, optimizer, label)
         for q, x, y in zip(coordinates, target, actual, strict=True):
             if abs(x - y) > 1e-12 * (q.upper - q.lower):
                 raise ValueError(f"{amine}/{arm}/{label}: expected {x}, read {y}")
@@ -566,14 +666,7 @@ def transfer_control_manifest(reported, fit_set):
         observed = [round(values["AMPCOO-segment-diameter"], 6) for values in readbacks.values()]
         if observed != [5.231707, 5.231707, 5.811528, 6.499322]:
             raise ValueError(f"AMP donor diameter readbacks: {observed}")
-    template = row_manifest(engine)
-    if template != original["rows"]:
-        raise ValueError(f"{amine}/{arm}: changed observation declarations")
-    return dict(wheel=verify(), engine_commit=three_starts.ENGINE, source_wheel=selection["wheel"],
-                source=str(source.relative_to(ROOT)), source_endpoint_fingerprint=selection["endpoint_fingerprint"],
-                start_A_declaration=point, fit_controls=original["fit_controls"],
-                starts={k: dict(optimizer=v) for k, v in starts.items()}, diagnostic_starts={},
-                start_coordinates=readbacks, rows=template, **donor_identity)
+    return readbacks
 
 
 def check_control_start(fit_set, declaration, record):
@@ -584,7 +677,7 @@ def check_control_start(fit_set, declaration, record):
     while first.get("previous_stage"):
         first = first["previous_stage"]
     source = read(ROOT / declaration["source"])
-    if arm != "mea-fitted-base":
+    if arm in ("intercept-release", "full-release", "wider-carbamate-interaction"):
         expected = source["replay"]["cost"]
         actual = first["report"]["initial_cost"]
         if abs(actual - expected) > 1e-8 * expected:

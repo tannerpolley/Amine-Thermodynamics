@@ -249,6 +249,16 @@ def compare_properties(baseline, candidate, pressure_se=None, *, transfer=False)
     return dict(bands=summary, rows=[r for group in groups.values() for r in group])
 
 
+def paired_aard(rows):
+    from statistics import fmean
+
+    paired = [r for r in rows if r["pairing"] == "paired" and r["observed"] != 0]
+    return len(paired), {
+        side: 100 * fmean(abs(r[side] / r["observed"] - 1) for r in paired) if paired else None
+        for side in ("reported", "candidate")
+    }
+
+
 def transfer_property_comparison(baseline, candidate):
     """Pair all declared observables on the reported temperature bands."""
     from collections import Counter
@@ -312,12 +322,10 @@ def transfer_property_comparison(baseline, candidate):
         unsplit[role, source, unit].extend(rows)
     source_summary = []
     for (role, source, unit), rows in sorted(unsplit.items()):
-        paired = [r for r in rows if r["pairing"] == "paired" and r["observed"] != 0]
-        aard = {side: 100 * fmean(abs(r[side] / r["observed"] - 1) for r in paired)
-                if paired else None for side in ("reported", "candidate")}
+        n_for_aard, aard = paired_aard(rows)
         source_summary.append(dict(role=role, group=source, unit=unit, n=len(rows),
                                    paired=sum(r["pairing"] == "paired" for r in rows),
-                                   n_for_AARD=len(paired), AARD_percent=aard))
+                                   n_for_AARD=n_for_aard, AARD_percent=aard))
     return dict(rows=[r for rows in source_groups.values() for r in rows], groups=summary, unsplit=source_summary)
 
 
