@@ -4043,6 +4043,17 @@ def result_values(required):
             add(f"dea-held-out-{label}-count-words-transfer", record, f"sources.{name}.rows[value]: count", count_word(score["n"]))
         add(f"dea-held-out-{label}-aard-transfer", record, f"sources.{name}.rows[value]: AARD", f"{score['AARD_percent']:.1f}")
         add(f"dea-held-out-{label}-bias-transfer", record, f"sources.{name}.rows[value]: bias", f"{score['bias_percent']:.1f}")
+    record = "analyses/amines/results/rich-mea-pressure/pressure.csv"
+    rich = [r for r in read(record) if r["status"] == "available" and not r["measurement"].startswith("wetted-wall")]
+    def mean_error(rows):
+        return sum(float(r["signed_error_percent"]) for r in rows) / len(rows)
+    fitted = [r for r in rich if r["fit_role"] == "fitted"]
+    held = [r for r in rich if r["fit_role"] == "held out"]
+    add("mea-rich-fitted-pressure-bias-transfer", record, "rows[static, fitted]: mean signed_error_percent", f"{mean_error(fitted):+.1f}")
+    add("mea-rich-held-out-pressure-low-bias-transfer", record, "rows[static, held out]: -mean signed_error_percent", f"{-mean_error(held):.1f}")
+    add("mea-rich-held-out-high-loading-pressure-low-bias-transfer", record,
+        "rows[static, held out, loading >= 0.45]: -mean signed_error_percent",
+        f"{-mean_error([r for r in held if float(r['loading_mol_per_mol']) >= 0.45]):.1f}")
     amp_log_change = amp_r4_delta["a"] + amp_r4_delta["b"]/313.15
     add('amp-r4-log-decrease-at-313-results', (amp_fit, amp_r4), 'negative of endpoint R4 a,b change from source_law at 313.15 K', format(-amp_log_change, '.3f'))
     add('amp-r4-log-shift-standard-error-results', amp_fit, 'response-adjusted conditional SE of AMP-hydrolysis-a', format(amp_r4_se["AMP-hydrolysis-a"], '.3f'))
