@@ -1,0 +1,128 @@
+{
+  "issue": "https://github.com/tannerpolley/Amine-Thermodynamics/issues/453",
+  "frozen_fit": {
+    "path": "analyses/amines/results/move/mdea/reported/fit/A.json.gz",
+    "sha256": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+    "retained_reactions": ["R1", "MDEA-dissociation"],
+    "reference_pressure_Pa": 100000
+  },
+  "engine": {
+    "version": "0.1.2",
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+  },
+  "sources": {
+    "wangler-2018": {
+      "doi": "10.1016/j.fluid.2017.12.033",
+      "zotero_parent": "ZILDPWWE",
+      "pdf_attachment": "G7ZTAJZS",
+      "pdf_sha256": "8061821b67933655cc482199b149e1f61a042f06c561efd74db0295646b075fb",
+      "markdown_attachment": "RIUUBS2B",
+      "markdown_sha256": "f60c6ae046c71ec1d5c853d85f80382078cdf40e5d4adc609840d799ac6c1da0",
+      "electrostatics": "Sec. 3, p. 17, Eq. 8: Debye–Hückel only. Permittivity depends on water–MDEA composition and temperature and excludes ions.",
+      "sulfide": "Scheme 1, Eq. 18 and Tables 4–5 (pp. 17–19) include H2S and HS− only. Eq. 36, p. 19 represents Na2S by complete hydrolysis to 2Na+ + HS− + OH− in the salt fitting range.",
+      "gate_baseline": "p. 24, Table 12: Kamps correlation 45.0% on 105 points with six fitted parameters. Wangler prediction 19.1% on 114 points with zero ternary fit parameters. Equation 32 gives the deviation metric. Table 12 uses a broader comparison cohort than this probe."
+    },
+    "cleeton-2020": {
+      "doi": "10.1016/j.fluid.2019.112453",
+      "zotero_parent": "MMI98GID",
+      "pdf_attachment": "9Z3P9NXX",
+      "pdf_sha256": "6004d1be0b90b1331a4d66ac08703d3a8f7476a0b64b7e2eca42592031be22c4",
+      "markdown_attachment": "IEBNHBR2",
+      "markdown_sha256": "6ee56a89dabf1c649de8df45d32a076c759a220b6e3f7654e70157de9211eed9",
+      "sulfide": "Sec. 2.3, p. 3, R.6 and Eqs. 13–14, with Tables 1–2: explicitly includes S2− and its second dissociation. Sec. 3.3.3, p. 10, Fig. 11 shows S2− as negligible on its illustrated 313 K, w_MDEA=0.5 isotherm.",
+      "pressure": "Table 3, p. 7 lists Kuranov and Kamps as total-pressure data. Fig. 12, p. 10 compares bubble pressures at the same two stock concentrations as the probe."
+    },
+    "bulow-2021a": {
+      "doi": "10.1021/acs.iecr.1c00176",
+      "zotero_parent": "B74UQB9E",
+      "pdf_attachment": "E48WQBPB",
+      "pdf_sha256": "b4f9dda69075aa6137f58006cfef10492c45c7cb5d9fd48558e52430a4ae87bd",
+      "supporting_information_attachment": "5KCVQBVL",
+      "supporting_information_sha256": "f8d7e1f796a7eb04458fcb848d98ec60b9fe3a9c6c1b4408c542014cf0abd1cb",
+      "markdown_attachment": "EDNVE77X",
+      "markdown_sha256": "8f5a86ba09f498b90704e4f70aa320c8da0822dff75583106b2693c0b21cfe79",
+      "sulfide": "pp. 6328–6329, Eqs. 1–5 and 11, and p. 6331, Table 2: only H2S and HS−. Table 2 lists HS− segment count 1. Eq. 17 adds Born. Eq. 20 (p. 6330) uses the DH ion diameter in the Born contribution.",
+      "ard": "p. 6330, Eq. 28: 100/NP × sum of absolute values of (1 − p_pred/p_exp). Use a consistent pressure observable on both sides."
+    },
+    "kuranov-1996": {
+      "doi": "10.1021/ie950538r",
+      "zotero_parent": "9F6UM7M4",
+      "pdf_attachment": "QB5PV62N",
+      "pdf_sha256": "a86617a611e06608c8ce601ce6747f1bba9321c65b1fa657ef999d305618e1c9",
+      "pressure": "p. 1961, Table 3, left block. Reports total pressure as 10(p) in MPa with temperature and liquid analytical molalities. The same page distinguishes modeled partial pressure from the measured total."
+    },
+    "kamps-2001": {
+      "doi": "10.1021/ie000441r",
+      "zotero_parent": "5R8DLM23",
+      "pdf_attachment": "WA2BMMU6",
+      "pdf_sha256": "613b926d55072c4f7da3ad18f92afc440fcc322ee86e59f7832b8a0967212359",
+      "pressure": "pp. 696–697, Experimental Section and Table 3. Reports total pressure as 10p in MPa with temperature and liquid analytical H2S molality at a stock molality of 8.001 mol/kg water. The article issue is dated 2001 and the online date is December 19, 2000."
+    },
+    "jou-1982": {
+      "doi": "10.1021/i200019a001",
+      "zotero_parent": "FM5X7M56",
+      "pdf_attachment": "XUGSJX37",
+      "pdf_sha256": "f9e99a4e881a37ce5b932e7aafc1772fed91a2babfae7c3c15382661d2f91f5f",
+      "pressure": "pp. 540–541, Tables I–III: H2S partial pressure and loading for stocks prepared on an MDEA molarity basis. Checked as independent partial-pressure evidence; its rows cannot supply missing vapor composition for the two probe sources."
+    }
+  },
+  "wangler_transcription": {
+    "components": {
+      "H2S": {"segment_count": 1.6686, "segment_diameter_A": 3.0349, "dispersion_energy_over_k_K": 229.00, "charge": 0, "association": "none", "locator": "p. 19, Table 4, H2S column"},
+      "HS-": {"segment_diameter_A": 3.0349, "dispersion_energy_over_k_K": 229.00, "charge": -1, "association": "none", "locator": "p. 19, Table 5, HS− row and asterisk. Sec. 3, p. 17 describes non-spherical HS−. Table 5 gives no m; m=1.6686 is inferred from the stated transfer of H2S parameters."},
+      "CH4": {"segment_count": 1.0000, "segment_diameter_A": 3.7039, "dispersion_energy_over_k_K": 150.03, "charge": 0, "association": "none", "locator": "p. 19, Table 4, CH4 column"}
+    },
+    "pairs": {
+      "reference_temperature_K": 298.15,
+      "temperature_range_K": [293, 413],
+      "form": "a0 + a1×(T−298.15 K) + a2×(T−298.15 K)^2 + a3×(T−298.15 K)^3, with coefficients dimensionless, K^-1, K^-2, K^-3 respectively. Eq. 34 omits the last two powers in print. The Table 6 headings and Bülow 2021a Eq. 26 identify the intended powers.",
+      "locator": "pp. 19–20, Eq. 34 and Table 6. Table 7 has neither H2S, HS−, nor CH4 association correction.",
+      "H2O,H2S": [0, 0, 0, 0],
+      "H2O,HS-": [0.160, -0.00360, 0, 0],
+      "H2O,CH4": [-0.0597, 0.00128, -0.0000200, 0],
+      "MDEA,H2S": [0, 0, 0, 0],
+      "water_HS_fit": "p. 19, Sec. 6.1.3 and Eq. 36, Figs. 8–9: Na2S freezing-point depression and boiling-point elevation, under the paper's DH-only model."
+    },
+    "first_dissociation": {
+      "locator": "pp. 17–18, Scheme 1, Eqs. 18–21, Table 2 row Ka,5",
+      "source_reaction": "H2S ⇌ H+ + HS−",
+      "engine_reaction": "H2S + H2O ⇌ H3O+ + HS−",
+      "form": "ln Kx = c1 + c2/(T/K) + c3 ln(T/K) + c4 (T/K)",
+      "coefficients": [214.6, -12990, -33.55, 0],
+      "standard_state": "Rational mole fraction, with infinite-dilution solute activities. The Engine uses infinite dilution in pure water and pure liquid water as the solvent standard. Use RawMoleFractionInfiniteDilution at 100 kPa by Fit A convention.",
+      "conversion": "Writing the solvated proton as H3O+ exchanges H+ for H3O+ and adds one H2O reactant. At the pure-water standard a_H2O=1, so this introduces no constant offset. The state-specific activity still enters the Engine reaction quotient. One net solute is produced. Since x_i tends to M_water m_i in dilute water, Kx=Km (M_water m°) with m°=1 mol/kg and ln Km=ln Kx−ln(M_water m°). Do not apply the molality offset to a raw mole-fraction source. Rebase the polynomial with a=c1+c3 ln(Tref/K), b=c2, c=c3 and d=c4 using Engine's a+b/T+c ln(T/Tref)+d T form.",
+      "calculation_range_K": [293, 413]
+    }
+  },
+  "packet_cross_checks": {
+    "engine_main_commit": "f54cdfbc95756d73ad98526a53729b982f035c97",
+    "nasrifar-2010-mdea/1": {
+      "path": "data/packets/nasrifar-2010-mdea/1/parameters/parameters.json",
+      "sha256": "2847b41e3106810d15913c99986094debc5f9a98671a30657120ba7d15bc648b",
+      "result": "H2S and methane m, sigma, u/k, neutral charge and absent association agree exactly with Wangler Table 4. H2S M=0.0340809 kg/mol."
+    },
+    "gross-2001-methane-ethane/3": {
+      "path": "data/packets/gross-2001-methane-ethane/3/parameters/parameters.json",
+      "sha256": "109cfe8e80c4fcefadcbb4975ebe7436d371710ed9d20f2c7bd6d30d9c581bf2",
+      "result": "Methane m, sigma, u/k, neutral charge and absent association agree exactly with Wangler Table 4. This packet contains methane and ethane."
+    }
+  },
+  "stage0_projection": {
+    "HS-": {
+      "segment_count": 1.6686,
+      "packing_over_sigma": 0.88,
+      "DH_over_sigma": 1.0,
+      "Born_over_sigma": 1.0,
+      "solvation_factor": 1.0,
+      "molar_mass_basis": "Packet M(H2S) − [Fit A M(H3O+) − M(H2O)] for bookkeeping closure with frozen masses."
+    },
+    "H2S": {
+      "molar_mass_kg_per_mol": 0.0340809,
+      "permittivity": "Adopt the incumbent dilute neutral gas (CO2) dielectric_volume and dielectric_temperature as a near-zero dielectric increment. Wangler treats mixture permittivity as a water–MDEA property. No H2S dielectric property is fitted or inferred from sour VLE."
+    },
+    "electrostatics": "Keep Fit A Born and solvent-density-temperature permittivity families, c_shell=c_dielectric=1, ionic-region relative permittivity 8 and same-sign ion dispersion exclusion. The 0.88 sigma packing and sigma DH/Born tie for the new HS− are the salt.py convention; remaining Fit A species retain their actual delivered diameters and charged-molecule flags. Engine admits explicit packing only without the charged_molecule_ion flag, so HS− uses the prescribed packing and no self dispersion under the same-sign exclusion.",
+    "undeclared_new_pairs": "Use zero for all other new active dispersion interactions; no new association sites. Existing component, interaction and reaction values are copied from Fit A.",
+    "sulfide_exclusion": "Omit S2− following Wangler 2018 and Bülow 2021a. Cleeton 2020 and Kuranov/Kamps retain the second dissociation; no full-probe omission error is established."
+  }
+}
