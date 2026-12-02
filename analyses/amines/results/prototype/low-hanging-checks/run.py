@@ -42,7 +42,7 @@ from epcsaft import equilibrium as eq, regression as reg
 from scipy.optimize import brentq
 
 from analyses.amines import amp, dea, fit, mdea, mea, salt
-from analyses.amines.model import with_parameter_values
+from analyses.amines.model import target_identity, with_parameter_values
 from analyses.amines.wheel import ROOT, engine_commit, verify
 
 OUT_DIR = Path(__file__).resolve().parent
@@ -136,7 +136,7 @@ def load_reported_models() -> dict[str, dict[str, Any]]:
 
 
 def load_pas_prime_point(mea_entry: dict[str, Any]) -> dict[str, Any]:
-    """Build #450 PAS' endpoint by applying retained PAS-prime parameters to reported Fit A."""
+    """Build #450 PAS' endpoint by applying retained PAS-prime coordinates (including coupled targets) to Fit A."""
     csv_path = ROOT / "analyses/amines/results/prototype/mea-loading-error/parameters.csv"
     updates: dict[str, float] = {}
     with csv_path.open(newline="", encoding="utf-8") as fh:
@@ -146,7 +146,16 @@ def load_pas_prime_point(mea_entry: dict[str, Any]) -> dict[str, Any]:
     if not updates:
         raise RuntimeError(f"Could not find selected PAS-prime parameters in {csv_path}")
     pt = copy.deepcopy(mea_entry["point"])
-    pt["parameters"] = with_parameter_values(pt["parameters"], updates)
+    coord_by_id = {c["identity"]: c for c in pt["coordinates"]}
+    expanded: dict[str, float] = {}
+    for param_id, value in updates.items():
+        coord = coord_by_id.get(param_id)
+        if coord is None:
+            expanded[param_id] = value
+        else:
+            for family, target, factor in coord["targets"]:
+                expanded[target_identity(pt["parameters"], family, target)] = value * float(factor)
+    pt["parameters"] = with_parameter_values(pt["parameters"], expanded)
     return pt
 
 
@@ -502,6 +511,7 @@ def run_block1_amp_volatility(amp_entry: dict[str, Any]) -> tuple[list[dict[str,
         for t in sorted({x["T_band_C"] for x in avail})
     }
     summary = dict(
+        role="fitted_binary_calibration_replay_with_reactive_consistency_check",
         total=len(rows_out),
         passed=passed,
         missed=missed,
@@ -557,6 +567,11 @@ def run_block1_physical_co2(
         for label, sp in models_pair:
             pb = make_bubble_problem(mea_entry["bubble_template"], T_K, feed, P_guess_Pa=max(1e4, P_Pa))
             pl = make_liquid_problem(pb, P_Pa)
+            # Pure-CO2 vapor fugacity at (T_K, P_Pa) to convert Wong Table 3 apparent P_cell/c_CO2
+            # onto a consistent fugacity basis f_CO2^V(T, P_obs)/c_CO2_obs [kPa L/mol == Pa m3/mol].
+            st_v_co2 = sp.model.state(T_K, P=P_Pa, x={"carbon-dioxide": 1.0}, phase="vapor")
+            phi_co2_v = math.exp(float(st_v_co2.log_fugacity_coefficient[idx_co2]))
+            H_obs_fug = float((P_Pa * phi_co2_v / 1000.0) / c_obs)
             try:
                 res_l = solve_with_fallback(sp.model, pl)
                 if res_l.success and res_l.requested_tolerance_met:
@@ -599,20 +614,23 @@ def run_block1_physical_co2(
                 w_MEA=w_mea,
                 alpha=alpha,
                 P_obs_bar=float(r["pressure_bar"]),
+                phi_CO2_vapor_pure=phi_co2_v,
                 p_CO2_bubble_pred_bar=p_co2_bub_bar,
                 quantity="free_CO2_mol_L",
                 observed=c_obs,
                 predicted=c_pred,
                 rel_err_pct=(100.0 * (c_pred / c_obs - 1.0)) if c_pred is not None else None,
-                H_c_obs_Pa_m3_mol=H_obs,
+                H_c_obs_app_Pa_m3_mol=H_obs,
+                H_c_obs_fug_Pa_m3_mol=H_obs_fug,
                 H_c_app_pred_Pa_m3_mol=H_app_pred,
                 H_c_phys_model_Pa_m3_mol=H_phys_model,
-                H_c_phys_rel_err_pct=(100.0 * (H_phys_model / H_obs - 1.0)) if H_phys_model is not None else None,
+                H_c_phys_rel_err_pct=(100.0 * (H_phys_model / H_obs_fug - 1.0)) if H_phys_model is not None else None,
+                H_c_app_rel_err_pct=(100.0 * (H_phys_model / H_obs - 1.0)) if H_phys_model is not None else None,
                 H_x_obs_Pa=None,
                 H_x_pred_Pa=None,
                 H_x_rel_err_pct=None,
                 status=status,
-                notes="0.517 mol/kg NaClO4 internal standard omitted from 9-species model",
+                notes="0.517 mol/kg NaClO4 internal standard omitted from 9-species model; Wong Table 3 prints apparent P_cell/c_CO2",
             )
             rows_out.append(rec)
             wong_by_model[label].append(rec)
@@ -665,15 +683,18 @@ def run_block1_physical_co2(
                 w_MEA=round(w_mea, 6),
                 alpha=0.0,
                 P_obs_bar=1.01325,
+                phi_CO2_vapor_pure=None,
                 p_CO2_bubble_pred_bar=None,
                 quantity="H_CO2_physical_Pa_m3_per_mol",
                 observed=H_c_obs,
                 predicted=H_c_pred,
                 rel_err_pct=(100.0 * (H_c_pred / H_c_obs - 1.0)) if H_c_pred is not None else None,
-                H_c_obs_Pa_m3_mol=H_c_obs,
+                H_c_obs_app_Pa_m3_mol=H_c_obs,
+                H_c_obs_fug_Pa_m3_mol=H_c_obs,
                 H_c_app_pred_Pa_m3_mol=H_c_pred,
                 H_c_phys_model_Pa_m3_mol=H_c_pred,
                 H_c_phys_rel_err_pct=(100.0 * (H_c_pred / H_c_obs - 1.0)) if H_c_pred is not None else None,
+                H_c_app_rel_err_pct=(100.0 * (H_c_pred / H_c_obs - 1.0)) if H_c_pred is not None else None,
                 H_x_obs_Pa=H_x_obs,
                 H_x_pred_Pa=H_x_pred,
                 H_x_rel_err_pct=(100.0 * (H_x_pred / H_x_obs - 1.0)) if H_x_pred is not None else None,
@@ -691,12 +712,14 @@ def run_block1_physical_co2(
             total=len(wong_by_model[label]),
             **wong_counts[label],
             free_CO2_mol_L=score_series([(x["observed"], x["predicted"]) for x in wa]),
-            H_c_phys_model=score_series([(x["H_c_obs_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in wa]),
+            H_c_phys_vs_fugacity_obs=score_series([(x["H_c_obs_fug_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in wa]),
+            H_c_phys_vs_apparent_obs=score_series([(x["H_c_obs_app_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in wa]),
             by_temperature={
                 f"{int(round(t - 273.15))}C": dict(
                     n=len(sub := [x for x in wa if x["T_K"] == t]),
                     free_CO2=score_series([(x["observed"], x["predicted"]) for x in sub]),
-                    H_c_phys=score_series([(x["H_c_obs_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in sub]),
+                    H_c_phys_vs_fug=score_series([(x["H_c_obs_fug_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in sub]),
+                    H_c_phys_vs_app=score_series([(x["H_c_obs_app_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in sub]),
                 )
                 for t in sorted({x["T_K"] for x in wa})
             },
@@ -705,7 +728,7 @@ def run_block1_physical_co2(
         summary["n2o_unloaded"][label] = dict(
             total=len(n2o_by_model[label]),
             **n2o_counts[label],
-            H_c_all=score_series([(x["H_c_obs_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in na]),
+            H_c_all=score_series([(x["H_c_obs_fug_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in na]),
             H_x_all=score_series([(x["H_x_obs_Pa"], x["H_x_pred_Pa"]) for x in na]),
             H_x_hartono_primary=score_series(
                 [(x["H_x_primary_obs_Pa"], x["H_x_pred_Pa"]) for x in na if x["H_x_primary_obs_Pa"] is not None]
@@ -713,7 +736,7 @@ def run_block1_physical_co2(
             by_source={
                 src: dict(
                     n=len(sub := [x for x in na if x["source_key"] == src]),
-                    H_c=score_series([(x["H_c_obs_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in sub]),
+                    H_c=score_series([(x["H_c_obs_fug_Pa_m3_mol"], x["H_c_phys_model_Pa_m3_mol"]) for x in sub]),
                     H_x=score_series([(x["H_x_obs_Pa"], x["H_x_pred_Pa"]) for x in sub]),
                 )
                 for src in sorted({x["source_key"] for x in na})
@@ -1673,7 +1696,7 @@ def run_block3_blend_smoke(models: dict[str, dict[str, Any]]) -> tuple[list[dict
 
 
 # Austgen, Rochelle & Chen (1991), Ind. Eng. Chem. Res. 30(3), 543-555, p. 545
-# Verified directly against Zotero PDF attachment UNTA6KIT (SHA-256 995eefa24e...).
+# Verified directly against Zotero PDF attachment UNTA6KIT (SHA-256 8c0a6a57e5bf9e28b1f9da8022d54290506fe04b4286b6494ef8a44fd924f8db).
 # Table III: 2.0 kmol/m3 MDEA, 2.0 kmol/m3 MEA aqueous solution (CO2-free basis)
 AUSTGEN_1991_TABLE_III = [
     # (T_C, P_CO2_kPa, alpha_sample1, alpha_sample2)

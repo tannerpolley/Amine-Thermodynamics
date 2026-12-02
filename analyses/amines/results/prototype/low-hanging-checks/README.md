@@ -13,15 +13,15 @@ Prototype diagnostic evaluation of the four frozen Paper 1 ePC-SAFT models (`MEA
   ```bash
   AGENT_HEAVY_CORES=3 OMP_NUM_THREADS=1 uv run --locked python analyses/amines/results/prototype/low-hanging-checks/run.py
   ```
-  Observed runtime: **31.6 s** (single-threaded workers, 630/630 state evaluations converged; zero missed or unavailable equilibrium solves).
+  Observed runtime: **31.0 s** (single-threaded workers, 630/630 state evaluations converged; zero missed or unavailable equilibrium solves).
 
 ---
 
 ## Executive Takeaways
 
-1. **Unfitted volatility checks are physically well behaved.** Loaded aqueous `MEA` water partial pressure (`Hilliard 2008`, 55 rows) is predicted to **2.87% AARD** (+2.00% bias), and `MEA` partial pressure to **31.98% AARD** (+0.74% bias, MAE 2.6 Pa). Unloaded `AMP` vapor mole fraction `y_AMP` (`Hartono 2013`, 26 rows) is predicted to **4.74% AARD** (+1.90% bias, MAE `0.00048`), with total bubble pressure at **1.08% AARD**.
-2. **Independent `MEAH⁺Cl⁻` aqueous vapor pressure confirms physically sensible `MEAH⁺` hydration.** Pairing `MEA` Fit A's `MEAH⁺` with Held (2014) `Cl⁻` from `analyses/amines/salt.py` at zero cation–anion interaction ($k_{\mathrm{MEAH}^+,\mathrm{Cl}^-} = 0$) reproduces all 105 `Lee & Lee (1998)` salt solutions (0.1–10.0 mol/kg, 25–60 °C) to **3.03% AARD** (-1.76% bias), and **1.01% AARD** at 40 °C.
-3. **Physical CO₂ solubility in MEA exposes a real high-pressure limitation—and cleanly separates Fit A from `#450 PAS′`.** Unloaded physical CO₂ Henry's constant (`N₂O` analogy, 23 rows) is underpredicted by **-29.8%** (unfitted $k_{\mathrm{CO}_2,\mathrm{MEA}} = 0$). In heavily loaded high-pressure MEA (`Wong 2016`, 1–60 bar, $\alpha = 0.48\text{–}1.10$), Fit A predicts free molecular $\mathrm{CO}_2(\mathrm{aq})$ to **35.9% AARD** (-6.3% bias) despite showing salting-in rather than salting-out ($H_c^{\mathrm{phys}}$ 72% below Wong), whereas `#450 PAS′` collapses free $\mathrm{CO}_2(\mathrm{aq})$ by **-86.9%** because flipping $k_{\mathrm{MEAH}^+,\mathrm{HCO}_3^-}$ from `+1.0` to `-1.0` drains free $\mathrm{CO}_2$ into bicarbonate.
+1. **Loaded MEA volatility predictions and AMP binary calibration replay are physically well behaved.** Unfitted loaded aqueous `MEA` water partial pressure (`Hilliard 2008`, 55 rows) is predicted to **2.87% AARD** (+2.00% bias), and `MEA` partial pressure to **31.98% AARD** (+0.74% bias, MAE 2.6 Pa). On binary aqueous `AMP` (`Hartono 2013` Table 3, 26 rows — **fitted calibration data** in `AMP Fit A`), replay reproduces `y_AMP` to **4.74% AARD** (+1.90% bias, MAE `0.00048`) and total bubble pressure to **1.08% AARD**, and the reactive zero-$\mathrm{CO}_2$ cross-check agrees with the neutral binary calculation to $\max |\Delta y_{\mathrm{AMP}}| = 8.1 \times 10^{-6}$.
+2. **Independent `MEAH⁺Cl⁻` aqueous vapor pressure confirms physically sensible `MEAH⁺` hydration in Fit A—and serves as an out-of-sample guardrail against `#450 PAS′`.** Pairing `MEA` Fit A's `MEAH⁺` with Held (2014) `Cl⁻` from `analyses/amines/salt.py` at zero cation–anion interaction ($k_{\mathrm{MEAH}^+,\mathrm{Cl}^-} = 0$) reproduces all 105 `Lee & Lee (1998)` salt solutions (0.1–10.0 mol/kg, 25–60 °C) to **3.03% AARD** (-1.76% bias, RMSE `0.212 kPa`), and **1.01% AARD** at 40 °C. By contrast, `#450 PAS′` (propagating all coupled ion diameters alongside $k_{\mathrm{MEAH}^+,\mathrm{H}_2\mathrm{O}} = -0.5$ and $d_{\mathrm{Born}} = 4.5408\text{ \AA}$) degrades nearly 3× to **8.54% AARD** (-8.09% bias, RMSE `0.646 kPa`, max error `28.9%`) due to over-hydration of `MEAH⁺`.
+3. **Physical CO₂ solubility in MEA exposes a real high-pressure salting-in limitation shared by Fit A and `#450 PAS′`.** Unloaded physical CO₂ Henry's constant (`N₂O` analogy, 23 rows) is underpredicted by **-29.8%** (unfitted $k_{\mathrm{CO}_2,\mathrm{MEA}} = 0$). In heavily loaded high-pressure MEA (`Wong 2016`, 1–60.8 bar, $\alpha = 0.48\text{–}1.10$), free molecular $\mathrm{CO}_2(\mathrm{aq})$ is predicted to **35.91% AARD** (-6.32% bias, RMSE `0.142 mol/L`) by Fit A and **33.47% AARD** (-19.66% bias, RMSE `0.102 mol/L`) by `#450 PAS′`. On a consistent gas-phase fugacity basis $f_{\mathrm{CO}_2}^V(T, P_{\mathrm{obs}})/c_{\mathrm{CO}_2,\mathrm{obs}}$, both models still underpredict loaded $H_c^{\mathrm{phys}}$ (**-69.82%** for Fit A, **-56.12%** for `PAS′`) and show salting-in rather than modest salting-out.
 4. **Four-amine screening reproduces the expected engineering trade-offs.** Under a 40 °C ($p_{\mathrm{CO}_2} = 5\text{ kPa}$) to 120 °C ($p_{\mathrm{CO}_2} = 10\text{ kPa}$) swing ($\Delta T_{\mathrm{approach}} = 10\text{ K}$), `MEA 30 wt%` delivers the lowest total minimum reboiler duty (**2.68 GJ/t CO₂**) via the highest gravimetric capacity (`1.56 mol/kg`), `DEA 30 wt%` (**2.80 GJ/t**) and `MDEA 50 wt%` (**2.84 GJ/t**) trade lower desorption heat for higher sensible heat, and `AMP 30 wt%` achieves the highest molar capacity (`0.435 mol/mol`, `1.46 mol/kg`) and lowest combined $Q_{\mathrm{des}} + Q_{\mathrm{vap}}$ (**1.85 GJ/t** vs MEA's **2.13 GJ/t**), though `AMP` $C_{p,\mathrm{eq}}$ and $Q_{\mathrm{sens}}$ are unavailable because the frozen `AMP` model carries no ideal-gas $C_p$ record for `AMP`.
 5. **Zero-parameter two-amine blends compile and solve cleanly out of the box—and confirm the exact cross-ion interaction identified by Austgen et al. (1991).** All five binary blends (`MEA+MDEA`, `DEA+MDEA`, `AMP+MDEA`, `MEA+AMP`, `DEA+AMP`, 11–12 species, 6–7 reactions) achieve **165/165 (100%) convergence** and **strict monotonicity** of $p_{\mathrm{CO}_2}(\alpha)$ at 40, 80, and 120 °C, with 29/30 TPD spot checks clean (1 weak dense descent in `DEA+AMP` at 40 °C, $\alpha = 0.50$, $\mathrm{TPD}/RT = -0.0115$). Against `Austgen et al. (1991)`, zero-parameter `DEA+MDEA` achieves **18.0% AARD** (14.8% at 40 °C), whereas zero-parameter `MEA+MDEA` overpredicts $p_{\mathrm{CO}_2}$ (**129.3% AARD**) directly because `MEA` Fit A carries $k_{\mathrm{MEACOO}^-,\mathrm{MEAH}^+} = -1.0$ while the zero-parameter cross-pair $k_{\mathrm{MEACOO}^-,\mathrm{MDEAH}^+} = 0$ removes carbamate stabilization when $\mathrm{MDEAH}^+$ replaces $\mathrm{MEAH}^+$.
 
@@ -48,9 +48,10 @@ File: `volatility_mea.csv` · Source: `data/reference/MEA/observations/vapor_liq
 
 **Interpretation:** Water partial pressure is reproduced within ~1.1% at 40 °C and ~6.3% at 60 °C (consistent with a slight positive water-activity bias at higher loading/temperature). Unfitted $p_{\mathrm{MEA}}$ tracks the correct millibar order of magnitude (MAE `0.0026 kPa` = 2.6 Pa) with near-zero overall bias (+0.74%), shifting from positive bias at low loading / 60 °C (+31%) to negative bias at high loading / 40 °C (-31%).
 
-### 1.2 AMP Vapor-Phase Composition `y_AMP` (`Hartono 2013` Table 3, 26 rows)
+### 1.2 AMP Vapor-Phase Composition `y_AMP` (`Hartono 2013` Table 3, 26 rows — Fitted Calibration Replay)
 
 File: `volatility_amp.csv` · Source: `analyses/amp_transfer/inputs/hartono-2013-table-3.csv` (binary aqueous AMP, $x_{\mathrm{AMP}} = 0.0228\text{–}0.3023$, 60–100 °C).  
+**Role:** All 26 `y_AMP` and 26 `P` rows were included as **fitted** binary calibration observations in `AMP Fit A` (`group = "binary"`); this block reports calibration replay plus an out-of-sample reactive zero-$\mathrm{CO}_2$ consistency check.  
 **Convergence:** `26 passed / 0 missed / 0 unavailable`. Reactive zero-CO₂ cross-check (`R1` + `AMP-dissociation`) converged on `26/26` rows with max $|\Delta y_{\mathrm{AMP}}| = 8.1 \times 10^{-6}$ (immaterial).
 
 | Temperature | $N$ | $y_{\mathrm{AMP}}$ AARD (%) | $y_{\mathrm{AMP}}$ Bias (%) | $y_{\mathrm{AMP}}$ MAE | $P$ AARD (%) | $P$ Bias (%) |
@@ -70,18 +71,19 @@ File: `physical_co2.csv` · Sources:
 
 | Dataset & Quantity | $N$ | Fit A AARD (%) | Fit A Bias (%) | `#450 PAS′` AARD (%) | `#450 PAS′` Bias (%) |
 |---|---:|---:|---:|---:|---:|
-| **Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ [mol/L] — all** | **29** | **35.91** | **-6.32** | **86.92** | **-86.92** |
-| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 30 °C | 9 | 49.83 | +33.99 | 78.51 | -78.51 |
-| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 40 °C | 10 | 27.19 | -16.82 | 88.82 | -88.82 |
-| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 50 °C | 10 | 32.09 | -32.09 | 92.60 | -92.60 |
-| Wong (2016) loaded $H_c^{\mathrm{phys}} = f_{\mathrm{CO}_2}^L / c_{\mathrm{CO}_2}$ [$\mathrm{Pa\,m^3/mol}$] | 29 | 72.37 | -72.37 | 69.29 | -69.29 |
+| **Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ [mol/L] — all** | **29** | **35.91** | **-6.32** | **33.47** | **-19.66** |
+| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 30 °C | 9 | 49.83 | +33.99 | 30.25 | +11.74 |
+| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 40 °C | 10 | 27.19 | -16.82 | 29.97 | -27.70 |
+| Wong (2016) free $\mathrm{CO}_2(\mathrm{aq})$ — 50 °C | 10 | 32.09 | -32.09 | 39.87 | -39.87 |
+| Wong (2016) loaded $H_c^{\mathrm{phys}} = f_{\mathrm{CO}_2}^L / c_{\mathrm{CO}_2}$ vs. fugacity-corrected $f_{\mathrm{CO}_2}^V / c_{\mathrm{CO}_2,\mathrm{obs}}$ [$\mathrm{Pa\,m^3/mol}$] | 29 | 69.82 | -69.82 | 56.12 | -56.12 |
+| Wong (2016) loaded $H_c^{\mathrm{phys}}$ vs. printed apparent $P_{\mathrm{cell}} / c_{\mathrm{CO}_2,\mathrm{obs}}$ [$\mathrm{Pa\,m^3/mol}$] | 29 | 72.37 | -72.37 | 60.36 | -60.36 |
 | **Unloaded N₂O-analogy $H_c^{\mathrm{phys}}$ [$\mathrm{Pa\,m^3/mol}$] — all** | **23** | **29.81** | **-29.81** | **29.87** | **-29.87** |
 | Unloaded N₂O-analogy $H_x^{\mathrm{phys}}$ [Pa] — all | 23 | 29.95 | -29.95 | 30.02 | -30.02 |
 | Unloaded `Hartono 2014` (30 wt%) $H_c^{\mathrm{phys}}$ | 7 | 35.93 | -35.93 | 35.95 | -35.95 |
 | Unloaded `Hartono 2014` SI primary $H_x^{\mathrm{phys}}$ | 7 | 34.62 | -34.62 | 34.65 | -34.65 |
 | Unloaded `Xu 2018` (12–49 wt%) $H_c^{\mathrm{phys}}$ | 16 | 27.13 | -27.13 | 27.21 | -27.21 |
 
-**Diagnosis:** Unloaded CO₂ physical solubility is systematically too high ($H_c^{\mathrm{phys}}$ ~30% too low) because $k_{\mathrm{CO}_2,\mathrm{MEA}} = 0$ is unfitted. In heavily loaded Wong (2016) states, zero CO₂–ion $k_{ij}$ values cause net **salting-in** (model $H_c^{\mathrm{phys}}$ drops from `2089` to `765 Pa·m³/mol` as $\alpha \to 1.1$, whereas Wong measures salting-out from `3621` to `6596 Pa·m³/mol`), which in turn makes Fit A's high-loading bubble $p_{\mathrm{CO}_2}$ ~4–5× below the 10–60 bar measurements. In `#450 PAS′`, flipping $k_{\mathrm{MEAH}^+,\mathrm{HCO}_3^-}$ from `+1.0` to `-1.0` over-stabilizes bicarbonate at $\alpha > 0.5$, depressing free $\mathrm{CO}_2(\mathrm{aq})$ by -86.9% and showing that Wong (2016) acts as an informative out-of-sample guardrail against overly attractive cation–bicarbonate parameters.
+**Diagnosis:** Unloaded CO₂ physical solubility is systematically too high ($H_c^{\mathrm{phys}}$ ~30% too low) because $k_{\mathrm{CO}_2,\mathrm{MEA}} = 0$ is unfitted. Note on thermodynamic basis for Wong (2016) Table 3: Wong prints apparent $P_{\mathrm{cell}}/c_{\mathrm{CO}_2}$ (`3621–6596 Pa·m³/mol`) without a gas-phase fugacity coefficient $\phi_{\mathrm{CO}_2}^V$ correction (pure-$\mathrm{CO}_2$ $\phi_{\mathrm{CO}_2}^V$ falls to `0.718–0.772` at `50–60.8 bar`). On a consistent fugacity basis $f_{\mathrm{CO}_2}^V(T, P_{\mathrm{obs}})/c_{\mathrm{CO}_2,\mathrm{obs}}$, Wong's isotherms change only modestly with pressure/loading (`3554 → 3634 Pa·m³/mol` at 303.15 K, `3688 → 4306` at 313.15 K, `4331 → 5089` at 323.15 K), whereas Fit A with zero CO₂–ion $k_{ij}$ values predicts net **salting-in** (`1223 → 765 Pa·m³/mol` at 303.15 K, `1586 → 1022` at 313.15 K, `2089 → 1360` at 323.15 K), driving high-loading bubble $p_{\mathrm{CO}_2}$ ~4–5× below the 10–60 bar measurements. With all coupled ion diameters properly propagated (verified against `#450` `dugas.csv` to $\le 9.6 \times 10^{-6}$ relative), `#450 PAS′` tracks Wong free $\mathrm{CO}_2(\mathrm{aq})$ slightly closer than Fit A (`33.47%` vs. `35.91%` AARD, RMSE `0.102` vs. `0.142 mol/L`) while sharing the same high-pressure salting-in offset (`-56.12%` on fugacity-basis $H_c^{\mathrm{phys}}$).
 
 ### 1.4 Independent `MEAH⁺Cl⁻` Aqueous Vapor Pressure (`Lee & Lee 1998`, 110 rows)
 
@@ -94,7 +96,7 @@ File: `meahcl_vp.csv` · Source: `data/reference/MEA/observations/ionic_activity
 | **All rows (incl. pure water)** | **110** | **2.90** | **-1.68** | **0.207** |
 | **Salt solutions ($m > 0$)** | **105** | **3.03** | **-1.76** | **0.212** |
 | Salt solutions water activity $a_w = P / P_{\mathrm{sat}}$ | 105 | 2.98 | -1.83 | 0.037 (dimless) |
-| Salt solutions (`#450 PAS′` `MEAH⁺`, $k_{\mathrm{MEAH}^+,\mathrm{Cl}^-}=0$) | 105 | 2.82 | +0.62 | 0.302 |
+| Salt solutions (`#450 PAS′` `MEAH⁺`, $k_{\mathrm{MEAH}^+,\mathrm{Cl}^-}=0$) | 105 | **8.54** | **-8.09** | **0.646** |
 | Pure water reference ($m = 0$) | 5 | 0.13 | +0.07 | 0.022 |
 | Dilute ($0 < m < 1\text{ mol/kg}$) | 11 | 1.50 | +1.50 | 0.174 |
 | Moderate ($1 \le m < 5\text{ mol/kg}$) | 41 | 1.83 | -1.07 | 0.137 |
@@ -150,7 +152,7 @@ Grid: $\alpha \in [0.05, 0.55]$ (step 0.05) at 40, 80, 120 °C (33 states/blend 
 
 ### 3.2 Published Blend VLE Benchmark (`Austgen, Rochelle & Chen 1991`, Tables III & IV)
 
-File: `blend_austgen_check.csv` · Source: Austgen, Rochelle & Chen, *Ind. Eng. Chem. Res.* **30**(3), 543–555 (1991), p. 545 (verified directly against Zotero PDF `UNTA6KIT`, SHA-256 `995eefa24e...`).  
+File: `blend_austgen_check.csv` · Source: Austgen, Rochelle & Chen, *Ind. Eng. Chem. Res.* **30**(3), 543–555 (1991), p. 545 (verified directly against Zotero PDF `UNTA6KIT`, SHA-256 `8c0a6a57e5...`).  
 Molarity-to-molality conversion: 2.0 kmol/m³ MDEA + 2.0 kmol/m³ second amine (CO₂-free) solved at 298.15 K, 1 atm from the zero-parameter binary neutral liquid density (`MEA+MDEA`: 11.95 wt% MEA + 23.32 wt% MDEA, $\rho = 1022.0\text{ kg/m}^3$; `DEA+MDEA`: 20.07 wt% DEA + 22.75 wt% MDEA, $\rho = 1047.5\text{ kg/m}^3$). Evaluated at mean loading of duplicate samples (`sample 1`, `sample 2`) with both zero-parameter Wolbach–Sandler amine–amine cross-association (`WS`) and without amine–amine cross-association (`noCA`).  
 **Convergence:** `32 passed / 0 missed / 0 unavailable`.
 
