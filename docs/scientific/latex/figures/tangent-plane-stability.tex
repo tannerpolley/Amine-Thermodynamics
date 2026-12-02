@@ -1,0 +1,71 @@
+\documentclass[tikz,border=7pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{pgfplots}
+\usetikzlibrary{arrows.meta}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{202830}
+\definecolor{blue}{HTML}{0072B2}
+\definecolor{vermilion}{HTML}{D55E00}
+
+% Schematic of the tangent-plane criterion, eq:tpd in docs/scientific/latex/sections/data_methods.tex.
+% The curves are Bezier drawings on a symbolic composition path, not data or equation-of-state results.
+% At z, both adjoining control points lie on the dashed tangent.
+% Compile with pdflatex in a temporary directory and copy the PDF to figures/generated/.
+\begin{document}
+\begin{tikzpicture}[
+  text=ink,font=\small,
+  gibbs/.style={blue,line width=1pt},
+  tangent/.style={ink!82,densely dashed,line width=.78pt},
+  tpd arrow/.style={vermilion,{Stealth[length=4pt,width=4pt]}-{Stealth[length=4pt,width=4pt]},line width=.82pt},
+  dot/.style={fill=blue,inner sep=0pt,circle,minimum size=3.3pt}
+]
+\pgfplotsset{stability/.style={
+  axis lines=left,axis line style={ink!75,line width=.55pt},
+  scale only axis,width=6.15cm,height=4.02cm,
+  xmin=0,xmax=6,ymin=.15,ymax=3.61,
+  axis on top,ytick=\empty,
+  xtick={1.85,4.72},xticklabels={$\boldsymbol z$,$\boldsymbol w$},
+  tick style={ink!65},ticklabel style={font=\small,text=ink},
+  title style={font=\small\bfseries,text=ink,at={(axis description cs:0,1.04)},
+    anchor=south west,align=left,inner sep=0pt}
+}}
+\begin{axis}[stability,name=stable,title={(A) Stable \enspace $D(\boldsymbol w)\geq 0$},
+  ylabel={$g/(RT)$},ylabel style={font=\small,at={(axis description cs:-.035,.5)}}]
+  \addplot[tangent] coordinates {(.17,1.0544) (5.87,1.9664)};
+  \draw[gibbs]
+    (axis cs:.17,2.79) .. controls (axis cs:.64,1.81) and (axis cs:1.25,1.2272) ..
+    (axis cs:1.85,1.3232) .. controls (axis cs:2.46,1.4208) and (axis cs:3.91,2.11) ..
+    (axis cs:4.72,2.71) .. controls (axis cs:5.1,2.99148) and (axis cs:5.56,3.26) .. (axis cs:5.87,3.44);
+  \draw[ink!45,dotted] (axis cs:1.85,.15) -- (axis cs:1.85,1.3232);
+  \draw[ink!45,dotted] (axis cs:4.72,.15) -- (axis cs:4.72,1.7824);
+  \draw[tpd arrow] (axis cs:4.72,1.7824) -- (axis cs:4.72,2.71)
+    node[midway,right,text=ink,inner xsep=3pt,font=\footnotesize] {$D(\boldsymbol w)$};
+  \node[dot] at (axis cs:1.85,1.3232) {};
+\end{axis}
+\begin{axis}[stability,name=unstable,at={(7.05cm,0)},anchor=south west,
+  title={(B) Unstable \enspace $D(\boldsymbol w)<0$ for some $\boldsymbol w$}]
+  \addplot[tangent] coordinates {(.17,1.0544) (5.87,1.9664)};
+  \draw[gibbs]
+    (axis cs:.17,2.79) .. controls (axis cs:.64,1.81) and (axis cs:1.25,1.2272) ..
+    (axis cs:1.85,1.3232) .. controls (axis cs:2.46,1.4208) and (axis cs:2.57,1.82) ..
+    (axis cs:3.02,1.8) .. controls (axis cs:3.68,1.7707) and (axis cs:4.03,.84) ..
+    (axis cs:4.72,.84) .. controls (axis cs:5.18,.84) and (axis cs:5.55,1.48) .. (axis cs:5.87,2.94);
+  \draw[ink!45,dotted] (axis cs:1.85,.15) -- (axis cs:1.85,1.3232);
+  \draw[ink!45,dotted] (axis cs:4.72,.15) -- (axis cs:4.72,.84);
+  \draw[tpd arrow] (axis cs:4.72,1.7824) -- (axis cs:4.72,.84)
+    node[pos=.35,left,text=ink,inner xsep=4pt,font=\footnotesize] {$D(\boldsymbol w)$};
+  \node[dot] at (axis cs:1.85,1.3232) {};
+\end{axis}
+\draw[gibbs] (1.00,-.84) -- (1.65,-.84)
+  node[right,text=ink,inner xsep=4pt] {Reduced molar Gibbs energy};
+\draw[tangent] (7.18,-.84) -- (7.83,-.84)
+  node[right,text=ink,inner xsep=4pt] {Tangent at the feed $\boldsymbol z$};
+\node at (6.6,-1.40) {
+  $D(\boldsymbol w)=g(T,P,\boldsymbol w)/(RT)
+    -\boldsymbol w^{\mathsf T} B^{\mathsf T}\boldsymbol\lambda$
+};
+\node[font=\footnotesize] at (6.6,-1.85) {Admissible composition paths (schematic) at fixed $T,P$};
+\end{tikzpicture}
+\end{document}

@@ -93,7 +93,7 @@ Here $g=G^*/n$ is the molar Gibbs energy of the trial phase on the true-species 
 The trial composition $\boldsymbol w$ is restricted to the species that can form from the feed and, for a vapor, to \COtwo, water and the molecular amine, and the condition $w_i>0$ applies to these species only.
 A liquid trial phase also satisfies the reaction equilibria of \cref{eq:activity-reaction-equilibrium}, which do not arise in a vapor of neutral species.
 $B$ is the conservation matrix, whose rows are the independent conserved groups of the true species, so that $B\boldsymbol\nu_r=0$ for every reaction.
-The vector $\boldsymbol\lambda$ holds the Lagrange multipliers of the corresponding balances at the searched state, divided by $RT$, so that $B^{\mathsf T}\boldsymbol\lambda$ is the tangent plane of that state.
+The vector $\boldsymbol\lambda$ holds the Lagrange multipliers of the corresponding balances at the searched state, divided by $RT$, so that $B^{\mathsf T}\boldsymbol\lambda$ is the tangent plane of that state (\cref{fig:tangent-plane-stability}).
 A negative distance that is confirmed by a finite, mass-conserving transfer lowering the Gibbs energy by more than its numerical error estimate is a \emph{detected instability}, classed as toward a second liquid or toward a vapor from the density of the trial phase.
 A liquid--liquid split is reported when a separate equilibrium calculation at the same feed, temperature and pressure gives two distinct liquids of lower Gibbs energy.
 The searched states are the measured states of each amine and grids of temperature, amine content and loading at the concentrations and loadings of its data.
@@ -103,6 +103,13 @@ The states of heat, density and species measurements are searched at their measu
 The grid states are searched at 1.05 and 3 times the calculated bubble pressure, with further MEA states at 1.5 times and below it.
 A completed search either detects no instability or confirms a lower-energy state containing a second liquid or a vapor.
 Where the Gibbs-energy difference is smaller than its estimated numerical error, the calculation cannot establish a split.
+
+\begin{figure}[pos=!htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{tangent-plane-stability.pdf}
+\caption{Schematic curves for the tangent-plane criterion, \cref{eq:tpd}, at fixed $T,P$: reduced molar Gibbs energy $g/(RT)$ (solid lines), its tangent plane $\boldsymbol w^{\mathsf T}B^{\mathsf T}\boldsymbol\lambda$ at the composition $\boldsymbol z$ of the searched state, the feed (dashed lines), and their difference $D(\boldsymbol w)$ (arrows). The state is (A) stable if $D(\boldsymbol w)\geq0$ for every admissible trial composition $\boldsymbol w$ and (B) unstable if $D(\boldsymbol w)<0$ for some $\boldsymbol w$.}
+\label{fig:tangent-plane-stability}
+\end{figure}
 
 % P:methods-stability-in-fits
 The searches guided two data choices, the weight of the \COtwo-free MDEA pressures and the fitting of the AMP pressures of Tong et al.\ and of Hartono et al.\ above \SI{353}{\kelvin}, and \cref{sec:results-phase} compares calibrations that differ in each choice alone.
