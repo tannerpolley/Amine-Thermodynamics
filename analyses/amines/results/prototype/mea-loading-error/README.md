@@ -6,12 +6,13 @@ the loss of agreement with the original Hilliard and Jou data when both
 operating windows enter the fit. All calculations use the reported MEA
 chemistry, bounds and Engine wheel W. The comparisons use nominal 30 wt%
 unloaded MEA, the source temperatures and concentrations, and loading α in
-mol CO₂ per mol MEA.
+mol CO₂ per mol MEA. The exception is Kiepe's amine-free CO₂–water binary
+total pressure.
 
 The loading-error scale leaves the original-source trade-off in place. PAS′
 raises Hilliard AARD from 8.5% to 23.0% and Jou AARD from 18.1% to 36.8%
 relative to P0′ on the same GC-first coordinates. These ratios, 2.70 and
-2.03, both reach #450’s factor-of-two threshold. PAS″ reduces pooled
+2.03, both exceed #450’s factor-of-two threshold. PAS″ reduces pooled
 absorber AARD further, to 16.6%, and takes the original Hilliard and Jou
 errors to 27.1% and 42.7%. The median log-pressure scale remains close to
 0.30 for most hot sources, while the median original Hilliard and Jou
@@ -21,7 +22,8 @@ scales rise to 0.317 and 0.360.
 
 The first ten rows below use the mean of the two loadings in the
 [original Jou CSV](../../../../../data/reference/MEA/observations/vapor_liquid_equilibrium/Jou_1995_VLE.csv).
-The two additional #450 rows use GC. The source values are from
+The three overlapping #450 and manuscript held-out rows retain the arithmetic mean.
+The two dual-loading rows used only in #450 use GC. The source values are from
 [Jou et al., Table 2, pp. 143–144](https://doi.org/10.1002/cjce.5450730116).
 The Zotero PDF attachment `VF5GM23T` matches the SHA-256 in the
 [additional-state transcription](../../../../../data/reference/MEA/observations/vapor_liquid_equilibrium/Jou_1995_VLE_additional_states.csv).
@@ -147,8 +149,8 @@ arm's own rows and weights.
 | PAS″ | E | 417 | 221.3052 | 16.6 | 23.5 | 22.7 |
 
 Each cell gives AARD / signed bias in percent. Signed bias is the
-mean of 100 × (calculated − observed) / observed. The Kiepe statistic uses
-total pressure. Every other row uses CO₂ partial pressure.
+mean of 100 × (calculated − observed) / observed. Kiepe uses amine-free
+CO₂–water binary total pressure. Every other row uses CO₂ partial pressure.
 
 | Group | Source | N | P0 | PAS | P0′ | PAS′ | PAS″ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -253,9 +255,17 @@ objectives. All 2,282 fitted rows across those starts returned their
 declared quantity at the equilibrium tolerance. Across starts within an
 arm, the largest differences were 0.0006 percentage points in pressure
 AARD, 0.00034 of a reported standard error, and 0.03 Pa in a Dugas pressure.
-The projected-gradient condition missed its target. Exact stationarity
-and global optimality remain unverified. A separate reduction from the
-CSV rows reproduced the slopes, weights, objective values, source
+The projected-gradient condition missed its target. The cross-prototype
+stationarity review found the 10⁻⁸ gradient miss immaterial at reporting
+precision. All starts met the 10⁻¹⁰ relative cost-change tolerance, the
+maximum interior |gᵢ| SEᵢ was 5.8 × 10⁻⁴ objective units, the largest multi-
+start pressure AARD spread was 0.0013 percentage points, and all active-
+bound KKT signs were satisfied. Exact stationarity and global optimality
+remain unverified.
+
+A separate reduction from the CSV rows reproduced the slopes, weights,
+objective values, source
+
 statistics and factor-of-two ratios. The manuscript display check exited 0.
 
 The retained Dugas comparison is experimental evidence outside the
@@ -266,5 +276,5 @@ evidence. The comparison tests the combination of GC-first loading and
 loading-error weighting. It leaves the separate effect of each change on
 the fitted parameters unresolved. An isolated GC-first fixed-scale
 refit, new PA and PS fits, DEA and AMP refits, and phase screens were
-outside this calculation. The prototype results await independent review
-and investigator promotion.
+outside this calculation. The independent #450 review reproduced the
+retained results. Investigator promotion remains open.

@@ -1,6 +1,6 @@
 # Rich-loading absorber and stripper MEA pressure refits
 
-[Issue #450](https://github.com/tannerpolley/Amine-Thermodynamics/issues/450) compares one joint set of MEA ePC-SAFT parameters with separate absorber and stripper refits. PAS gives the lowest pooled AARD in both added windows, at **18.8%** in the absorber and **23.2%** in the stripper. It exceeds the issue's factor-of-two limit on the original Hilliard and Jou groups. The result shows a tradeoff between the original and added data and gives no evidence that separate absorber and stripper sets are required.
+[Issue #450](https://github.com/tannerpolley/Amine-Thermodynamics/issues/450) compares one joint set of MEA ePC-SAFT parameters with separate absorber and stripper refits. PAS gives the lowest pooled AARD in both added windows, at **18.8%** in the absorber and **23.2%** in the stripper. Its pooled AARD is 0.89× PA in the absorber and 0.98× PS in the stripper. Splitting the fit by unit showed no advantage in those pooled windows. PAS fails the complete #450 factor-of-two adequacy rule because the original Hilliard and Jou AARDs are 2.44× and 2.10× P0.
 
 The four arms use the reported equations, parameter bounds, and calibration rows. P0 repeats the reported objective, PA adds the absorber window, PS adds the stripper window, and PAS adds both.
 
@@ -23,7 +23,7 @@ Nine of the hot Jou rows come from the retained [additional Table 2 states](../.
 
 [Inventory](inventory.csv) lists each row and the exclusion decisions. The 17 hot Aronu and 10 hot Wagner total-pressure rows do not supply an experimental partial-pressure target. Six Xu rows at 382.15–384.45 K remain pending the repository's domain and apparatus review. Three hotter Xu rows exceed the 393.15 K reaction domain. The Kim calorimeter series uses the pressure change after stepwise CO₂ addition and assumes constant solvent partial pressure. This prototype uses the dedicated static VLE series for the fit additions. Kim's seven positive hot values and two negative absorber subtraction results remain in the inventory. [Kim et al., §§2 and 3.2, Table A1-1](https://doi.org/10.1016/j.egypro.2014.11.154)
 
-The original 307 observations include 30 Hilliard and 17 Jou CO₂ partial pressures and 39 Kiepe CO₂-free MEA–water total pressures. Another eight fitted partial-pressure values belong to the reported Vinjarapu group and remain in the objective. All original identities, weights and row declarations were checked against the [reported fit](../../move/mea/reported/fit/manifest.json.gz).
+The original 307 observations include 30 Hilliard and 17 Jou CO₂ partial pressures and 39 Kiepe amine-free CO₂–water binary total pressures, for which mol CO₂/mol MEA loading is undefined. The original objective also includes eight Vinjarapu addition enthalpies in J/mol. All original identities, weights and row declarations were checked against the [reported fit](../../move/mea/reported/fit/manifest.json.gz).
 
 ## Refit calculation
 
@@ -46,7 +46,7 @@ The two starts reached the solver's cost-change tolerance in all four arms. The 
 
 ### Pressure AARD and signed bias (%)
 
-Each cell shows AARD / signed bias. Both statistics use the same observation rows across the four arms. The signed relative error is 100 × (calculated − observed) / observed. Signed bias and AARD are the row means of the signed and absolute errors, respectively. The Kiepe row compares total pressure in the CO₂-free binary.
+Each cell shows AARD / signed bias. Both statistics use the same observation rows across the four arms. The signed relative error is 100 × (calculated − observed) / observed. Signed bias and AARD are the row means of the signed and absolute errors, respectively. The Kiepe row compares total pressure in the amine-free CO₂–water binary.
 
 | Group | Source | N | P0 | PA | PS | PAS |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -66,7 +66,7 @@ Each cell shows AARD / signed bias. Both statistics use the same observation row
 
 ### One-set reading
 
-**PAS misses the one-set rule.** The pooled PAS/PA absorber ratio is **0.89**, and the pooled PAS/PS stripper ratio is **0.98**. The following source groups exceed a factor of two.
+**PAS fails the complete factor-of-two adequacy rule.** The pooled PAS/PA absorber ratio is **0.89**, and the pooled PAS/PS stripper ratio is **0.98**. The following source groups exceed a factor of two.
 
 | Group | Source | Reference | Reference AARD (%) | PAS AARD (%) | Ratio |
 | --- | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@ Across the nine static absorber rows at 0.45–0.50 mol CO₂/mol MEA, PA reduce
 
 At the two Dugas 0.496 states, PA puts **0.429 and 0.412 mol of carbamate per mol MEA** at 313.15 and 333.15 K. That is **86.5% and 83.1% of the liquid carbon**. The corresponding free MEA amounts are about 0.075 and 0.092 mol/mol. The rest of the carbon is predominantly bicarbonate. The model therefore has both free amine and non-carbamate carbon at these states. The approach to 0.5 mol/mol is a known change in MEA speciation as molecular MEA is depleted and bicarbonate grows. [Böttinger et al., §7 and Figs. 6–7](https://doi.org/10.1016/j.fluid.2007.09.017)
 
-A bounded pressure calculation increased PA's MEAH⁺ dispersion energy divided by Boltzmann's constant by **15 K**, within the reported parameter bounds. The PA pressure derivative gave an approximately 1.8-fold increase near rich loading for this change. Direct evaluation reduced AARD on the nine richest static rows from **37.3% to 10.8%**, and moved the Dugas 0.496 pressures from **1.95 to 3.48 kPa** and **9.29 to 16.05 kPa**. Carbamate changed by only **+0.0017 and +0.0020 mol/mol MEA**. Over the entire 23-row absorber window, the log-pressure cost rose from **13.6 to 15.8** as other rows overshot. The cost of the original observations rose from **161.1 to 252.8**. This pressure response within the same chemistry rules out a hard carbamate ceiling as the explanation for PA's low pressures at these states. The reported objective favors a compromise among those observations. The probe leaves global attainable fit quality open. [Pressure and species response](pressure-sensitivity.csv)
+A bounded pressure calculation increased PA's MEAH⁺ dispersion energy divided by Boltzmann's constant by **15 K**, within the reported parameter bounds. The PA pressure derivative gave an approximately 1.8-fold increase near rich loading for this change. Direct evaluation reduced AARD on the nine richest static rows from **37.3% to 10.8%**, and moved the Dugas 0.496 pressures from **1.95 to 3.48 kPa** and **9.29 to 16.05 kPa**. Carbamate changed by only **+0.0017 and +0.0020 mol/mol MEA**. Over the entire 23-row absorber window, the log-pressure cost rose from **13.6 to 15.8** as other rows overshot. The cost of the original observations rose from **161.1 to 252.8**. The tested chemistry permits higher rich-loading pressure at these states with little change in carbamate. The probe shows the trade-off with agreement on the original observations under the reported objective and bounds. Global attainable fit quality remains open. [Pressure and species response](pressure-sensitivity.csv)
 
 Dugas reports ±5% uncertainty in loading and pressure and ±1 K in temperature. Loading uncertainty matters near 0.50 because the pressure rises steeply there. The Dugas measurements are a zero-flux wetted-wall comparison independent of these four fits, while fit agreement in each added window is calibration evidence. Calculated species amounts verify the model's material and charge balances and leave physical speciation at the Dugas states unmeasured. [Dugas and Rochelle, Experimental Methods and Table 1](https://doi.org/10.1021/je101234t) · [2013 correction](https://doi.org/10.1021/je400717h)
 
@@ -158,4 +158,4 @@ All 1,448 fitted rows across the four selected endpoints returned pressures or t
 
 - [Dugas species amounts and balances](dugas-speciation.csv)
 
-This prototype used two starts per arm and a one-coordinate pressure probe. Additional starts, new data acquisition, phase stability, column calculations and DEA/AMP refits are outside the work. The analysis awaits independent review and investigator promotion.
+This prototype used two starts per arm and a one-coordinate pressure probe. Additional starts, new data acquisition, phase stability, column calculations and DEA/AMP refits are outside the work. The independent #450 review reproduced the retained results. Investigator promotion remains open.

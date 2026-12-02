@@ -7,8 +7,8 @@ to 19.9%. Absorber AARD rises from 17.4% to 23.3%. At α = 0.496, the
 Dugas predictions drop to 1.74 and 8.62 kPa at 313.15 and 333.15 K,
 59% and 47% below the measured pressures. The widened fit takes both
 ion-pair coefficients to −2 and reaches the existing carbamate diameter
-limit. The tested bounds affect the optimum. Widening them leaves the
-pressure conflict in this model and objective, with larger unlike-pair
+limit. With these three widened bounds and the same 417 observations
+and weights, the pressure trade-off persists alongside larger unlike-pair
 dispersion and larger changes to the transfer parameters.
 
 ## Fit definition
@@ -41,11 +41,11 @@ floor on specified source windows.
 | PAS′w | PAS′ endpoint | 417 | 216.9213 |
 
 All pressure scores use the same GC-first scoring coordinates at nominal
-30 wt% MEA. The absorber window covers 313–333 K and α = 0.35–0.50.
+30 wt% MEA, with Kiepe's amine-free CO₂–water binary total pressures as
+the exception. The absorber window covers 313–333 K and α = 0.35–0.50.
 The stripper window covers 373.15–393.15 K. Each cell gives AARD / signed
 bias in percent. Signed bias averages 100 × (calculated − observed) / observed.
-The Kiepe comparison uses total pressure. The other comparisons use CO₂
-partial pressure.
+The other comparisons use CO₂ partial pressure.
 
 | Group | Source | N | P0 | PAS′ | PAS″ | PAS′w |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -159,7 +159,7 @@ All 834 fitted-row replays and 808 retained pressure scores across
 the two starts and two scoring conventions met their equilibrium
 tolerances. A separate calculation reproduced the objectives and the
 group statistics from the retained rows. The manuscript display check
-exited 0. This is a prototype that awaits independent scientific review
-and investigator promotion. Phase screens, DEA and AMP refits, and
+exited 0. The independent #450 review reproduced the retained results.
+Investigator promotion remains open. Phase screens, DEA and AMP refits, and
 changes to reported results or manuscript text were outside its scope.
 [Start diagnostics](starts.csv) · [Individual objective residuals](objective-residuals.csv)
