@@ -1,0 +1,91 @@
+{
+  "identity": "zhang_que_chen_2011",
+  "title": "Zhang, Que and Chen (2011) electrolyte NRTL model, reduced to six species",
+  "sources": {
+    "ZQC2011": "Zhang, Que and Chen, Fluid Phase Equilibria 311 (2011) 67-75, doi:10.1016/j.fluid.2011.08.025",
+    "ZC2011": "Zhang and Chen, Ind. Eng. Chem. Res. 50 (2011) 163-175, doi:10.1021/ie1006855",
+    "SC2009": "Song and Chen, Ind. Eng. Chem. Res. 48 (2009) 7788-7797, doi:10.1021/ie9004578",
+    "A2023": "Akula et al., AIChE J. 69 (2023) e17935, doi:10.1002/aic.17935, supporting appendices",
+    "IDAES": "eNRTL_Fitting_Routine commit c2cbb79, eNRTL_property_setup.py component parameters"
+  },
+  "derivative_mode": "exact_gibbs_duhem",
+  "species": [
+    {"name": "H2O", "kind": "solvent", "charge": 0, "atoms": {"H": 2, "O": 1}},
+    {"name": "MEA", "kind": "solvent", "charge": 0, "atoms": {"C": 2, "H": 7, "N": 1, "O": 1}},
+    {"name": "CO2", "kind": "solute", "charge": 0, "atoms": {"C": 1, "O": 2}},
+    {"name": "MEAH+", "kind": "ion", "charge": 1, "atoms": {"C": 2, "H": 8, "N": 1, "O": 1}},
+    {"name": "MEACOO-", "kind": "ion", "charge": -1, "atoms": {"C": 3, "H": 6, "N": 1, "O": 3}},
+    {"name": "HCO3-", "kind": "ion", "charge": -1, "atoms": {"C": 1, "H": 1, "O": 3}}
+  ],
+  "reactions": [
+    {"name": "carbamate", "stoichiometry": {"MEA": -2, "CO2": -1, "MEAH+": 1, "MEACOO-": 1}},
+    {"name": "bicarbonate", "stoichiometry": {"MEA": -1, "CO2": -1, "H2O": -1, "MEAH+": 1, "HCO3-": 1}}
+  ],
+  "solvents": {
+    "H2O": {
+      "molar_mass_kg_mol": 0.01802,
+      "density_g_mL": [-3.2484e-6, 0.00165, 0.793],
+      "density_source": "Weiland (1998) polynomial in T/K, A2023 Table D3 and IDAES",
+      "permittivity": [78.51, 31989.0, 298.15],
+      "permittivity_source": "Que and Chen (2011) in A2023 Table B1, C taken as 298.15 K as in IDAES; not printed in ZQC2011 or ZC2011"
+    },
+    "MEA": {
+      "molar_mass_kg_mol": 0.06108,
+      "density_g_mL": [-5.35162e-7, -4.51417e-4, 1.19451],
+      "density_source": "Weiland (1998) polynomial in T/K, A2023 Table D3 and IDAES",
+      "permittivity": [37.72, 0.0, 298.15],
+      "permittivity_source": "ZQC2011 Table 5"
+    }
+  },
+  "nrtl": {
+    "alpha": 0.2,
+    "tau_a_b": {
+      "H2O|MEA": [0.1559, 110.80],
+      "MEA|H2O": [1.5201, -910.30],
+      "H2O|MEAH+,MEACOO-": [6.7320, -9.2407],
+      "MEAH+,MEACOO-|H2O": [-3.1628, 39.498],
+      "H2O|MEAH+,HCO3-": [8.5721, 0.0],
+      "MEAH+,HCO3-|H2O": [-4.0092, 0.0]
+    },
+    "default_molecule_electrolyte": [8.0, 0.0],
+    "default_electrolyte_molecule": [-4.0, 0.0],
+    "source": "tau_ij = a_ij + b_ij/T. ZQC2011 Tables 8 and 10; defaults and alpha from section 2.4. Other molecule-molecule and all electrolyte-electrolyte tau are zero. The CO2-H2O tau that ZQC2011 Table 6 cites from Yan and Chen (2010) is not printed and is set to zero."
+  },
+  "closest_approach": 14.9,
+  "born_radius_angstrom": {"MEAH+": 3.0, "MEACOO-": 3.0, "HCO3-": 3.0},
+  "henry_CO2": {
+    "H2O": {"a": 91.344, "b": -5876.0, "c": -8.598, "d": -0.012},
+    "MEA": {"prefactor_Pa": 6.6434e8, "b": -896.5},
+    "source": "ln(H/Pa) = ln(prefactor) + a + b/T + c ln T + d T. H2O: ZC2011 Table 3; MEA: ZQC2011 Eq. 10. Mixed by ZQC2011 Eqs. 8-9; Poynting correction omitted (ZC2011 p. 165)."
+  },
+  "brelvi_oconnell_volume_m3_kmol": {
+    "CO2": [0.175, -3.38e-4],
+    "H2O": [0.0464, 0.0],
+    "MEA": [0.225, 0.0],
+    "source": "V = v1 + v2 T. ZC2011 Table 2; MEA critical volume from ZQC2011 section 2.2."
+  },
+  "standard_state_J_kmol": {
+    "ideal_gas": {
+      "H2O": {"G298": -2.2877e8, "H298": -2.4200e8, "cp": [3.3738e4, -7.0176, 2.7296e-2, -1.6647e-5, 4.2976e-9, -4.1696e-13]},
+      "MEA": {"G298": -1.0330e8, "H298": -2.0670e8, "cp": [1.3207e4, 2.8158e2, -0.1513, 3.1287e-5]},
+      "CO2": {"G298": -3.9437e8, "H298": -3.9351e8, "cp": [1.9795e4, 7.3437e1, -5.6019e-2, 1.7153e-5]}
+    },
+    "aqueous_infinite_dilution_molality": {
+      "MEAH+": {"G298": -1.8962e8, "H298": -3.3164e8, "cp": [2.1022e5]},
+      "MEACOO-": {"G298": -4.9299e8, "H298": -7.0747e8, "cp": [-4.9781e-2]},
+      "HCO3-": {"G298": -5.8677e8, "H298": -6.9199e8, "cp": [-2.9260e4]}
+    },
+    "reference_pressure_Pa": 101325.0,
+    "saturation": {
+      "H2O": {"ln_P_Pa": [73.649, -7258.2, -7.3037, 4.1653e-6], "Tc_K": 647.096, "Pc_Pa": 22048320.0, "omega": 0.344},
+      "MEA": {"ln_P_Pa": [172.78, -13492.0, -21.914, 1.38e-5], "Tc_K": 614.45, "Pc_Pa": 4468000.0, "omega": 0.83505}
+    },
+    "source": "MEA ideal gas: ZQC2011 Tables 2-3. H2O and CO2 ideal gas: ZC2011 Tables 4-5. MEAH+ and MEACOO-: ZQC2011 Table 10. HCO3-: ZC2011 Tables 4 and 6. Solvent departure functions: ln P = C1 + C2/T + C3 ln T + C4 T^2 with a Pitzer second-virial saturation fugacity coefficient (H2O: A2023 Table D1; MEA: IDAES, Hilliard 2008 Table 7.2-2 at higher precision; critical constants: A2023 Table D5), in place of the ASME steam tables and PC-SAFT used by the authors. The 101325 Pa reference pressure is the Aspen Plus convention; ZC2011 does not print it."
+  },
+  "validated_domain": {"T_K": [293.15, 393.15], "loading_mol_mol": [0.05, 0.60], "unloaded_MEA_mass_fraction": [0.15, 0.40]},
+  "limitations": [
+    "Six-species reduction: H3O+, OH- and CO3^2- are omitted.",
+    "Derivatives are exact derivatives of the excess Gibbs energy, not the closed-form Song-Chen expressions the authors used.",
+    "The CO2 fugacity uses the mixed-solvent Henry constant of ZQC2011 Eqs. 8-9, while reaction equilibrium uses the aqueous reference state, as published."
+  ]
+}

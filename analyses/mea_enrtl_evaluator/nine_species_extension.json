@@ -1,0 +1,20 @@
+{
+  "description": "Adds H3O+, OH- and CO3^2- to the zhang_que_chen_2011 parameter set for the six- versus nine-species comparison. Values are J/kmol and J/kmol/K on the molality scale.",
+  "source": "Zhang and Chen, Ind. Eng. Chem. Res. 50 (2011) 163-175, Tables 4 and 6; reactions from Zhang, Que and Chen, Fluid Phase Equilibria 311 (2011) 67-75, Eqs. 1, 2 and 5. All of their molecule-electrolyte tau take the defaults (8, -4).",
+  "species": [
+    {"name": "H3O+", "kind": "ion", "charge": 1, "atoms": {"H": 3, "O": 1}},
+    {"name": "OH-", "kind": "ion", "charge": -1, "atoms": {"H": 1, "O": 1}},
+    {"name": "CO3--", "kind": "ion", "charge": -2, "atoms": {"C": 1, "O": 3}}
+  ],
+  "reactions": [
+    {"name": "water", "stoichiometry": {"H2O": -2, "H3O+": 1, "OH-": 1}},
+    {"name": "MEAH+ dissociation", "stoichiometry": {"MEAH+": -1, "H2O": -1, "MEA": 1, "H3O+": 1}},
+    {"name": "bicarbonate dissociation", "stoichiometry": {"HCO3-": -1, "H2O": -1, "H3O+": 1, "CO3--": 1}}
+  ],
+  "aqueous_infinite_dilution_molality": {
+    "H3O+": {"G298": -2.3713e8, "H298": -2.8583e8, "cp": [7.5291e4]},
+    "OH-": {"G298": -1.5724e8, "H298": -2.2999e8, "cp": [-1.4845e5]},
+    "CO3--": {"G298": -5.2781e8, "H298": -6.7714e8, "cp": [-3.9710e5]}
+  },
+  "born_radius_angstrom": {"H3O+": 3.0, "OH-": 3.0, "CO3--": 3.0}
+}

@@ -1,0 +1,62 @@
+{
+  "identity": "local_6param_packet_v1",
+  "title": "Local six-parameter reaction fit, packet mea-enrtl-six-parameter-corrected-dh-v1",
+  "sources": {
+    "packet": "data/reference/MEA/enrtl_packet (Amine-Thermodynamics), payload identity mea-enrtl-corrected-fit-payload-v1",
+    "packet_payload_sha256": "2fc98da966de177180c2fb32ba944f271356ed2f3558cdffa60a12183ed219a1",
+    "packet_manifest_sha256": "81137004bed7930431ff589b1371fd0e1e3a5bbac8ef4cbb2d3dc674ce3a3011",
+    "IDAES": "eNRTL_Fitting_Routine commit c2cbb79, eNRTL_property_setup.py component parameters"
+  },
+  "derivative_mode": "frozen_solvent_props",
+  "species": [
+    {"name": "H2O", "kind": "solvent", "charge": 0, "atoms": {"H": 2, "O": 1}},
+    {"name": "MEA", "kind": "solvent", "charge": 0, "atoms": {"C": 2, "H": 7, "N": 1, "O": 1}},
+    {"name": "CO2", "kind": "solute", "charge": 0, "atoms": {"C": 1, "O": 2}},
+    {"name": "MEAH+", "kind": "ion", "charge": 1, "atoms": {"C": 2, "H": 8, "N": 1, "O": 1}},
+    {"name": "MEACOO-", "kind": "ion", "charge": -1, "atoms": {"C": 3, "H": 6, "N": 1, "O": 3}},
+    {"name": "HCO3-", "kind": "ion", "charge": -1, "atoms": {"C": 1, "H": 1, "O": 3}}
+  ],
+  "reactions": [
+    {
+      "name": "carbamate",
+      "stoichiometry": {"MEA": -2, "CO2": -1, "MEAH+": 1, "MEACOO-": 1},
+      "ln_K": {"ln_K_ref": 11.721141173375184, "dH_ref_J_mol": -101995.07706216491, "dCp_J_mol_K": -282.31471975068496, "T_ref_K": 353.15}
+    },
+    {
+      "name": "bicarbonate",
+      "stoichiometry": {"MEA": -1, "CO2": -1, "H2O": -1, "MEAH+": 1, "HCO3-": 1},
+      "ln_K": {"ln_K_ref": 5.309228910495366, "dH_ref_J_mol": -64824.68992278605, "dCp_J_mol_K": -182.71028026665462, "T_ref_K": 353.15}
+    }
+  ],
+  "solvents": {
+    "H2O": {
+      "molar_mass_kg_mol": 0.01802,
+      "density_g_mL": [-3.2484e-6, 0.00165, 0.793],
+      "permittivity": [78.51, 31989.0, 298.15]
+    },
+    "MEA": {
+      "molar_mass_kg_mol": 0.06108,
+      "density_g_mL": [-5.35162e-7, -4.51417e-4, 1.19451],
+      "permittivity": [35.76, 14836.0, 298.15]
+    }
+  },
+  "nrtl": {
+    "alpha": 0.2,
+    "tau_a_b": {"H2O|MEA": [0.1559, 110.80], "MEA|H2O": [1.5201, -910.30]},
+    "default_molecule_electrolyte": [0.0, 0.0],
+    "default_electrolyte_molecule": [0.0, 0.0],
+    "source": "packet manifest, fixed_parameters and interaction_defaults"
+  },
+  "closest_approach": 14.9,
+  "born_radius_angstrom": {"MEAH+": 300.0, "MEACOO-": 300.0, "HCO3-": 3.0},
+  "henry_CO2": {
+    "H2O": {"a": 170.7125, "b": -8477.711, "c": -21.95743, "d": 0.005780758},
+    "source": "Chen et al. (1979) in pure water, packet manifest henry_CO2"
+  },
+  "validated_domain": {"T_K": [293.15, 393.15], "loading_mol_mol": [0.05, 0.60], "unloaded_MEA_mass_fraction": [0.15, 0.40]},
+  "limitations": [
+    "All ion-pair tau parameters are zero.",
+    "The Born radius is 300 angstrom on MEAH+ and MEACOO- (3 angstrom on HCO3-). It is a legacy entry in the fitted packet and is kept because the six reaction parameters were fitted with it.",
+    "Activity coefficients hold the solvent permittivity and molar volume constant, as in the fit. They do not satisfy the Gibbs-Duhem equation."
+  ]
+}
