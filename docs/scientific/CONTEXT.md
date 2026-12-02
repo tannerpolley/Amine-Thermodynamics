@@ -162,19 +162,27 @@ The immutable, hash-addressed snapshot of MEA-curated inputs consumed by the uni
 
 ### `docs/scientific/docs/scientific/CONTEXT.md`
 
-# MEA scientific context
+# Aqueous amine ePC-SAFT scientific context
 
-- Status: authoritative repository definition under ePC-SAFT Governance D-038
-- Scope: aqueous monoethanolamine (MEA)--water--carbon dioxide thermodynamics
-- Current parameter status (2026-10-20, #196 Stages 1–2): the owner adopted A7 and approved it for manuscript use. The [overview](../../analyses/mea_parameter_bundle/notebook.qmd#working-record) owns parameter values, property comparisons and limits; the [joint-calibration record](../../analyses/mea_parameter_bundle/joint-recalibration/index.qmd) owns evidence and numerical reproduction. The [parameter history](../../analyses/mea_parameter_bundle/results/parameter-record-history.csv) owns adoption history, and [Engine adoptions](../../analyses/mea_parameter_bundle/engine-adoptions/index.qmd) owns transfer scope. Engine remains pinned in `pyproject.toml` and `uv.lock`. Historical guards, including the Cp and density probes, remain unchanged; future unpinned default-consuming commands use A7 without rerunning or relabeling retained outputs. Manuscript freshness checks concern retained LaTeX inputs and do not establish A7 adoption; bundle Snakemake remains held under #133. The manuscript uses A7 since #197 (`dfc2780`); this does not qualify process use.
+- Status: authoritative repository definition under ePC-SAFT Governance D-038 (reconciled 2026-12-02)
+- Scope: reactive $\text{CO}_2$ absorption thermodynamics in four aqueous alkanolamines — MEA (primary), DEA (secondary), MDEA (tertiary), and AMP (sterically hindered primary) — on one fixed, salt-anchored explicit-ion ePC-SAFT base, plus downstream process/column interfaces and follow-on amine/blend scoping (`PZ`, binary blends).
+- Current publication & parameter status (2026-12-02):
+  - **Submitted manuscript:** *Modeling $\text{CO}_2$ solubility in aqueous alkanolamine solutions with ePC-SAFT*, submitted to *Fluid Phase Equilibria* (tag `fpe-submitted-2026-11-30`, Zenodo deposit DOI `10.5281/zenodo.24623748`; metadata in `docs/scientific/latex/submission_metadata.yml`, standing editorial rules in `docs/scientific/writing/STYLE.md`).
+  - **Active pipeline & reported models:** `analyses/amines/` (`run.py`, `fit.py`, `phase.py`, `properties.py`, `displays.py`, `notebook.qmd`) owns the current four-amine calibrations and phase-stability searches under `analyses/amines/results/move/{mea,dea,mdea,amp}/reported/`, pinned to Engine wheel W (`epcsaft` commit `c8867574`, SHA-256 `48309bb7…`) in `pyproject.toml` and `uv.lock`. Verify manuscript tables/figures with `uv run --locked python -m analyses.amines.displays --check`.
+  - **Active post-submission tracks:**
+    - `#451`: tangent-plane stability schematic figure (`docs/scientific/latex/figures/tangent-plane-stability.tex` → `figures/generated/tangent-plane-stability.pdf`) for the FPE revision.
+    - `#450`: MEA rich-loading/stripper prototypes under `analyses/amines/results/prototype/{mea-rich-stripper,mea-loading-error,mea-wide-bounds,mea-r4}/` and `docs/scientific/research/mea-vle-reconciliation.md`; fitting stopped at `PAS′` after independent `pse:review` (`7ea696bfa`, Verdict: Approve), kept open pending `MEA-Absorption-Column` #114 film retest. Prototypes do not alter reported parameters or the manuscript.
+    - `#424`: transfer-claim control refits (`analyses/amines/results/move/shared/transfer-control/`; 9 arms merged, final disposition pending 3 open searches).
+    - Future-paper scaffolding: `analyses/pz_scoping/` and `analyses/part-ii-route.md`.
+  - **Historical pre-rebuild records:** `analyses/mea_parameter_bundle/` (October 2026 A7 MEA adoption) and the 8 September 2026 audit (`REPOSITORY_AUDIT_2026-09-08.md`) are retained as historical provenance only and are superseded for active work by `analyses/amines/`.
 
 ## Question and intended use
 
-This repository asks which declared ePC-SAFT model, chemistry, and parameter
-record can reproduce source-backed pressure, speciation, and supporting
-observations for aqueous MEA within an explicit domain. A parameter record may
-support predictive or downstream claims only after its numerical, scientific,
-and independent-comparison gates pass.
+This repository asks which declared explicit-ion ePC-SAFT model, chemistry, and parameter
+record can reproduce source-backed pressure, speciation, calorimetry, and density
+observations for aqueous alkanolamines within explicit validity domains while remaining
+locally phase-stable. A parameter record may support predictive or downstream claims only
+after its numerical, scientific, phase-stability, and independent-comparison gates pass.
 
 ## Established work and remaining questions
 
@@ -257,15 +265,9 @@ or evidence. Update the existing owning record when that answer changes.
   transformations, locators, and hashes.
 - **Analyses:** each populated directory under `analyses/` owns one bounded
   reproduction, diagnostic, or retained evidence set.
-- **Research notebooks:** `analyses/mea_parameter_bundle/notebook.qmd` is the
-  adopted A7 overview; its HTML is not a certified numerical
-  publication. `analyses/enrtl_six_species_ideal_comparison/notebook.qmd`
-  retains a separate packet-specific comparison. Adoption is recorded separately; neither notebook replaces its identified
-  inputs, results or owner decisions.
-- **Manuscript:** the CAS journal source is `docs/scientific/latex/main.tex`.
-- **Bibliography:** tracked CAS inputs are `docs/scientific/latex/manuscript_references.bib`,
-  `docs/scientific/latex/project_sources.bib`, and `docs/scientific/latex/official_sources.bib`;
-  Better BibTeX remains the upstream citation export.
+- **Active pipeline & notebooks:** `analyses/amines/` owns the four-amine (MEA, DEA, MDEA, AMP) fits, phase-stability searches, display generation (`displays.py`), and `analyses/amines/notebook.qmd`. Historical pre-rebuild notebooks (`analyses/mea_parameter_bundle/notebook.qmd`, `analyses/enrtl_six_species_ideal_comparison/notebook.qmd`) remain archived context and do not supersede `analyses/amines/`.
+- **Manuscript & editorial rules:** the CAS journal source is `docs/scientific/latex/main.tex` (with `supplement.tex`, `submission_metadata.yml`, and standing editorial decisions in `docs/scientific/writing/STYLE.md`).
+- **Bibliography:** `docs/scientific/latex/references.bib` (plus `transfer_sources.bib`); Better BibTeX / Zotero Companion (`mea-thermodynamics`) remain the upstream citation sources.
 
 ## Calculation ownership
 

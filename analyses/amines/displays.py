@@ -4443,6 +4443,7 @@ def main():
     expected_figures = {
         LATEX / "figures/generated" / name
         for name in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", manuscript)
+        if not (LATEX / "figures" / name).with_suffix(".tex").is_file()  # standalone TikZ schematic
     }
     expected = expected_tables | expected_figures | {GRAPHICAL_ABSTRACT.with_suffix(s) for s in (".png", ".pdf")}
     if expected != outputs.keys():
