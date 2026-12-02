@@ -569,8 +569,8 @@ def apply_open_searches(location, summary, comparison):
     if not path.exists():
         return comparison
     record = read(path)
-    if record["endpoint_fingerprint"] != summary["endpoint_fingerprint"]:
-        raise ValueError(f"{path}: the repeated searches use another endpoint")
+    if not evaluates(record["wheel"]) or record["endpoint_fingerprint"] != summary["endpoint_fingerprint"]:
+        raise ValueError(f"{path}: the repeated searches use another wheel or endpoint")
     before = dict(pending=summary["pending"], new_measured_splits=len(summary["new_measured_splits"]),
                   disposition=disposition(comparison["groups"], summary))
     settle(summary, record["outcomes"])

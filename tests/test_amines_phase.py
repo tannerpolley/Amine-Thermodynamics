@@ -234,3 +234,24 @@ def test_recovered_mdea_prediction_changes_only_its_own_comparison():
     (group,) = [g for g, old in zip(changed["groups"], comparison["groups"], strict=True) if g != old]
     assert (group["group"], group["band"], group["counts"]) == ("corrected-Kamps", "absorber", {"paired": 13})
     assert group["accuracy"] == "no change" and 1 < group["R"] < 2 and group["A"] < 2
+
+
+def test_wheel_evaluates_binds_replayed_wheels_to_qualified_evaluator(monkeypatch, tmp_path):
+    import gzip
+    import json
+    import pytest
+    from analyses.amines import transfer_control, wheel
+
+    fit_w = "48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c"
+    assert wheel.evaluates(fit_w)
+    monkeypatch.setattr(wheel, "verify", lambda: "0" * 64)
+    assert not wheel.evaluates(fit_w)
+    assert wheel.evaluates("0" * 64)
+
+    phase_dir = tmp_path / "phase"
+    phase_dir.mkdir()
+    bad_record = {"wheel": "f" * 64, "endpoint_fingerprint": "fp-1", "outcomes": {}}
+    with gzip.open(phase_dir / "open-searches-38fba6d4.json.gz", "wt") as handle:
+        json.dump(bad_record, handle)
+    with pytest.raises(ValueError, match="wheel"):
+        transfer_control.apply_open_searches(tmp_path, {"endpoint_fingerprint": "fp-1"}, {})
