@@ -3,7 +3,7 @@
 Read `docs/scientific/CONTEXT.md` in this directory first. Its established-work table connects the
 estimation strategy, source audits, measurement inventories and completed
 studies to their existing records, followed by the unresolved questions.
-Use the installed CSE skill appropriate to that question.
+Use the installed PSE skill appropriate to that question.
 
 The [scientific plan](PREDICTIVE_MEA_PROGRAM.md) owns estimation and assessment
 requirements. The [document index](DOCUMENT_AUTHORITY_INDEX.md) identifies
@@ -15,8 +15,8 @@ For sources and retained data, start with the registered Zotero Companion
 project `mea-thermodynamics`:
 
 ```bash
-cse-zotero wiki-context mea-thermodynamics --query "<terms>" --json
-cse-zotero wiki-evidence <ZOTERO_KEY> --query "<terms>" --json
+pse-zotero wiki-context mea-thermodynamics --query "<terms>" --json
+pse-zotero wiki-evidence <ZOTERO_KEY> --query "<terms>" --json
 ```
 
 Use `wiki-context --global --query "<terms>" --json` when the project view has
