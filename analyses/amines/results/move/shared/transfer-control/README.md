@@ -11,11 +11,11 @@ R and A in this table are from the selected endpoint's eligible group with the l
 | DEA | [1A, retrospective](dea-intercept-release.md) | 2.60812 → 2.59088 | 0.0451 | 0.9906 | 0 | 6 | Transfer holds at the reported model resolution |
 | DEA | [1B](dea-full-release.md) | 2.60812 → 2.02415 | 0.8375 | 0.9676 | 0 | 6 | Transfer holds at the reported model resolution |
 | DEA | [2](dea-mea-fitted-base.md) | 2.60812 → 2.27122 | 0.5333 | 1.0171 | 0 | 6 | Bases not discriminated |
-| MDEA | [1A, retrospective](mdea-intercept-release.md) | 17.4651 → 15.5701 | 0.9994 | 0.9666 | 0 | 0 (6 provisional) | Pending |
+| MDEA | [1A, retrospective](mdea-intercept-release.md) | 17.4651 → 15.5701 | 1.3355 | 1.7825 | 0 | 6 | Transfer holds at the reported model resolution |
 | MDEA | [1B](mdea-full-release.md) | 17.4651 → 14.9736 | 1.0948 | 0.4972 | 0 | 3 | Transfer fails |
 | MDEA | [2](mdea-mea-fitted-base.md) | 17.4651 → 21.1282 | 0.8864 | 1.8811 | 0 | 6 | Bases not discriminated |
 | AMP | [1A, retrospective](amp-intercept-release.md) | 74.9282 → 51.8695 | 2.1124 | 2.1636 | 41 | 1 | Release not admissible |
-| AMP | [1B](amp-full-release.md) | 74.9282 → 48.4349 | 2.9402 | 2.9117 | 143 | 0 (1 provisional) | Pending |
+| AMP | [1B](amp-full-release.md) | 74.9282 → 48.4349 | 2.9402 | 2.9117 | 145 | 1 | Release not admissible |
 | AMP | [2](amp-mea-fitted-base.md) | 74.9282 → 72.8243 | 0.2791 | 0.8770 | 0 | 6 | Bases not discriminated |
 
 Split counts are by observation key, including aliases. Fixed-pressure observations can count at measured or assigned pressures. Total-pressure observations count at their observed pressures.
@@ -24,7 +24,20 @@ Split counts are by observation key, including aliases. Fixed-pressure observati
 
 - **DEA**. Transfer holds at the reported model resolution.
 - **MDEA**. Transfer fails.
-- **AMP**. Pending.
+- **AMP**. Release not admissible.
+
+## Searches repeated on the locked wheel
+
+The fits and phase screens are from Engine `c8867574`. The searches left open there were repeated at the same endpoints. The table gives the status before and after.
+
+| Amine | Arm | Engine | Pending keys | New split keys | Ordered line |
+| --- | --- | --- | ---: | ---: | --- |
+| MDEA | 1A, retrospective | `c8867574` | 2 | 0 | 0 (6 provisional) |
+| MDEA | 1A, retrospective | `38fba6d4` | 0 | 0 | 6 |
+| AMP | 1B | `c8867574` | 2 | 143 | 0 (1 provisional) |
+| AMP | 1B | `38fba6d4` | 0 | 145 | 1 |
+
+The states and residuals are in [phase confirmations](phase-confirmations.md).
 
 ## MDEA full-release Merkley heat check
 
@@ -71,5 +84,5 @@ The R and A tables use paired rows by identity. They report temperature bands an
 - [Paired property predictions](paired-properties.csv)
 - [Source groups and temperature bands](source-groups.csv)
 - [Exact results, fits and phase counts](summary.json.gz)
-- [Phase confirmations and open rows](phase-confirmations.md)
+- [Phase confirmations and repeated searches](phase-confirmations.md)
 - [Issue #424 and the pre-stated decision rule](https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7287545290)

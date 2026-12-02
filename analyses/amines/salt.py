@@ -5,7 +5,7 @@ import csv
 import os
 
 from .model import ROOT, parameter_mapping
-from .wheel import verify
+from .wheel import evaluates, verify
 from .records import RESULTS, read
 from MEA.solvent_specification import jsonable
 import epcsaft
@@ -345,7 +345,7 @@ def salt_rows(document, base):
 def replay(fit_set):
     wheel = verify()
     record = read(fit_set["retained"] / "summary.json.gz")
-    if record["wheel"] != wheel:
+    if not evaluates(record["wheel"]):
         raise ValueError("The retained salt cascade belongs to a different wheel")
     return dict(
         wheel=wheel,

@@ -1,11 +1,9 @@
 # AMP full-release
 
-**Pending**
+**Release not admissible**
 
 Objective 74.928158 → 48.434937.
 Selected start E.
-
-Provisional disposition is **Release not admissible**. Phase evidence incomplete.
 
 | Released coordinate | Held value | Fitted value | Conditional SE | Change / SE | Active bound |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -27,11 +25,11 @@ The intercept–slope conditional correlation for water–carbonate-anion is -0.
 | carbonate-anion | 393.15 | -0.813503 | -0.71288 | 21.158 |
 
 468 two liquids, 162 no descent in the finite search
-143 keys with new second liquids at experiment-supported pressures.
+145 keys with new second liquids at experiment-supported pressures.
 421 keys with second liquids at model states.
-2 pending phase keys.
 Candidate confirmations covered 89 total pressure, 51 partial pressure keys.
 Repeated 21 open confirmations. [measured-confirmation-recovery.json.gz](../../amp/full-release/phase/measured-confirmation-recovery.json.gz), [three-phase-amount-starts.json.gz](../../amp/full-release/phase/three-phase-amount-starts.json.gz).
+Engine `c8867574` left 2 keys pending at line 0. [Repeated searches](../../amp/full-release/phase/open-searches-38fba6d4.json.gz) on Engine `38fba6d4` settled 2 keys.
 Active-bound changes on common coordinates include AMPH-segment-diameter (interior → lower), AMPCOO-segment-diameter (lower → upper), AMP-hydrolysis-a (interior → upper), AMP-hydrolysis-enthalpy-increment (lower → upper).
 
 | Start | Initial objective | Replayed objective | Outcome | z | Time (s) |

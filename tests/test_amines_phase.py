@@ -2,7 +2,7 @@ from analyses.amines import dea, mdea
 from analyses.amines.fit import retained_endpoint, route_for
 from analyses.amines.phase import SuppliedTrials, measured_search_class, native_search, search_class, states
 from analyses.amines.phase_completion import FINITE_NEGATIVE, bind_worker, replay_search, trial_bank
-from analyses.amines.wheel import ROOT, verify
+from analyses.amines.wheel import ROOT, evaluates
 from analyses.amines.records import RESULTS, read
 
 MOVE = RESULTS / "move"
@@ -29,14 +29,15 @@ def test_supplied_mdea_trial_detects_descent_when_optimized_search_is_unavailabl
     key = "comparison:157:problem"
     (state,) = (q for q in states(route, spec) if q["key"] == key)
     retained = read(MOVE / "mdea/reported/phase/declared.json.gz")
-    assert retained["wheel"] == verify()
+    assert evaluates(retained["wheel"])
     (row,) = (q for q in retained["rows"] if q["key"] == key)
     bank = read(ROOT / "analyses/mdea_mea_workflow/results/retransfer-343/binary-penalty/split-record.json")
     supplied = SuppliedTrials(spec, bank["trials"] + bank["supplied_trials"])
     result = native_search(route, spec, state, supplied=supplied)["search"]
     assert result["status"] == row["status"]
     assert result["optimized_available"] == row["optimized_available"] is False
-    assert result["supplied_minimum_tpd"] == row["supplied_minimum_tpd"]
+    error = min(t["quantities"]["arithmetic_error_estimate_over_rt"] for t in row["supplied_trial_evidence"])
+    assert abs(result["supplied_minimum_tpd"] - row["supplied_minimum_tpd"]) <= error
     assert search_class(result) == "descent"
 
 
@@ -115,7 +116,7 @@ def test_mdea_pair_dispatch_preserves_qualified_second_liquid_without_vapor():
     design = mdea.FIT_SETS["without-binary-gap-bound"]
     point, selection = retained_endpoint(design)
     evidence = read(design["retained"].parent / "phase/reactive-zero-loading-pairs.json.gz")
-    assert evidence["wheel"] == verify()
+    assert evaluates(evidence["wheel"])
     assert evidence["endpoint_fingerprint"] == selection["endpoint_fingerprint"]
     row = next(r for r in evidence["rows"] if r["key"] == "binary:422.04:0.07")
     assert row["pair"]["Gibbs_decrease_over_RT_mol"] > row["pair"]["numerical_error_over_RT_mol"]
@@ -191,3 +192,45 @@ def test_mdea_open_total_pressure_search_counts_toward_line_0():
                           read(folder / "measured-controls.json.gz")["rows"])
     assert result["pending"] == [key]
     assert disposition([], result)["line"] == 0
+
+
+def test_amp_full_release_three_phases_coexist_at_the_observed_pressure():
+    from epcsaft import equilibrium as eq
+
+    from analyses.amines import amp
+    from analyses.amines.fit import transfer_fit_set
+    from analyses.amines.phase import assemblage_phase, stability_row
+
+    design = transfer_fit_set("amp", "full-release", amp.FIT_SETS["reported"])
+    point, _ = retained_endpoint(design)
+    route = route_for(design)
+    spec = route.bind(point)
+    key = "hartono-2021:0:problem"
+    state = read(MOVE / "amp/full-release/phase/open-searches-38fba6d4.json.gz")["rows"][key]["three_phases"]["state"]
+    problem = stability_row(route, spec, dict(key=key, problem=key), 1.0).problem
+    template = problem.phases[0]
+    gas = [spec.parameters.component_ids.index(c) for c in route.config["vapor_species"]]
+    guesses = [(p["x"], p["density_mol_m3"]*spec.model._model.packing_fraction_coefficient(p["T_K"], p["x"]))
+               for p in state["phases"]]
+    problem.phases = [assemblage_phase(template, "L1", "Liquid", template.support, guesses[0]),
+                      assemblage_phase(template, "L2", "Liquid", template.support, guesses[1]),
+                      assemblage_phase(template, "V", "Vapor", gas, guesses[2], pinned=True)]
+    problem.feed.values = [n - state["amounts_mol"][2]*y
+                           for n, y in zip(problem.feed.values, state["phases"][2]["x"], strict=True)]
+    problem.pressure = type(problem.pressure).variable(7500.0)
+    solved = eq.solve_equilibrium(spec.model, problem)
+    assert solved.requested_tolerance_met
+    assert abs(solved.pressure/6800.0 - 1) < 1e-8
+    assert max(abs(a-b) for a, b in zip(solved.phase_mole_fractions(2), state["phases"][2]["x"], strict=True)) < 1e-8
+
+
+def test_recovered_mdea_prediction_changes_only_its_own_comparison():
+    from analyses.amines.transfer_control import with_predictions
+
+    comparison = read(MOVE / "mdea/intercept-release/properties/summary.json.gz")
+    searches = read(MOVE / "mdea/intercept-release/phase/open-searches-38fba6d4.json.gz")
+    assert with_predictions(comparison, {}) == comparison
+    changed = with_predictions(comparison, searches["predictions"])
+    (group,) = [g for g, old in zip(changed["groups"], comparison["groups"], strict=True) if g != old]
+    assert (group["group"], group["band"], group["counts"]) == ("corrected-Kamps", "absorber", {"paired": 13})
+    assert group["accuracy"] == "no change" and 1 < group["R"] < 2 and group["A"] < 2

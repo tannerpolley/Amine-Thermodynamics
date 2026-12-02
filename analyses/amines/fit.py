@@ -13,7 +13,7 @@ import tomllib
 
 from .model import parameter_values, replay, row_manifest, target_identity, with_parameter_values
 from .properties import endpoint_diagnostics, property_rows
-from .wheel import verify
+from .wheel import engine_commit, evaluates, verify
 from .records import ROOT, RESULTS, input_path, read
 from MEA.solvent_specification import jsonable
 
@@ -108,7 +108,7 @@ def retained_endpoint(fit_set):
     if selection["attempts"][label]["endpoint"] != endpoint:
         raise ValueError(f"{path}: selection and attempt identities differ")
     record = read(path / f"{label}.json.gz")
-    if record["wheel"] != verify() or fingerprint(record["endpoint"]) != endpoint:
+    if not evaluates(record["wheel"]) or fingerprint(record["endpoint"]) != endpoint:
         raise ValueError(f"{path}: selected endpoint identity does not match the retained fit")
     return record["endpoint"], selection
 
@@ -628,7 +628,7 @@ def transfer_control_manifest(reported, fit_set):
     template = row_manifest(bind_fit(fit_set, point))
     if template != original["rows"]:
         raise ValueError(f"{amine}/{arm}: changed observation declarations")
-    return dict(wheel=verify(), engine_commit=three_starts.ENGINE, source_wheel=selection["wheel"],
+    return dict(wheel=verify(), engine_commit=engine_commit(), source_wheel=selection["wheel"],
                 source=str(source.relative_to(ROOT)), source_endpoint_fingerprint=selection["endpoint_fingerprint"],
                 start_A_declaration=point, fit_controls=original["fit_controls"],
                 starts={k: dict(optimizer=v) for k, v in starts.items()}, diagnostic_starts={},

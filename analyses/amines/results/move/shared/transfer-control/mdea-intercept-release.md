@@ -1,15 +1,13 @@
 # MDEA intercept-release
 
-**Pending**
+**Transfer holds at the reported model resolution**
 
 Objective 17.465058 → 15.570088.
 Selected start E.
 
 Criterion applied after the result was seen.
 
-Provisional disposition is **Transfer holds at the reported model resolution**. Phase evidence incomplete.
-
-Screened starts and their dispositions are E — Pending, LHS-46-displaced — Transfer holds at the reported model resolution.
+Screened starts and their dispositions are E — Transfer holds at the reported model resolution, LHS-46-displaced — Transfer holds at the reported model resolution.
 
 | Released coordinate | Held value | Fitted value | Conditional SE | Change / SE | Active bound |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -27,7 +25,7 @@ Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. Dis
 | carbonate-anion | 393.15 | -0.813503 | 1.1865 | — |
 
 582 no descent in the finite search, 26 liquid plus vapor-connected phase, 1 open, 918 searched, no instability
-2 pending phase keys.
+Engine `c8867574` left 2 keys pending at line 0. [Repeated searches](../../mdea/intercept-release/phase/open-searches-38fba6d4.json.gz) on Engine `38fba6d4` settled 2 keys.
 
 | Start | Initial objective | Replayed objective | Outcome | z | Time (s) |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -63,7 +61,7 @@ Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. Dis
 | not fitted | Ermatchkov | partial_pressure | carbon-dioxide | stripper | 32 / 32 | 0.096657 | 0.90334 |
 | not fitted | density-60wt | phase_density |  | absorber | 11 / 11 | 0.14234 | 1.1314 |
 | not fitted | Sedighi | pressure |  | absorber | 15 / 15 | 0.051947 | 0.98682 |
-| not fitted | corrected-Kamps | pressure |  | absorber | 12 / 13 | 0.99939 | 0.96657 |
+| not fitted | corrected-Kamps | pressure |  | absorber | 13 / 13 | 1.3355 | 1.7825 |
 | not fitted | corrected-Kamps | pressure |  | between | 8 / 8 | 0.4734 | 1.0255 |
 | not fitted | Kuranov-413K | pressure |  | stripper | 11 / 11 | 0.13164 | 0.97907 |
 | not fitted | corrected-Kamps | pressure |  | stripper | 7 / 7 | 0.18441 | 0.81559 |
@@ -93,5 +91,5 @@ Water–anion intercepts and slopes refer to 298.15 K. Slopes are in K⁻¹. Dis
 | not fitted | Sedighi | Pa | 15 / 15 | 15 | 78.134 | 77.104 |
 | not fitted | Xiao | Pa | 20 / 20 | 20 | 17.584 | 15.073 |
 | not fitted | Zheng | J/mol | 6 / 6 | 6 | 4.4461 | 5.2323 |
-| not fitted | corrected-Kamps | Pa | 27 / 28 | 27 | 11.778 | 10.76 |
+| not fitted | corrected-Kamps | Pa | 28 / 28 | 28 | 13.525 | 16.278 |
 | not fitted | density-60wt | kg/m^3 | 11 / 11 | 11 | 1.2377 | 1.4003 |

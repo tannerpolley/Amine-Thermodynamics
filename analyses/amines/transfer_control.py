@@ -13,7 +13,7 @@ from epcsaft import equilibrium as eq
 from . import fit, phase, phase_completion, phase_pairs, properties, salt, three_starts
 from .model import parameter_values
 from .records import ROOT, RESULTS, read
-from .wheel import verify
+from .wheel import engine_commit, evaluates, verify
 
 MOVE = RESULTS / "move"
 SUMMARY = MOVE / "shared/transfer-control"
@@ -29,7 +29,7 @@ def fit_record(declaration, label=None):
     label = label or selection["selected"]
     record = read(folder / f"{label}.json.gz")
     fingerprint = selection["attempts"][label]["endpoint"]
-    if (record["wheel"] != verify() or record["endpoint_fingerprint"] != fingerprint
+    if (not evaluates(record["wheel"]) or record["endpoint_fingerprint"] != fingerprint
             or fit.fingerprint(record["endpoint"]) != fingerprint):
         raise ValueError(f"{folder}/{label}: endpoint identity differs from the retained fit")
     return record
@@ -103,7 +103,7 @@ def property_comparison(amine, reported, declaration, trial, *, retained=None):
             error = change["after"]["standard_error"]
             delta = change["after"]["value"] - change["held"]
             change.update(change=delta, change_over_conditional_SE=delta / error if error else None)
-    result.update(wheel=verify(), engine_commit=three_starts.ENGINE,
+    result.update(wheel=verify(), engine_commit=engine_commit(),
                   objective_reported=reference["replay"]["cost"], objective=trial["replay"]["cost"],
                   endpoint_fingerprint=trial["endpoint_fingerprint"],
                   reported_endpoint_fingerprint=reference["endpoint_fingerprint"], parameters=changes,
@@ -390,7 +390,7 @@ def screen_endpoint(amine, declaration, reported, point, selection, target):
             phase_pairs, amine, declaration["transfer_control"], name, target / f"{name}-pairs.json.gz",
             identity, **options))
         phase_records[name] = dict(completion=completion, pairs=pairs, screen=stage)
-    provenance = dict(wheel=verify(), engine_commit=three_starts.ENGINE,
+    provenance = dict(wheel=verify(), engine_commit=engine_commit(),
                       endpoint_fingerprint=selection["endpoint_fingerprint"])
     if donor:
         census = read(target / "census.json.gz")
@@ -481,7 +481,7 @@ def recover_amp_confirmations(arm, *, keys=None):
     summary = read(folder / "summary.json.gz")
     population = read(folder / "state-comparison.json.gz")
     wheel, endpoint = verify(), fit_record(control)["endpoint_fingerprint"]
-    if any((record["wheel"], record["endpoint_fingerprint"]) != (wheel, endpoint)
+    if any(not evaluates(record["wheel"]) or record["endpoint_fingerprint"] != endpoint
            for record in (prior, summary, population)):
         raise ValueError("AMP confirmation evidence belongs to another wheel or endpoint")
     rows = {}
@@ -525,11 +525,17 @@ def apply_confirmation_recovery(location, summary):
         for key, endpoints in correction["rows"].items():
             rows.setdefault(key, {}).update(endpoints)
         elapsed += correction["wall_seconds"]
+    settle(summary, {key: original["rows"][key] | retried for key, retried in rows.items()})
+    summary["confirmation_recovery"] = dict(paths=[str(path.relative_to(ROOT)) for path in paths],
+                                            reopened=len(rows), wall_seconds=elapsed)
+
+
+def settle(summary, confirmations):
+    """Move confirmations with resolved outcomes at both endpoints out of the pending keys."""
     pending = set(summary["pending"])
     splits = set(summary["new_measured_splits"])
     model_splits = set(summary["model_splits"])
-    for key, retried in rows.items():
-        endpoints = original["rows"][key] | retried
+    for key, endpoints in confirmations.items():
         left, right = endpoints["reported"], endpoints["control"]
         if OPEN in (left["outcome"], right["outcome"]):
             continue
@@ -539,9 +545,39 @@ def apply_confirmation_recovery(location, summary):
                 model_splits.add(key)
             elif left["outcome"] != LIQUIDS:
                 splits.add(key)
-    summary.update(pending=sorted(pending), new_measured_splits=sorted(splits), model_splits=sorted(model_splits),
-                   confirmation_recovery=dict(paths=[str(path.relative_to(ROOT)) for path in paths],
-                                              reopened=len(rows), wall_seconds=elapsed))
+    summary.update(pending=sorted(pending), new_measured_splits=sorted(splits), model_splits=sorted(model_splits))
+
+
+def with_predictions(comparison, predictions):
+    """Repeat the paired comparison after a search supplies control predictions that the cold solve had lost."""
+    sides = [], []
+    for row in comparison["rows"]:
+        shared = {k: row[k] for k in ("identity", "group", "property", "role", "unit", "observed")}
+        shared["species"] = tuple(row["species"])
+        for rows, side, T in zip(sides, ("reported", "candidate"), ("T_K", "candidate_T_K"), strict=True):
+            rows.append(dict(shared, T_K=row[T], value=row[side], status=row[f"{side}_status"],
+                             message=row[f"{side}_message"]))
+        if row["identity"] in predictions:
+            sides[1][-1].update(predictions[row["identity"]], status="Available")
+    populations = ({r["identity"]: r for r in rows} for rows in sides)
+    return comparison | phase.jsonable(three_starts.compare_properties(*populations, transfer=True))
+
+
+def apply_open_searches(location, summary, comparison):
+    """Settle the keys left open on the retained wheel with their repeated searches, and keep the earlier disposition."""
+    path = location / "phase/open-searches-38fba6d4.json.gz"
+    if not path.exists():
+        return comparison
+    record = read(path)
+    if record["endpoint_fingerprint"] != summary["endpoint_fingerprint"]:
+        raise ValueError(f"{path}: the repeated searches use another endpoint")
+    before = dict(pending=summary["pending"], new_measured_splits=len(summary["new_measured_splits"]),
+                  disposition=disposition(comparison["groups"], summary))
+    settle(summary, record["outcomes"])
+    summary["open_searches"] = dict(path=str(path.relative_to(ROOT)), wheel=record["wheel"],
+                                    engine_commit=record["engine_commit"], outcomes=record["outcomes"], before=before)
+    return with_predictions(comparison, record["predictions"]) if "predictions" in record else comparison
+
 
 def check_sensitivity_nesting(arm, reported, selection, target):
     reference = fit_record(reported)
@@ -565,7 +601,7 @@ def run(amine, declaration, reported, stage, target, *, label=None):
             check_sensitivity_nesting(arm, reported, selection, target)
         return selection
     if stage == "starts":
-        return dict(wheel=verify(), engine_commit=three_starts.ENGINE, starts=start_results(declaration))
+        return dict(wheel=verify(), engine_commit=engine_commit(), starts=start_results(declaration))
     record = fit_record(declaration, label)
     if stage == "properties":
         result = property_comparison(amine, reported, declaration, record)
@@ -736,6 +772,12 @@ def write_arm_table(amine, arm, result):
         links = [f"[{Path(path).name}]({Path('../..') / Path(path).relative_to(MOVE.relative_to(ROOT))})"
                  for path in recovery["paths"]]
         lines.append(f"Repeated {recovery['reopened']} open confirmations. {', '.join(links)}.")
+    if repeated := phase_result.get("open_searches"):
+        before = repeated["before"]
+        path = Path("../..") / Path(repeated["path"]).relative_to(MOVE.relative_to(ROOT))
+        lines.append(f"Engine `{phase_result['engine_commit'][:8]}` left {len(before['pending'])} keys pending at line "
+                     f"{before['disposition']['line']}. [Repeated searches]({path}) on Engine "
+                     f"`{repeated['engine_commit'][:8]}` settled {len(repeated['outcomes'])} keys.")
     bounds = [f"{key} ({change['before']['bound'] or 'interior'} → {change['after']['bound'] or 'interior'})"
               for key, change in comparison["parameters"].items()
               if change["before"] is not None and change["before"]["bound"] != change["after"]["bound"]]
@@ -811,6 +853,22 @@ def write_overview(summary):
                   "Total-pressure observations count at their observed pressures.", "",
                   "## Transfer verdicts by amine", ""])
     lines.extend(f"- **{amine.upper()}**. {verdict}." for amine, verdict in summary["verdict_by_amine"].items())
+    lines.extend(["", "## Searches repeated on the locked wheel", "",
+                  "The fits and phase screens are from Engine `c8867574`. The searches left open there were repeated "
+                  "at the same endpoints. The table gives the status before and after.", "",
+                  "| Amine | Arm | Engine | Pending keys | New split keys | Ordered line |",
+                  "| --- | --- | --- | ---: | ---: | --- |"])
+    for amine, arms in summary["results"].items():
+        for arm, result in arms.items():
+            p = result["screened"][result["selected"]]["phase"]
+            if repeated := p.get("open_searches"):
+                before = repeated["before"]
+                for commit, pending, splits, d in (
+                        (p["engine_commit"], before["pending"], before["new_measured_splits"], before["disposition"]),
+                        (repeated["engine_commit"], p["pending"], len(p["new_measured_splits"]), p["disposition"])):
+                    line = f"{d['line']}" + (f" ({d['provisional_line']} provisional)" if "provisional_line" in d else "")
+                    lines.append(f"| {amine.upper()} | {arm_names[arm]} | `{commit[:8]}` | {len(pending)} | {splits} | {line} |")
+    lines.extend(["", "The states and residuals are in [phase confirmations](phase-confirmations.md)."])
     lines.extend(["", "## MDEA full-release Merkley heat check", ""])
     if check := summary.get("mdea_merkley_heat_check"):
         value = check["metrics"]
@@ -884,7 +942,7 @@ def write_overview(summary):
                   "- [Paired property predictions](paired-properties.csv)",
                   "- [Source groups and temperature bands](source-groups.csv)",
                   "- [Exact results, fits and phase counts](summary.json.gz)",
-                  "- [Phase confirmations and open rows](phase-confirmations.md)",
+                  "- [Phase confirmations and repeated searches](phase-confirmations.md)",
                   "- [Issue #424 and the pre-stated decision rule]"
                   "(https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7287545290)"])
     (SUMMARY / "README.md").write_text("\n".join(lines) + "\n")
@@ -893,7 +951,7 @@ def write_overview(summary):
 def write_comparison():
     """Collect the permanent row and group tables from the screened endpoints."""
     SUMMARY.mkdir(parents=True, exist_ok=True)
-    summary = dict(wheel=verify(), engine_commit=three_starts.ENGINE, results={})
+    summary = dict(wheel=verify(), engine_commit=engine_commit(), results={})
     rows, groups = [], []
     for amine in ("dea", "mdea", "amp"):
         reported = import_module(f"{__package__}.{amine}").FIT_SETS["reported"]
@@ -915,10 +973,11 @@ def write_comparison():
                 if not property_path.exists():
                     continue
                 comparison = read(property_path)
-                result = dict(wheel=verify(), engine_commit=three_starts.ENGINE)
+                result = dict(wheel=verify(), engine_commit=engine_commit())
                 if phase_path.exists():
                     result.update(read(phase_path))
                     apply_confirmation_recovery(location, result)
+                    comparison = apply_open_searches(location, result, comparison)
                     if result["endpoint_fingerprint"] != comparison["endpoint_fingerprint"]:
                         raise ValueError(f"{location}: phase and properties use different endpoints")
                 else:

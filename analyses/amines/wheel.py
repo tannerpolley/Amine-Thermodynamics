@@ -9,10 +9,18 @@ from zipfile import ZipFile
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
+# Fits retained on Engine c8867574 keep that wheel. Their replay on the locked wheel is in
+# results/shared/wheel-qualification-38fba6d4/README.md.
+REPLAYED = frozenset({"48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c"})
 
 
 def verify():
     return _verify(getpid())
+
+
+def evaluates(wheel):
+    """Whether the locked wheel may evaluate an endpoint fitted on this wheel."""
+    return wheel == verify() or wheel in REPLAYED
 
 
 def locked_archive():
@@ -21,6 +29,10 @@ def locked_archive():
     path = ROOT / package["source"]["path"]
     (entry,) = (w for w in package["wheels"] if w.get("filename") == path.name)
     return path, entry["hash"]
+
+
+def engine_commit():
+    return locked_archive()[0].parent.name.removeprefix("main-")
 
 
 @cache
