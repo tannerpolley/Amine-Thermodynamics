@@ -30,5 +30,6 @@ The electronic data are deposited on Zenodo at https://doi.org/10.5281/zenodo.24
 ## Declarations and submission state
 
 - License: CC BY 4.0 (the prior preprint's choice).
+- Preprint: submitted 2026-12-03 as version 2 (`https://doi.org/10.26434/chemrxiv.15011212/v2`, updating V1 `10.26434/chemrxiv.15011212/v1`).
 - Journal: submitted to *Fluid Phase Equilibria* on 2026-11-30; Elsevier permits a preprint posted before or during review.
 - Funding, competing-interest, CRediT and generative-AI declarations: as in the manuscript.
