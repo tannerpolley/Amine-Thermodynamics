@@ -1,0 +1,706 @@
+{
+  "engine_commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+  "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "version": "0.1.2",
+  "input_sha256": {
+    "deea.json": "a8d00fe1f3eda812295ef619e858129388262a62eef71095ce6adf63e3ace91a",
+    "parameters-ternary.json": "313a3566590becbe8a4ad4efa551981b429c0e2aef70c5e83a8ea0e327a347f7",
+    "reactions.json": "9c6800fe5099a2ce233ec95fcb08bec7554e64e4c3072b1c2cfd3c3612459406",
+    "table-s1-ch3coona.csv": "a38ba2309841efbe1c6414ecee1824424e0fb078c8b5e96e7be15fb617fb9311",
+    "Fit A.json.gz": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0"
+  },
+  "ionic_species": [
+    "water",
+    "1-butanol",
+    "sodium-cation",
+    "acetate-anion",
+    "acetic-acid",
+    "hydrogen-cation",
+    "hydroxide-anion"
+  ],
+  "ionic_reactions": [
+    "HAc",
+    "H2O"
+  ],
+  "binary_species": [
+    "diethylethanolamine",
+    "water"
+  ],
+  "ionic_outcomes": {
+    "ionic_LLE_1bar": "passed",
+    "ionic_VLLE_bubble": "passed",
+    "fallback_1bar_aqueous": "passed",
+    "fallback_1bar_organic": "passed",
+    "fallback_LLE_1": "passed",
+    "fallback_1_aqueous": "passed",
+    "fallback_1_organic": "passed",
+    "fallback_LLE_2": "passed",
+    "fallback_2_aqueous": "passed",
+    "fallback_2_organic": "passed",
+    "ionic_VLLE_flash_added_vapor": "passed",
+    "ionic_VLLE_flash": "passed"
+  },
+  "fallback": {
+    "fallback_1bar": {
+      "bubble_pressures_pa": [
+        3596.9100721242185,
+        3596.944920701617
+      ],
+      "delta_P_pa": 0.03484857739840663,
+      "max_delta_y": 1.7076150356509778e-05
+    },
+    "fallback_1": {
+      "bubble_pressures_pa": [
+        3596.873803931847,
+        3596.8738039513228
+      ],
+      "delta_P_pa": 1.9475919543765485e-08,
+      "max_delta_y": 9.517497900901617e-12
+    },
+    "fallback_2": {
+      "bubble_pressures_pa": [
+        3596.873803911603,
+        3596.8738039116274
+      ],
+      "delta_P_pa": 2.4556356947869062e-11,
+      "max_delta_y": 8.576472865229334e-15
+    }
+  },
+  "homogeneous_bubble_diagnostics": {
+    "stalled": 5,
+    "local phase instability": 32,
+    "converged": 10,
+    "budget_exhausted": 3
+  },
+  "binary_outcomes": {
+    "pure_saturation": {
+      "passed": 6
+    },
+    "homogeneous_bubble": {
+      "missed": 40,
+      "passed": 10
+    },
+    "initial_single_liquid": {
+      "passed": 50
+    },
+    "initial_LLE": {
+      "passed": 50
+    },
+    "VLLE_bubble": {
+      "passed": 50
+    },
+    "target_single_liquid": {
+      "passed": 11
+    },
+    "target_LLE": {
+      "passed": 11
+    }
+  },
+  "pure_DEEA": [
+    {
+      "T_K": 293.15,
+      "P_pa": 88.8951140790623,
+      "liquid_rho_kg_m3": 878.6531104334456,
+      "status": "passed"
+    },
+    {
+      "T_K": 313.15,
+      "P_pa": 408.4177265163241,
+      "liquid_rho_kg_m3": 861.8176655545802,
+      "status": "passed"
+    },
+    {
+      "T_K": 333.15,
+      "P_pa": 1491.520112221835,
+      "liquid_rho_kg_m3": 844.8093146954117,
+      "status": "passed"
+    },
+    {
+      "T_K": 353.15,
+      "P_pa": 4515.545984852786,
+      "liquid_rho_kg_m3": 827.4310121438755,
+      "status": "passed"
+    },
+    {
+      "T_K": 373.15,
+      "P_pa": 11716.43924067918,
+      "liquid_rho_kg_m3": 809.4997700720197,
+      "status": "passed"
+    },
+    {
+      "T_K": 393.15,
+      "P_pa": 26760.970987289893,
+      "liquid_rho_kg_m3": 790.8374744533935,
+      "status": "passed"
+    }
+  ],
+  "binary_results": [
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 293.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 2412.810403400728,
+      "tie_x_DEEA_at_w_0.5": [
+        2.410479747474894e-07,
+        0.8726438948552645
+      ],
+      "dG_split_RT_range": [
+        -0.6124967826128496,
+        -0.1445554389192381
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 313.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 7727.552042263932,
+      "tie_x_DEEA_at_w_0.5": [
+        9.156182674809216e-07,
+        0.8352218917902106
+      ],
+      "dG_split_RT_range": [
+        -0.519872052100451,
+        -0.12427518222888434
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 333.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 21166.610361963492,
+      "tie_x_DEEA_at_w_0.5": [
+        3.150213327918049e-06,
+        0.7919049910961086
+      ],
+      "dG_split_RT_range": [
+        -0.43696949010419717,
+        -0.09586732527066472
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 353.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 50932.16914547047,
+      "tie_x_DEEA_at_w_0.5": [
+        9.703772380334738e-06,
+        0.7433404962359438
+      ],
+      "dG_split_RT_range": [
+        -0.3626992330484726,
+        -0.05304868930034701
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 373.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 115468.26933331972,
+      "bubble_P_pa": 109969.78031744735,
+      "tie_x_DEEA_at_w_0.5": [
+        2.6770594464127693e-05,
+        0.6904254038722821
+      ],
+      "dG_split_RT_range": [
+        -0.2967641456125256,
+        -0.022905080414412637
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 393.15,
+      "kij": 0.0,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 227581.34985926436,
+      "bubble_P_pa": 216744.1427231089,
+      "tie_x_DEEA_at_w_0.5": [
+        6.66014254720374e-05,
+        0.6342099765581738
+      ],
+      "dG_split_RT_range": [
+        -0.23865328347971548,
+        -0.005267193969574535
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 293.15,
+      "kij": -0.05,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 2403.990026430219,
+      "tie_x_DEEA_at_w_0.5": [
+        1.4903983429253035e-05,
+        0.7669798087813122
+      ],
+      "dG_split_RT_range": [
+        -0.35958636510937425,
+        -0.06853157412610189
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 353.15,
+      "kij": -0.05,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 50290.875710041175,
+      "tie_x_DEEA_at_w_0.5": [
+        0.0002464714299216383,
+        0.596035208479196
+      ],
+      "dG_split_RT_range": [
+        -0.1782128137874026,
+        -0.00040685763697134725
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 293.15,
+      "kij": 0.05,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 2417.6478956090186,
+      "tie_x_DEEA_at_w_0.5": [
+        3.7086957690352135e-09,
+        0.9295938592815941
+      ],
+      "dG_split_RT_range": [
+        -0.9034093195149024,
+        -0.20686648788089373
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    },
+    {
+      "single_liquids_with_descent": 5,
+      "T_K": 353.15,
+      "kij": 0.05,
+      "distinct_splits": 5,
+      "feeds": 5,
+      "P_pa": 101325.0,
+      "bubble_P_pa": 51335.10569798424,
+      "tie_x_DEEA_at_w_0.5": [
+        3.592791898667483e-07,
+        0.8356445352718745
+      ],
+      "dG_split_RT_range": [
+        -0.557411883912196,
+        -0.13749699342462218
+      ],
+      "split_stability": {
+        "no_witness": 5
+      }
+    }
+  ],
+  "timing_s": {
+    "total": 2.290224562999356,
+    "calls": {
+      "ionic_LLE_1bar": 0.015686736998759443,
+      "ionic_VLLE_bubble": 0.026811919000465423,
+      "fallback_1bar_aqueous": 0.012970325999049237,
+      "fallback_1bar_organic": 0.016670483000780223,
+      "fallback_LLE_1": 0.013859452999895439,
+      "fallback_1_aqueous": 0.016873302000021795,
+      "fallback_1_organic": 0.021102607999637257,
+      "fallback_LLE_2": 0.014111182001215639,
+      "fallback_2_aqueous": 0.015669396001612768,
+      "fallback_2_organic": 0.01766626899916446,
+      "ionic_VLLE_flash_added_vapor": 0.02078958900165162,
+      "ionic_VLLE_flash": 0.018027288002485875,
+      "pure_293.15": 0.0006065779998607468,
+      "pure_313.15": 0.00025809900034801103,
+      "pure_333.15": 0.00023296899962588213,
+      "pure_353.15": 0.0002141290024155751,
+      "pure_373.15": 0.00020101900008739904,
+      "pure_393.15": 0.000200829999812413,
+      "binary_T293.15_w0.1_k0.0_homogeneous_bubble": 0.07310539100217284,
+      "binary_T293.15_w0.1_k0.0_initial_single_liquid": 0.0024696410000615288,
+      "binary_T293.15_w0.1_k0.0_initial_single_liquid_stability": 0.0021546530006162357,
+      "binary_T293.15_w0.1_k0.0_initial_LLE": 0.005010273001971655,
+      "binary_T293.15_w0.1_k0.0_initial_LLE_stability": 0.0016839950003486592,
+      "binary_T293.15_w0.1_k0.0_VLLE_bubble": 0.0059705800013034604,
+      "binary_T293.15_w0.3_k0.0_homogeneous_bubble": 0.003284619000623934,
+      "binary_T293.15_w0.3_k0.0_initial_single_liquid": 0.002040863000729587,
+      "binary_T293.15_w0.3_k0.0_initial_single_liquid_stability": 0.0024973220024548937,
+      "binary_T293.15_w0.3_k0.0_initial_LLE": 0.004949433001456782,
+      "binary_T293.15_w0.3_k0.0_initial_LLE_stability": 0.0017401439981767908,
+      "binary_T293.15_w0.3_k0.0_VLLE_bubble": 0.004554114999336889,
+      "binary_T293.15_w0.5_k0.0_homogeneous_bubble": 0.002759421000519069,
+      "binary_T293.15_w0.5_k0.0_initial_single_liquid": 0.00206885300212889,
+      "binary_T293.15_w0.5_k0.0_initial_single_liquid_stability": 0.0019602440006565303,
+      "binary_T293.15_w0.5_k0.0_initial_LLE": 0.004183995999483159,
+      "binary_T293.15_w0.5_k0.0_initial_LLE_stability": 0.0016518150005140342,
+      "binary_T293.15_w0.5_k0.0_VLLE_bubble": 0.0036685570012195967,
+      "binary_T293.15_w0.7_k0.0_homogeneous_bubble": 0.0029460799996741116,
+      "binary_T293.15_w0.7_k0.0_initial_single_liquid": 0.0026655910005501937,
+      "binary_T293.15_w0.7_k0.0_initial_single_liquid_stability": 0.002388151999184629,
+      "binary_T293.15_w0.7_k0.0_initial_LLE": 0.004118525997910183,
+      "binary_T293.15_w0.7_k0.0_initial_LLE_stability": 0.0016774239993537776,
+      "binary_T293.15_w0.7_k0.0_VLLE_bubble": 0.003816456999629736,
+      "binary_T293.15_w0.9_k0.0_homogeneous_bubble": 0.000572288001421839,
+      "binary_T293.15_w0.9_k0.0_initial_single_liquid": 0.0018331440005567856,
+      "binary_T293.15_w0.9_k0.0_initial_single_liquid_stability": 0.001717523999104742,
+      "binary_T293.15_w0.9_k0.0_initial_LLE": 0.004740714000945445,
+      "binary_T293.15_w0.9_k0.0_initial_LLE_stability": 0.0017257639992749318,
+      "binary_T293.15_w0.9_k0.0_VLLE_bubble": 0.0038298970030155033,
+      "binary_T313.15_w0.1_k0.0_homogeneous_bubble": 0.06213592800122569,
+      "binary_T313.15_w0.1_k0.0_initial_single_liquid": 0.003850766999676125,
+      "binary_T313.15_w0.1_k0.0_initial_single_liquid_stability": 0.0022640530005446635,
+      "binary_T313.15_w0.1_k0.0_initial_LLE": 0.008879949997208314,
+      "binary_T313.15_w0.1_k0.0_initial_LLE_stability": 0.00175390399817843,
+      "binary_T313.15_w0.1_k0.0_VLLE_bubble": 0.005986068998026894,
+      "binary_T313.15_w0.3_k0.0_homogeneous_bubble": 0.003330827999889152,
+      "binary_T313.15_w0.3_k0.0_initial_single_liquid": 0.002079492998745991,
+      "binary_T313.15_w0.3_k0.0_initial_single_liquid_stability": 0.0021483630007423926,
+      "binary_T313.15_w0.3_k0.0_initial_LLE": 0.004320725998695707,
+      "binary_T313.15_w0.3_k0.0_initial_LLE_stability": 0.0017425239966541994,
+      "binary_T313.15_w0.3_k0.0_VLLE_bubble": 0.004260265002812957,
+      "binary_T313.15_w0.5_k0.0_homogeneous_bubble": 0.002663180999661563,
+      "binary_T313.15_w0.5_k0.0_initial_single_liquid": 0.0019275939994258806,
+      "binary_T313.15_w0.5_k0.0_initial_single_liquid_stability": 0.002013902998442063,
+      "binary_T313.15_w0.5_k0.0_initial_LLE": 0.004180314997938694,
+      "binary_T313.15_w0.5_k0.0_initial_LLE_stability": 0.0016551549997529946,
+      "binary_T313.15_w0.5_k0.0_VLLE_bubble": 0.0034133680019294843,
+      "binary_T313.15_w0.7_k0.0_homogeneous_bubble": 0.0025900709988491144,
+      "binary_T313.15_w0.7_k0.0_initial_single_liquid": 0.001897452999401139,
+      "binary_T313.15_w0.7_k0.0_initial_single_liquid_stability": 0.0018774839991237968,
+      "binary_T313.15_w0.7_k0.0_initial_LLE": 0.004100165999261662,
+      "binary_T313.15_w0.7_k0.0_initial_LLE_stability": 0.0016948939992289525,
+      "binary_T313.15_w0.7_k0.0_VLLE_bubble": 0.0033826689978013746,
+      "binary_T313.15_w0.9_k0.0_homogeneous_bubble": 0.000586287998885382,
+      "binary_T313.15_w0.9_k0.0_initial_single_liquid": 0.0018903329983004369,
+      "binary_T313.15_w0.9_k0.0_initial_single_liquid_stability": 0.001791874001355609,
+      "binary_T313.15_w0.9_k0.0_initial_LLE": 0.003813217001152225,
+      "binary_T313.15_w0.9_k0.0_initial_LLE_stability": 0.0017183140007546172,
+      "binary_T313.15_w0.9_k0.0_VLLE_bubble": 0.003418108000914799,
+      "binary_T333.15_w0.1_k0.0_homogeneous_bubble": 0.052100872999290004,
+      "binary_T333.15_w0.1_k0.0_initial_single_liquid": 0.0023393920018861536,
+      "binary_T333.15_w0.1_k0.0_initial_single_liquid_stability": 0.0021382730010373052,
+      "binary_T333.15_w0.1_k0.0_initial_LLE": 0.010375203997682547,
+      "binary_T333.15_w0.1_k0.0_initial_LLE_stability": 0.001749363997078035,
+      "binary_T333.15_w0.1_k0.0_VLLE_bubble": 0.00595261999842478,
+      "binary_T333.15_w0.3_k0.0_homogeneous_bubble": 0.003336469002533704,
+      "binary_T333.15_w0.3_k0.0_initial_single_liquid": 0.0020142630019108765,
+      "binary_T333.15_w0.3_k0.0_initial_single_liquid_stability": 0.0020814529998460785,
+      "binary_T333.15_w0.3_k0.0_initial_LLE": 0.004089046000444796,
+      "binary_T333.15_w0.3_k0.0_initial_LLE_stability": 0.0017321839986834675,
+      "binary_T333.15_w0.3_k0.0_VLLE_bubble": 0.004215624998323619,
+      "binary_T333.15_w0.5_k0.0_homogeneous_bubble": 0.0031430589988303836,
+      "binary_T333.15_w0.5_k0.0_initial_single_liquid": 0.001931812999828253,
+      "binary_T333.15_w0.5_k0.0_initial_single_liquid_stability": 0.0018891740000981372,
+      "binary_T333.15_w0.5_k0.0_initial_LLE": 0.003871166998578701,
+      "binary_T333.15_w0.5_k0.0_initial_LLE_stability": 0.001748673999827588,
+      "binary_T333.15_w0.5_k0.0_VLLE_bubble": 0.003463867997197667,
+      "binary_T333.15_w0.7_k0.0_homogeneous_bubble": 0.0025927719980245456,
+      "binary_T333.15_w0.7_k0.0_initial_single_liquid": 0.0017165050012408756,
+      "binary_T333.15_w0.7_k0.0_initial_single_liquid_stability": 0.001872783002909273,
+      "binary_T333.15_w0.7_k0.0_initial_LLE": 0.0037974469996697735,
+      "binary_T333.15_w0.7_k0.0_initial_LLE_stability": 0.001760303999617463,
+      "binary_T333.15_w0.7_k0.0_VLLE_bubble": 0.003349548998812679,
+      "binary_T333.15_w0.9_k0.0_homogeneous_bubble": 0.0005801779989269562,
+      "binary_T333.15_w0.9_k0.0_initial_single_liquid": 0.0018877740003517829,
+      "binary_T333.15_w0.9_k0.0_initial_single_liquid_stability": 0.0016939839988481253,
+      "binary_T333.15_w0.9_k0.0_initial_LLE": 0.003963225997722475,
+      "binary_T333.15_w0.9_k0.0_initial_LLE_stability": 0.0017105639999499545,
+      "binary_T333.15_w0.9_k0.0_VLLE_bubble": 0.003376828997716075,
+      "binary_T353.15_w0.1_k0.0_homogeneous_bubble": 0.1247258849980426,
+      "binary_T353.15_w0.1_k0.0_initial_single_liquid": 0.002310552998096682,
+      "binary_T353.15_w0.1_k0.0_initial_single_liquid_stability": 0.002305713001987897,
+      "binary_T353.15_w0.1_k0.0_initial_LLE": 0.004135105999012012,
+      "binary_T353.15_w0.1_k0.0_initial_LLE_stability": 0.0016381950008508284,
+      "binary_T353.15_w0.1_k0.0_VLLE_bubble": 0.005181762000574963,
+      "binary_T353.15_w0.3_k0.0_homogeneous_bubble": 0.0032185890013352036,
+      "binary_T353.15_w0.3_k0.0_initial_single_liquid": 0.0018444739980623126,
+      "binary_T353.15_w0.3_k0.0_initial_single_liquid_stability": 0.002283942001668038,
+      "binary_T353.15_w0.3_k0.0_initial_LLE": 0.004412315000081435,
+      "binary_T353.15_w0.3_k0.0_initial_LLE_stability": 0.0016885939985513687,
+      "binary_T353.15_w0.3_k0.0_VLLE_bubble": 0.00434843500261195,
+      "binary_T353.15_w0.5_k0.0_homogeneous_bubble": 0.0032146689991350286,
+      "binary_T353.15_w0.5_k0.0_initial_single_liquid": 0.0019601630010583904,
+      "binary_T353.15_w0.5_k0.0_initial_single_liquid_stability": 0.0020896930000162683,
+      "binary_T353.15_w0.5_k0.0_initial_LLE": 0.0048544439996476285,
+      "binary_T353.15_w0.5_k0.0_initial_LLE_stability": 0.0016798439974081703,
+      "binary_T353.15_w0.5_k0.0_VLLE_bubble": 0.0035058579996984918,
+      "binary_T353.15_w0.7_k0.0_homogeneous_bubble": 0.0032163790019694716,
+      "binary_T353.15_w0.7_k0.0_initial_single_liquid": 0.0019562230008887127,
+      "binary_T353.15_w0.7_k0.0_initial_single_liquid_stability": 0.002502081002603518,
+      "binary_T353.15_w0.7_k0.0_initial_LLE": 0.004057395999552682,
+      "binary_T353.15_w0.7_k0.0_initial_LLE_stability": 0.0016782940001576208,
+      "binary_T353.15_w0.7_k0.0_VLLE_bubble": 0.0035476869998092297,
+      "binary_T353.15_w0.9_k0.0_homogeneous_bubble": 0.0006064480003260542,
+      "binary_T353.15_w0.9_k0.0_initial_single_liquid": 0.001972082998690894,
+      "binary_T353.15_w0.9_k0.0_initial_single_liquid_stability": 0.001770673999999417,
+      "binary_T353.15_w0.9_k0.0_initial_LLE": 0.005165401998965535,
+      "binary_T353.15_w0.9_k0.0_initial_LLE_stability": 0.0016895839980861638,
+      "binary_T353.15_w0.9_k0.0_VLLE_bubble": 0.0035288280014356133,
+      "binary_T373.15_w0.1_k0.0_homogeneous_bubble": 0.12287598999682814,
+      "binary_T373.15_w0.1_k0.0_initial_single_liquid": 0.002206803001172375,
+      "binary_T373.15_w0.1_k0.0_initial_single_liquid_stability": 0.002471040999807883,
+      "binary_T373.15_w0.1_k0.0_initial_LLE": 0.004769613999087596,
+      "binary_T373.15_w0.1_k0.0_initial_LLE_stability": 0.002312651999091031,
+      "binary_T373.15_w0.1_k0.0_VLLE_bubble": 0.0051248220006527845,
+      "binary_T373.15_w0.1_k0.0_target_single_liquid": 0.0020908619990223087,
+      "binary_T373.15_w0.1_k0.0_target_single_liquid_stability": 0.0023979719990165904,
+      "binary_T373.15_w0.1_k0.0_target_LLE": 0.004547884000203339,
+      "binary_T373.15_w0.1_k0.0_target_LLE_stability": 0.0017077349984901957,
+      "binary_T373.15_w0.3_k0.0_homogeneous_bubble": 0.003280389002611628,
+      "binary_T373.15_w0.3_k0.0_initial_single_liquid": 0.0018227039981866255,
+      "binary_T373.15_w0.3_k0.0_initial_single_liquid_stability": 0.0023172920009528752,
+      "binary_T373.15_w0.3_k0.0_initial_LLE": 0.004146846000367077,
+      "binary_T373.15_w0.3_k0.0_initial_LLE_stability": 0.0023425520012096968,
+      "binary_T373.15_w0.3_k0.0_VLLE_bubble": 0.003604228000767762,
+      "binary_T373.15_w0.3_k0.0_target_single_liquid": 0.0020116729974688496,
+      "binary_T373.15_w0.3_k0.0_target_single_liquid_stability": 0.002313111999683315,
+      "binary_T373.15_w0.3_k0.0_target_LLE": 0.004214405002130661,
+      "binary_T373.15_w0.3_k0.0_target_LLE_stability": 0.0017896240024128929,
+      "binary_T373.15_w0.5_k0.0_homogeneous_bubble": 0.0033027790013875347,
+      "binary_T373.15_w0.5_k0.0_initial_single_liquid": 0.0019845630013151094,
+      "binary_T373.15_w0.5_k0.0_initial_single_liquid_stability": 0.002217543002188904,
+      "binary_T373.15_w0.5_k0.0_initial_LLE": 0.012157998997281538,
+      "binary_T373.15_w0.5_k0.0_initial_LLE_stability": 0.0031368890013254713,
+      "binary_T373.15_w0.5_k0.0_VLLE_bubble": 0.0050971029995707795,
+      "binary_T373.15_w0.5_k0.0_target_single_liquid": 0.003046489000553265,
+      "binary_T373.15_w0.5_k0.0_target_single_liquid_stability": 0.0022820529993623495,
+      "binary_T373.15_w0.5_k0.0_target_LLE": 0.008932439999625785,
+      "binary_T373.15_w0.5_k0.0_target_LLE_stability": 0.0017617240009712987,
+      "binary_T373.15_w0.7_k0.0_homogeneous_bubble": 0.003867586001433665,
+      "binary_T373.15_w0.7_k0.0_initial_single_liquid": 0.0020065630014869384,
+      "binary_T373.15_w0.7_k0.0_initial_single_liquid_stability": 0.0024901219985622447,
+      "binary_T373.15_w0.7_k0.0_initial_LLE": 0.005364520999137312,
+      "binary_T373.15_w0.7_k0.0_initial_LLE_stability": 0.002314871999260504,
+      "binary_T373.15_w0.7_k0.0_VLLE_bubble": 0.0040397269985987805,
+      "binary_T373.15_w0.7_k0.0_target_single_liquid": 0.0018460739993315656,
+      "binary_T373.15_w0.7_k0.0_target_single_liquid_stability": 0.002525671003240859,
+      "binary_T373.15_w0.7_k0.0_target_LLE": 0.00528008199762553,
+      "binary_T373.15_w0.7_k0.0_target_LLE_stability": 0.0017517439991934225,
+      "binary_T373.15_w0.9_k0.0_homogeneous_bubble": 0.0006865680006740149,
+      "binary_T373.15_w0.9_k0.0_initial_single_liquid": 0.0022011529981682543,
+      "binary_T373.15_w0.9_k0.0_initial_single_liquid_stability": 0.0022518820005643647,
+      "binary_T373.15_w0.9_k0.0_initial_LLE": 0.004358314999990398,
+      "binary_T373.15_w0.9_k0.0_initial_LLE_stability": 0.0017621240003791172,
+      "binary_T373.15_w0.9_k0.0_VLLE_bubble": 0.003632477997598471,
+      "binary_T373.15_w0.9_k0.0_target_single_liquid": 0.001923574000102235,
+      "binary_T373.15_w0.9_k0.0_target_single_liquid_stability": 0.0025943410000763834,
+      "binary_T373.15_w0.9_k0.0_target_LLE": 0.004266294999979436,
+      "binary_T373.15_w0.9_k0.0_target_LLE_stability": 0.0019463430035102647,
+      "binary_T393.15_w0.1_k0.0_homogeneous_bubble": 0.017640739999478683,
+      "binary_T393.15_w0.1_k0.0_initial_single_liquid": 0.0021099629993841518,
+      "binary_T393.15_w0.1_k0.0_initial_single_liquid_stability": 0.002247141997941071,
+      "binary_T393.15_w0.1_k0.0_initial_LLE": 0.005372771000111243,
+      "binary_T393.15_w0.1_k0.0_initial_LLE_stability": 0.0024654520020703785,
+      "binary_T393.15_w0.1_k0.0_VLLE_bubble": 0.005682859999069478,
+      "binary_T393.15_w0.1_k0.0_target_single_liquid": 0.0021448219995363615,
+      "binary_T393.15_w0.1_k0.0_target_single_liquid_stability": 0.002323552002053475,
+      "binary_T393.15_w0.1_k0.0_target_LLE": 0.004719753000244964,
+      "binary_T393.15_w0.1_k0.0_target_LLE_stability": 0.0020442330023797695,
+      "binary_T393.15_w0.3_k0.0_homogeneous_bubble": 0.0034373579983366653,
+      "binary_T393.15_w0.3_k0.0_initial_single_liquid": 0.003081619001022773,
+      "binary_T393.15_w0.3_k0.0_initial_single_liquid_stability": 0.0022703529975842685,
+      "binary_T393.15_w0.3_k0.0_initial_LLE": 0.005925449997448595,
+      "binary_T393.15_w0.3_k0.0_initial_LLE_stability": 0.0027423699975770433,
+      "binary_T393.15_w0.3_k0.0_VLLE_bubble": 0.004489895000006072,
+      "binary_T393.15_w0.3_k0.0_target_single_liquid": 0.0021744920013588853,
+      "binary_T393.15_w0.3_k0.0_target_single_liquid_stability": 0.00271083100233227,
+      "binary_T393.15_w0.3_k0.0_target_LLE": 0.0074118640004599,
+      "binary_T393.15_w0.3_k0.0_target_LLE_stability": 0.0022062830030336045,
+      "binary_T393.15_w0.5_k0.0_homogeneous_bubble": 0.004074356002092827,
+      "binary_T393.15_w0.5_k0.0_initial_single_liquid": 0.002567882002040278,
+      "binary_T393.15_w0.5_k0.0_initial_single_liquid_stability": 0.002641490998939844,
+      "binary_T393.15_w0.5_k0.0_initial_LLE": 0.004281224999431288,
+      "binary_T393.15_w0.5_k0.0_initial_LLE_stability": 0.002373322000494227,
+      "binary_T393.15_w0.5_k0.0_VLLE_bubble": 0.00461443399763084,
+      "binary_T393.15_w0.5_k0.0_target_single_liquid": 0.002746869999100454,
+      "binary_T393.15_w0.5_k0.0_target_single_liquid_stability": 0.0033811479988798965,
+      "binary_T393.15_w0.5_k0.0_target_LLE": 0.006411138001567451,
+      "binary_T393.15_w0.5_k0.0_target_LLE_stability": 0.003305928999907337,
+      "binary_T393.15_w0.7_k0.0_homogeneous_bubble": 0.005632440999761457,
+      "binary_T393.15_w0.7_k0.0_initial_single_liquid": 0.003048819002287928,
+      "binary_T393.15_w0.7_k0.0_initial_single_liquid_stability": 0.002799980000418145,
+      "binary_T393.15_w0.7_k0.0_initial_LLE": 0.00600842999847373,
+      "binary_T393.15_w0.7_k0.0_initial_LLE_stability": 0.0022246730004553683,
+      "binary_T393.15_w0.7_k0.0_VLLE_bubble": 0.003880087002471555,
+      "binary_T393.15_w0.7_k0.0_target_single_liquid": 0.0021168329985812306,
+      "binary_T393.15_w0.7_k0.0_target_single_liquid_stability": 0.002737989998422563,
+      "binary_T393.15_w0.7_k0.0_target_LLE": 0.005844479997904273,
+      "binary_T393.15_w0.7_k0.0_target_LLE_stability": 0.0018939330002467614,
+      "binary_T393.15_w0.9_k0.0_homogeneous_bubble": 0.0006518980007967912,
+      "binary_T393.15_w0.9_k0.0_initial_single_liquid": 0.00262466099957237,
+      "binary_T393.15_w0.9_k0.0_initial_single_liquid_stability": 0.0020694829981948715,
+      "binary_T393.15_w0.9_k0.0_initial_LLE": 0.006612526998651447,
+      "binary_T393.15_w0.9_k0.0_initial_LLE_stability": 0.0024219920014729723,
+      "binary_T393.15_w0.9_k0.0_VLLE_bubble": 0.0050974119985767175,
+      "binary_T393.15_w0.9_k0.0_target_single_liquid": 0.00213195299875224,
+      "binary_T393.15_w0.9_k0.0_target_single_liquid_stability": 0.003130539000267163,
+      "binary_T393.15_w0.9_k0.0_target_LLE": 0.005754409998189658,
+      "binary_T393.15_w0.9_k0.0_target_LLE_stability": 0.0023736719995213207,
+      "binary_T293.15_w0.1_k-0.05_homogeneous_bubble": 0.003911586998583516,
+      "binary_T293.15_w0.1_k-0.05_initial_single_liquid": 0.0019910730006813537,
+      "binary_T293.15_w0.1_k-0.05_initial_single_liquid_stability": 0.002359512000111863,
+      "binary_T293.15_w0.1_k-0.05_initial_LLE": 0.004605824000464054,
+      "binary_T293.15_w0.1_k-0.05_initial_LLE_stability": 0.0019092030015599448,
+      "binary_T293.15_w0.1_k-0.05_VLLE_bubble": 0.005420251996838488,
+      "binary_T293.15_w0.3_k-0.05_homogeneous_bubble": 0.003049470000405563,
+      "binary_T293.15_w0.3_k-0.05_initial_single_liquid": 0.0021160420001251623,
+      "binary_T293.15_w0.3_k-0.05_initial_single_liquid_stability": 0.0022003330013831146,
+      "binary_T293.15_w0.3_k-0.05_initial_LLE": 0.004437463998328894,
+      "binary_T293.15_w0.3_k-0.05_initial_LLE_stability": 0.001891433999844594,
+      "binary_T293.15_w0.3_k-0.05_VLLE_bubble": 0.005108632001793012,
+      "binary_T293.15_w0.5_k-0.05_homogeneous_bubble": 0.0034748379985103384,
+      "binary_T293.15_w0.5_k-0.05_initial_single_liquid": 0.002434932001051493,
+      "binary_T293.15_w0.5_k-0.05_initial_single_liquid_stability": 0.0021610620024148375,
+      "binary_T293.15_w0.5_k-0.05_initial_LLE": 0.0053465119999600574,
+      "binary_T293.15_w0.5_k-0.05_initial_LLE_stability": 0.0021073129973956384,
+      "binary_T293.15_w0.5_k-0.05_VLLE_bubble": 0.00380836700060172,
+      "binary_T293.15_w0.7_k-0.05_homogeneous_bubble": 0.0027337300016370136,
+      "binary_T293.15_w0.7_k-0.05_initial_single_liquid": 0.0019216139990021475,
+      "binary_T293.15_w0.7_k-0.05_initial_single_liquid_stability": 0.0019317430014780257,
+      "binary_T293.15_w0.7_k-0.05_initial_LLE": 0.003886686998157529,
+      "binary_T293.15_w0.7_k-0.05_initial_LLE_stability": 0.0017117940005846322,
+      "binary_T293.15_w0.7_k-0.05_VLLE_bubble": 0.0035752269977820106,
+      "binary_T293.15_w0.9_k-0.05_homogeneous_bubble": 0.0006011479999870062,
+      "binary_T293.15_w0.9_k-0.05_initial_single_liquid": 0.0018956929998239502,
+      "binary_T293.15_w0.9_k-0.05_initial_single_liquid_stability": 0.001755034001689637,
+      "binary_T293.15_w0.9_k-0.05_initial_LLE": 0.004170225998677779,
+      "binary_T293.15_w0.9_k-0.05_initial_LLE_stability": 0.0018108740005118307,
+      "binary_T293.15_w0.9_k-0.05_VLLE_bubble": 0.0036872169985144865,
+      "binary_T353.15_w0.1_k-0.05_homogeneous_bubble": 0.0032731690007494763,
+      "binary_T353.15_w0.1_k-0.05_initial_single_liquid": 0.002059193000604864,
+      "binary_T353.15_w0.1_k-0.05_initial_single_liquid_stability": 0.002072352999675786,
+      "binary_T353.15_w0.1_k-0.05_initial_LLE": 0.0006436770017899107,
+      "binary_T353.15_w0.1_k-0.05_initial_LLE_stability": 0.0018007139988185372,
+      "binary_T353.15_w0.1_k-0.05_VLLE_bubble": 0.004641274997993605,
+      "binary_T353.15_w0.3_k-0.05_homogeneous_bubble": 0.003348788999574026,
+      "binary_T353.15_w0.3_k-0.05_initial_single_liquid": 0.0021049829992989544,
+      "binary_T353.15_w0.3_k-0.05_initial_single_liquid_stability": 0.002125402999809012,
+      "binary_T353.15_w0.3_k-0.05_initial_LLE": 0.0006114179996075109,
+      "binary_T353.15_w0.3_k-0.05_initial_LLE_stability": 0.0018087830030708574,
+      "binary_T353.15_w0.3_k-0.05_VLLE_bubble": 0.003880626001773635,
+      "binary_T353.15_w0.5_k-0.05_homogeneous_bubble": 0.003513388001010753,
+      "binary_T353.15_w0.5_k-0.05_initial_single_liquid": 0.0019446840015007183,
+      "binary_T353.15_w0.5_k-0.05_initial_single_liquid_stability": 0.0020670830017479602,
+      "binary_T353.15_w0.5_k-0.05_initial_LLE": 0.0006203180018928833,
+      "binary_T353.15_w0.5_k-0.05_initial_LLE_stability": 0.0017660640005487949,
+      "binary_T353.15_w0.5_k-0.05_VLLE_bubble": 0.003894556997693144,
+      "binary_T353.15_w0.7_k-0.05_homogeneous_bubble": 0.0032946890023595188,
+      "binary_T353.15_w0.7_k-0.05_initial_single_liquid": 0.002052522999292705,
+      "binary_T353.15_w0.7_k-0.05_initial_single_liquid_stability": 0.0028134700005466584,
+      "binary_T353.15_w0.7_k-0.05_initial_LLE": 0.0006360279985528905,
+      "binary_T353.15_w0.7_k-0.05_initial_LLE_stability": 0.0018871529973694123,
+      "binary_T353.15_w0.7_k-0.05_VLLE_bubble": 0.004026317001262214,
+      "binary_T353.15_w0.9_k-0.05_homogeneous_bubble": 0.0006413480004994199,
+      "binary_T353.15_w0.9_k-0.05_initial_single_liquid": 0.0019437629998719785,
+      "binary_T353.15_w0.9_k-0.05_initial_single_liquid_stability": 0.0022504919979837723,
+      "binary_T353.15_w0.9_k-0.05_initial_LLE": 0.0007138179971661884,
+      "binary_T353.15_w0.9_k-0.05_initial_LLE_stability": 0.0019467530000838451,
+      "binary_T353.15_w0.9_k-0.05_VLLE_bubble": 0.006513278000056744,
+      "binary_T293.15_w0.1_k0.05_homogeneous_bubble": 0.1774064540004474,
+      "binary_T293.15_w0.1_k0.05_initial_single_liquid": 0.002918340000178432,
+      "binary_T293.15_w0.1_k0.05_initial_single_liquid_stability": 0.0024102409988699947,
+      "binary_T293.15_w0.1_k0.05_initial_LLE": 0.005929219998506596,
+      "binary_T293.15_w0.1_k0.05_initial_LLE_stability": 0.0017864539986476302,
+      "binary_T293.15_w0.1_k0.05_VLLE_bubble": 0.009487096998782363,
+      "binary_T293.15_w0.3_k0.05_homogeneous_bubble": 0.003939127000194276,
+      "binary_T293.15_w0.3_k0.05_initial_single_liquid": 0.0023813119987607934,
+      "binary_T293.15_w0.3_k0.05_initial_single_liquid_stability": 0.0027855500011355616,
+      "binary_T293.15_w0.3_k0.05_initial_LLE": 0.007278705001226626,
+      "binary_T293.15_w0.3_k0.05_initial_LLE_stability": 0.0018245729988848325,
+      "binary_T293.15_w0.3_k0.05_VLLE_bubble": 0.006181068998557748,
+      "binary_T293.15_w0.5_k0.05_homogeneous_bubble": 0.0036005179972562473,
+      "binary_T293.15_w0.5_k0.05_initial_single_liquid": 0.0031117489997996017,
+      "binary_T293.15_w0.5_k0.05_initial_single_liquid_stability": 0.002973829999973532,
+      "binary_T293.15_w0.5_k0.05_initial_LLE": 0.0064558580015727784,
+      "binary_T293.15_w0.5_k0.05_initial_LLE_stability": 0.002345681998122018,
+      "binary_T293.15_w0.5_k0.05_VLLE_bubble": 0.006286079002165934,
+      "binary_T293.15_w0.7_k0.05_homogeneous_bubble": 0.0034166779987572227,
+      "binary_T293.15_w0.7_k0.05_initial_single_liquid": 0.0026287609980499838,
+      "binary_T293.15_w0.7_k0.05_initial_single_liquid_stability": 0.002913650001573842,
+      "binary_T293.15_w0.7_k0.05_initial_LLE": 0.0055925209999259096,
+      "binary_T293.15_w0.7_k0.05_initial_LLE_stability": 0.0019317930018587504,
+      "binary_T293.15_w0.7_k0.05_VLLE_bubble": 0.004829123998206342,
+      "binary_T293.15_w0.9_k0.05_homogeneous_bubble": 0.000652247999823885,
+      "binary_T293.15_w0.9_k0.05_initial_single_liquid": 0.001934633000928443,
+      "binary_T293.15_w0.9_k0.05_initial_single_liquid_stability": 0.0024919509996834677,
+      "binary_T293.15_w0.9_k0.05_initial_LLE": 0.005573931000981247,
+      "binary_T293.15_w0.9_k0.05_initial_LLE_stability": 0.0017203539973706938,
+      "binary_T293.15_w0.9_k0.05_VLLE_bubble": 0.004694363997259643,
+      "binary_T353.15_w0.1_k0.05_homogeneous_bubble": 0.07943711899861228,
+      "binary_T353.15_w0.1_k0.05_initial_single_liquid": 0.0023384419982903637,
+      "binary_T353.15_w0.1_k0.05_initial_single_liquid_stability": 0.0020953730017936323,
+      "binary_T353.15_w0.1_k0.05_initial_LLE": 0.006084860000555636,
+      "binary_T353.15_w0.1_k0.05_initial_LLE_stability": 0.0017529940014355816,
+      "binary_T353.15_w0.1_k0.05_VLLE_bubble": 0.0060662489995593205,
+      "binary_T353.15_w0.3_k0.05_homogeneous_bubble": 0.004158425999776227,
+      "binary_T353.15_w0.3_k0.05_initial_single_liquid": 0.002203373001975706,
+      "binary_T353.15_w0.3_k0.05_initial_single_liquid_stability": 0.0025293910002801567,
+      "binary_T353.15_w0.3_k0.05_initial_LLE": 0.0047684639976068866,
+      "binary_T353.15_w0.3_k0.05_initial_LLE_stability": 0.0017809239980124403,
+      "binary_T353.15_w0.3_k0.05_VLLE_bubble": 0.0044643350011028815,
+      "binary_T353.15_w0.5_k0.05_homogeneous_bubble": 0.003441757999098627,
+      "binary_T353.15_w0.5_k0.05_initial_single_liquid": 0.001965433999430388,
+      "binary_T353.15_w0.5_k0.05_initial_single_liquid_stability": 0.0019930530033889227,
+      "binary_T353.15_w0.5_k0.05_initial_LLE": 0.004710053002781933,
+      "binary_T353.15_w0.5_k0.05_initial_LLE_stability": 0.001690065000730101,
+      "binary_T353.15_w0.5_k0.05_VLLE_bubble": 0.0038081569982750807,
+      "binary_T353.15_w0.7_k0.05_homogeneous_bubble": 0.0037323569995351136,
+      "binary_T353.15_w0.7_k0.05_initial_single_liquid": 0.0023523320014646742,
+      "binary_T353.15_w0.7_k0.05_initial_single_liquid_stability": 0.0027332310019119177,
+      "binary_T353.15_w0.7_k0.05_initial_LLE": 0.005962339997495292,
+      "binary_T353.15_w0.7_k0.05_initial_LLE_stability": 0.0016141340020112693,
+      "binary_T353.15_w0.7_k0.05_VLLE_bubble": 0.003718488002050435,
+      "binary_T353.15_w0.9_k0.05_homogeneous_bubble": 0.0006146279993117787,
+      "binary_T353.15_w0.9_k0.05_initial_single_liquid": 0.002069922997179674,
+      "binary_T353.15_w0.9_k0.05_initial_single_liquid_stability": 0.0018602329982968513,
+      "binary_T353.15_w0.9_k0.05_initial_LLE": 0.004772333999426337,
+      "binary_T353.15_w0.9_k0.05_initial_LLE_stability": 0.001702843997918535,
+      "binary_T353.15_w0.9_k0.05_VLLE_bubble": 0.0037048769991088193,
+      "binary_T353.15_w0.9_k0.05_target_single_liquid": 0.002092492999508977,
+      "binary_T353.15_w0.9_k0.05_target_single_liquid_stability": 0.0025989410023612436,
+      "binary_T353.15_w0.9_k0.05_target_LLE": 0.004753083001560299,
+      "binary_T353.15_w0.9_k0.05_target_LLE_stability": 0.0019114740025543142
+    }
+  }
+}
