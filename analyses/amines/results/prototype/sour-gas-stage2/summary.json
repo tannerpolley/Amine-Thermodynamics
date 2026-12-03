@@ -1,0 +1,2311 @@
+{
+  "issue": 453,
+  "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "engine_commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+  "fit_A_sha256": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+  "k_MDEAH_HS": {
+    "B3": 0,
+    "S1": 1.0
+  },
+  "binary_CH4": {
+    "k_anchor": -0.1782189736798737,
+    "k_Wangler_298K": -0.0597,
+    "objective": "Equal weight squared ln(x_pred/x_exp), at measured T and P",
+    "cases": {
+      "Wangler": [
+        {
+          "P_bar": 73.6,
+          "x_obs": 0.00148,
+          "x_pred": 0.00019335748287984634,
+          "relative_error_pct": -86.93530521082118,
+          "status": "passed"
+        },
+        {
+          "P_bar": 102.2,
+          "x_obs": 0.00201,
+          "x_pred": 0.0002459343302484426,
+          "relative_error_pct": -87.76446118166952,
+          "status": "passed"
+        },
+        {
+          "P_bar": 139.2,
+          "x_obs": 0.0024,
+          "x_pred": 0.0003008875882404985,
+          "relative_error_pct": -87.46301715664589,
+          "status": "passed"
+        },
+        {
+          "P_bar": 178.2,
+          "x_obs": 0.00274,
+          "x_pred": 0.000347624996731943,
+          "relative_error_pct": -87.31295632365172,
+          "status": "passed"
+        }
+      ],
+      "anchored": [
+        {
+          "P_bar": 73.6,
+          "x_obs": 0.00148,
+          "x_pred": 0.0015189147320640952,
+          "relative_error_pct": 2.629373788114542,
+          "status": "passed"
+        },
+        {
+          "P_bar": 102.2,
+          "x_obs": 0.00201,
+          "x_pred": 0.0019421808965436802,
+          "relative_error_pct": -3.3740847490706383,
+          "status": "passed"
+        },
+        {
+          "P_bar": 139.2,
+          "x_obs": 0.0024,
+          "x_pred": 0.0023897706462706683,
+          "relative_error_pct": -0.42622307205547605,
+          "status": "passed"
+        },
+        {
+          "P_bar": 178.2,
+          "x_obs": 0.00274,
+          "x_pred": 0.0027749182787649373,
+          "relative_error_pct": 1.2743897359466239,
+          "status": "passed"
+        }
+      ]
+    },
+    "solubility_ARD_pct": {
+      "Wangler": 87.36893496819708,
+      "anchored": 1.92601783629682
+    }
+  },
+  "mixed_parameters_fitted": 0,
+  "signed_bias": "100 mean(p_pred/p_obs - 1) on passed rows",
+  "benchmarks_pct": {
+    "Cleeton Fig 16, Dicko": {
+      "CO2": 57.18,
+      "H2S": 79.32
+    },
+    "Wangler Figs 17-18, w=0.30,0.50": {
+      "CO2": [
+        14.39,
+        56.1
+      ]
+    },
+    "Cleeton Fig 14, w=0.30,0.50": {
+      "CO2": [
+        32.9,
+        48.63
+      ],
+      "CH4": [
+        62.4,
+        79.72
+      ]
+    }
+  },
+  "CO2_H2S": {
+    "B3": {
+      "all": {
+        "n": 188,
+        "passed": 182,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 49.27864856529436,
+            "bias": 27.29718621668301
+          },
+          "H2S_wet": {
+            "ARD": 80.62927204823092,
+            "bias": -80.62927204823092
+          }
+        }
+      },
+      "Jou 1993 / 313.15 K": {
+        "n": 91,
+        "passed": 91,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 33.38929929371163,
+            "bias": 23.093320473708516
+          },
+          "H2S_wet": {
+            "ARD": 82.10963820651656,
+            "bias": -82.10963820651656
+          }
+        }
+      },
+      "Jou 1993": {
+        "n": 106,
+        "passed": 106,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 32.123283674396646,
+            "bias": 17.810853318565677
+          },
+          "H2S_wet": {
+            "ARD": 80.03246501457267,
+            "bias": -80.03246501457267
+          }
+        }
+      },
+      "all / shared passed rows": {
+        "n": 182,
+        "passed": 182,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 49.27864856529436,
+            "bias": 27.29718621668301
+          },
+          "H2S_wet": {
+            "ARD": 80.62927204823092,
+            "bias": -80.62927204823092
+          }
+        }
+      },
+      "Jou 1993 / shared passed rows": {
+        "n": 106,
+        "passed": 106,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 32.123283674396646,
+            "bias": 17.810853318565677
+          },
+          "H2S_wet": {
+            "ARD": 80.03246501457267,
+            "bias": -80.03246501457267
+          }
+        }
+      },
+      "Jou 1993 / 373.15 K": {
+        "n": 15,
+        "passed": 15,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 24.442788917219108,
+            "bias": -14.236114089300893
+          },
+          "H2S_wet": {
+            "ARD": 67.4309476501131,
+            "bias": -67.4309476501131
+          }
+        }
+      },
+      "Haghtalab 2014 / 343.15 K": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.318213735486076,
+            "bias": -35.318213735486076
+          },
+          "H2S_wet": {
+            "ARD": 89.98545955309274,
+            "bias": -89.98545955309274
+          }
+        }
+      },
+      "Haghtalab 2014": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.318213735486076,
+            "bias": -35.318213735486076
+          },
+          "H2S_wet": {
+            "ARD": 89.98545955309274,
+            "bias": -89.98545955309274
+          }
+        }
+      },
+      "Haghtalab 2014 / shared passed rows": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.318213735486076,
+            "bias": -35.318213735486076
+          },
+          "H2S_wet": {
+            "ARD": 89.98545955309274,
+            "bias": -89.98545955309274
+          }
+        }
+      },
+      "Dicko 2010 / 323.15 K": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 121.35054771418046,
+            "bias": 98.25937708196872
+          },
+          "H2S_wet": {
+            "ARD": 81.23292245489272,
+            "bias": -81.23292245489272
+          }
+        }
+      },
+      "Dicko 2010": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 121.35054771418046,
+            "bias": 98.25937708196872
+          },
+          "H2S_wet": {
+            "ARD": 81.23292245489272,
+            "bias": -81.23292245489272
+          }
+        }
+      },
+      "Dicko 2010 / shared passed rows": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 121.35054771418046,
+            "bias": 98.25937708196872
+          },
+          "H2S_wet": {
+            "ARD": 81.23292245489272,
+            "bias": -81.23292245489272
+          }
+        }
+      },
+      "Jou 1997 / 313.15 K": {
+        "n": 29,
+        "passed": 23,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 104.43521820877388,
+            "bias": 76.5809123602769
+          },
+          "H2S_wet": {
+            "ARD": 87.3097634944729,
+            "bias": -87.3097634944729
+          }
+        }
+      },
+      "Jou 1997": {
+        "n": 56,
+        "passed": 50,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 61.93580801316784,
+            "bias": 31.880287241535953
+          },
+          "H2S_wet": {
+            "ARD": 80.1801988124103,
+            "bias": -80.1801988124103
+          }
+        }
+      },
+      "Jou 1997 / exclude phase boundary": {
+        "n": 54,
+        "passed": 49,
+        "missed": 0,
+        "unavailable": 5,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 61.49788956848473,
+            "bias": 30.828990821921572
+          },
+          "H2S_wet": {
+            "ARD": 80.18734914507806,
+            "bias": -80.18734914507806
+          }
+        }
+      },
+      "Jou 1997 / P <= 10 MPa": {
+        "n": 52,
+        "passed": 46,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 65.14260447117131,
+            "bias": 33.9637742915217
+          },
+          "H2S_wet": {
+            "ARD": 80.84360690468593,
+            "bias": -80.84360690468593
+          }
+        }
+      },
+      "Jou 1997 / exclude both suspect rows": {
+        "n": 54,
+        "passed": 48,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 56.138106193080866,
+            "bias": 25.234514886335393
+          },
+          "H2S_wet": {
+            "ARD": 80.47364444017387,
+            "bias": -80.47364444017387
+          }
+        }
+      },
+      "Jou 1997 / exclude row 5": {
+        "n": 55,
+        "passed": 49,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 63.001807606724206,
+            "bias": 32.728901836851094
+          },
+          "H2S_wet": {
+            "ARD": 80.32392728315176,
+            "bias": -80.32392728315176
+          }
+        }
+      },
+      "Jou 1997 / clean dropping row 5": {
+        "n": 49,
+        "passed": 44,
+        "missed": 0,
+        "unavailable": 5,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 65.98782195323487,
+            "bias": 33.83276439855145
+          },
+          "H2S_wet": {
+            "ARD": 81.04178593994968,
+            "bias": -81.04178593994968
+          }
+        }
+      },
+      "Jou 1997 / exclude row 13": {
+        "n": 55,
+        "passed": 49,
+        "missed": 0,
+        "unavailable": 6,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 55.1904270448324,
+            "bias": 24.521528298269242
+          },
+          "H2S_wet": {
+            "ARD": 80.32392728315149,
+            "bias": -80.32392728315149
+          }
+        }
+      },
+      "Jou 1997 / clean dropping row 13": {
+        "n": 49,
+        "passed": 44,
+        "missed": 0,
+        "unavailable": 5,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 57.288784509309885,
+            "bias": 24.692734776039842
+          },
+          "H2S_wet": {
+            "ARD": 81.04178593994938,
+            "bias": -81.04178593994938
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both": {
+        "n": 48,
+        "passed": 43,
+        "missed": 0,
+        "unavailable": 5,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 58.39545791815649,
+            "bias": 25.492608327317647
+          },
+          "H2S_wet": {
+            "ARD": 81.22560645608591,
+            "bias": -81.22560645608591
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 313.15 K": {
+        "n": 25,
+        "passed": 20,
+        "missed": 0,
+        "unavailable": 5,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 95.82274518043239,
+            "bias": 64.76047624755147
+          },
+          "H2S_wet": {
+            "ARD": 89.10098601845094,
+            "bias": -89.10098601845094
+          }
+        }
+      },
+      "Jou 1997 / shared passed rows": {
+        "n": 50,
+        "passed": 50,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 61.93580801316784,
+            "bias": 31.880287241535953
+          },
+          "H2S_wet": {
+            "ARD": 80.1801988124103,
+            "bias": -80.1801988124103
+          }
+        }
+      },
+      "Jou 1997 / 343.15 K": {
+        "n": 3,
+        "passed": 3,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 31.529825809324034,
+            "bias": 31.529825809324034
+          },
+          "H2S_wet": {
+            "ARD": 75.20509220793797,
+            "bias": -75.20509220793797
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 343.15 K": {
+        "n": 1,
+        "passed": 1,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 28.63380760231655,
+            "bias": 28.63380760231655
+          },
+          "H2S_wet": {
+            "ARD": 76.31358191216357,
+            "bias": -76.31358191216357
+          }
+        }
+      },
+      "Jou 1997 / 373.15 K": {
+        "n": 24,
+        "passed": 24,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 25.00795435119255,
+            "bias": -10.9140041515643
+          },
+          "H2S_wet": {
+            "ARD": 73.96958765099265,
+            "bias": -73.96958765099265
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 373.15 K": {
+        "n": 22,
+        "passed": 22,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 25.723453603171137,
+            "bias": -10.348235203576682
+          },
+          "H2S_wet": {
+            "ARD": 74.2894443332051,
+            "bias": -74.2894443332051
+          }
+        }
+      }
+    },
+    "S1": {
+      "all": {
+        "n": 188,
+        "passed": 185,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 109.19024942163203,
+            "bias": 90.41714682964458
+          },
+          "H2S_wet": {
+            "ARD": 92.29313415740874,
+            "bias": 50.16819606661521
+          }
+        }
+      },
+      "Jou 1993 / 313.15 K": {
+        "n": 91,
+        "passed": 91,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 164.03277709756242,
+            "bias": 159.58821261163837
+          },
+          "H2S_wet": {
+            "ARD": 123.27099747294444,
+            "bias": 92.18476412368531
+          }
+        }
+      },
+      "Jou 1993": {
+        "n": 106,
+        "passed": 106,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 146.26593590114842,
+            "bias": 140.8808500638199
+          },
+          "H2S_wet": {
+            "ARD": 110.48637954246472,
+            "bias": 79.98585032615632
+          }
+        }
+      },
+      "all / shared passed rows": {
+        "n": 182,
+        "passed": 182,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 110.2553759538849,
+            "bias": 92.56476372538722
+          },
+          "H2S_wet": {
+            "ARD": 93.02924559573442,
+            "bias": 51.78034831330092
+          }
+        }
+      },
+      "Jou 1993 / shared passed rows": {
+        "n": 106,
+        "passed": 106,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 146.26593590114842,
+            "bias": 140.8808500638199
+          },
+          "H2S_wet": {
+            "ARD": 110.48637954246472,
+            "bias": 79.98585032615632
+          }
+        }
+      },
+      "Jou 1993 / 373.15 K": {
+        "n": 15,
+        "passed": 15,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 38.48043264290372,
+            "bias": 27.389517273721232
+          },
+          "H2S_wet": {
+            "ARD": 32.92636409755432,
+            "bias": 5.979106621147209
+          }
+        }
+      },
+      "Haghtalab 2014 / 343.15 K": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 17.311107964597408,
+            "bias": -17.311107964597408
+          },
+          "H2S_wet": {
+            "ARD": 17.90948760065314,
+            "bias": 3.0353294016037538
+          }
+        }
+      },
+      "Haghtalab 2014": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 17.311107964597408,
+            "bias": -17.311107964597408
+          },
+          "H2S_wet": {
+            "ARD": 17.90948760065314,
+            "bias": 3.0353294016037538
+          }
+        }
+      },
+      "Haghtalab 2014 / shared passed rows": {
+        "n": 8,
+        "passed": 8,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 17.311107964597408,
+            "bias": -17.311107964597408
+          },
+          "H2S_wet": {
+            "ARD": 17.90948760065314,
+            "bias": 3.0353294016037538
+          }
+        }
+      },
+      "Dicko 2010 / 323.15 K": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 70.15298183140914,
+            "bias": 68.55330577457525
+          },
+          "H2S_wet": {
+            "ARD": 76.64118555544546,
+            "bias": 59.323197704143276
+          }
+        }
+      },
+      "Dicko 2010": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 70.15298183140914,
+            "bias": 68.55330577457525
+          },
+          "H2S_wet": {
+            "ARD": 76.64118555544546,
+            "bias": 59.323197704143276
+          }
+        }
+      },
+      "Dicko 2010 / shared passed rows": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 70.15298183140914,
+            "bias": 68.55330577457525
+          },
+          "H2S_wet": {
+            "ARD": 76.64118555544546,
+            "bias": 59.323197704143276
+          }
+        }
+      },
+      "Jou 1997 / 313.15 K": {
+        "n": 29,
+        "passed": 26,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 87.42774006465184,
+            "bias": 46.19882578719125
+          },
+          "H2S_wet": {
+            "ARD": 79.71540918329111,
+            "bias": 14.610479996169996
+          }
+        }
+      },
+      "Jou 1997": {
+        "n": 56,
+        "passed": 53,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 62.16536605279337,
+            "bias": 13.176064462146458
+          },
+          "H2S_wet": {
+            "ARD": 72.45011975124744,
+            "bias": -5.4619633233239036
+          }
+        }
+      },
+      "Jou 1997 / exclude phase boundary": {
+        "n": 54,
+        "passed": 51,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 62.02362146110588,
+            "bias": 16.2723749563806
+          },
+          "H2S_wet": {
+            "ARD": 72.61922787190255,
+            "bias": -3.0040849173937847
+          }
+        }
+      },
+      "Jou 1997 / P <= 10 MPa": {
+        "n": 52,
+        "passed": 49,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 62.89110849357689,
+            "bias": 18.600642879725367
+          },
+          "H2S_wet": {
+            "ARD": 73.91967792150263,
+            "bias": -1.463100560687381
+          }
+        }
+      },
+      "Jou 1997 / exclude both suspect rows": {
+        "n": 54,
+        "passed": 51,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 58.478713686175695,
+            "bias": 8.739531995424018
+          },
+          "H2S_wet": {
+            "ARD": 67.26070786814641,
+            "bias": -13.706751013270868
+          }
+        }
+      },
+      "Jou 1997 / exclude row 5": {
+        "n": 55,
+        "passed": 52,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 62.7864815723091,
+            "bias": 14.00382260637957
+          },
+          "H2S_wet": {
+            "ARD": 69.90531200088053,
+            "bias": -9.505080363586416
+          }
+        }
+      },
+      "Jou 1997 / clean dropping row 5": {
+        "n": 49,
+        "passed": 46,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 63.48341849707922,
+            "bias": 23.323012313612317
+          },
+          "H2S_wet": {
+            "ARD": 71.32626891378736,
+            "bias": -3.0477461933679235
+          }
+        }
+      },
+      "Jou 1997 / exclude row 13": {
+        "n": 55,
+        "passed": 52,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 57.928495327556455,
+            "bias": 7.99709178324326
+          },
+          "H2S_wet": {
+            "ARD": 69.90531200088064,
+            "bias": -9.5050803635863
+          }
+        }
+      },
+      "Jou 1997 / clean dropping row 13": {
+        "n": 49,
+        "passed": 46,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 57.99178187257623,
+            "bias": 16.532794861371276
+          },
+          "H2S_wet": {
+            "ARD": 71.32626891378749,
+            "bias": -3.0477461933677925
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both": {
+        "n": 48,
+        "passed": 45,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 58.61676904667847,
+            "bias": 17.563909392467867
+          },
+          "H2S_wet": {
+            "ARD": 68.3606277169755,
+            "bias": -7.666143281449893
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 313.15 K": {
+        "n": 25,
+        "passed": 22,
+        "missed": 0,
+        "unavailable": 3,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 83.14597875437325,
+            "bias": 49.09608600097652
+          },
+          "H2S_wet": {
+            "ARD": 69.39839399435627,
+            "bias": 4.844907259493471
+          }
+        }
+      },
+      "Jou 1997 / shared passed rows": {
+        "n": 50,
+        "passed": 50,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 63.22093362806344,
+            "bias": 16.358925020599766
+          },
+          "H2S_wet": {
+            "ARD": 73.93898452238321,
+            "bias": -2.9315387087842657
+          }
+        }
+      },
+      "Jou 1997 / 343.15 K": {
+        "n": 3,
+        "passed": 3,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 56.571738674197995,
+            "bias": -56.571738674197995
+          },
+          "H2S_wet": {
+            "ARD": 57.42009364713152,
+            "bias": -57.42009364713152
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 343.15 K": {
+        "n": 1,
+        "passed": 1,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 49.920712394245356,
+            "bias": -49.920712394245356
+          },
+          "H2S_wet": {
+            "ARD": 45.2387863867021,
+            "bias": -45.2387863867021
+          }
+        }
+      },
+      "Jou 1997 / 373.15 K": {
+        "n": 24,
+        "passed": 24,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.49699762893777,
+            "bias": -13.880118247942344
+          },
+          "H2S_wet": {
+            "ARD": 66.4581427962146,
+            "bias": -20.712343962299673
+          }
+        }
+      },
+      "Jou 1997 / clean dropping both / 373.15 K": {
+        "n": 22,
+        "passed": 22,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 34.48283464136702,
+            "bias": -10.900784407553823
+          },
+          "H2S_wet": {
+            "ARD": 68.37385422733445,
+            "bias": -18.469346408518156
+          }
+        }
+      }
+    }
+  },
+  "CO2_CH4": {
+    "CH4-Wangler": {
+      "all": {
+        "n": 31,
+        "passed": 31,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 34.294309512149454,
+            "bias": -32.24078716456418
+          },
+          "CO2_dry": {
+            "ARD": 33.80887565810275,
+            "bias": -31.69125159837748
+          },
+          "CH4_wet": {
+            "ARD": 59.4165641427272,
+            "bias": -54.01869932866709
+          },
+          "CH4_dry": {
+            "ARD": 59.1903934485809,
+            "bias": -53.752066182460496
+          }
+        }
+      },
+      "Addicks 2002 / 313.15 K": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 45.61020735108916,
+            "bias": -40.713346368385814
+          },
+          "CO2_dry": {
+            "ARD": 45.55780489478017,
+            "bias": -40.60367004609251
+          },
+          "CH4_wet": {
+            "ARD": 49.78826519620335,
+            "bias": -36.91643371652154
+          },
+          "CH4_dry": {
+            "ARD": 49.77491604452981,
+            "bias": -36.806597179165756
+          }
+        }
+      },
+      "w=0.30": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 23.349833250465974,
+            "bias": -19.81321142962467
+          },
+          "CO2_dry": {
+            "ARD": 22.964210059731627,
+            "bias": -19.317190845760347
+          },
+          "CH4_wet": {
+            "ARD": 45.0582841190055,
+            "bias": -35.76196138367975
+          },
+          "CH4_dry": {
+            "ARD": 44.83797392854959,
+            "bias": -35.47196585911999
+          }
+        }
+      },
+      "w=0.30 / 313.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 33.74252156311496,
+            "bias": -26.66927792143236
+          },
+          "CO2_dry": {
+            "ARD": 33.70597184136721,
+            "bias": -26.549999282151703
+          },
+          "CH4_wet": {
+            "ARD": 33.9070140074061,
+            "bias": -15.314368536754595
+          },
+          "CH4_dry": {
+            "ARD": 33.908157850805146,
+            "bias": -15.176141711945954
+          }
+        }
+      },
+      "w=0.30 / 100 bar": {
+        "n": 5,
+        "passed": 5,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 15.324888306473975,
+            "bias": -7.806141636361469
+          },
+          "CO2_dry": {
+            "ARD": 14.727013410279119,
+            "bias": -7.134031650335494
+          },
+          "CH4_wet": {
+            "ARD": 46.02548099163544,
+            "bias": -15.858280197451265
+          },
+          "CH4_dry": {
+            "ARD": 45.77951393351124,
+            "bias": -15.432962382980463
+          }
+        }
+      },
+      "P <= 10 MPa": {
+        "n": 11,
+        "passed": 11,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 31.477938552879856,
+            "bias": -28.060326430101444
+          },
+          "CO2_dry": {
+            "ARD": 30.783029890830054,
+            "bias": -27.33167454540114
+          },
+          "CH4_wet": {
+            "ARD": 63.269378508426804,
+            "bias": -49.55701451107036
+          },
+          "CH4_dry": {
+            "ARD": 63.00210060719151,
+            "bias": -49.20821353876843
+          }
+        }
+      },
+      "w=0.30 / Fig 17 range": {
+        "n": 17,
+        "passed": 17,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 23.491156955770062,
+            "bias": -19.74649855723221
+          },
+          "CO2_dry": {
+            "ARD": 23.090629310723756,
+            "bias": -19.22907955475416
+          },
+          "CH4_wet": {
+            "ARD": 43.965059759139876,
+            "bias": -41.609317831938625
+          },
+          "CH4_dry": {
+            "ARD": 43.71568667104328,
+            "bias": -41.31836722178334
+          }
+        }
+      },
+      "w=0.30 / 150 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 26.144412462618714,
+            "bias": -21.800169225188558
+          },
+          "CO2_dry": {
+            "ARD": 25.736263293938794,
+            "bias": -21.329789255068558
+          },
+          "CH4_wet": {
+            "ARD": 40.81427916318772,
+            "bias": -38.06464495236395
+          },
+          "CH4_dry": {
+            "ARD": 40.594025748853326,
+            "bias": -37.78479449934019
+          }
+        }
+      },
+      "P > 10 MPa": {
+        "n": 20,
+        "passed": 20,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.843313539747726,
+            "bias": -34.54004056851868
+          },
+          "CO2_dry": {
+            "ARD": 35.47309083010272,
+            "bias": -34.08901897751447
+          },
+          "CH4_wet": {
+            "ARD": 57.297516241592426,
+            "bias": -56.4726259783453
+          },
+          "CH4_dry": {
+            "ARD": 57.09395451134507,
+            "bias": -56.25118513649113
+          }
+        }
+      },
+      "w=0.30 / 200 bar": {
+        "n": 7,
+        "passed": 7,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 26.686583171472193,
+            "bias": -26.686583171472193
+          },
+          "CO2_dry": {
+            "ARD": 26.47187632287728,
+            "bias": -26.294363063085342
+          },
+          "CH4_wet": {
+            "ARD": 48.00514774354222,
+            "bias": -48.00514774354222
+          },
+          "CH4_dry": {
+            "ARD": 47.803115221888056,
+            "bias": -47.803115221888056
+          }
+        }
+      },
+      "Addicks 2002 / 353.15 K": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 26.121716628470775,
+            "bias": -26.121716628470775
+          },
+          "CO2_dry": {
+            "ARD": 25.323537876057937,
+            "bias": -25.254504941694407
+          },
+          "CH4_wet": {
+            "ARD": 66.37033560410555,
+            "bias": -66.37033560410555
+          },
+          "CH4_dry": {
+            "ARD": 65.9904604626178,
+            "bias": -65.9904604626178
+          }
+        }
+      },
+      "w=0.30 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 12.95714493781698,
+            "bias": -12.95714493781698
+          },
+          "CO2_dry": {
+            "ARD": 12.22244827809605,
+            "bias": -12.08438240936899
+          },
+          "CH4_wet": {
+            "ARD": 56.20955423060491,
+            "bias": -56.20955423060491
+          },
+          "CH4_dry": {
+            "ARD": 55.76779000629403,
+            "bias": -55.76779000629403
+          }
+        }
+      },
+      "w=0.50": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 49.448199720634264,
+            "bias": -49.448199720634264
+          },
+          "CO2_dry": {
+            "ARD": 48.82456648661659,
+            "bias": -48.82456648661659
+          },
+          "CH4_wet": {
+            "ARD": 79.29725956018802,
+            "bias": -79.29725956018802
+          },
+          "CH4_dry": {
+            "ARD": 79.06297432247041,
+            "bias": -79.06297432247041
+          }
+        }
+      },
+      "w=0.50 / 313.15 K": {
+        "n": 4,
+        "passed": 4,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 72.31250037403109,
+            "bias": -72.31250037403109
+          },
+          "CO2_dry": {
+            "ARD": 72.22442926495933,
+            "bias": -72.22442926495933
+          },
+          "CH4_wet": {
+            "ARD": 85.52108037099717,
+            "bias": -85.52108037099717
+          },
+          "CH4_dry": {
+            "ARD": 85.47512198041031,
+            "bias": -85.47512198041031
+          }
+        }
+      },
+      "w=0.50 / 100 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 44.93881375821809,
+            "bias": -44.93881375821809
+          },
+          "CO2_dry": {
+            "ARD": 44.1630436246225,
+            "bias": -44.1630436246225
+          },
+          "CH4_wet": {
+            "ARD": 77.63929310575294,
+            "bias": -77.63929310575294
+          },
+          "CH4_dry": {
+            "ARD": 77.35425616859173,
+            "bias": -77.35425616859173
+          }
+        }
+      },
+      "w=0.50 / 200 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 53.918692537867116,
+            "bias": -53.918692537867116
+          },
+          "CO2_dry": {
+            "ARD": 53.43869372581762,
+            "bias": -53.43869372581762
+          },
+          "CH4_wet": {
+            "ARD": 82.75535402855225,
+            "bias": -82.75535402855225
+          },
+          "CH4_dry": {
+            "ARD": 82.59252403178444,
+            "bias": -82.59252403178444
+          }
+        }
+      },
+      "w=0.50 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 39.286288319124566,
+            "bias": -39.286288319124566
+          },
+          "CO2_dry": {
+            "ARD": 38.42462747401982,
+            "bias": -38.42462747401982
+          },
+          "CH4_wet": {
+            "ARD": 76.53111697760619,
+            "bias": -76.53111697760619
+          },
+          "CH4_dry": {
+            "ARD": 76.21313091894159,
+            "bias": -76.21313091894159
+          }
+        }
+      },
+      "w=0.50 / 150 bar": {
+        "n": 1,
+        "passed": 1,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 49.68155859173425,
+            "bias": -49.68155859173425
+          },
+          "CO2_dry": {
+            "ARD": 49.10894022337497,
+            "bias": -49.10894022337497
+          },
+          "CH4_wet": {
+            "ARD": 68.49649147661319,
+            "bias": -68.49649147661319
+          },
+          "CH4_dry": {
+            "ARD": 68.1379849898584,
+            "bias": -68.1379849898584
+          }
+        }
+      }
+    },
+    "CH4-Anchored-k0": {
+      "all": {
+        "n": 31,
+        "passed": 31,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 40.94153243798987,
+            "bias": -40.94153243798987
+          },
+          "CO2_dry": {
+            "ARD": 39.98561867818777,
+            "bias": -39.98561867818777
+          },
+          "CH4_wet": {
+            "ARD": 88.90039979837792,
+            "bias": -88.90039979837792
+          },
+          "CH4_dry": {
+            "ARD": 88.74155350943207,
+            "bias": -88.74155350943207
+          }
+        }
+      },
+      "Addicks 2002 / 313.15 K": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 54.78590366555524,
+            "bias": -54.78590366555524
+          },
+          "CO2_dry": {
+            "ARD": 54.605438409969594,
+            "bias": -54.605438409969594
+          },
+          "CH4_wet": {
+            "ARD": 88.31371088541991,
+            "bias": -88.31371088541991
+          },
+          "CH4_dry": {
+            "ARD": 88.26880617906356,
+            "bias": -88.26880617906356
+          }
+        }
+      },
+      "w=0.30": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 33.665524853070835,
+            "bias": -33.665524853070835
+          },
+          "CO2_dry": {
+            "ARD": 32.78041110845513,
+            "bias": -32.78041110845513
+          },
+          "CH4_wet": {
+            "ARD": 86.81569506698987,
+            "bias": -86.81569506698987
+          },
+          "CH4_dry": {
+            "ARD": 86.66974966653285,
+            "bias": -86.66974966653285
+          }
+        }
+      },
+      "w=0.30 / 313.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 46.592088465067576,
+            "bias": -46.592088465067576
+          },
+          "CO2_dry": {
+            "ARD": 46.407932578839734,
+            "bias": -46.407932578839734
+          },
+          "CH4_wet": {
+            "ARD": 85.4650572365826,
+            "bias": -85.4650572365826
+          },
+          "CH4_dry": {
+            "ARD": 85.41500787963199,
+            "bias": -85.41500787963199
+          }
+        }
+      },
+      "w=0.30 / 100 bar": {
+        "n": 5,
+        "passed": 5,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 21.37454591852072,
+            "bias": -21.37454591852072
+          },
+          "CO2_dry": {
+            "ARD": 20.075277586291303,
+            "bias": -20.075277586291303
+          },
+          "CH4_wet": {
+            "ARD": 83.16503499244104,
+            "bias": -83.16503499244104
+          },
+          "CH4_dry": {
+            "ARD": 82.93767379849942,
+            "bias": -82.93767379849942
+          }
+        }
+      },
+      "P <= 10 MPa": {
+        "n": 11,
+        "passed": 11,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 34.95161023242198,
+            "bias": -34.95161023242198
+          },
+          "CO2_dry": {
+            "ARD": 33.652929133107804,
+            "bias": -33.652929133107804
+          },
+          "CH4_wet": {
+            "ARD": 87.49567820035925,
+            "bias": -87.49567820035925
+          },
+          "CH4_dry": {
+            "ARD": 87.27512473334473,
+            "bias": -87.27512473334473
+          }
+        }
+      },
+      "w=0.30 / Fig 17 range": {
+        "n": 17,
+        "passed": 17,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 33.00924045732574,
+            "bias": -33.00924045732574
+          },
+          "CO2_dry": {
+            "ARD": 32.083473997859414,
+            "bias": -32.083473997859414
+          },
+          "CH4_wet": {
+            "ARD": 87.48628542009314,
+            "bias": -87.48628542009314
+          },
+          "CH4_dry": {
+            "ARD": 87.33683995717558,
+            "bias": -87.33683995717558
+          }
+        }
+      },
+      "w=0.30 / 150 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.102656691522,
+            "bias": -35.102656691522
+          },
+          "CO2_dry": {
+            "ARD": 34.26077931451511,
+            "bias": -34.26077931451511
+          },
+          "CH4_wet": {
+            "ARD": 86.9689583340362,
+            "bias": -86.9689583340362
+          },
+          "CH4_dry": {
+            "ARD": 86.82840005246952,
+            "bias": -86.82840005246952
+          }
+        }
+      },
+      "P > 10 MPa": {
+        "n": 20,
+        "passed": 20,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 44.23598965105221,
+            "bias": -44.23598965105221
+          },
+          "CO2_dry": {
+            "ARD": 43.46859792798175,
+            "bias": -43.46859792798175
+          },
+          "CH4_wet": {
+            "ARD": 89.6729966772882,
+            "bias": -89.6729966772882
+          },
+          "CH4_dry": {
+            "ARD": 89.54808933628011,
+            "bias": -89.54808933628011
+          }
+        }
+      },
+      "w=0.30 / 200 bar": {
+        "n": 7,
+        "passed": 7,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 41.21296823050564,
+            "bias": -41.21296823050564
+          },
+          "CO2_dry": {
+            "ARD": 40.586619447663566,
+            "bias": -40.586619447663566
+          },
+          "CH4_wet": {
+            "ARD": 89.29194089134218,
+            "bias": -89.29194089134218
+          },
+          "CH4_dry": {
+            "ARD": 89.19953209861104,
+            "bias": -89.19953209861104
+          }
+        }
+      },
+      "Addicks 2002 / 353.15 K": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 30.942819884748207,
+            "bias": -30.942819884748207
+          },
+          "CO2_dry": {
+            "ARD": 29.42685998301201,
+            "bias": -29.42685998301201
+          },
+          "CH4_wet": {
+            "ARD": 89.3241195688476,
+            "bias": -89.3241195688476
+          },
+          "CH4_dry": {
+            "ARD": 89.08298213692045,
+            "bias": -89.08298213692045
+          }
+        }
+      },
+      "w=0.30 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 20.738961241074104,
+            "bias": -20.738961241074104
+          },
+          "CO2_dry": {
+            "ARD": 19.152889638070505,
+            "bias": -19.152889638070505
+          },
+          "CH4_wet": {
+            "ARD": 88.16633289739715,
+            "bias": -88.16633289739715
+          },
+          "CH4_dry": {
+            "ARD": 87.92449145343375,
+            "bias": -87.92449145343375
+          }
+        }
+      },
+      "w=0.50": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 51.01600447864698,
+            "bias": -51.01600447864698
+          },
+          "CO2_dry": {
+            "ARD": 49.96205992858682,
+            "bias": -49.96205992858682
+          },
+          "CH4_wet": {
+            "ARD": 91.78691404183832,
+            "bias": -91.78691404183832
+          },
+          "CH4_dry": {
+            "ARD": 91.6102049842156,
+            "bias": -91.6102049842156
+          }
+        }
+      },
+      "w=0.50 / 313.15 K": {
+        "n": 4,
+        "passed": 4,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 73.2219878666525,
+            "bias": -73.2219878666525
+          },
+          "CO2_dry": {
+            "ARD": 73.04982653001177,
+            "bias": -73.04982653001177
+          },
+          "CH4_wet": {
+            "ARD": 94.72318159530391,
+            "bias": -94.72318159530391
+          },
+          "CH4_dry": {
+            "ARD": 94.6898523527846,
+            "bias": -94.6898523527846
+          }
+        }
+      },
+      "w=0.50 / 100 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 46.26583049400636,
+            "bias": -46.26583049400636
+          },
+          "CO2_dry": {
+            "ARD": 44.967638755454885,
+            "bias": -44.967638755454885
+          },
+          "CH4_wet": {
+            "ARD": 91.1045475402911,
+            "bias": -91.1045475402911
+          },
+          "CH4_dry": {
+            "ARD": 90.88966717904914,
+            "bias": -90.88966717904914
+          }
+        }
+      },
+      "w=0.50 / 200 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 55.648555597441906,
+            "bias": -55.648555597441906
+          },
+          "CO2_dry": {
+            "ARD": 54.85544110210291,
+            "bias": -54.85544110210291
+          },
+          "CH4_wet": {
+            "ARD": 93.15348786298398,
+            "bias": -93.15348786298398
+          },
+          "CH4_dry": {
+            "ARD": 93.0345492363508,
+            "bias": -93.0345492363508
+          }
+        }
+      },
+      "w=0.50 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 41.14667852842231,
+            "bias": -41.14667852842231
+          },
+          "CO2_dry": {
+            "ARD": 39.70083032795351,
+            "bias": -39.70083032795351
+          },
+          "CH4_wet": {
+            "ARD": 90.48190624029806,
+            "bias": -90.48190624029806
+          },
+          "CH4_dry": {
+            "ARD": 90.24147282040715,
+            "bias": -90.24147282040715
+          }
+        }
+      },
+      "w=0.50 / 150 bar": {
+        "n": 1,
+        "passed": 1,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 51.721741673721255,
+            "bias": -51.721741673721255
+          },
+          "CO2_dry": {
+            "ARD": 50.56829992628191,
+            "bias": -50.56829992628191
+          },
+          "CH4_wet": {
+            "ARD": 87.68167012424767,
+            "bias": -87.68167012424767
+          },
+          "CH4_dry": {
+            "ARD": 87.38736630240314,
+            "bias": -87.38736630240314
+          }
+        }
+      }
+    },
+    "CH4-Anchored-WanglerCO2CH4": {
+      "all": {
+        "n": 31,
+        "passed": 31,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 41.55120726803338,
+            "bias": -41.55120726803338
+          },
+          "CO2_dry": {
+            "ARD": 40.598035977670264,
+            "bias": -40.598035977670264
+          },
+          "CH4_wet": {
+            "ARD": 88.90930319134605,
+            "bias": -88.90930319134605
+          },
+          "CH4_dry": {
+            "ARD": 88.74983130976128,
+            "bias": -88.74983130976128
+          }
+        }
+      },
+      "Addicks 2002 / 313.15 K": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 55.50664484919883,
+            "bias": -55.50664484919883
+          },
+          "CO2_dry": {
+            "ARD": 55.32826268270336,
+            "bias": -55.32826268270336
+          },
+          "CH4_wet": {
+            "ARD": 88.31726694551023,
+            "bias": -88.31726694551023
+          },
+          "CH4_dry": {
+            "ARD": 88.27222862388261,
+            "bias": -88.27222862388261
+          }
+        }
+      },
+      "w=0.30": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 34.46238450724693,
+            "bias": -34.46238450724693
+          },
+          "CO2_dry": {
+            "ARD": 33.57901666159621,
+            "bias": -33.57901666159621
+          },
+          "CH4_wet": {
+            "ARD": 86.8280583155879,
+            "bias": -86.8280583155879
+          },
+          "CH4_dry": {
+            "ARD": 86.68136529049045,
+            "bias": -86.68136529049045
+          }
+        }
+      },
+      "w=0.30 / 313.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 47.575172549874,
+            "bias": -47.575172549874
+          },
+          "CO2_dry": {
+            "ARD": 47.3937929121939,
+            "bias": -47.3937929121939
+          },
+          "CH4_wet": {
+            "ARD": 85.46809357994466,
+            "bias": -85.46809357994466
+          },
+          "CH4_dry": {
+            "ARD": 85.41787509681821,
+            "bias": -85.41787509681821
+          }
+        }
+      },
+      "w=0.30 / 100 bar": {
+        "n": 5,
+        "passed": 5,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 22.29830510841095,
+            "bias": -22.29830510841095
+          },
+          "CO2_dry": {
+            "ARD": 21.001245991012347,
+            "bias": -21.001245991012347
+          },
+          "CH4_wet": {
+            "ARD": 83.17403487324722,
+            "bias": -83.17403487324722
+          },
+          "CH4_dry": {
+            "ARD": 82.94571627845875,
+            "bias": -82.94571627845875
+          }
+        }
+      },
+      "P <= 10 MPa": {
+        "n": 11,
+        "passed": 11,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.519935277472776,
+            "bias": -35.519935277472776
+          },
+          "CO2_dry": {
+            "ARD": 34.22380129188863,
+            "bias": -34.22380129188863
+          },
+          "CH4_wet": {
+            "ARD": 87.5023182448693,
+            "bias": -87.5023182448693
+          },
+          "CH4_dry": {
+            "ARD": 87.28105775362653,
+            "bias": -87.28105775362653
+          }
+        }
+      },
+      "w=0.30 / Fig 17 range": {
+        "n": 17,
+        "passed": 17,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 33.77092154777154,
+            "bias": -33.77092154777154
+          },
+          "CO2_dry": {
+            "ARD": 32.84671599046227,
+            "bias": -32.84671599046227
+          },
+          "CH4_wet": {
+            "ARD": 87.49942128857428,
+            "bias": -87.49942128857428
+          },
+          "CH4_dry": {
+            "ARD": 87.34918475735265,
+            "bias": -87.34918475735265
+          }
+        }
+      },
+      "w=0.30 / 150 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 35.907678261488726,
+            "bias": -35.907678261488726
+          },
+          "CO2_dry": {
+            "ARD": 35.067876876998206,
+            "bias": -35.067876876998206
+          },
+          "CH4_wet": {
+            "ARD": 86.97966674772267,
+            "bias": -86.97966674772267
+          },
+          "CH4_dry": {
+            "ARD": 86.83828431678035,
+            "bias": -86.83828431678035
+          }
+        }
+      },
+      "P > 10 MPa": {
+        "n": 20,
+        "passed": 20,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 44.868406862841724,
+            "bias": -44.868406862841724
+          },
+          "CO2_dry": {
+            "ARD": 44.10386505485017,
+            "bias": -44.10386505485017
+          },
+          "CH4_wet": {
+            "ARD": 89.68314491190827,
+            "bias": -89.68314491190827
+          },
+          "CH4_dry": {
+            "ARD": 89.5576567656354,
+            "bias": -89.5576567656354
+          }
+        }
+      },
+      "w=0.30 / 200 bar": {
+        "n": 7,
+        "passed": 7,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 41.91218943135109,
+            "bias": -41.91218943135109
+          },
+          "CO2_dry": {
+            "ARD": 41.28697267024011,
+            "bias": -41.28697267024011
+          },
+          "CH4_wet": {
+            "ARD": 89.30812497542999,
+            "bias": -89.30812497542999
+          },
+          "CH4_dry": {
+            "ARD": 89.21518399083604,
+            "bias": -89.21518399083604
+          }
+        }
+      },
+      "Addicks 2002 / 353.15 K": {
+        "n": 18,
+        "passed": 18,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 31.47228012608056,
+            "bias": -31.47228012608056
+          },
+          "CO2_dry": {
+            "ARD": 29.959538912924145,
+            "bias": -29.959538912924145
+          },
+          "CH4_wet": {
+            "ARD": 89.33688492444972,
+            "bias": -89.33688492444972
+          },
+          "CH4_dry": {
+            "ARD": 89.09476658289587,
+            "bias": -89.09476658289587
+          }
+        }
+      },
+      "w=0.30 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 21.349596464619864,
+            "bias": -21.349596464619864
+          },
+          "CO2_dry": {
+            "ARD": 19.764240410998514,
+            "bias": -19.764240410998514
+          },
+          "CH4_wet": {
+            "ARD": 88.18802305123111,
+            "bias": -88.18802305123111
+          },
+          "CH4_dry": {
+            "ARD": 87.9448554841627,
+            "bias": -87.9448554841627
+          }
+        }
+      },
+      "w=0.50": {
+        "n": 13,
+        "passed": 13,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 51.36650032143002,
+            "bias": -51.36650032143002
+          },
+          "CO2_dry": {
+            "ARD": 50.31667810761897,
+            "bias": -50.31667810761897
+          },
+          "CH4_wet": {
+            "ARD": 91.79102686547274,
+            "bias": -91.79102686547274
+          },
+          "CH4_dry": {
+            "ARD": 91.6138611825978,
+            "bias": -91.6138611825978
+          }
+        }
+      },
+      "w=0.50 / 313.15 K": {
+        "n": 4,
+        "passed": 4,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 73.35245752267973,
+            "bias": -73.35245752267973
+          },
+          "CO2_dry": {
+            "ARD": 73.18081966634965,
+            "bias": -73.18081966634965
+          },
+          "CH4_wet": {
+            "ARD": 94.72790701803268,
+            "bias": -94.72790701803268
+          },
+          "CH4_dry": {
+            "ARD": 94.69452405977749,
+            "bias": -94.69452405977749
+          }
+        }
+      },
+      "w=0.50 / 100 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 46.537960418357635,
+            "bias": -46.537960418357635
+          },
+          "CO2_dry": {
+            "ARD": 45.24259737595219,
+            "bias": -45.24259737595219
+          },
+          "CH4_wet": {
+            "ARD": 91.10922105455437,
+            "bias": -91.10922105455437
+          },
+          "CH4_dry": {
+            "ARD": 90.89384231626633,
+            "bias": -90.89384231626633
+          }
+        }
+      },
+      "w=0.50 / 200 bar": {
+        "n": 6,
+        "passed": 6,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 56.01886534937454,
+            "bias": -56.01886534937454
+          },
+          "CO2_dry": {
+            "ARD": 55.229327845952014,
+            "bias": -55.229327845952014
+          },
+          "CH4_wet": {
+            "ARD": 93.158793412514,
+            "bias": -93.158793412514
+          },
+          "CH4_dry": {
+            "ARD": 93.03945887944953,
+            "bias": -93.03945887944953
+          }
+        }
+      },
+      "w=0.50 / 353.15 K": {
+        "n": 9,
+        "passed": 9,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 41.59496378754125,
+            "bias": -41.59496378754125
+          },
+          "CO2_dry": {
+            "ARD": 40.154837414849766,
+            "bias": -40.154837414849766
+          },
+          "CH4_wet": {
+            "ARD": 90.48574679766833,
+            "bias": -90.48574679766833
+          },
+          "CH4_dry": {
+            "ARD": 90.24467768162907,
+            "bias": -90.24467768162907
+          }
+        }
+      },
+      "w=0.50 / 150 bar": {
+        "n": 1,
+        "passed": 1,
+        "missed": 0,
+        "unavailable": 0,
+        "pressure_error_pct": {
+          "CO2_wet": {
+            "ARD": 52.423549572197125,
+            "bias": -52.423549572197125
+          },
+          "CO2_dry": {
+            "ARD": 51.28526406762127,
+            "bias": -51.28526406762127
+          },
+          "CH4_wet": {
+            "ARD": 87.67526244873541,
+            "bias": -87.67526244873541
+          },
+          "CH4_dry": {
+            "ARD": 87.38038819947643,
+            "bias": -87.38038819947643
+          }
+        }
+      }
+    }
+  }
+}
