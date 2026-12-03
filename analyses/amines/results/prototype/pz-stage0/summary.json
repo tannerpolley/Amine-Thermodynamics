@@ -1,0 +1,260 @@
+{
+  "wheel": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "verdict": "No-Go for full Stage 0 qualification",
+  "a12_replay": {
+    "passed": 294,
+    "rows": 294
+  },
+  "stability": {
+    "sample_states": 16,
+    "sample_wall_s": 5.009921352000674,
+    "projected_3core_s": 2773.8198860563352,
+    "full_grid_run": false,
+    "full_entries": 9080,
+    "supplied_trials": 3614,
+    "a12_comparison": {
+      "sample_states": 16,
+      "sample_wall_s": 5.068949239997892,
+      "projected_3core_s": 2771.5027205554848,
+      "full_grid_run": false,
+      "full_entries": 9080,
+      "supplied_trials": 3614,
+      "descents": 3
+    },
+    "descents": 2,
+    "full_available": 16,
+    "supplied_path_seconds": 9.20430069300346,
+    "summed_state_seconds": 13.969894751000538
+  },
+  "penalty": {
+    "iteration_costs": [
+      20614.591341367934,
+      20614.133270862476,
+      20616.916930789008,
+      20616.829757035877,
+      20616.36182175116,
+      20614.29323695965,
+      20613.34561396772,
+      20613.166055861984,
+      20613.048526748797,
+      20612.98029802628,
+      20612.939841333377
+    ],
+    "optimizer": [
+      -0.08004354136609329,
+      0.02078180628251968,
+      0.0,
+      -0.21373308980150385,
+      0.03780720753015819,
+      -0.11065993712280742,
+      -0.023917394626517225,
+      0.005286484980285907,
+      0.04707025822024467,
+      0.0011558260698444583,
+      -0.0024816490331035124,
+      0.0005078873849257604
+    ],
+    "iterations": 10,
+    "status": "limit_reached",
+    "message": "Maximum number of iterations reached. Number of iterations: 10.",
+    "data_rows": 294,
+    "penalty_rows": 30,
+    "trial_failures": 0,
+    "initial_cost": 20614.59134136793,
+    "data_cost": 20611.130331850316,
+    "stability_cost": 1.8095094830586298,
+    "final_cost": 20612.939841333373,
+    "residual_evaluations": 10,
+    "jacobian_evaluations": 7,
+    "max_sampled_aggregate_KiB": 468352,
+    "aligned_RSS_KiB": {
+      "1": 321004,
+      "2": 405436,
+      "3": 412992,
+      "4": 413268,
+      "5": 424164,
+      "6": 426188,
+      "7": 429096,
+      "8": 442848,
+      "9": 442152,
+      "10": 442256,
+      "11": 439764,
+      "12": 446996,
+      "13": 445120,
+      "14": 457580,
+      "15": 461892,
+      "16": 465152,
+      "17": 465688
+    },
+    "elapsed_s": 71.69093636899925,
+    "sampled_evaluations_per_role": {
+      "0": 17,
+      "2": 17,
+      "1": 17
+    }
+  },
+  "solids": {
+    "lnK_a_b": {
+      "ice": [
+        2.6463000310148845,
+        -722.8368538067836
+      ],
+      "hydrate": [
+        18.160021538213105,
+        -5574.176374115916
+      ],
+      "anhydrous": [
+        -10.024302155097443,
+        5072.010363974354
+      ]
+    },
+    "n_source": 45,
+    "curve_points": 77,
+    "source_branch_errors": {
+      "ice": {
+        "rows": 5,
+        "envelope_MAE_K": 6.503476621222842,
+        "RMS_K": 6.610197801843971,
+        "bias_K": -6.503476621222842,
+        "assigned_MAE_K": 8.181552034913432
+      },
+      "hydrate": {
+        "rows": 30,
+        "envelope_MAE_K": 2.1742827665054487,
+        "RMS_K": 2.635803917379856,
+        "bias_K": -0.030289537570788148,
+        "assigned_MAE_K": 2.1742827665054487
+      },
+      "anhydrous": {
+        "rows": 10,
+        "envelope_MAE_K": 1.9262873960536866,
+        "RMS_K": 2.354431300587013,
+        "bias_K": 0.6794024342709747,
+        "assigned_MAE_K": 2.6421220890769574
+      }
+    },
+    "hydrate_max_w": 0.44346229359416156,
+    "congruent_w": 0.4434623364394747,
+    "hydrate_max_K": 320.47707774181043,
+    "maximum_passed": true,
+    "pure_PZ_K": 380.85103882392207,
+    "source_hydrate_max_K": 324.09,
+    "eutectics": [
+      {
+        "branches": [
+          "ice",
+          "hydrate"
+        ],
+        "w_PZ": 0.06967284885854523,
+        "T_K": 270.1077575619301,
+        "SI": {
+          "ice": 1.2343391571882073e-14,
+          "hydrate": 3.1012771324353713e-13,
+          "anhydrous": -4.79957695083399
+        },
+        "passed": true
+      },
+      {
+        "branches": [
+          "hydrate",
+          "anhydrous"
+        ],
+        "w_PZ": 0.6342692452443973,
+        "T_K": 310.80360539047865,
+        "SI": {
+          "ice": -0.5785527537590278,
+          "hydrate": -1.2131239529240352e-13,
+          "anhydrous": -9.083964734931964e-14
+        },
+        "passed": true
+      }
+    ],
+    "free_solids": [
+      {
+        "w_PZ": 0.04,
+        "T_K": 271.278388386379,
+        "expected": "ice",
+        "solid_amount_mol": {
+          "ice": 11.10413614406058,
+          "hydrate": 0.0,
+          "anhydrous": 0.0
+        },
+        "PZ_balance_error_mol": -1.1102230246251565e-16,
+        "water_balance_error_mol": 1.4210854715202004e-14,
+        "SI_decades": {
+          "ice": 0.0,
+          "hydrate": -0.39045962890873176,
+          "anhydrous": -5.146261802931557
+        },
+        "message": "converged: residual 4.4606124721319274e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 18 iterations, contraction absent, floor 2.3196734525134582e-10, amplification 0",
+        "passed": true
+      },
+      {
+        "w_PZ": 0.3,
+        "T_K": 314.5673235996637,
+        "expected": "hydrate",
+        "solid_amount_mol": {
+          "ice": 0.0,
+          "hydrate": 0.2126472991287767,
+          "anhydrous": 0.0
+        },
+        "PZ_balance_error_mol": -8.881784197001252e-16,
+        "water_balance_error_mol": -7.105427357601002e-15,
+        "SI_decades": {
+          "ice": -0.2557362329586971,
+          "hydrate": -2.815836202335598e-14,
+          "anhydrous": -1.8314182594833324
+        },
+        "message": "converged: residual 7.5669610425642702e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 14 iterations, contraction absent, floor 1.6451456968025726e-10, amplification 0",
+        "passed": true
+      },
+      {
+        "w_PZ": 0.75,
+        "T_K": 336.52684064845073,
+        "expected": "anhydrous",
+        "solid_amount_mol": {
+          "ice": 0.0,
+          "hydrate": 0.0,
+          "anhydrous": 0.12065336566968181
+        },
+        "PZ_balance_error_mol": 5.329070518200751e-15,
+        "water_balance_error_mol": -5.329070518200751e-15,
+        "SI_decades": {
+          "ice": -0.7235269402419395,
+          "hydrate": -1.543715041164324,
+          "anhydrous": 0.0
+        },
+        "message": "converged: residual 2.0918849472313162e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 17 iterations, contraction absent, floor 7.0170082536516464e-11, amplification 0",
+        "passed": true
+      }
+    ]
+  },
+  "dielectric": {
+    "piperazine": {
+      "dielectric_volume": {
+        "magnitude": 0.7309865858310542,
+        "unit": "liter / mole"
+      },
+      "dielectric_temperature": {
+        "magnitude": 1019.0802597119892,
+        "unit": "kelvin"
+      }
+    },
+    "protonated-piperazine-carbamate": {
+      "dielectric_volume": {
+        "magnitude": 0.7309865858310542,
+        "unit": "liter / mole"
+      },
+      "dielectric_temperature": {
+        "magnitude": 1019.0802597119892,
+        "unit": "kelvin"
+      }
+    }
+  },
+  "gates": {
+    "1_search": "full grid above 600 s projection guard",
+    "2_penalty": "bounded fit completed, full penalty RSS unverified",
+    "3_solids": "passed",
+    "4_dielectric": "transferred neutral MEA coefficients; independent PZ measurement coverage remains open"
+  }
+}
