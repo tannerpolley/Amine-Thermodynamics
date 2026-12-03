@@ -327,6 +327,28 @@ def mdea_pressure_comparisons():
     return kuranov, kamps
 
 
+def check_parameter_rules(parameters):
+    """The supplement states these values as rules, not as rows."""
+    for component in parameters['components']:
+        name = component['component_id']
+        value = {q['family']: q['value']['magnitude'] for q in component['coefficients'] if 'value' in q}
+        rules = [value['solvation_factor'] == (1.5 if name == 'water' else 1)]
+        if component['fixed']['charge_number']['value']['magnitude']:
+            sigma = value['segment_diameter']
+            rules.append(value['debye_huckel_diameter'] == sigma)
+            if name not in ('bicarbonate-anion', 'carbonate-anion', 'hydronium-cation', 'hydroxide-anion'):
+                rules.append(value['born_diameter'] == sigma)
+            if value['segment_count'] == 1:
+                rules.append(math.isclose(value['packing_diameter'], 0.88 * sigma, rel_tol=1e-12))
+            else:
+                rules.append('packing_diameter' not in value)
+        if not all(rules):
+            raise ValueError(f'{name} does not follow the parameter rules stated in the supplement')
+    for site in parameters['topology']['sites']:
+        if site['multiplicity'] != (2 if 'diethanolamine' in site['component_id'] else 1):
+            raise ValueError(f"{site['component_id']} does not have the stated number of association sites")
+
+
 def shared_interaction_table(shared, table, num):
     labels = {MEA_LEGACY_PRESSURE_GROUP: r'MEA, fitted $p_{\COtwo}$',
               'MEA Mamun2005': r'MEA, Ma\textquotesingle mun $p_{\COtwo}$',
@@ -343,8 +365,26 @@ def shared_interaction_table(shared, table, num):
     table('supplement-shared-interaction-sensitivity',
           'Deviations of the MEA and MDEA models, with the water--anion interactions fixed from the sodium-salt data, and of the same fits with the water--bicarbonate interaction fitted to the MEA data, on identical observations.',
           ['Observable', '$N$', r'Salt-fitted interactions, AARD (\%)', r'MEA-fitted interaction, AARD (\%)'],
-          rows, [.41,.15,.19,.19],
+          rows, [.40,.07,.25,.25],
           notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$; the water--carbonate interaction is $-0.25$ \cite{{Held2014}} in the MEA fit and the salt-fitted one in the MDEA fit; these fits keep the observation weights and parameter bounds of the models.')
+# Tables that are not in the PDFs; the data deposit carries them and --check still compares them.
+DEPOSIT_TABLES = ('supplement-dea-ranges', 'supplement-mdea-ranges', 'supplement-amp-ranges', 'mea_reference_state')
+# Unrounded DEA, MDEA and AMP rows, one block per amine, for the species, interaction and reaction tables of the supplement;
+# a leading ** marks a value fitted in this work.
+AMINE_PARAMETERS = {}
+MEA_SYMBOLS = {
+    'component/protonated-monoethanolamine/segment_diameter': r'$\sigma_{\mathrm{MEAH^+}}$ (\AA)',
+    'component/protonated-monoethanolamine/dispersion_energy_over_k': r'$u_{\mathrm{MEAH^+}}/k_B$ (K)',
+    'component/carbamate-anion/segment_diameter': r'$\sigma_{\mathrm{MEACOO^-}}$ (\AA)',
+    'component/carbamate-anion/dispersion_energy_over_k': r'$u_{\mathrm{MEACOO^-}}/k_B$ (K)',
+    'pair/monoethanolamine/water/k_ij': r'$k_{\mathrm{MEA,w}}$ at 313.15 K',
+    'pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope': r'$b_{\mathrm{MEA,w}}$ (K)',
+    'pair/protonated-monoethanolamine/water/k_ij': r'$k_{\mathrm{MEAH^+,w}}$ at 313.15 K',
+    'pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope': r'$b_{\mathrm{MEAH^+,w}}$ (K)',
+    'pair/carbamate-anion/water/k_ij': r'$k_{\mathrm{MEACOO^-,w}}$',
+    'pair/carbamate-anion/protonated-monoethanolamine/k_ij': r'$k_{\mathrm{MEAH^+,MEACOO^-}}$',
+    'pair/bicarbonate-anion/protonated-monoethanolamine/k_ij': r'$k_{\mathrm{MEAH^+,HCO_3^-}}$',
+}
 # This work's AARD and the published AARDs on each source of the main published-models table, by source, for the discussion.
 PUBLISHED_COMPARISON = {}
 # Unrounded AARDs that the tables print and the prose repeats to one decimal.
@@ -566,28 +606,13 @@ def transfer_displays(outputs):
     top = ' & ' + ' & '.join(r'\multicolumn{2}{@{}l}{' + law + ', ' + side + '}' for law in LAWS.values() for side in ['inside','outside']) + r' \\ '
     table('supplement-dea-ranges','Deviations of the DEA model inside and outside the measured temperature ranges of the carbamate hydrolysis constant (R4) and the DEA dissociation constant (R5).', [top + 'Data set',*[r'$N/N_{\mathrm{rel}}$',r'AARD (\%)']*4],rows,[.26,.075,.085,.075,.085,.075,.085,.075,.085],
           notes='$N/N_{\\mathrm{rel}}$: calculated observations / observations with a defined relative deviation; ---: no observations. The binary sets use no reaction and are omitted.')
-    SPECIES = {'diethanolamine': 'DEA', 'protonated-diethanolamine': r'DEAH$^+$', 'methyldiethanolamine': 'MDEA', 'protonated-methyldiethanolamine': r'MDEAH$^+$', 'aminomethylpropanol': 'AMP', 'protonated-aminomethylpropanol': r'AMPH$^+$', 'bicarbonate-anion': r'HCO$_3^-$', 'carbonate-anion': r'CO$_3^{2-}$', 'hydronium-cation': r'H$_3$O$^+$', 'hydroxide-anion': r'OH$^-$', 'carbon-dioxide': r'CO$_2$', 'water': r'H$_2$O'}
-    QUANTITY = {'dispersion_energy_over_k': r'dispersion energy $u/k_B$', 'segment_count': 'segment count', 'segment_diameter': r'segment diameter $\sigma$', 'solvation_factor': 'solvation factor', 'dielectric_volume': r'permittivity coefficient $d_V$', 'dielectric_temperature': r'permittivity coefficient $d_T$', 'charge_number': 'charge number', 'molar_mass': 'molar mass', 'born_diameter': r'Born diameter $d^{\mathrm{Born}}$', 'debye_huckel_diameter': r'Debye--H\"uckel diameter', 'packing_diameter': 'packing diameter', 'charged_molecule_ion': 'charged-chain self-dispersion retained (1 = yes)', 'k_ij': r'$k_{ij}$', 'k_ij_reciprocal_temperature_slope': r'reciprocal-temperature slope of $k_{ij}$', 'k_ij_temperature_slope': r'temperature slope of $k_{ij}$'}
     DEA_FITTED = dict(zip(dcoords, fitted_names, strict=True))
     DEA_PAIR_COORDINATES = {
         'protonated-diethanolamine/water/k_ij_reciprocal_temperature_slope': 'k-DEAH-water-slope',
         'carbon-dioxide/protonated-diethanolamine/k_ij': 'k-DEAH-CO2',
     }
-    FITTED = DEA_FITTED | {key: DEA_FITTED[coord].removesuffix(' (K)')
-                          for key, coord in DEA_PAIR_COORDINATES.items()}
     DEA_PAIR_KEYS = {'protonated-diethanolamine/water/k_ij', 'carbamate-anion/water/k_ij'}
 
-    def quantity(key):
-        """Return the table group and the row label of one parameter key."""
-        parts = key.split('/')
-        if key in FITTED: return 'Fitted parameters', FITTED[key]
-        if parts[0] == 'association':
-            if parts[-1] == 'multiplicity': return 'Association', f'{SPECIES[parts[1]]}, number of association sites of type {parts[2].upper()}'
-            return 'Association', f'{SPECIES[parts[1]]}, site {parts[2].upper()}--site {parts[4].upper()} ' + {'energy_over_k': r'association energy $\epsilon^{AB}/k_B$', 'volume': r'association volume $\kappa^{AB}$'}[parts[-1]]
-        if parts[0].endswith(('hydrolysis', 'dissociation')): return 'Equilibrium-constant correlations', (f'R4, ${parts[1].upper()}_4$' if parts[0].endswith('hydrolysis') else f'R5, ${parts[1]}$')
-        return ('Binary dispersion interactions' if len(parts) == 3 else 'Species parameters'), '--'.join(SPECIES[s] for s in parts[:-1]) + ', ' + QUANTITY[parts[-1]]
-
-    units = {'K^2': r'K$^2$', '1/K^2': r'K$^{-2}$', '1/K': r'K$^{-1}$', '1 / kelvin': r'K$^{-1}$', 'kelvin': 'K', 'angstrom': r'\AA', 'liter / mole': 'L/mol', 'kilogram / mole': 'kg/mol', 'dimensionless': '1', 'elementary-charge': '$e$'}
     # Manuscript figures use retained observations and endpoint predictions.
     def loading(row):
         if 'alpha_mol_CO2_per_mol_DEA' in row: return float(row['alpha_mol_CO2_per_mol_DEA'])
@@ -656,13 +681,13 @@ def transfer_displays(outputs):
             dea_isotherms(ax, groups_in_panel)
         ax.set_title(f'({letter}) ' + name(groups_in_panel[0]), loc='left')
     figure(fig, 'dea-current-measured-model.pdf')
-    fig,axes=plt.subplots(1,2,figsize=(6.48,3.0),constrained_layout=True)
+    fig,axes=plt.subplots(1,2,figsize=(5.2,2.1),constrained_layout=True)
     for ax,group,scale,letter in [(axes[0],'Horstmann',1,'a'),(axes[1],'Cai',0.001,'b')]:
         ps=[r for r in data if r['group']==group and r['status']=='Available']
         ax.scatter([float(r['row']['x_water']) for r in ps],[r['observed']*scale for r in ps],facecolors='none',edgecolors=colors[0],label='Measured')
         ax.scatter([float(r['row']['x_water']) for r in ps],[r['value']*scale for r in ps],marker='x',color=colors[1],label='DEA model')
         ax.set_title(f'({letter})', loc='left'); ax.set(xlabel='Water mole fraction',ylabel='Excess enthalpy (J/mol mixture)' if group=='Horstmann' else 'Bubble pressure (kPa)')
-        ax.legend(fontsize=8, loc='center' if group=='Horstmann' else 'upper right')
+    fig.legend(*ax.get_legend_handles_labels(), loc='outside upper center', ncol=2, frameon=False)
     figure(fig,'dea-current-binary-comparisons.pdf')
     # MDEA and AMP: the same displays, built from each amine's retained files.
     critical = read(W_MDEA_BINARY)
@@ -699,7 +724,7 @@ def transfer_displays(outputs):
     pressure['MDEA'] = [(mdea_loading(r), math.log(r['value']/r['observed']), r['role'], r['T_K']) for r in mrows if r['group'] in ('Kuranov', 'Kuranov-413K', 'corrected-Kamps', 'Sedighi') and r['status'] == 'Available']
     arows = aassessment['rows']
     pressure['AMP'] = [(float(r['row']['alpha_mol_CO2_per_mol_AMP']), math.log(r['value']/r['observed']), r['role'], r['T_K']) for r in arows if r['group'] in ('loaded-pressure', 'hartono-2021-supplemental', 'tong') and r['status'] == 'Available']
-    fig, axes = plt.subplots(2, 2, figsize=(6.48, 5.8), constrained_layout=True)
+    fig, axes = plt.subplots(2, 2, figsize=(5.6, 4.2), constrained_layout=True)
     tnorm = matplotlib.colors.Normalize(min(t for v in pressure.values() for *_, t in v), max(t for v in pressure.values() for *_, t in v))
     tmap = matplotlib.colormaps['viridis']
     for ax, (amine, points) in zip(axes.flat, pressure.items()):
@@ -712,27 +737,12 @@ def transfer_displays(outputs):
         ax.axhline(0, color='0.5', linewidth=.7)
         ax.set_title(amine + (' — CO$_2$ partial pressure' if amine in ('MEA', 'DEA') else ' — total pressure'))
         ax.set(xlabel='Loading (mol CO$_2$/mol amine)', ylabel=r'$\ln(p^{\mathrm{calc}}/p^{\mathrm{obs}})$')
-        ax.legend()
+    fig.legend(*axes[0, 1].get_legend_handles_labels(), loc='outside upper center', ncol=3, frameon=False)  # the DEA panel has every role
     fig.colorbar(matplotlib.cm.ScalarMappable(norm=tnorm, cmap=tmap), ax=axes, label='Temperature (K)', shrink=.6)
     figure(fig, 'loaded-pressure-residuals.pdf')
     compare_mea = fixed.endpoint_record('display-replays/mea-comparisons.json.gz', 'MEA')
     caloric = fixed.endpoint_record('display-replays/caloric-and-species.json.gz', 'MEA')
-    carbonate = read(f2 + 'carbonate-share.csv')
-    share = {row['state']: row for row in compare_mea['carbonate_share']}
-    for row in carbonate:
-        new = share[row['id']]
-        row.update(predicted_share=new['value'], calc_over_obs=new['value']/new['observed'])
-    fig, ax = plt.subplots(figsize=(3.2, 2.7), constrained_layout=True)
-    cobs, ccalc = [float(r['observed_share']) for r in carbonate], [float(r['predicted_share']) for r in carbonate]
-    span11 = [min(cobs + ccalc) / 1.5, max(cobs + ccalc) * 1.5]
-    ax.plot(span11, span11, color='0.4', lw=.8, ls='--', label='1:1')
-    ax.scatter(cobs, ccalc, s=24, facecolors='none', edgecolors=colors[0], label='Not fitted')
-    ax.set(xscale='log', yscale='log', xlim=span11, ylim=span11, xlabel='Measured carbonate share', ylabel='Calculated carbonate share')
-    ax.set_aspect('equal')
-    ax.legend()
-    figure(fig, 'jakobsen-carbonate-share.pdf')
     AMF = AM + 'main/'  # the comparison fit with that slope also fitted, which has the splits
-    ASLOPE = 'protonated-aminomethylpropanol/water/k_ij_reciprocal_temperature_slope'
     AM344 = 'analyses/amp_transfer/results/retransfer-344-05e94210/'  # the pure-AMP prefit, which the refit keeps
     PCO2, PTOT, PBUB, HEAT, XFRAC = r'$p_{\COtwo}$', 'total pressure', 'bubble pressure', 'integral heat', 'mole fraction'
     KURANOV, MERKLEY, NMR = 'kuranovSolubilitySingleGases1996', 'merkleyEnthalpiesAbsorptionCarbon1987', 'bottingerOnlineNMRSpectroscopic2008'
@@ -828,8 +838,8 @@ def transfer_displays(outputs):
             return (bold if key in fitted else str)('$' + text + '$')
         return [label, *[get(s + '/' + k) for k in ('segment_count', 'segment_diameter', 'dispersion_energy_over_k')], get(f'association/{s}/a/{s}/b/energy_over_k'), get(f'association/{s}/a/{s}/b/volume'), get(s + '/born_diameter'), source]
 
-    def bounds(low, high, digits, scale=1):
-        return '[' + num(scale*low, digits) + ', ' + num(scale*high, digits) + ']'
+    def bounds(low, high, scale=1):
+        return f'$[{scale*low:.6g},\\,{scale*high:.6g}]$'
 
     mstats = {}
     for group in dict.fromkeys(r['group'] for r in mrows):
@@ -846,7 +856,7 @@ def transfer_displays(outputs):
             (r'$b_{\mathrm{MDEAH^+,w}}$ (K)',1,3), (r'$k_{\mathrm{MDEAH^+,HCO_3^-}}$',1,4), (r'$\sigma_{\mathrm{MDEAH^+}}$ (\AA)',1,4), (r'$u_{\mathrm{MDEAH^+}}/k_B$ (K)',1,3)]
     mfit = list(coordinates(fixed.conditional('MDEA')).values())
     fit_rows += [head('MDEA', 5)] + [[name, bold(num(scale*r['value'], digits) + (r'\textsuperscript{a}' if r['on_bound'] else '')),
-                                      num(scale*r['error'] if r['error'] is not None else None, digits), bounds(*r['bounds'], digits, scale), '']
+                                      num(scale*r['error'] if r['error'] is not None else None, digits), bounds(*r['bounds'], scale)]
                                      for (name, scale, digits), r in zip(MFIT, mfit, strict=True)]
 
     afeed = {r['identity']: r for r in read('analyses/amp_transfer/inputs/retransfer-344/observation-rows.csv')}
@@ -893,52 +903,49 @@ def transfer_displays(outputs):
     dflat.update({key: (dcoords[key]['value'], unit) for key, unit in zip(
         list(DEA_FITTED)[:4], ('dimensionless', 'dimensionless', 'dimensionless', 'J/mol'), strict=True)})
     fit_rows[1:1] = [[label + (' (J/mol)' if i == 3 else ''), bold(num(r['value'], d)), num(r['error'], d),
-                      bounds(*r['bounds'], d), ''] for i, (label, r) in enumerate(zip(fitted_names, dcoords.values(), strict=True))
+                      bounds(*r['bounds'])] for i, (label, r) in enumerate(zip(fitted_names, dcoords.values(), strict=True))
                      for d in [0 if i == 3 else 3]]
     fit_rows += [head('AMP', 5)] + [[label, bold(num(r['value'], d) + (r'\textsuperscript{a}' if r['on_bound'] else '')),
-                                    '---' if r['on_bound'] else num(r['error'], d), bounds(*r['bounds'], d), '']
+                                    '---' if r['on_bound'] else num(r['error'], d), bounds(*r['bounds'])]
                                    for (label, d), key in zip(AFIT, aorder, strict=True) for r in [acoords[key]]]
-    level = lambda q: [r'R4 change at 313.15 K, $\Delta\ln K_4$\textsuperscript{c}', f"${q['delta_ln_K4']:+.3f}$", num(q['SE_ln_K4'], 3), bounds(*q['bounds']['level'], 3), '']
-    fit_rows[4][1:4] = [bold(num(r4['dea']['delta_h_J_mol'], 0)), num(r4['dea']['SE_h_J_mol'], 0), bounds(*r4['dea']['bounds']['enthalpy'], 0)]
+    fit_rows[4][1:4] = [bold(num(r4['dea']['delta_h_J_mol'], 0)), num(r4['dea']['SE_h_J_mol'], 0), bounds(*r4['dea']['bounds']['enthalpy'])]
     amp_enthalpy_bound = acoords['AMP-hydrolysis-enthalpy-increment']['on_bound']
     fit_rows[-1][1:4] = [
         bold(num(r4['amp']['delta_h_J_mol'], 0) + (r'\textsuperscript{a}' if amp_enthalpy_bound else '')),
         '---' if amp_enthalpy_bound else num(r4['amp']['SE_h_J_mol'], 0),
-        bounds(*amp_enthalpy['AMP_free']['physical_bounds_J_mol'], 0),
+        bounds(*amp_enthalpy['AMP_free']['physical_bounds_J_mol']),
     ]
-    fit_rows.insert(4, level(r4['dea']))
-    fit_rows.insert(len(fit_rows) - 1, level(r4['amp']))
-    # fit_rows: name, value, standard error, bounds and an unused fifth cell. The main text omits the bounds; the supplement lists them.
-    columns = lambda n, keep: [[r[0].replace('multicolumn{5}', 'multicolumn{' + str(n) + '}')] if len(r) == 1 else keep(r) for r in fit_rows]
-    # One main-text table per amine; the supplement's bounds table keeps the level change of R4 at 313.15 K as a row.
-    main_fit = [r for r in columns(3, lambda r: r[:3]) if not r[0].startswith('R4 change')]
+    # fit_rows: name, value, standard error and bounds. The main text has one table per amine without the bounds; the supplement lists them.
+    main_fit = [r[:3] for r in fit_rows]
     starts = [i for i, r in enumerate(main_fit) if len(r) == 1] + [len(main_fit)]
     dea_fit, mdea_fit, amp_fit = (main_fit[i + 1:j] for i, j in zip(starts, starts[1:]))
     amp_bounds = fixed.fits['AMP_free']['diagnostics']['active_bounds']
     amp_bound_note = (r'\textsuperscript{a}On its lower bound; no standard error is assigned. '
                       if all(amp_bounds.get(key) == 'lower' for key in ('AMPCOO-segment-diameter', 'AMP-hydrolysis-enthalpy-increment')) else '')
-    enthalpy_note = r'$\delta h$ is measured from the starting R4 correlation of Table~\ref{tab:reaction-equilibrium-constants}; the final R4 coefficients include it (Table~\ref{supp-tab:supplement-transfer-parameters}). '
-    errors_note = r'Standard errors follow Eq.~\eqref{eq:conditional-covariance}; Table~\ref{supp-tab:supplement-transfer-bounds} gives the bounds.'
+    enthalpy_note = r'$\delta h$ is measured from the starting R4 correlation of Table~\ref{tab:reaction-equilibrium-constants}; the final R4 coefficients include it (Table~\ref{supp-tab:supplement-reaction-coefficients}). '
+    errors_note = r'Standard errors follow Eq.~\eqref{eq:conditional-covariance}; Table~\ref{supp-tab:supplement-fitted-parameters} gives the bounds.'
     for name, label, rows_, note in (('dea-fitted', 'DEA', dea_fit, enthalpy_note), ('mdea-fitted', 'MDEA', mdea_fit, ''),
                                      ('amp-fitted', 'AMP', amp_fit, amp_bound_note + enthalpy_note)):
         table(name, f'Fitted parameters of the {label} model.', ['Parameter', 'Value', 'Standard error'], rows_, [.46, .2, .2],
               notes='Bold: fitted in this work. ' + note + errors_note)
-    table('supplement-transfer-bounds', 'Bounds of the fitted parameters of the DEA, MDEA and AMP models.', ['Parameter','Lower bound','Upper bound'], columns(3, lambda r: [r[0].replace(r'\textsuperscript{c}', ''), *r[3][1:-1].split(', ')]), [.50,.20,.20],
-          notes=r'The parameters are those of main-text Tables~\ref{main-tab:dea-fitted}--\ref{main-tab:amp-fitted}. For DEA and AMP the bounds of $\delta h$ and of $\Delta\ln K_4$ are measured from the starting R4 correlations, like the values of those tables.')
+    mea_fit_rows = [[MEA_SYMBOLS[key], '', '---' if r['on_bound'] else f"${r['error']:.4g}$", bounds(*r['bounds'])]
+                    for key, r in coordinates(fixed.conditional('MEA')).items()]
+    blocks = {'MEA': mea_fit_rows, 'DEA': fit_rows[1:starts[1]], 'MDEA': fit_rows[starts[1] + 1:starts[2]], 'AMP': fit_rows[starts[2] + 1:]}
+    def short(label):
+        return label.replace(' at 313.15 K', '').replace('constant term ', '').replace('enthalpy increment ', '')
+    halves = [[cells for amine in pair for cells in (
+                  [r'\multicolumn{3}{@{}l}{\textit{' + amine + '}}'], *([short(r[0]), r[3], r[2]] for r in blocks[amine]))]
+              for pair in (('MEA', 'DEA'), ('MDEA', 'AMP'))]
+    table('supplement-fitted-parameters', 'Bounds and conditional standard errors (s.e.) of the fitted parameters of the four models.',
+          ['Parameter', 'Bounds', 's.e.'] * 2, [left + right for left, right in zip(*halves, strict=True)], [], size=r'\footnotesize',
+          spec=r'l@{\hspace{6pt}}l@{\hspace{6pt}}r@{\hspace{14pt}}l@{\hspace{6pt}}l@{\hspace{6pt}}r',
+          notes=r'Tables~\ref{tab:supplement-species-parameters}--\ref{tab:supplement-reaction-coefficients} give the unrounded values. ---: on a bound. $k$ and $b$ are an interaction at 313.15 K, where it depends on temperature, and its slope in $1/T$; R4: constant term $A_4$ and enthalpy increment $\delta h$; $\delta h$ measured from the starting correlation.')
     apure, ROLE = read(AM344 + 'pure-binary-on-05e94210.json')['pure'], {'fitted': 'fitted', 'assessment_not_fitted': 'not fitted'}
     data_rows.append(head('AMP, pure component', 11))
     for key, who in [('Klepacova2011', r"Klep\'a\v{c}ov\'a et al.\ \cite{klepacovaVaporPressuresSeveral2011}"), ('Belabbaci2010', r'Belabbaci et al.\ \cite{belabbaciInvestigationIsothermalVapour2010}'), ('Pappa2006', r'Pappa et al.\ \cite{pappaMeasurementThermodynamicModeling2006}'), ('Ayad2023', r'Ayad et al.\ \cite{ayadMeasurementsModelingThermodynamic2023}')]:
         g, t = apure['groups'][key], [r['T_K'] for r in apure['rows'] if r['campaign'] == key]
         data_rows.append([who, g['metric'], ROLE[g['role']], str(g['n']), span(t, lambda v: num(v,2)), 'pure AMP', '---', '---', '---', *([num(g['AARD_percent'],2), num(g['signed_relative_bias_percent'],2)] if 'AARD_percent' in g else [r'---\textsuperscript{b}', '---'])])
-    mdea_literature = read(W_MDEA_PUBLISHED)['comparisons']
-    literature_by_source = {
-        MSETS[group['group']][0] + r' \cite{' + MSETS[group['group']][1] + '}':
-        ' / '.join(f"{published['mean_absolute_relative_deviation_percent']:g}"
-                   for published in group['published_parameter_sets'])
-        for group in mdea_literature
-    }
-    transfer_rows = [[*row[:7], *row[9:], literature_by_source.get(row[0], '---')]
-                     if len(row) > 1 else [row[0].replace(r'\multicolumn{11}', r'\multicolumn{10}')]
+    transfer_rows = [[*row[:7], *row[9:]] if len(row) > 1 else [row[0].replace(r'\multicolumn{11}', r'\multicolumn{9}')]
                      for row in data_rows]
     # MDEA data sets whose measured or assigned pressure the model puts in its liquid-vapor region.
     mdea_groups = {r['identity']: r['group'] for r in read(W_MDEA_PROPERTIES)['rows']}
@@ -955,6 +962,19 @@ def transfer_displays(outputs):
                   'Bottinger-bicarbonate-25bar', 'Zheng'):
         title, source, _ = MSETS[group]
         next(r for r in transfer_rows if r[0] == title + r' \cite{' + source + '}')[3] += r'\textsuperscript{c}'
+    # The two ends of the cell-pressure interval share one row for each quantity.
+    merged = []
+    for row in transfer_rows:
+        if ', 2.5 MPa' in row[0]:
+            first = merged[next(i for i, r in enumerate(merged) if r[0] == row[0].replace(', 2.5 MPa', ', 0.5 MPa'))]
+            if first[1:7] != row[1:7]:
+                raise ValueError('The two assigned pressures no longer cover the same observations')
+            first[7:] = [a if a == b else f'{a} / {b}' for a, b in zip(first[7:], row[7:], strict=True)]
+        else:
+            merged.append(list(row))
+    SHORT_ROLE = {'comparison only': 'comparison', 'fitted beforehand': 'beforehand', 'pure-component comparison': 'pure'}
+    transfer_rows = [[row[0].replace(', 0.5 MPa', r'\textsuperscript{d}'), *row[1:2], *(SHORT_ROLE.get(role, role) for role in row[2:3]), *row[3:]]
+                     for row in merged]
     sobrino, nmr5, nmr25, zheng = ((vapor_states[g], sum(r['group'] == g for r in mrows))
                                    for g in ('unloaded-density', 'Bottinger-amine-sum-5bar', 'Bottinger-amine-sum-25bar', 'Zheng'))
     assert nmr5[1] == nmr25[1]
@@ -974,7 +994,7 @@ def transfer_displays(outputs):
              'carbon-dioxide/protonated-aminomethylpropanol/k_ij', 'protonated-aminomethylpropanol/segment_diameter', 'carbamate-anion/segment_diameter', 'carbamate-hydrolysis/a']
     APURE = dict(zip(['aminomethylpropanol/segment_count', 'aminomethylpropanol/segment_diameter', 'aminomethylpropanol/dispersion_energy_over_k', 'association/aminomethylpropanol/a/aminomethylpropanol/b/energy_over_k', 'association/aminomethylpropanol/a/aminomethylpropanol/b/volume'], ['m', 'sigma', 'epsilon', 'eps_ab', 'kappa']))
     permittivity = lambda s: {s + '/dielectric_volume', s + '/dielectric_temperature'}
-    FITTED_HERE = [set(FITTED) | DEA_PAIR_KEYS | permittivity('diethanolamine') | {
+    FITTED_HERE = [set(DEA_FITTED) | set(DEA_PAIR_COORDINATES) | DEA_PAIR_KEYS | permittivity('diethanolamine') | {
                       'diethanolamine/water/k_ij', 'diethanolamine/water/k_ij_reciprocal_temperature_slope',
                       'protonated-diethanolamine/water/k_ij_reciprocal_temperature_slope',
                       'carbon-dioxide/protonated-diethanolamine/k_ij', 'k-DEAH-water-slope', 'k-DEAH-CO2'},
@@ -997,63 +1017,35 @@ def transfer_displays(outputs):
     [born_cost, f"{dflat['carbamate-anion/dispersion_energy_over_k'][0]:.4f}", f"{f2['component/carbamate-anion/segment_diameter']:.4f}", f'{size_ratio:.4f}', f'{born_oh:.4f}', '$-106.4$ kcal/mol', '78.37']
     ROWS = [(0, 'diethanolamine', r'\ce{DEA}'), (0, 'protonated-diethanolamine', r'\ce{DEAH+}'), (0, 'carbamate-anion', r'\ce{DEACOO-}'), (1, 'methyldiethanolamine', r'\ce{MDEA}'), (1, 'protonated-methyldiethanolamine', r'\ce{MDEAH+}'), (2, 'aminomethylpropanol', r'\ce{AMP}'), (2, 'protonated-aminomethylpropanol', r'\ce{AMPH+}'), (2, 'carbamate-anion', r'\ce{AMPCOO-}')]
     table('transfer-species', 'Segment, association and Born parameters of the DEA, MDEA and AMP species.', ['Species', r'$m^{\mathrm{seg}}$', r'$\sigma$ (\AA)', r'$u/k_B$ (K)', r'$\epsilon^{AB}/k_B$ (K)', r'$\kappa^{AB}$', r'$d^{\mathrm{Born}}$ (\AA)', 'Ref.'], [species_row(AMINES[i][1], s, label, source, FITTED_HERE[i]) for (i, s, label), source in zip(ROWS, SOURCE)], [.12,.10,.10,.12,.13,.10,.12,.14],
-          notes=r'The columns are those of Table~\ref{tab:species-parameters}. Bold: fitted in this work; in a row of this work, the values in normal weight are fixed; --: not used. \textsuperscript{a}DEA values, with zero self-association energy. \textsuperscript{b}Dispersion energy of \ce{MEACOO-} in the MEA model and its diameter scaled to DEA (Section~\ref{supp-sec:s-parameters}). \textsuperscript{c}Segment parameters of Ref.~\cite{Pahlavanzadeh2013} and association parameters of Ref.~\cite{Uyan2015}; association volume converted in this work. \textsuperscript{d}Segment count and association volume of MDEA; zero self-association energy. \textsuperscript{e}Fitted beforehand to pure-AMP data. \textsuperscript{f}Dispersion energy of AMP. \textsuperscript{g}Dispersion energy of \ce{MEACOO-} in the MEA model; diameter fitted with that of \ce{MEACOO-} as its lower bound. Tables~\ref{tab:dea-fitted}--\ref{tab:amp-fitted} give the standard errors of the values fitted in the reactive fits, and Table~\ref{supp-tab:supplement-transfer-parameters} unrounded values and the remaining inputs.')
-    NEUTRAL = {'DEA': r'\cite{Nasrifar2010}', 'MDEA': r'\cite{Pahlavanzadeh2013}'}
-    R5_SOURCE = {'DEA': r'\cite{bowerAcidicDissociationConstant1962}', 'MDEA': r'\cite{perez-saladokampsDissociationConstantNMethyldiethanolamine1996}', 'AMP': r'\cite{hamborgDissociationConstantsThermodynamic2009}'}
-
-    def origin(who, record, neutral, key, fitted):
-        """Short source of one amine-specific value; a stated tie is checked against the retained values."""
-        parts = key.split('/')
-        last, species = parts[-1], parts[1] if parts[0] == 'association' else parts[0]
-        tie = lambda other: record[key][0] == record[other][0]
-        if key in fitted: return 'Permittivity fit' if last.startswith('dielectric') else 'This work'
-        if last == 'charge_number': return 'By definition'
-        if last == 'molar_mass': return 'From the formula'
-        if last == 'solvation_factor': return 'Set in this work'
-        if last in ('born_diameter', 'debye_huckel_diameter') and tie(species + '/segment_diameter'): return r'Equal to $\sigma$'
-        if last == 'packing_diameter' and math.isclose(record[key][0], 0.88 * record[species + '/segment_diameter'][0], rel_tol=1e-12): return r'$0.88\sigma$'
-        if parts[0].endswith('dissociation'): return R5_SOURCE[who]
-        if who == 'DEA' and key == 'carbamate-hydrolysis/b':
-            return r'Starting R4 law and fitted $\delta h$'
-        if who == 'AMP' and key in ('carbamate-anion/dispersion_energy_over_k', 'carbamate-anion/water/k_ij'):
-            return r'\ce{MEACOO-}, MEA model'
-        if who == 'AMP' and key == ASLOPE: return 'Set in this work (scan)'
-        if who == 'DEA' and key == 'bicarbonate-anion/protonated-diethanolamine/k_ij':
-            return r'Inherited from MEA, \ce{MEAH+}--\ce{HCO3-}'
-        if species == neutral:
-            if who == 'AMP': return 'Set in this work'  # only the site numbers of AMP are not fitted
-            if who == 'MDEA' and parts[0] == 'association': return (r'Converted from ' if last == 'volume' else '') + r'\cite{Uyan2015}'
-            return NEUTRAL[who]
-        if last == 'segment_count' and record[key][0] == 1: return 'Single sphere'
-        if last == 'energy_over_k' and record[key][0] == 0: return 'Set in this work'
-        if species.startswith('protonated') and tie(key.replace(species, neutral)): return who + ' value'
-        if species == 'carbamate-anion' and who == 'DEA': return {'dispersion_energy_over_k': r'\ce{MEACOO-}, MEA model', 'segment_diameter': r'Scaled from \ce{MEACOO-}'}[last]
-        raise AssertionError(('no stated source', who, key))
-
-    rows = []
-    for (who, record, neutral), fitted in zip(AMINES, FITTED_HERE):
-        SPECIES['carbamate-anion'], heading = who + 'COO$^-$', None
-        keys = list(record)
-        if who == 'DEA':
-            order = {key: i for i, key in enumerate(FITTED)}
-            keys = sorted((key for key in keys if key not in DEA_PAIR_KEYS | {'carbamate-hydrolysis/a'}),
-                          key=lambda key: order.get(key, -1))
-        for key in keys:
-            value, unit = record[key]
-            last = key.split('/')[-1]
-            if last == 'charged_molecule_ion' or value == 0 and (last in 'cdef' or last.startswith('k_ij')): continue  # stated in the note
-            group, label = quantity(key)
-            if group != heading:
-                heading = group
-                rows.append(head(who + ': ' + group.lower(), 4))
-            rows.append([label, (bold if key in fitted else str)('$' + repr(float(value)).removesuffix('.0') + '$'), units.get(unit, unit), origin(who, record, neutral, key, fitted)])
-    # Table S5 gives the DEA increment on the starting-law basis of Table 7, like the AMP increment (the record stores the final correlation, increment 0).
-    ddh = next(i for i, r in enumerate(rows) if r[0] == r'R4 enthalpy increment $\delta h$')
-    rows[ddh][:2] = [r'R4, enthalpy increment $\delta h$, contained in $B_4$', bold(f"${r4['dea']['delta_h_J_mol']!r}$")]
-    adh = r4['amp']['delta_h_J_mol']
-    rows.append([r'R4, enthalpy increment $\delta h$, contained in $B_4$', bold(f'${adh}$'), 'J/mol', 'This work'])
-    table('supplement-transfer-parameters', 'Amine-specific parameter values of the DEA, MDEA and AMP models at full precision.', ['Parameter','Value','Unit','Source'], rows, [.45,.24,.07,.21], long=True,
-          notes=r'Bold values were fitted in this work; main-text Tables~\ref{main-tab:dea-fitted}--\ref{main-tab:amp-fitted} give the standard errors of the parameters of the reactive fits, and Table~\ref{tab:supplement-transfer-bounds} their bounds. For DEA, the R4 coefficients $A_4$ and $B_4$ are printed as their values after the fit of $A_4$ and $\delta h$. For DEA and AMP, $\delta h$ is measured from the starting R4 correlation, as in the main-text tables, and is contained in $B_4$. R4: carbamate hydrolysis; R5: amine dissociation; $\ln K=a+b/T+c\ln(T/T_{\mathrm{ref}})+dT$ with $T$ in K and $T_{\mathrm{ref}}=313.15$ K, on the common-molality reference basis; coefficients not listed are zero. For R4, where $c=d=0$, $a$ and $b$ are written $A_4$ and $B_4$: they are the coefficients of main-text Eq.~(\ref{main-eq:reaction-equilibrium-constant-temperature}) on that basis, with $\Delta_4=0$. Binary dispersion interactions not listed are zero; a $k_{ij}$ with a slope is the value at 313.15 K, except MDEA--water, at 423 K. Each of the chain cations DEAH$^+$ and MDEAH$^+$ keeps the dispersion between its own segments. ``DEA value\textquotedblright{}, ``MDEA value\textquotedblright{} and ``AMP value\textquotedblright{}: the value of the molecular amine. The data deposit gives the source and basis of each value.')
+          notes=r'The columns are those of Table~\ref{tab:species-parameters}. Bold: fitted in this work; in a row of this work, the values in normal weight are fixed; --: not used. \textsuperscript{a}DEA values, with zero self-association energy. \textsuperscript{b}Dispersion energy of \ce{MEACOO-} in the MEA model and its diameter scaled to DEA (Section~\ref{supp-sec:s-parameters}). \textsuperscript{c}Segment parameters of Ref.~\cite{Pahlavanzadeh2013} and association parameters of Ref.~\cite{Uyan2015}; association volume converted in this work. \textsuperscript{d}Segment count and association volume of MDEA; zero self-association energy. \textsuperscript{e}Fitted beforehand to pure-AMP data. \textsuperscript{f}Dispersion energy of AMP. \textsuperscript{g}Dispersion energy of \ce{MEACOO-} in the MEA model; diameter fitted with that of \ce{MEACOO-} as its lower bound. Tables~\ref{tab:dea-fitted}--\ref{tab:amp-fitted} give the standard errors of the values fitted in the reactive fits, and Tables~\ref{supp-tab:supplement-species-parameters} and~\ref{supp-tab:supplement-interaction-matrix} unrounded values and the remaining inputs.')
+    for design in fixed.fits.values():
+        check_parameter_rules(design['endpoint']['parameters'])
+    NAMES = {'diethanolamine': 'DEA', 'protonated-diethanolamine': 'DEAH+', 'methyldiethanolamine': 'MDEA', 'protonated-methyldiethanolamine': 'MDEAH+',
+             'aminomethylpropanol': 'AMP', 'protonated-aminomethylpropanol': 'AMPH+', 'bicarbonate-anion': 'HCO3-', 'carbon-dioxide': 'CO2', 'water': 'H2O'}
+    SLOPES = {'k_ij_reciprocal_temperature_slope': '~K', 'k_ij_temperature_slope': r'~K$^{-1}$'}
+    for i, (who, record, neutral) in enumerate(AMINES):
+        fitted = FITTED_HERE[i] | {'carbamate-hydrolysis/a', 'carbamate-hydrolysis/b'}
+        def full(key):
+            return '**' * (key in fitted) + repr(float(record[key][0])).removesuffix('.0') if key in record else '--'
+        symbol = lambda s: r'\ce{' + (who + 'COO-' if s == 'carbamate-anion' else NAMES[s]) + '}'
+        species = [(s, label) for j, s, label in ROWS if j == i]
+        pairs = {}
+        for key in record:
+            *ends, last = key.split('/')
+            if last.startswith('k_ij') and record[key][0]:
+                pairs.setdefault(tuple(ends), {})[last] = full(key)
+        laws = {key.split('/')[0] for key in record if key.split('/')[0].endswith(('hydrolysis', 'dissociation'))}
+        if any(record[f'{law}/{c}'][0] for law in laws for c in 'ef'):
+            raise ValueError(f'{who}: a reaction correlation has a term that the supplement does not print')
+        AMINE_PARAMETERS[who] = dict(
+            species=[[label, *(full(f'{s}/{k}') for k in ('segment_count', 'segment_diameter', 'dispersion_energy_over_k')),
+                      *(full(f'association/{s}/a/{s}/b/{k}') for k in ('energy_over_k', 'volume'))] for s, label in species],
+            molecular=[r'\ce{' + who + '}', *(full(f'{neutral}/{k}') for k in ('dielectric_volume', 'dielectric_temperature')),
+                       f"{1000 * record[neutral + '/molar_mass'][0]:.10g}"],
+            pairs=[['--'.join(map(symbol, ends)), terms['k_ij'], next((terms[k] + unit for k, unit in SLOPES.items() if k in terms), '--')]
+                   for ends, terms in pairs.items()],
+            reactions=[[f"{'R4' if law.endswith('hydrolysis') else 'R5'} ({who})", *(full(f'{law}/{c}') for c in 'abcd')] for law in sorted(laws, key=lambda law: law.endswith('dissociation'))])
+    AMINE_PARAMETERS['increments'] = ' and '.join(f"${r4[a]['delta_h_J_mol']:.15g}$ J/mol for {a.upper()}" for a in ('dea', 'amp'))
     def amp_loading(r):
         return float(r['row']['alpha_mol_CO2_per_mol_AMP'])
 
@@ -1313,19 +1305,19 @@ def transfer_displays(outputs):
                 r'Held-out pressures lie within them, except those marked b; Supplementary Table~\ref{supp-tab:transfer-deviations} gives deviations outside them.'
                 + conditions + r'\par '
                 + r'\textsuperscript{b}Above the fitted MEA temperatures and not among the deviations outside the fitted conditions.')
-    pooled = [head('Pooled pressure deviations outside the fitted conditions', 10)]
+    pooled = [head('Pooled pressure deviations outside the fitted conditions', 9)]
     for label, deviation in zip(('MEA', 'DEA', 'MDEA', 'AMP'),
                                 (mea_outside, dea_outside, mdea_outside, amp_outside), strict=True):
-        pooled.append([label, r'\multicolumn{9}{l}{' + deviation + '}'])
+        pooled.append([label, r'\multicolumn{8}{l}{' + deviation + '}'])
     table('transfer-deviations',
           r'Pooled pressure deviations outside the fitted conditions, followed by data and model deviations for DEA, MDEA and AMP by source.',
           ['Source', 'Observable', 'Role', '$N$', '$T$ (K)', 'Amine content', 'Loading',
-           r'AARD (\%)', r'Bias (\%)', r'Published AARD (\%)'],
-          pooled + transfer_rows, [.15,.10,.107,.048,.095,.09,.084,.065,.068,.10], long=True,
+           r'AARD (\%)', r'Bias (\%)'],
+          pooled + transfer_rows, [.20,.115,.09,.055,.12,.125,.11,.055,.055], long=True, size=r'\fontsize{8.4}{10.2}\selectfont',
           notes=r'Pooled deviations give AARD in \% with $N$ in parentheses. '
-                r'$N$: observations in the data set (number with a defined relative deviation in parentheses if different). Bias: mean signed relative deviation. Published deviations are for the parameter sets I and II of Ermatchkov et al.\ (Section~\ref{sec:s-published}). The B\"ottinger et al.\ rows at 0.5 and 2.5 MPa repeat the same ' + str(nmr_rows) + r' observations, calculated at the two ends of the reported cell-pressure interval. \textsuperscript{a}Mole fraction of added \COtwo. \textsuperscript{b}A relative density deviation is not reported for this set. '
+                r'$N$: observations in the data set (number with a defined relative deviation in parentheses if different). Bias: mean signed relative deviation. Role: comparison, comparison only; beforehand, fitted before the reactive fit; pure, pure-component comparison. \textsuperscript{a}Mole fraction of added \COtwo. \textsuperscript{b}A relative density deviation is not reported for this set. '
                 r'\textsuperscript{c}Single-liquid values at the measured state, for the heats of Zheng et al.\ at the measured final loading. '
-                + vapor_note + r', the measured or assigned pressure lies below the calculated bubble pressure, and the model predicts a vapor (Section~\ref{sec:s-phase}).')
+                + vapor_note + r', the measured or assigned pressure lies below the calculated bubble pressure, and the model predicts a vapor (Section~\ref{sec:s-phase}). \textsuperscript{d}The same ' + str(nmr_rows) + r' observations calculated at 0.5 and at 2.5 MPa, the two ends of the reported cell-pressure interval; two values are given where they differ.')
     P341 = MEAEVIDENCE
     mea_fit = read(P341 + 'fitted-rows.csv')
     cai_T = [float(r['observed']) for r in mea_fit if r['group'] == 'Cai' and r['quantity'] == 'temperature']
@@ -1362,7 +1354,7 @@ def transfer_displays(outputs):
             if role == 'fitted': objective_n[who] = objective_n.get(who, 0) + int(str(r[3]).split()[0])
     # Published models on the pressure sources this work fitted: this work at the temperatures it fitted there, beside every
     # published model that reports a deviation on the source, each over its own observations (owner decision 2026-11-27,
-    # "Sets our model fitted"); the Section S7 table holds the sources and temperatures this work did not fit.
+    # "Sets our model fitted"); the supplement table holds the sources and temperatures this work did not fit.
     PUB = {'Baygi2015 PC-SAFT': r'PC-SAFT \cite{Baygi2015}', 'Najafloo2018 SAFT-HR': r'SAFT-HR \cite{Najafloo2018}', 'Zhang2011 eNRTL': r'eNRTL \cite{Zhang2011}'}
     ERM = r'\cite{ermatchkovSolubilityCarbonDioxide2006}'
     ZHANG_CHEN = r'eNRTL \cite{zhangThermodynamicModelingCO22011}'  # Zhang and Chen, their Table 14: AARD 6.8 % on the 82 Kuranov total pressures and 17.7 % on the 101 Ermatchkov CO2 partial pressures, 313-413 K and 313-393 K, both in their regression
@@ -1391,7 +1383,7 @@ def transfer_displays(outputs):
         return [r'\quad ' + label, fitted or yes(r['data_role']), r['n'] or '--', kelvin([t for t in T.groups() if t]) if T else '--', str(r['deviation_percent'])]
 
     def mea_group(key, heading, points):
-        # Najafloo and Zarei call their ternary results predictions in their methods and fitted in their conclusions (Section S7).
+        # Najafloo and Zarei call their ternary results predictions in their methods and fitted in their conclusions (supplement, published comparisons).
         rows = sorted((theirs(r, PUB[r['model']], 'unclear' if r['model'].startswith('Najafloo') else None) for r in published[key]),
                       key=lambda row: (row[1] != 'yes', float(row[4])))
         return [head(heading, 5), ours(points), *rows]
@@ -1479,7 +1471,7 @@ def transfer_displays(outputs):
                 r'\textsuperscript{a}Recalculated as 34.4\,\% by Wangler et al.\ \cite{Wangler2018}. \textsuperscript{b}15.2--30.0 wt\% MEA; $T$: their stated fitting interval. \textsuperscript{c}15--60 wt\% MEA. '
                 rf"\textsuperscript{{d}}30 wt\% MEA at loadings 0.003--0.5. \textsuperscript{{e}}As tabulated by Baygi and Pahlavanzadeh \cite{{Baygi2015}}; the {zhang_fitted} fitted are the observations of Hilliard, Jou et al., Ma'mun et al.\ and Xu and Rochelle.")
     table('supplement-published-models', 'Pressure AARD of this work and of published models on the pressure sources that this work did not fit.',
-          COLUMNS, other_rows, [], spec=SPEC,
+          COLUMNS, other_rows, [], spec=SPEC, size=r'\footnotesize',
           notes=r'AARD of this work follows main-text Eq.~(\ref{main-eq:aard}); published values are those reported in each source. ' + TERMS + r'This work: MEA at nominal 30 wt\%; sets I and II: the two parameter sets of Ermatchkov et al. '
                 r'\textsuperscript{a}15--60 wt\% MEA. \textsuperscript{b}Used to choose the initial parameters.')
     # Where the AMP splits lie: retained search states, projected onto temperature and loading.
@@ -1500,69 +1492,60 @@ def transfer_displays(outputs):
     ax.legend(loc='upper center', bbox_to_anchor=(.5, -.18), frameon=False, ncol=1, handletextpad=.5)
     figure(fig, 'amp-splits.pdf')
     reported_costs = [fixed.cost(name) for name in DESIGNS]
+    manifest = read(MOVE + "mdea/reported/fit/manifest.json.gz")
+    mdea_pressure_scale = f"{mdea_binary_pressure_scale(manifest):g}"
+    mea_scales = collections.defaultdict(list)
+    for row in read('analyses/mea_parameter_bundle/results/paper-evidence-341/objective-groups.csv'):  # unchanged scales and weights
+        mea_scales[row['group'], row['quantity']].append((float(row['scale']), float(row['weight'])))
+    sixth = lambda value: f'{value:.6g}'
+    def mea_scale(*keys):
+        scales, weights = zip(*(pair for key in keys for pair in mea_scales[key]))
+        return span(scales, sixth), span(weights, sixth)
+    RELATIVE, HEAT, OVER_N = r'$%s\,|y_l^{\mathrm{obs}}|$', r'$\max(3000,\,0.05\,|y_l^{\mathrm{obs}}|)$ J/mol', None
+    # (data set, observation groups by unit, residual scale, weight); OVER_N averages the squared standardized residuals of the named pool.
+    AMP_LOADED = [(g, 'Pa') for g in ('loaded-pressure', 'hartono-2021-supplemental', 'tong')]
+    AMP_BINARY = [('binary', 'Pa')]
     CONTRIB = [('MEA', [
-                    (r'\COtwo partial pressures', [('common149', 'Pa')]), ('Species mole fractions', [('common149', '1'), ('restored species', '1')]), ('Species ratios of Jakobsen et al.', [('Jakobsen', '1')]),
-                    ('Integral absorption heats', [('common149', 'J/mol')]), ('Heat capacities', [('Cp', 'J/(mol-feed K)')]), ('Loaded densities', [('loaded density', 'kg/m^3')]), (r'\COtwo-free densities', [('CO2-free density', 'kg/m^3')]),
-                    ('MEA--water bubble temperatures of Cai et al.', [('Cai', 'K')]), ('MEA--water vapor mole fractions of Cai et al.', [('Cai', '1')]), (rf'\COtwo--water pressures, {KIEPE_AUTHOR}\cite{{{KIEPE_CITE}}}', [('Kiepe', 'Pa')])]),
-               ('DEA', [(r'\COtwo partial pressures', [(g, 'Pa') for g in ('Lawson','SeoHong','Lal')]), ('Integral absorption heats', [('Carson', 'J/mol CO2')])]),
+                    (r'\COtwo partial pressures, Hilliard and Jou et al.\ \cite{Hilliard2008,Jou1995}', [('common149', 'Pa')], *mea_scale(('common149', 'partial_pressure'))),
+                    (r'Species mole fractions, B\"ottinger et al.\ and Matin et al.\ \cite{Bottinger2008,matinFacileMethodDetermination2012}', [('common149', '1'), ('restored species', '1')], *mea_scale(('common149', 'mole_fraction'), ('restored species', 'mole_fraction'))),
+                    (r'Species per total amine, Jakobsen et al.\ \cite{Jakobsen2005}', [('Jakobsen', '1')], *mea_scale(('Jakobsen', 'amount_ratio'))),
+                    (r'Integral absorption heats, Vinjarapu et al.\ (J/mol \COtwo) \cite{HemaBhavya2025}', [('common149', 'J/mol')], *mea_scale(('common149', 'addition_enthalpy'))),
+                    (r'Heat capacities, Hilliard (J/(mol K)) \cite{Hilliard2008}', [('Cp', 'J/(mol-feed K)')], *mea_scale(('Cp', 'equilibrium_isobaric_heat_capacity'))),
+                    (r'Loaded densities, Amundsen et al.\ and Hartono et al.\ (kg/m$^3$) \cite{Amundsen2009,Hartono2014}', [('loaded density', 'kg/m^3')], *mea_scale(('loaded density', 'phase_density'))),
+                    (r'\COtwo-free densities, Amundsen et al.\ (kg/m$^3$) \cite{Amundsen2009}', [('CO2-free density', 'kg/m^3')], *mea_scale(('CO2-free density', 'phase_density'))),
+                    (r'MEA--water bubble temperatures, Cai et al.\ (K) \cite{caiBinaryIsobaricVaporLiquid1996}', [('Cai', 'K')], *mea_scale(('Cai', 'temperature'))),
+                    (r'MEA--water vapor water mole fractions, Cai et al.\ \cite{caiBinaryIsobaricVaporLiquid1996}', [('Cai', '1')], *mea_scale(('Cai', 'mole_fraction'))),
+                    (rf'\COtwo--water pressures, {KIEPE_AUTHOR}\cite{{{KIEPE_CITE}}}\textsuperscript{{a}}', [('Kiepe', 'Pa')], *mea_scale(('Kiepe', 'pressure')))]),
+               ('DEA', [(r'\COtwo partial pressures', [(g, 'Pa') for g in ('Lawson','SeoHong','Lal')], '0.09', OVER_N), ('Integral absorption heats', [('Carson', 'J/mol CO2')], RELATIVE % '0.02', OVER_N)]),
                ('MDEA', [
-                    ('Loaded total pressures of Kuranov et al.', [('Kuranov', 'Pa')]), (r'\COtwo-free pressures of Kuranov et al.', [('Kuranov-binary', 'Pa')]), ('MDEA--water and water pressures of Kim et al.', [('Kim', 'Pa')]),
-                    ('Species ratios of Jakobsen et al.', [('Jakobsen', '1')]), ('Integral absorption heats', [('Carson', 'J/mol'), ('Merkley', 'J/mol')]), ('Heat capacities', [('Cp', 'J/(mol-feed K)')]),
-                    ('Loaded densities', [('loaded-density', 'kg/m^3')]), (r'\COtwo-free densities', [('unloaded-density', 'kg/m^3')])]),
+                    ('Loaded total pressures of Kuranov et al.', [('Kuranov', 'Pa')], mdea_pressure_scale, OVER_N), (r'\COtwo-free pressures of Kuranov et al.', [('Kuranov-binary', 'Pa')], mdea_pressure_scale, OVER_N),
+                    ('MDEA--water and water pressures of Kim et al.', [('Kim', 'Pa')], mdea_pressure_scale, OVER_N),
+                    ('Species ratios of Jakobsen et al.', [('Jakobsen', '1')], RELATIVE % '0.10', OVER_N), ('Integral absorption heats of Carson et al.', [('Carson', 'J/mol')], HEAT, OVER_N),
+                    ('Heat capacities', [('Cp', 'J/(mol-feed K)')], RELATIVE % '0.02', OVER_N),
+                    ('Loaded densities', [('loaded-density', 'kg/m^3')], r'$[(0.001\rho_l)^2+(0.01g_l)^2]^{1/2}$', OVER_N), (r'\COtwo-free densities', [('unloaded-density', 'kg/m^3')], r'0.5 kg/m$^3$', OVER_N)]),
                ('AMP', [
-                    (r'Loaded total pressures, 313--353 K', [('loaded-pressure', 'Pa')]), (r'Loaded total pressures of Hartono et al., 373--393 K', [('hartono-2021-supplemental', 'Pa')]), ('Loaded total pressures of Tong et al.', [('tong', 'Pa')]),
-                    ('AMP--water bubble pressures', [('binary', 'Pa')]), ('AMP--water vapor mole fractions', [('binary', 'dimensionless')]), ('Carbamate fractions', [('nmr', 'dimensionless')])])]
+                    (r'Loaded total pressures of Hartono et al., 313--353 K', AMP_LOADED[:1], '0.015', AMP_LOADED), (r'Loaded total pressures of Hartono et al., 373--393 K', AMP_LOADED[1:2], '0.015', AMP_LOADED),
+                    ('Loaded total pressures of Tong et al.', AMP_LOADED[2:], '0.015', AMP_LOADED),
+                    ('AMP--water bubble pressures', AMP_BINARY, '0.05', [*AMP_BINARY, ('binary', 'dimensionless')]),
+                    ('AMP--water vapor AMP mole fractions', [('binary', 'dimensionless')], r'$\max(10^{-4},0.05\,y_l^{\mathrm{obs}})$', [*AMP_BINARY, ('binary', 'dimensionless')]),
+                    ('Carbamate fractions', [('nmr', 'dimensionless')], '0.003', OVER_N)])]
     crow = []
     for (amine, sets), expected in zip(CONTRIB, reported_costs[:4], strict=True):
         recs = collections.defaultdict(list)
         design = 'AMP_free' if amine == 'AMP' else amine
         for row in fixed.fits[design]['replay']['rows']:
-            recs[row['group'], row['unit']].append((1, row['cost']))
-        total = math.fsum(cost for values in recs.values() for _, cost in values)
-        crow.append(head(f'{amine}, objective value {total:.3f}', 4))
-        for label, keys in sets:
-            values = [part for k in keys for part in recs[k]]
-            n, cost = sum(n for n, _ in values), math.fsum(cost for _, cost in values)
-            if keys == [('Kiepe', 'Pa')]:
-                crow.append([label + r'\textsuperscript{a}', n, num(cost, 7), num(100 * cost / total, 1)])
-            else:
-                crow.append([label, n, num(cost, 3), num(100 * cost / total, 1)])
-    table('supplement-objective-contributions', 'Contribution of each fitted data set to the objective value of its model.', ['Data set', '$N$', 'Contribution', r'Share (\%)'], crow, [.52, .08, .14, .12],
-          notes=r'The objective is that of main-text Eq.~(\ref{main-eq:fit-objective}) with the scales and weights of Tables~\ref{tab:objective-groups} and \ref{tab:transfer-scales}. \textsuperscript{a} Fitted beforehand and constant in the reactive objective.')
-    weighted_rows = fixed.fits['MDEA']['replay']['rows']
-    manifest = read(MOVE + "mdea/reported/fit/manifest.json.gz")
-    mdea_pressure_scale = f"{mdea_binary_pressure_scale(manifest):g}"
-    kuranov_count = sum(row['group'] == 'Kuranov' for row in weighted_rows)
-    pressures = sum(row['unit'] == 'Pa' for row in fixed.fits['DEA']['replay']['rows'])
-    scale_rows = [
-        ['DEA', r'\COtwo partial pressures', '0.09', f"average over {pressures} pressures"],
-        ['', 'Integral absorption heats', r'$0.02\,|y_l^{\mathrm{obs}}|$', f"average over {sum(row['group'] == 'Carson' for row in fixed.fits['DEA']['replay']['rows'])} heats"],
-        ['MDEA', 'Loaded total pressures of Kuranov et al.', mdea_pressure_scale, f'$1/{kuranov_count}$'],
-    ]
-    for label, group, scale in [
-            (r'\COtwo-free pressures of Kuranov et al.', 'Kuranov-binary', mdea_pressure_scale),
-            ('Mixture and pure-water pressures of Kim et al.', 'Kim', mdea_pressure_scale),
-            ('Species ratios of Jakobsen et al.', 'Jakobsen', r'$0.10\,|y_l^{\mathrm{obs}}|$'),
-            ('Heat capacities', 'Cp', r'$0.02\,|y_l^{\mathrm{obs}}|$'),
-            ('Integral absorption heats, Carson et al.', 'Carson', r'max(3000 J/mol, $0.05\,|y_l^{\mathrm{obs}}|$)'),
-            ('Integral absorption heats, Merkley et al.', 'Merkley', r'max(3000 J/mol, $0.05\,|y_l^{\mathrm{obs}}|$)'),
-            ('Loaded densities', 'loaded-density', r'$[(0.001\rho_l)^2+(0.01g_l)^2]^{1/2}$'),
-            ('Unloaded densities', 'unloaded-density', r'0.5 kg/m$^3$')]:
-        n = sum(r['group'] == group for r in weighted_rows)
-        scale_rows.append(['', label, scale if n else '---', f'$1/{n}$' if n else 'not fitted'])
-    amp_scale_rows = collections.Counter(row['group'] for row in arows if row['role'] == 'fitted')
-    scale_rows += [
-        ['AMP', 'Loaded total pressures', '0.015',
-         f"average over {sum(row['role'] == 'fitted' and row['group'] in amp_loaded for row in arows)} pressures"],
-        ['', 'Binary bubble pressures', '0.05', f"average over {amp_scale_rows['binary']} binary observations"],
-        ['', 'Vapor AMP mole fractions', r'$\max(10^{-4},0.05\,y_l^{\mathrm{obs}})$', f"average over {amp_scale_rows['binary']} binary observations"],
-        ['', 'Carbamate fractions', '0.003', f"average over {amp_scale_rows['nmr']} fractions"],
-    ]
-    table('supplement-transfer-scales', 'Residual scales and weights of the fitted DEA, MDEA and AMP data sets.',
-          ['Amine','Data set',r'Scale $s_l$',r'Weight $w_l$'], scale_rows, [.08,.32,.27,.27],
-          notes=r'Pressure residuals are logarithmic, with dimensionless scales. $\rho_l$ is the measured density and $g_l$ the local secant slope against loading. For MDEA the weights average each observation group. The pressure log scale applies to the loaded and binary MDEA pressures.')
-    scales_path = LATEX / 'tables/supplement-transfer-scales.tex'
-    outputs[scales_path] = outputs[scales_path].replace('tab:supplement-transfer-scales', 'tab:transfer-scales')
+            recs[row['group'], row['unit']].append(row['cost'])
+        total = math.fsum(cost for values in recs.values() for cost in values)
+        crow.append(head(f'{amine}, $C={total:.3f}$', 6))
+        for label, keys, scale, weight in sets:
+            costs = [cost for k in keys for cost in recs[k]]
+            if not isinstance(weight, str):
+                weight = f'$1/{sum(len(recs[k]) for k in weight or keys)}$'
+            crow.append([label, len(costs), scale, weight, num(math.fsum(costs), 7 if keys == [('Kiepe', 'Pa')] else 3),
+                         num(100 * math.fsum(costs) / total, 1)])
+    table('supplement-objective-contributions', 'Residual scales $s_l$, weights $w_l$ and contributions to the objective $C$ of every fitted data set.',
+          ['Data set', '$N$', 'Scale $s_l$', 'Weight $w_l$', '$C$', r'Share (\%)'], crow, [.415, .04, .225, .09, .09, .075], size=r'\footnotesize',
+          notes=r'$s_l$, $w_l$ and $C$ are those of main-text Eq.~(\ref{main-eq:fit-objective}). Pressure residuals are logarithmic, with dimensionless scales; the other scales are in the unit of the quantity. $\rho_l$ is the measured density and $g_l$ the local secant slope against loading. \textsuperscript{a}Fitted beforehand and constant in the reactive objective.')
 
     shared_interaction_table(read(W_ABLATION), table, num)
     correlated_pairs_table(table, num)
@@ -1571,16 +1554,26 @@ def transfer_displays(outputs):
     BAND_CITE = dict(Hilliard2008='Hilliard2008', Jou1995='Jou1995', Aronu2011='Aronu2011', Idris2014='idrisSpeciationMEACO2Adducts2014', Wagner2013='wagnerSolubilityCarbonDioxide2013', Mamun2005='Mamun2005',
                      Xu2011='Xu2011', Amundsen2009='Amundsen2009', Hartono2014='Hartono2014', Han2012='hanDensityWater12012', Sobrino2016='sobrinoViscosityDensityMeasurements2016', Concepcion2023='concepcionHeatCapacitiesDifferent2023',
                      Weiland1997='weilandHeatCapacityAqueous1997', Vinjarapu2024='HemaBhavya2025', Arcis2011='arcisEnthalpySolutionCarbon2011', Kim2007='Kim2007', Kim2014='Kim2014')
+    SOURCE_LABEL = dict(Aronu2011='Aronu et al.', Hilliard2008='Hilliard', Idris2014='Idris et al.', Jou1995='Jou et al.', Mamun2005="Ma'mun et al.",
+                        Wagner2013='Wagner et al.', Xu2011='Xu and Rochelle')
+    EARLIER = r'\cite{polleyReactiveEPCSAFTModeling2026}'
     PROPS = {'CO2 partial pressure': r'\COtwo partial pressure', 'heat of absorption': 'Absorption heat', 'heat capacity': 'Heat capacity', 'density': 'Density'}
-    BROLE = {'fitted': 'fitted', 'not fitted': 'not fitted', 'not fitted, 15/45 wt%': r'not fitted, 15 and 45 wt\%', 'not fitted, source-flagged': r'not fitted, flagged\textsuperscript{a}'}
+    BROLE = {'fitted': 'fitted', 'not fitted': 'not fitted', 'not fitted, 15 wt%': r'not fitted, 15 wt\%', 'not fitted, 45 wt%': r'not fitted, 45 wt\%', 'not fitted, source-flagged': r'not fitted, flagged\textsuperscript{a}'}
     trange = lambda b: f"{float(b['T_min_K']):.0f}" + ('' if round(float(b['T_min_K'])) == round(float(b['T_max_K'])) else f"--{float(b['T_max_K']):.0f}")
+    # Relative deviations of the model of Polley and Hedengren on the same pressures.
+    earlier = {r['target']: float(r['predicted']) / float(r['observed']) - 1 for r in read(MEA_EARLIER_MODEL_TARGETS)
+               if r['kind'] in ('canonical', 'wagner', 'transfer') and r['status'] == 'Available'}
+    concentration = {r['observation_id']: f"{100 * float(r['MEA_weight_fraction']):.0f}" for r in
+                     read(ROOT / 'data/reference/MEA/observations/vapor_liquid_equilibrium/Canonical_VLE_Observations.csv') if r['MEA_weight_fraction']}
     def temperature_band_points():
         points = []
-        points.extend(('CO2 partial pressure', *row) for row in mea_nominal_pressure_points())
+        for role, row, result in mea_nominal_pressure_rows():
+            points.append(('CO2 partial pressure', role, row['source'], float(row['temperature_K']), result['observed'], result['value'],
+                           earlier[row['target']]))
         for row in read(MEAEVIDENCE + 'transfer.csv'):
             prediction = eprops['off-window:'+row['target'].removesuffix('-pco2')]
-            points.append(('CO2 partial pressure', 'not fitted, 15/45 wt%', row['source'],
-                           float(row['temperature_K']), prediction['observed'], prediction.get('value')))
+            points.append(('CO2 partial pressure', f"not fitted, {concentration[row['target'].removesuffix('-pco2')]} wt%", row['source'],
+                           float(row['temperature_K']), prediction['observed'], prediction.get('value'), earlier[row['target']]))
         ids = {q['identity'].replace('AMU-DENS-', 'Amundsen2009_state_')
                for q in fixed.fits['MEA']['replay']['rows'] if 'density' in q['group']}
         for q in compare_mea['density']:
@@ -1608,28 +1601,33 @@ def transfer_displays(outputs):
                                'Kim2007', float(q['T_K']), float(q['observed']), float(q['predicted'])))
         return points
 
-    current = collections.defaultdict(list)
-    for prop, role, source, T, observed, value in temperature_band_points():
-        current[prop, temperature_band(T), role].append((source, T, observed, value))
+    current, by_source = collections.defaultdict(list), collections.defaultdict(list)
+    for prop, role, source, T, observed, value, *prior in temperature_band_points():
+        current[prop, temperature_band(T), role].append((source, T, observed, value, *prior))
+        if prior and not role.endswith('wt%'):
+            by_source[source].append((source, T, observed, value, *prior))
+    def band_cells(points, prior=False):
+        values = [100*(calc/obs-1) for _, _, obs, calc, *_ in points if calc is not None]
+        return [count(len(points), len(values)), num(math.fsum(map(abs, values))/len(values), 2), num(math.fsum(values)/len(values), 2),
+                num(100*math.fsum(abs(q[4]) for q in points)/len(points), 2) if prior else '',
+                r'\cite{' + ','.join(BAND_CITE[q] for q in sorted({q[0] for q in points})) + '}']
+    kelvins = lambda points: trange(dict(T_min_K=min(q[1] for q in points), T_max_K=max(q[1] for q in points))) + ' K'
     brows = []
     for prop in PROPS:
         for band in ('absorber', 'intermediate', 'stripper'):
             for (p, b, role), points in sorted(current.items()):
-                if (p, b) != (prop, band):
-                    continue
-                values = [100*(calc/obs-1) for _, _, obs, calc in points if calc is not None]
-                source_names = sorted({q[0] for q in points})
-                brows.append([PROPS[prop], band.capitalize() + ', ' +
-                              trange(dict(T_min_K=min(q[1] for q in points), T_max_K=max(q[1] for q in points))) + ' K',
-                              BROLE[role], count(len(points), len(values)),
-                              num(math.fsum(map(abs, values))/len(values), 2), num(math.fsum(values)/len(values), 2),
-                              r'\cite{' + ','.join(BAND_CITE[q] for q in source_names) + '}'])
+                if (p, b) == (prop, band):
+                    brows.append([PROPS[prop], band.capitalize() + ', ' + kelvins(points), BROLE[role],
+                                  *band_cells(points, prop == 'CO2 partial pressure' and (band == 'stripper' or role.endswith('wt%')))])
+    brows.append(head(r'\COtwo partial pressures at nominal 30 wt\% MEA by source, fitted and not fitted together', 8))
+    brows.extend([SOURCE_LABEL[source], kelvins(points), '', *band_cells(points)] for source, points in sorted(by_source.items()))
     kim_hot = [row for row in compare_mea['kim_2007'] if float(row['T_K']) == 393.15]
     kim_inconsistent = sum(row['source_inconsistent'] == 'True' for row in kim_hot)
     kim_first_additions = sum(row['first_120'] == 'True' for row in kim_hot)
     kim_flagged = sum('True' in (row['source_inconsistent'], row['first_120']) for row in kim_hot)
-    table('supplement-temperature-bands', 'Deviations of the MEA model by temperature band.', ['Property', 'Band', 'Role', '$N$', 'AARD (\\%)', 'MSRD (\\%)', 'Sources'], brows, [.17, .17, .16, .045, .08, .08, .13],
-          notes=r'Absorber: $T\le\SI{353.2}{\kelvin}$; stripper: $T\ge\SI{370}{\kelvin}$; intermediate: between the two. Fitted observations are in the objective of the MEA model; no loaded-solution observation at or above \SI{370}{\kelvin} is fitted; ' + cai_high + r'. AARD follows main-text Eq.~\eqref{main-eq:aard}; MSRD is the mean of $100\,(y^{\mathrm{calc}}-y^{\mathrm{obs}})/y^{\mathrm{obs}}$, negative where the calculated value is low. Pressures are at nominal 30 wt\% MEA unless stated. Absorption heats are heat releases per mole of \COtwo as each source defines them; the heats of Kim and Svendsen, Kim et al.\ and Vinjarapu et al.\ are calculated at \SI{1.734}{\mega\pascal}, the pressure reported by Vinjarapu et al. '
+    table('supplement-temperature-bands', 'Deviations of the MEA model by temperature band and, for the pressures, by source.',
+          ['Property or source', 'Band', 'Role', '$N$', 'AARD (\\%)', 'MSRD (\\%)', r'\makecell[lb]{AARD (\%)\\' + EARLIER + '}', 'Data'], brows, [.165, .20, .155, .062, .07, .075, .092, .115], size=r'\footnotesize',
+          notes=r'Absorber: $T\le\SI{353.2}{\kelvin}$; stripper: $T\ge\SI{370}{\kelvin}$; intermediate: between the two. Fitted observations are in the objective of the MEA model; no loaded-solution observation at or above \SI{370}{\kelvin} is fitted; ' + cai_high + r'. AARD follows main-text Eq.~\eqref{main-eq:aard}; MSRD is the mean of $100\,(y^{\mathrm{calc}}-y^{\mathrm{obs}})/y^{\mathrm{obs}}$, negative where the calculated value is low. The column of Ref.~' + EARLIER + r' gives the AARD of the model of Polley and Hedengren on the same pressures outside the conditions fitted here; they did not fit the pressures of Wagner et al.\ and those at 15 and 45 wt\%, and do not state the role of the others. Pressures are at nominal 30 wt\% MEA unless stated. Absorption heats are heat releases per mole of \COtwo as each source defines them; the heats of Kim and Svendsen, Kim et al.\ and Vinjarapu et al.\ are calculated at \SI{1.734}{\mega\pascal}, the pressure reported by Vinjarapu et al. '
                 rf'\textsuperscript{{a}}{NUMBER_WORDS[kim_flagged].capitalize()} intervals of Kim and Svendsen at \SI{{393.15}}{{\kelvin}}, '
                 f'{NUMBER_WORDS[kim_inconsistent]} inconsistent with their integrals and the first {NUMBER_WORDS[kim_first_additions]} additions from zero loading, reported separately.')
 
@@ -1658,9 +1656,9 @@ def mea_tables(outputs):
         return ('species', 'mole_fraction') if group in ('common149', 'restored species') and quantity == 'mole_fraction' else (group, quantity)
 
 
-    def rowlabel(key, unit=True):
+    def rowlabel(key):
         name, units = ROWS[key]
-        return name + (f' ({units})' if unit and units else '')
+        return name + (f' ({units})' if units else '')
 
 
     DISPLAY = {'Common149': 'Pressure--species--heat group', 'common149': 'pressure--species--heat group', 'vapour': 'vapor', 'Vapour': 'Vapor', 'LogRatio': 'log ratio', 'Cai mole_fraction': 'Cai vapor water fraction', 'Vinjarapu2024': 'Vinjarapu', 'Arcis2011': 'Arcis', ' at 510000.0 Pa': ' at 0.51 MPa', ' at 1030000.0 Pa': ' at 1.03 MPa', 'kg/m3': r'kg/m$^3$'}
@@ -1791,13 +1789,7 @@ def mea_tables(outputs):
 
     # cols: one entry per column: 'l' label, 'r' number, or a float width (fraction of linewidth) for wrapped text.
     # caption: the one-sentence title; text after ' || ' is set as notes under the table body, as the journal guide asks.
-    def table(name, caption, headings, data, cols=None, landscape=False, sep=3, included_in=None):
-        section_order = re.findall(r'\\section\{[^}]*\}\\label\{(sec:s-[^}]+)\}', (ROOT/'docs/scientific/latex/supplement.tex').read_text())
-        sections = {label: f'S{i}' for i,label in enumerate(section_order,1)}
-        def section_refs(value):
-            return re.sub(r'\\+ref\{(sec:s-[^}]+)\}', lambda m: sections[m[1]], str(value))
-        caption = section_refs(caption)
-        data = [row if isinstance(row, str) else [section_refs(value) for value in row] for row in data]
+    def table(name, caption, headings, data, cols=None, landscape=False, sep=3, included_in=None, size=r'\small'):
         main_tables = set(re.findall(r'\\input\{tables/([^}]+)\}', ''.join(p.read_text() for p in (ROOT/'docs/scientific/latex/sections').glob('*.tex'))))
         if name.removesuffix('.tex') in main_tables:
             def rounded(value):
@@ -1819,7 +1811,7 @@ def mea_tables(outputs):
         if len(data) <= 32 and not landscape and name != 'supplement_literature_comparison.tex':  # a table that fits on one page floats whole instead of breaking; a landscape page holds its table whole
             # The main text's journal class reads the table placement as its pos key; the supplement's article class reads it directly.
             place = '[!htbp]' if name.endswith('_reference_state.tex') or '{tables/' + (included_in or name).removesuffix('.tex') + '}' in (ROOT/'docs/scientific/latex/supplement.tex').read_text() else '[pos=!htbp]'
-            OUTPUTS[name] = '\n'.join([r'\begin{table}' + place + r'\small\setlength{\tabcolsep}{' + str(sep) + r'pt}\centering', caption, r'\begin{tabular}{' + spec + '}',
+            OUTPUTS[name] = '\n'.join([r'\begin{table}' + place + size + r'\setlength{\tabcolsep}{' + str(sep) + r'pt}\centering', caption, r'\begin{tabular}{' + spec + '}',
                                        r'\toprule', head, r'\midrule', *rows, r'\bottomrule', r'\end{tabular}',
                                        *([r'\par\smallskip\parbox{\linewidth}{' + notes + '}'] if notes else []), r'\end{table}', ''])
             return
@@ -1932,22 +1924,24 @@ def mea_tables(outputs):
               [species_headings[i] for i in main_indices]+['Ref.'],
               [[row[0]+mark*(s in shared_species), *[row[i] for i in main_indices[1:]], ref + (note(letters) if letters else '')] for row,(ref,letters,_),s in zip(main_species,sources,species,strict=True)],
               ['l']+['r']*6+['l'],sep=5)
-        # Full parameter listing in the supplement: one quantity per row, with provenance.
-        inline_headings = ['Species', r'$m^{\mathrm{seg}}$', r'$\sigma$ (\AA)', r'$u/k_B$ (K)', r'$\epsilon^{AB}/k_B$ (K)', r'$\kappa^{AB}$', '$z$', r'$d^\mathrm{Born}$ (\AA)', '$f$', r'$d_V$ (L/mol)', r'$d_T$ (K)']
-        full=[]
-        for row,(source,_,different) in zip(species_rows(),sources,strict=True):
-            for i in range(1,len(row)):
-                if row[i]=='--': continue
-                origin=different.get(i,source)
-                if i==6: origin='By definition'
-                elif i==8: origin=r'\cite{Figiel2025}' if row[0]==r'\ce{H2O}' else 'Set in this work'
-                elif i in (9,10): origin='Permittivity fit' if row[0]==r'\ce{MEA}' else (r'\cite{Yang2024}' if row[0]==r'\ce{H2O}' else 'Set in this work')
-                full.append([row[0],inline_headings[i],row[i],origin])
+        # Unrounded parameters of the four models in the supplement: one row per species; definitional and tied values are rules in the note.
+        full = {s: row for s, row in zip(species, species_rows(), strict=True)}
+        molar_mass = {n['component_id']: n['fixed']['molar_mass']['value']['magnitude'] for n in document['components']}
+        inorganic = ['bicarbonate-anion', 'carbonate-anion', 'hydronium-cation', 'hydroxide-anion']
+        own = ['monoethanolamine', 'protonated-monoethanolamine', 'carbamate-anion']
+        gap = r'\addlinespace[2pt]'
+        listing = [full[s][:6] for s in ('carbon-dioxide', 'water', *inorganic)] + [gap] + [full[s][:6] for s in own]
+        for who in ('DEA', 'MDEA', 'AMP'):
+            listing += [gap, *AMINE_PARAMETERS[who]['species']]
+        molecular = [[full[s][0], full[s][9], full[s][10], f'{1000 * molar_mass[s]:.10g}'] for s in ('carbon-dioxide', 'water', 'monoethanolamine')]
+        molecular += [AMINE_PARAMETERS[who]['molecular'] for who in ('DEA', 'MDEA', 'AMP')]
+        born = [[full[s][0], full[s][7]] for s in inorganic] + [['', '']] * 2
         water_law = next(c for c in document['correlations'] if c.get('component_id') == 'water' and c.get('family') == 'segment_diameter')
-        for coefficient in [water_law['constant'], *[c for term in water_law['terms'] for c in term.values()]]:
-            full.append([symbol['water'], label(coefficient['identity']) + (' (' + (r'\AA' if coefficient['value']['unit'] == 'angstrom' else r'K$^{-1}$') + ')'), '**' * (coefficient is water_law['constant']) + full_precision(coefficient['value']['magnitude']), 'This work' if coefficient is water_law['constant'] else r'\cite{Held2008}'])
-        table('supplement_species_parameters.tex', r"Complete species inputs of the MEA model. || Bold values were fitted in this work. CO2 association entries apply only to induced bonding with water. The water-diameter correlation and the MEA association-volume conversion are specified in the text.",
-              ['Species','Quantity (unit)','Value','Source'],full,['l',.20,'r',.36])
+        table('supplement_species_parameters.tex', r"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\"uckel diameter is $\sigma$; a single-sphere ion ($m^{\mathrm{seg}}=1$) has the packing diameter $0.88\sigma$; the Born diameter of an amine ion is $\sigma$. Association sites: two of each type on \ce{DEA}, \ce{DEAH+}, \ce{MDEA} and \ce{MDEAH+}, and one of each on \ce{H2O}, \ce{CO2}, \ce{MEA} and \ce{AMP}; the \ce{CO2} association values apply to bonding with water only. The chain cations \ce{DEAH+} and \ce{MDEAH+} keep the dispersion between their own segments. The constant of $\sigma_w(T)$ is $\sigma_0=\boldsymbol{" + full_precision(water_law['constant']['value']['magnitude']) + r"}$~\AA; Section~\ref{sec:s-mea-species} gives the other coefficients.",
+              [species_headings[0], species_headings[1], r'$\sigma$ (\AA)', r'$u/k_B$ (K)', r'$\epsilon^{AB}/k_B$ (K)', r'$\kappa^{AB}$'], listing, ['l'] + ['r']*5, sep=2.5, size=r'\fontsize{8.6}{10.4}\selectfont')
+        second = [r'\par\medskip', r'\begin{tabular}{@{}lrrr@{\hspace{24pt}}lr@{}}', r'\toprule', r'Species & $d_V$ (L/mol) & $d_T$ (K) & $M$ (g/mol) & Ion & $d^{\mathrm{Born}}$ (\AA) \\', r'\midrule',
+                  *[' & '.join(cell(x, 'r') for x in [*a, *b]) + r' \\' for a, b in zip(molecular, born, strict=True)], r'\bottomrule', r'\end{tabular}']
+        OUTPUTS['supplement_species_parameters.tex'] = OUTPUTS['supplement_species_parameters.tex'].replace(r'\par\smallskip\parbox', '\n'.join(second) + '\n' + r'\par\smallskip\parbox')
         def pair(s, t, quantity='', decimals=None):
             if charge[s] * charge[t] > 0:  # same-sign ions: dispersion excluded
                 return '--'
@@ -1974,9 +1968,12 @@ def mea_tables(outputs):
                     pair(s,u,'/reciprocal_temperature_slope',decimals) + '~K' if pair(s,u,'/reciprocal_temperature_slope',decimals) != '--' else '--'),*[pair_se(s,u,'/reciprocal_temperature_slope')]*errors,ref(s,u,source)] for s,u,source in pair_specs]
         table('interaction_matrix.tex', r"Nonzero or fitted binary interaction parameters of the MEA model with their conditional standard errors (s.e.), $k_{ij}(T)=k_{ij}(313.15\,\mathrm{K})+b_{ij}(1/T-1/313.15\,\mathrm{K})$. || Bold: fitted in this work. A standard error is given for the jointly fitted values that are not on a bound; an absent slope is zero. The two sodium-salt slopes are linear in $T-313.15\,\mathrm{K}$. $^{\mathrm{a}}$Shared interaction, held fixed for DEA, MDEA and AMP. $^{\mathrm{b}}$Fitted beforehand to \ce{CO2}--water pressures (Section~\ref{sec:parameters}). $^{\mathrm{c}}$On its upper bound. $^{\mathrm{d}}$On its lower bound. All unlisted unlike-charge or neutral pairs have $k_{ij}=0$; same-sign ion dispersion is excluded. Table~\ref{supp-tab:supplement-interaction-matrix} gives unrounded values.",
               ['Pair',r'$k_{ij}(313.15\,\mathrm{K})$','s.e.','Slope','s.e. (K)','Ref.'],pair_rows(4,True),['l','r','r','r','r','l'])
-        table('supplement_interaction_matrix.tex', r"Binary interactions at full precision. || Bold values were fitted in this work. Sodium-salt slopes multiply $T-313.15\,\mathrm{K}$; slopes in kelvin multiply $1/T-1/(313.15\,\mathrm{K})$. All unlisted interactions and slopes are zero; same-sign ion dispersion is excluded.",
-              ['Pair',r'$k_{ij}(313.15\,\mathrm{K})$','Slope','Source'],pair_rows(),['l','r','r','l'])
-        table('supplement_fitted_parameters.tex', r"Jointly fitted parameters, bounds and conditional standard errors. || Bold values were fitted in this work. A dash in the standard-error column marks an active bound. Born diameters of the two amine ions equal their segment diameters.", ['Parameter','Value','Lower','Upper','Standard error'], [[label(r['identity']),'**'+full_precision(r['value']),num(r['lower']),num(r['upper']),num(r['conditional_SE'])] for r in params], [.27,'r','r','r','r'])
+        blocks = [('Shared by the four models', [r[:3] for r, (s, u, _) in zip(pair_rows(), pair_specs, strict=True) if {s, u} <= set(shared_species)]),
+                  ('MEA', [r[:3] for r, (s, u, _) in zip(pair_rows(), pair_specs, strict=True) if not {s, u} <= set(shared_species)]),
+                  *((who, AMINE_PARAMETERS[who]['pairs']) for who in ('DEA', 'MDEA', 'AMP'))]
+        interactions = [row for i, (name, part) in enumerate(blocks) for row in (block(3, name, first=i == 0), *part)]
+        table('supplement_interaction_matrix.tex', r"Unrounded binary interactions of the four models. || Bold: fitted in this work; the water--bicarbonate and water--carbonate values are those of the sodium-salt fits (Section~\ref{sec:s-salt}). The reference temperature $T_{\mathrm{ref}}$ is 313.15 K, except 423 K for \ce{MDEA}--\ce{H2O}. A slope in K multiplies $1/T-1/T_{\mathrm{ref}}$, and one in K$^{-1}$ multiplies $T-T_{\mathrm{ref}}$; --: zero. All unlisted interactions are zero; same-sign ion dispersion is excluded.",
+              ['Pair',r'$k_{ij}(T_{\mathrm{ref}})$','Slope'],interactions,['l','r','r'],sep=10,size=r'\footnotesize')
         reaction = read(BUNDLE/'results/adoption-297/paper-evidence/source-only/chemical_reaction_source_contract.json')
         rr = []
         for r in reaction['reactions']:
@@ -1986,11 +1983,15 @@ def mea_tables(outputs):
             if r['reaction_id']=='R5': values = dict(zip(('a','b_k','c','d_per_k'),[-math.log(10)*values['b'],-math.log(10)*values['a_k'],0,-math.log(10)*values['c_per_k']]))
             lhs, rhs = r['equation'].replace('CO3--','CO3^{2-}').split(' <=> ')
             rr.append([r['reaction_id'],r'\ce{'+lhs+r'} $\rightleftharpoons$ \ce{'+rhs+'}',*[full_precision(values.get(k,0)) for k in ('a','b_k','c','d_per_k')]])
-        table('supplement_reaction_coefficients.tex', r"Coefficients of the equilibrium constants on the molality basis at full precision, for $\ln K=A+B/T+C\ln T+DT$ with $T$ in kelvin. || Reactions R1--R5 are defined in main-text Table~\ref{main-tab:reaction-equilibrium-constants}.", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], [[r[0] + (' (MEA)' if r[0] in ('R4', 'R5') else ''), *r[2:]] for r in rr], ['l']+['r']*4)
+        listing = [[r[0] + (' (MEA)' if r[0] in ('R4', 'R5') else ''), *r[2:]] for r in rr]
+        if any(float(r[3]) for r in listing if r[0].endswith('(MEA)')):
+            raise ValueError('The note on the logarithmic term assumes that it is zero for the MEA correlations')
+        listing += [row for who in ('DEA', 'MDEA', 'AMP') for row in AMINE_PARAMETERS[who]['reactions']]
+        table('supplement_reaction_coefficients.tex', r"Unrounded coefficients of the equilibrium constants on the molality basis, $\ln K=A+B/T+C\ln(T/T_0)+DT$ with $T$ in kelvin. || Main-text Table~\ref{main-tab:reaction-equilibrium-constants} defines the reactions and gives the source of each correlation. $T_0=1$ K for R1--R3 and 313.15 K for R5 of MDEA and AMP. Bold: fitted in this work; $B$ of these two correlations contains the fitted enthalpy increment $\delta h$, " + AMINE_PARAMETERS['increments'] + r", measured from the starting correlation.", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], listing, ['l']+['r']*4, size=r'\footnotesize')
         # Separate stoichiometry and coefficients to preserve every printed digit at readable size.
         reaction_names = dict(R1='Water autoprotolysis', R2=r'\ce{CO2} hydration', R3='Bicarbonate dissociation', R4='Carbamate hydrolysis', R5='Amine dissociation')
         reaction_rows = [[r[0], reaction_names[r[0]], r[1].replace('MEACOO-', 'ACOO-').replace('MEAH+', 'AH+').replace('MEA', 'A')] for r in rr]
-        table('reaction_equilibrium_constants.tex', r"Aqueous reactions of an amine A, with the source and source temperature range of each equilibrium constant. || $^{\mathrm{a}}$Range stated for the correlation in its source. $^{\mathrm{b}}$Range of estimates made with a solubility model, not of measurements. $^{\mathrm{c}}$Starting correlation; its constant term and an enthalpy increment are then fitted (Tables~\ref{tab:dea-fitted} and~\ref{tab:amp-fitted}). $^{\mathrm{d}}$Correlation of Silkenb\"aumer et al., which represents three estimates that Xu et al.\ \cite{xuRepresentationEquilibriumSolubility1992} obtained with a solubility model. Table~\ref{supp-tab:supplement-reaction-coefficients} gives the coefficients of R1--R3 and of the MEA correlations on the molality basis, and Table~\ref{supp-tab:supplement-transfer-parameters} those of R4 and R5 for DEA, MDEA and AMP. Correlations are extrapolated outside these ranges; Section~\ref{supp-sec:s-ranges} gives the DEA, MDEA and AMP deviations inside and outside them.", ['Reaction', 'Name', 'Stoichiometry'], reaction_rows, ['l','l','l'])
+        table('reaction_equilibrium_constants.tex', r"Aqueous reactions of an amine A, with the source and source temperature range of each equilibrium constant. || $^{\mathrm{a}}$Range stated for the correlation in its source. $^{\mathrm{b}}$Range of estimates made with a solubility model, not of measurements. $^{\mathrm{c}}$Starting correlation; its constant term and an enthalpy increment are then fitted (Tables~\ref{tab:dea-fitted} and~\ref{tab:amp-fitted}). $^{\mathrm{d}}$Correlation of Silkenb\"aumer et al., which represents three estimates that Xu et al.\ \cite{xuRepresentationEquilibriumSolubility1992} obtained with a solubility model. Table~\ref{supp-tab:supplement-reaction-coefficients} gives all coefficients on the molality basis. Correlations are extrapolated outside these ranges; the data deposit gives the DEA, MDEA and AMP deviations inside and outside them.", ['Reaction', 'Name', 'Stoichiometry'], reaction_rows, ['l','l','l'])
         ranges = {'MEA': {r['reaction_id']: r['temperature_range_k'] for r in reaction['reactions']}, 'DEA': read('analyses/dea_transfer/inputs/part-ii-346/route-current.json')['reaction_ranges_K'],
                   'MDEA': read('analyses/mdea_mea_workflow/results/retransfer-343/reaction-ranges.json')['source_ranges_K'], 'AMP': read('analyses/amp_transfer/inputs/retransfer-344/phase-2/AMP-05e94210.json')['reaction_ranges_K']}
         # (reaction, amine, name of its range in that amine's file, source, note mark on the range, use in the fit)
@@ -2131,17 +2132,6 @@ def mea_tables(outputs):
         data.append([pressure_label(r'\ce{CO2} partial pressure', within), len(within),
                      'not fitted', f'{current_aard:.2f}', '--', 'not stated', f'{prior_aard:.2f}', '--'])
         absorber_limit = rf'\SI{{{MEA_ABSORBER_MAX_K:g}}}{{\kelvin}}'
-        outside = []
-        for group, name in (
-            (MEA_TRACKING_ADDITIONAL_PRESSURES, f'Pressures from the six-source set, $T>{absorber_limit}$'),
-            ('Wagner pressures', f'Wagner pressures, $T>{absorber_limit}$'),
-            ('Aronu 15 wt% pressures', 'Aronu 15 wt% pressures'),
-            ('Aronu 45 wt% pressures', 'Aronu 45 wt% pressures'),
-        ):
-            rows = [r for r in rows_for[group] if r['target'] not in within_ids]
-            current_aard, prior_aard = paired_pressure_scores(rows)
-            outside.append([pressure_label(name, rows), len(rows), f'{current_aard:.2f}',
-                            earlier_role(earlier[group]['roles'][0]), f'{prior_aard:.2f}'])
         aside = []
         for r in cp:
             if r['group'] in same.values() or 'pressures' in r['group']: continue
@@ -2151,45 +2141,28 @@ def mea_tables(outputs):
                          role_of(r), *both(r, r['deviations'][1], main), earlier_role(r['roles'][0]), *both(r, r['deviations'][0], main)])
         kiepe = groups[('Kiepe', 'pressure')]
         kiepe_cost = math.fsum(float(row["cost"]) for row in kiepe)
-        table('mea_data.tex', (r"Data for MEA with their roles in the joint fit and deviations of this work and of Polley and Hedengren CITE14 on identical observations. Held-out \ce{CO2} partial pressures are at nominal 30 wt% MEA and $T\le" + absorber_limit + r"$. || --: not calculated; pressure deviations are given as AARD. The \ce{CO2}--water pressures of Kiepe et al.\ contribute " + f"{kiepe_cost:.4f}" + r" to $C$ (Table~\ref{supp-tab:objective-groups}); the interaction was fitted beforehand and held fixed. Tables~\ref{supp-tab:supplement-mea-extrapolation} and~\ref{supp-tab:supplement-mea-comparison} give the pressure extrapolations and the other property comparisons, respectively.").replace('CITE14', CITE14),
+        table('mea_data.tex', (r"Data for MEA with their roles in the joint fit and deviations of this work and of Polley and Hedengren CITE14 on identical observations. Held-out \ce{CO2} partial pressures are at nominal 30 wt% MEA and $T\le" + absorber_limit + r"$. || --: not calculated; pressure deviations are given as AARD. The \ce{CO2}--water pressures of Kiepe et al.\ contribute " + f"{kiepe_cost:.4f}" + r" to $C$ (Table~\ref{supp-tab:supplement-objective-contributions}); the interaction was fitted beforehand and held fixed. Tables~\ref{supp-tab:supplement-temperature-bands} and~\ref{supp-tab:supplement-mea-comparison} give the pressure extrapolations and the other property comparisons, respectively.").replace('CITE14', CITE14),
               ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], data, [.24,'r',.12,'r','r',.08,'r','r'])
-        table('supplement_mea_extrapolation.tex',
-              r"Deviations of the MEA model and of Polley and Hedengren " + CITE14
-              + r" on identical \ce{CO2} partial pressures outside the conditions fitted in this work. || The six-source and Wagner rows are at nominal 30 wt\% MEA. All rows are held out in this work.",
-              ['Data set', '$N$', r'\makecell[rb]{AARD\\(\%)}', 'Role in ' + CITE14,
-               r'\makecell[rb]{AARD (\%)\\' + CITE14 + '}'],
-              outside, [.46, 'r', 'r', .14, 'r'])
         prior_density_rmse = {
             row['group']: row['deviations'][0] for row in cp if row['group'] in ('Han2012 all', 'Hartono2014 loaded')
         }
         prior_rmse_range = '--'.join(f'{value:.0f}' for value in sorted(prior_density_rmse.values()))
         table('supplement_mea_comparison.tex', (r"Data for MEA that are not fitted, or fitted in part, and are not pressures, with the deviations of the MEA model and the model of Polley and Hedengren CITE14 on identical observations. || The columns are those of main-text Table~\ref{main-tab:mea-data}. The densities of Ref.~CITE14 are those of its equation of state; for column hydraulics Ref.~CITE14 uses a separate empirical density correlation (its Section~2.2 and Appendix~A.2), so its loaded-density RMSEs of " + prior_rmse_range + r" kg/m$^3$ describe the liquid volume of that equation of state under load, not that hydraulic density. These sets overlap with each other and with the fitted observations, so their counts are not additive.").replace('CITE14', CITE14),
-              ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], aside, [.24,'r',.12,'r','r',.08,'r','r'])
-        interior = [label(k) for k in uncertainty['free_coordinates']]
+              ['Quantity (unit)', '$N$', 'Role', r'\makecell[rb]{AARD\\(\%)}', 'RMSE', 'Role in '+CITE14, r'\makecell[rb]{AARD (\%)\\'+CITE14+'}', r'\makecell[rb]{RMSE\\'+CITE14+'}'], aside, [.36,'r',.14,'r','r',.12,'r','r'], size=r'\footnotesize')
+        interior = [MEA_SYMBOLS[k] for k in uncertainty['free_coordinates']]
         correlation = uncertainty['conditional_correlation']
         table('supplement_correlations.tex',
               f"Conditional correlations of the {NUMBER_WORDS[len(interior)]} fitted parameters that are not at a bound.",
               ['Parameter']+[str(i+1) for i in range(len(interior))],
               [[f'{i+1}. {interior[i]}']+[num(v,3) if j<=i else '' for j,v in enumerate(row)] for i,row in enumerate(correlation)],
-              [.26]+['r']*len(interior))
-        weights = read(E/'objective-groups.csv')  # unchanged scales and weights
-        weight_groups = {}
-        for r in weights: weight_groups.setdefault(rowkey(r['group'],r['quantity']),[]).append(r)
-        table('objective_groups.tex', r"Assigned objective scales and weights. || Scales are in the unit of the quantity, and unity for the logarithmic pressure residuals. The text gives the origin of each scale and weight. The Kiepe pressures were fitted beforehand and contribute a constant to the reactive objective.", ['Quantity','$N$','Scale range','Weight range','Contribution to $C$'], [[rowlabel(key,False),sum(int(r['n']) for r in part),span(float(r['scale']) for r in part),span(float(r['weight']) for r in part),num(sum(float(r['cost']) for r in groups[key]),6)] for key,part in weight_groups.items()], [.42,'r','l','l','r'])
+              ['l']+['r']*len(interior), size=r'\footnotesize')
         check_record = study.endpoint_record('display-replays/bubble-checks.json.gz', 'MEA')
         checks = check_record['rows']
         # Each bubble pressure was solved from two initial pressures; the digits shown must agree.
         state = [('$T$ (K)', lambda r, k: num(r['T_K'],7)), ('Bubble pressure (Pa)', lambda r, k: num(r['answers'][k]['bubble_pressure_Pa'],10)), (r'Liquid density (kg/m$^3$)', lambda r, k: num(r['answers'][k]['density_kg_m3'],10))]
         contribution_names = dict(association='Association', born='Born', hard_chain='Hard chain', dispersion='Dispersion', debye_huckel=r'Debye--H\"uckel', residual_helmholtz='Total residual')
         table('supplement_check_values.tex', "Reference values of the MEA model at "
-              + NUMBER_WORDS[len(checks)] + r" bubble states, for checking an implementation: temperature, bubble pressure, liquid mass density, reduced residual Helmholtz contributions $A_i/(nRT)$ and true liquid species fractions. || Inputs: $x_{\ce{CO2}}=3.6\times10^{-4}$ in water; $x_{\ce{MEA}}=0.9264$ in MEA--water; 30 wt\% MEA at loading 0.3 mol/mol. Each bubble pressure was solved from " + NUMBER_WORDS[len(checks[0]["answers"])] + r" initial pressures, which agree to the digits shown. Zero terms are omitted.", ['Quantity',r'\ce{CO2}--water','MEA--water','Loaded MEA'], [[name,*[get(r,0) for r in checks]] for name,get in state]+[[('$x_{'+symbol[key[2:]]+'}$') if key.startswith('x_') else contribution_names[key],*[num(r['answers'][0][key],10) for r in checks]] for key in checks[0]['answers'][0] if key not in ('bubble_pressure_Pa','density_kg_m3','molar_density_mol_m3') and any(r['answers'][0][key] for r in checks)], ['l','r','r','r'])
-        shared = read(E/'shared-coefficients.csv')
-        # S2 and S3 already list species fields and the explicitly retained pairs.
-        covered_pairs = {tuple(sorted((x, y))) for x, y, _ in pair_specs}
-        missing = [r for r in shared if (r['identity'].startswith('component/') and r['identity'].rsplit('/', 1)[-1] in ('packing_diameter', 'debye_huckel_diameter')) or (r['identity'].startswith('pair/') and tuple(sorted(r['identity'].split('/')[1:3])) not in covered_pairs)]
-        table('supplement_shared_remaining.tex', r"Shared parameters not listed in Tables~\ref{tab:supplement-species-parameters} and \ref{tab:supplement-interaction-matrix}, at full precision. || Together with the reaction coefficients in Table~\ref{tab:supplement-reaction-coefficients}, those tables give the unrounded values of the shared parameters marked in main-text Tables~\ref{main-tab:species-parameters} and \ref{main-tab:interaction-matrix}.", ['Parameter','Value','Unit','Source'], [[label(r['identity']), f"{float(r['value']):.15g}" if r['identity'].endswith('/packing_diameter') else full_precision(r['value']), r['unit'],
-                                              r'$0.88\sigma$' if r['identity'].endswith('/packing_diameter') else r'Equal to $\sigma$' if r['identity'].endswith('/debye_huckel_diameter') else 'Set in this work'] for r in missing], [.42,'r','l','l'])
-        table('pressure_sources.tex', r"Pressure deviations of the MEA model by experimental source at nominal 30 wt\% MEA. || Source subsets contain both fitted observations and observations that are not fitted.", ['Source','Observations','AARD (%)'], [[cited('', SOURCE_NAMES[s]) + r' \cite{' + PRESSURE_CITE[s] + '}',len(part),format(stats(part)['AARD_percent'], '.1f')] for s in sorted({r['source'] for r in canonical}) for part in [[r for r in canonical if r['source']==s]]], ['l','r','r'])
+              + NUMBER_WORDS[len(checks)] + r" bubble states, for checking an implementation: temperature, bubble pressure, liquid mass density, reduced residual Helmholtz contributions $A_i/(nRT)$ and true liquid species fractions. || Inputs: $x_{\ce{CO2}}=3.6\times10^{-4}$ in water; $x_{\ce{MEA}}=0.9264$ in MEA--water; 30 wt\% MEA at loading 0.3 mol/mol. Each bubble pressure was solved from " + NUMBER_WORDS[len(checks[0]["answers"])] + r" initial pressures, which agree to the digits shown. Zero terms are omitted.", ['Quantity',r'\ce{CO2}--water','MEA--water','Loaded MEA'], [[name,*[get(r,0) for r in checks]] for name,get in state]+[[('$x_{'+symbol[key[2:]]+'}$') if key.startswith('x_') else contribution_names[key],*[num(r['answers'][0][key],10) for r in checks]] for key in checks[0]['answers'][0] if key not in ('bubble_pressure_Pa','density_kg_m3','molar_density_mol_m3') and any(r['answers'][0][key] for r in checks)], ['l','r','r','r'], size=r'\footnotesize')
     reference_states()
     tables()
     for name, body in OUTPUTS.items():
@@ -2271,7 +2244,7 @@ def mea_figures(outputs):
             if name.startswith('HCO3'): ax.set(yscale='log')
         axes[0,0].legend(handles=temperature_legend(species_temperatures),fontsize=9); save(fig,'speciation')
         for file,name,ylabel,quantity,scale in [('heat','heat-of-absorption','Integral heat (kJ/mol CO$_2$)','integral heat of absorption',1),('density','density-curves','Liquid density (kg/m$^3$)','liquid density',1)]:
-            rows=curve(file); fig,ax=plt.subplots(figsize=(6.8,3.8))
+            rows=curve(file); fig,ax=plt.subplots(figsize=(6.8,3.8) if file == 'heat' else (5.8,3.2))
             for key,color in zip(dict.fromkeys(r['curve'] for r in rows),COLORS*3):
                 color, style = temperature_style(next(r['temperature_K'] for r in rows if r['curve']==key))
                 if file == 'density': color = DENSITY_MAP(DENSITY_NORM(float(next(r['temperature_K'] for r in rows if r['curve']==key))))
@@ -2299,10 +2272,11 @@ def mea_figures(outputs):
                 shade = [DENSITY_MAP(DENSITY_NORM(float(r['T_K']))) for r in obs]
                 ax.scatter([float(r['loading']) for r in obs], [float(r['observed_kg_m3']) for r in obs], s=18, facecolors=[c if f else 'none' for c, f in zip(shade, filled)], edgecolors=shade, linewidths=.8, zorder=3)
                 handles = ax.get_legend_handles_labels()[0] + [Line2D([], [], ls='', marker='o', color='0.3', label='Measured, fitted'), Line2D([], [], ls='', marker='o', markerfacecolor='none', color='0.3', label='Measured, not fitted')]
-                ax.legend(handles=handles, fontsize=9, ncol=2)
+                ax.legend(handles=handles, fontsize=8, ncol=2, loc='lower right', borderaxespad=.2, columnspacing=1)
+                ax.set_ylim(bottom=925)
                 fig.colorbar(matplotlib.cm.ScalarMappable(norm=DENSITY_NORM, cmap=DENSITY_MAP), ax=ax, label='Temperature (K)')
             ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel=ylabel); save(fig,name)
-        rows=curve('mea-water'); fig,ax=plt.subplots(figsize=(6.8,3.4))
+        rows=curve('mea-water'); fig,ax=plt.subplots(figsize=(5,2.4))
         for key,color in zip(dict.fromkeys(r['curve'] for r in rows),COLORS):
             style = STYLES[list(dict.fromkeys(r['curve'] for r in rows)).index(key)]
             part=[r for r in rows if r['curve']==key and r['quantity']=='bubble temperature' and r['status']=='available']; ax.plot([float(r['liquid_mea_mole_fraction']) for r in part],[float(r['value']) for r in part],color=color,linestyle=style,label=key)
@@ -2742,7 +2716,7 @@ def result_values(required):
         raise ValueError("The AMP fit without the added pressures no longer splits at every measured control of the AMP model")
     for passage in ("transfer", "supplement", "abstract", "limits", "conclusion"):
         add(f"amp-measured-control-states-{passage}", record, "len(rows)", count_word(len(controls)))
-    # Worked positive control of Section S6: the first Hartono et al. state at 373 K under that fit.
+    # Worked positive control of the supplement phase searches: the first Hartono et al. state at 373 K under that fit.
     locator = "rows[hartono-2021:55:problem].result"
     worked = controls["hartono-2021:55:problem"]["result"]
     attempt = next(a for a in worked["attempts"] if a["confirmed"])
@@ -2812,6 +2786,8 @@ def result_values(required):
             for passage, digits in (("transfer", ".3g"), ("supplement", ".4g")):
                 add(f"{amine}-fixed-r4-{label}-objective-{passage}", record, f"comparison.objective.{fit}",
                     format(comparison["objective"][fit], digits))
+        add(f"{amine}-fixed-r4-objective-increase-supplement", record, "comparison.objective.fixed_r4 - comparison.objective.reported",
+            f"{comparison['objective']['fixed_r4'] - comparison['objective']['reported']:.3g}")
         add(f"{amine}-fixed-r4-reported-bound-count-supplement", record, "comparison.active_bounds.reported.count",
             count_word(len(comparison["active_bounds"]["reported"]), zero="no"))
         groups = {(s["group"], s["role"], s["unit"]): s for s in comparison["statistics"]}
@@ -4468,6 +4444,7 @@ def main():
     outputs = render_all()
     manuscript = "\n".join(COMMENT.sub("", path.read_text()) for path in manuscript_sources())
     expected_tables = {LATEX / (name + ".tex") for name in re.findall(r"\\input\{(tables/[^}]+)\}", manuscript)}
+    expected_tables |= {TABLES / (name + ".tex") for name in DEPOSIT_TABLES}
     expected_figures = {
         LATEX / "figures/generated" / name
         for name in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", manuscript)

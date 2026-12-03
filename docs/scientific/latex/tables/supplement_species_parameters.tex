@@ -1,82 +1,44 @@
-\begingroup\small\setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.2000\linewidth}r>{\raggedright\arraybackslash}p{0.3600\linewidth}@{}}
-\caption{Complete species inputs of the MEA model.}\label{tab:supplement-species-parameters}\\
+\begin{table}[!htbp]\fontsize{8.6}{10.4}\selectfont\setlength{\tabcolsep}{2.5pt}\centering
+\caption{Unrounded species parameters of the four models.}\label{tab:supplement-species-parameters}
+\begin{tabular}{@{}lrrrrr@{}}
 \toprule
-Species & Quantity (unit) & Value & Source \\
-\midrule\endfirsthead
-\toprule
-Species & Quantity (unit) & Value & Source \\
-\midrule\endhead
-\bottomrule\endfoot
+Species & $m^{\mathrm{seg}}$ & $\sigma$ (\AA) & $u/k_B$ (K) & $\epsilon^{AB}/k_B$ (K) & $\kappa^{AB}$ \\
+\midrule
+\ce{CO2} & $2.0729$ & $2.7852$ & $169.21$ & $878.3248982254499$ & $0.0376197279502706$ \\
+\ce{H2O} & $\boldsymbol{1.252753837934407}$ & $\sigma_w(T)$ & $\boldsymbol{432.3788130932931}$ & $\boldsymbol{1756.6497964508999}$ & $\boldsymbol{0.0376197279502706}$ \\
+\ce{HCO3-} & $1$ & $2.9296$ & $70$ & -- & -- \\
+\ce{CO3^{2-}} & $1$ & $2.4422$ & $249.26$ & -- & -- \\
+\ce{H3O+} & $1$ & $3.4654$ & $500$ & -- & -- \\
+\ce{OH-} & $1$ & $2.0177$ & $650$ & -- & -- \\
+\addlinespace[2pt]
+\ce{MEA} & $3.0353$ & $3.0435$ & $277.174$ & $2586.3$ & $0.036305439$ \\
+\ce{MEAH+} & $1$ & $\boldsymbol{5.0108681324898745}$ & $\boldsymbol{179.57266887119056}$ & -- & -- \\
+\ce{MEACOO-} & $1$ & $\boldsymbol{5.200200107588914}$ & $\boldsymbol{203.8710244170402}$ & -- & -- \\
+\addlinespace[2pt]
+\ce{DEA} & $5.2048$ & $2.9477$ & $269$ & $1517.6$ & $0.1014$ \\
+\ce{DEAH+} & $5.2048$ & $2.9477$ & $269$ & $0$ & $0.1014$ \\
+\ce{DEACOO-} & $1$ & $6.0283367699055255$ & $203.8710244170402$ & -- & -- \\
+\addlinespace[2pt]
+\ce{MDEA} & $3.675$ & $3.563$ & $228.711$ & $2046.624$ & $0.11800686$ \\
+\ce{MDEAH+} & $3.675$ & $\boldsymbol{3.595736238579748}$ & $\boldsymbol{198.7349242811595}$ & $0$ & $0.11800686$ \\
+\addlinespace[2pt]
+\ce{AMP} & $\boldsymbol{4.076131799300131}$ & $\boldsymbol{3.1870454048166645}$ & $\boldsymbol{237.05992189901926}$ & $\boldsymbol{2385.1893364661555}$ & $\boldsymbol{0.036621131582016506}$ \\
+\ce{AMPH+} & $1$ & $\boldsymbol{4.520918279754432}$ & $237.05992189901926$ & -- & -- \\
+\ce{AMPCOO-} & $1$ & $\boldsymbol{5.200200107588914}$ & $203.8710244170402$ & -- & -- \\
 \bottomrule
-\multicolumn{4}{@{}p{\linewidth}@{}}{\footnotesize\raggedright Bold values were fitted in this work. \ce{CO2} association entries apply only to induced bonding with water. The water-diameter correlation and the MEA association-volume conversion are specified in the text.}\\
-\endlastfoot
-\ce{CO2} & $m^{\mathrm{seg}}$ & $2.0729$ & \cite{Gross2001} \\
-\ce{CO2} & $\sigma$ (\AA) & $2.7852$ & \cite{Gross2001} \\
-\ce{CO2} & $u/k_B$ (K) & $169.21$ & \cite{Gross2001} \\
-\ce{CO2} & $\epsilon^{AB}/k_B$ (K) & $878.3248982254499$ & Half the water value \cite{Kleiner2007} \\
-\ce{CO2} & $\kappa^{AB}$ & $0.0376197279502706$ & Water value \cite{Kleiner2007} \\
-\ce{CO2} & $z$ & $0$ & By definition \\
-\ce{CO2} & $f$ & $1$ & Set in this work \\
-\ce{CO2} & $d_V$ (L/\allowbreak{}mol) & $1\times10^{-8}$ & Set in this work \\
-\ce{CO2} & $d_T$ (K) & $1403$ & Set in this work \\
-\ce{MEA} & $m^{\mathrm{seg}}$ & $3.0353$ & \cite{Baygi2015} \\
-\ce{MEA} & $\sigma$ (\AA) & $3.0435$ & \cite{Baygi2015} \\
-\ce{MEA} & $u/k_B$ (K) & $277.174$ & \cite{Baygi2015} \\
-\ce{MEA} & $\epsilon^{AB}/k_B$ (K) & $2586.3$ & \cite{Baygi2015} \\
-\ce{MEA} & $\kappa^{AB}$ & $0.036305439$ & Converted from \cite{Baygi2015} \\
-\ce{MEA} & $z$ & $0$ & By definition \\
-\ce{MEA} & $f$ & $1$ & Set in this work \\
-\ce{MEA} & $d_V$ (L/\allowbreak{}mol) & $\boldsymbol{0.7309865858310542}$ & Permittivity fit \\
-\ce{MEA} & $d_T$ (K) & $\boldsymbol{1019.0802597119892}$ & Permittivity fit \\
-\ce{H2O} & $m^{\mathrm{seg}}$ & $\boldsymbol{1.252753837934407}$ & This work \\
-\ce{H2O} & $\sigma$ (\AA) & $\sigma_w(T)$ & Coefficients below \\
-\ce{H2O} & $u/k_B$ (K) & $\boldsymbol{432.3788130932931}$ & This work \\
-\ce{H2O} & $\epsilon^{AB}/k_B$ (K) & $\boldsymbol{1756.6497964508999}$ & This work \\
-\ce{H2O} & $\kappa^{AB}$ & $\boldsymbol{0.0376197279502706}$ & This work \\
-\ce{H2O} & $z$ & $0$ & By definition \\
-\ce{H2O} & $f$ & $1.5$ & \cite{Figiel2025} \\
-\ce{H2O} & $d_V$ (L/\allowbreak{}mol) & $0.3777$ & \cite{Yang2024} \\
-\ce{H2O} & $d_T$ (K) & $1403$ & \cite{Yang2024} \\
-\ce{MEAH+} & $m^{\mathrm{seg}}$ & $1$ & Single sphere \\
-\ce{MEAH+} & $\sigma$ (\AA) & $\boldsymbol{5.0108681324898745}$ & This work \\
-\ce{MEAH+} & $u/k_B$ (K) & $\boldsymbol{179.57266887119056}$ & This work \\
-\ce{MEAH+} & $z$ & $+1$ & By definition \\
-\ce{MEAH+} & $d^\mathrm{Born}$ (\AA) & $5.0108681324898745$ & Equal to $\sigma$ \\
-\ce{MEAH+} & $f$ & $1$ & Set in this work \\
-\ce{MEACOO-} & $m^{\mathrm{seg}}$ & $1$ & Single sphere \\
-\ce{MEACOO-} & $\sigma$ (\AA) & $\boldsymbol{5.200200107588914}$ & This work \\
-\ce{MEACOO-} & $u/k_B$ (K) & $\boldsymbol{203.8710244170402}$ & This work \\
-\ce{MEACOO-} & $z$ & $-1$ & By definition \\
-\ce{MEACOO-} & $d^\mathrm{Born}$ (\AA) & $5.200200107588914$ & Equal to $\sigma$ \\
-\ce{MEACOO-} & $f$ & $1$ & Set in this work \\
-\ce{HCO3-} & $m^{\mathrm{seg}}$ & $1$ & \cite{Held2014} \\
-\ce{HCO3-} & $\sigma$ (\AA) & $2.9296$ & \cite{Held2014} \\
-\ce{HCO3-} & $u/k_B$ (K) & $70$ & \cite{Held2014} \\
-\ce{HCO3-} & $z$ & $-1$ & By definition \\
-\ce{HCO3-} & $d^\mathrm{Born}$ (\AA) & $3$ & Set in this work \\
-\ce{HCO3-} & $f$ & $1$ & Set in this work \\
-\ce{CO3^{2-}} & $m^{\mathrm{seg}}$ & $1$ & \cite{Held2014} \\
-\ce{CO3^{2-}} & $\sigma$ (\AA) & $2.4422$ & \cite{Held2014} \\
-\ce{CO3^{2-}} & $u/k_B$ (K) & $249.26$ & \cite{Held2014} \\
-\ce{CO3^{2-}} & $z$ & $-2$ & By definition \\
-\ce{CO3^{2-}} & $d^\mathrm{Born}$ (\AA) & $3$ & Set in this work \\
-\ce{CO3^{2-}} & $f$ & $1$ & Set in this work \\
-\ce{H3O+} & $m^{\mathrm{seg}}$ & $1$ & \cite{Held2014} \\
-\ce{H3O+} & $\sigma$ (\AA) & $3.4654$ & \cite{Held2014} \\
-\ce{H3O+} & $u/k_B$ (K) & $500$ & \cite{Held2014} \\
-\ce{H3O+} & $z$ & $+1$ & By definition \\
-\ce{H3O+} & $d^\mathrm{Born}$ (\AA) & $1.218$ & \cite{Figiel2025} \\
-\ce{H3O+} & $f$ & $1$ & Set in this work \\
-\ce{OH-} & $m^{\mathrm{seg}}$ & $1$ & \cite{Held2014} \\
-\ce{OH-} & $\sigma$ (\AA) & $2.0177$ & \cite{Held2014} \\
-\ce{OH-} & $u/k_B$ (K) & $650$ & \cite{Held2014} \\
-\ce{OH-} & $z$ & $-1$ & By definition \\
-\ce{OH-} & $d^\mathrm{Born}$ (\AA) & $3.08107689400404$ & Calculated from \cite{palascakAccurateExperimentalValues2004} \\
-\ce{OH-} & $f$ & $1$ & Set in this work \\
-\ce{H2O} & $\sigma_0$ (\AA) & $\boldsymbol{2.780432614942962}$ & This work \\
-\ce{H2O} & $a_1$ (\AA) & $10.11$ & \cite{Held2008} \\
-\ce{H2O} & $b_1$ (K$^{-1}$) & $-0.01775$ & \cite{Held2008} \\
-\ce{H2O} & $a_2$ (\AA) & $-1.417$ & \cite{Held2008} \\
-\ce{H2O} & $b_2$ (K$^{-1}$) & $-0.01146$ & \cite{Held2008} \\
-\end{longtable}\endgroup
+\end{tabular}
+\par\medskip
+\begin{tabular}{@{}lrrr@{\hspace{24pt}}lr@{}}
+\toprule
+Species & $d_V$ (L/mol) & $d_T$ (K) & $M$ (g/mol) & Ion & $d^{\mathrm{Born}}$ (\AA) \\
+\midrule
+\ce{CO2} & $1\times10^{-8}$ & $1403$ & $44.01$ & \ce{HCO3-} & $3$ \\
+\ce{H2O} & $0.3777$ & $1403$ & $18.01528$ & \ce{CO3^{2-}} & $3$ \\
+\ce{MEA} & $\boldsymbol{0.7309865858310542}$ & $\boldsymbol{1019.0802597119892}$ & $61.08$ & \ce{H3O+} & $1.218$ \\
+\ce{DEA} & $\boldsymbol{0.7574830286731348}$ & $\boldsymbol{1155.7835085836484}$ & $105.137$ & \ce{OH-} & $3.08107689400404$ \\
+\ce{MDEA} & $\boldsymbol{0.8630669728921845}$ & $\boldsymbol{1121.7734731422595}$ & $119.1622$ &  &  \\
+\ce{AMP} & $\boldsymbol{0.32290164803368243}$ & $\boldsymbol{2055.880727721547}$ & $89.14$ &  &  \\
+\bottomrule
+\end{tabular}
+\par\smallskip\parbox{\linewidth}{\footnotesize\raggedright Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\"uckel diameter is $\sigma$; a single-sphere ion ($m^{\mathrm{seg}}=1$) has the packing diameter $0.88\sigma$; the Born diameter of an amine ion is $\sigma$. Association sites: two of each type on \ce{DEA}, \ce{DEAH+}, \ce{MDEA} and \ce{MDEAH+}, and one of each on \ce{H2O}, \ce{CO2}, \ce{MEA} and \ce{AMP}; the \ce{CO2} association values apply to bonding with water only. The chain cations \ce{DEAH+} and \ce{MDEAH+} keep the dispersion between their own segments. The constant of $\sigma_w(T)$ is $\sigma_0=\boldsymbol{2.780432614942962}$~\AA; Section~\ref{sec:s-mea-species} gives the other coefficients.}
+\end{table}
