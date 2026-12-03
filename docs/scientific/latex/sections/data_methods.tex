@@ -95,13 +95,13 @@ A liquid trial phase also satisfies the reaction equilibria of \cref{eq:activity
 $B$ is the conservation matrix, whose rows are the independent conserved groups of the true species, so that $B\boldsymbol\nu_r=0$ for every reaction.
 The vector $\boldsymbol\lambda$ holds the Lagrange multipliers of the corresponding balances at the searched state, divided by $RT$, so that $B^{\mathsf T}\boldsymbol\lambda$ is the tangent plane of that state (\cref{fig:tangent-plane-stability}).
 A negative distance that is confirmed by a finite, mass-conserving transfer lowering the Gibbs energy by more than its numerical error estimate is a \emph{detected instability}, classed as toward a second liquid or toward a vapor from the density of the trial phase.
-A \emph{confirmed liquid--liquid split} is reported when a separate equilibrium calculation at the same feed, temperature and pressure gives two distinct liquids of lower Gibbs energy.
+A \emph{confirmed liquid--liquid split} is reported when a separate equilibrium calculation at the same feed, temperature and pressure gives two distinct liquids whose Gibbs-energy decrease exceeds the summed numerical error estimate.
 
 % P:methods-phase-states
-The searched states are the measured states of each amine and grids of temperature, amine content and loading at the concentrations and loadings of its data, for MDEA those of its loaded solutions only (Section~\ref{supp-sec:s-phase} gives the grids, pressures and starting compositions).
-The states of measured pressures are searched as liquids at 1.05 times the calculated bubble pressure, so that such a state has the measured temperature and liquid composition but a calculated pressure.
-The states of heat, density and species measurements are searched at their measured or assigned pressure, and the grid states at 1.05 and 3 times the calculated bubble pressure.
-Each search either detects no instability or confirms a lower-energy state containing a second liquid or a vapor.
+The searched states are the measured states of each amine and grids of temperature, amine content and loading at the concentrations and loadings of its data, with the MDEA grid covering loaded solutions only (Section~\ref{supp-sec:s-phase} gives the grids, pressures and starting compositions).
+In the compressed-liquid searches, measured-pressure states are searched at 1.05 times the calculated bubble pressure (and for AMP also at 3 times), heat, density and species states at their measured or assigned pressure, and grid states at 1.05 and 3 times the calculated bubble pressure (plus 1.5 times on the offset MEA grid).
+Separate checks search MEA at 0.50, 0.80 and 0.95 times a fixed reference bubble pressure and nine AMP states at their measured total pressures.
+Each search either detects no instability, confirms a lower-energy state containing a second liquid or a vapor, or leaves a candidate split unconfirmed when its Gibbs-energy decrease lies within the numerical error estimate.
 
 \begin{figure}[pos=!htbp]
 \centering
