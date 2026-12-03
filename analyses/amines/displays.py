@@ -939,7 +939,7 @@ def transfer_displays(outputs):
     table('supplement-fitted-parameters', 'Bounds and conditional standard errors (s.e.) of the fitted parameters of the four models.',
           ['Parameter', 'Bounds', 's.e.'] * 2, [left + right for left, right in zip(*halves, strict=True)], [], size=r'\footnotesize',
           spec=r'l@{\hspace{6pt}}l@{\hspace{6pt}}r@{\hspace{14pt}}l@{\hspace{6pt}}l@{\hspace{6pt}}r',
-          notes=r'Tables~\ref{tab:supplement-species-parameters}--\ref{tab:supplement-reaction-coefficients} give the unrounded values. ---: on a bound. $k$ and $b$ are an interaction at 313.15 K, where it depends on temperature, and its slope in $1/T$; R4: constant term $A_4$ and enthalpy increment $\delta h$; $\delta h$ measured from the starting correlation.')
+          notes=r'Tables~\ref{tab:supplement-species-parameters}--\ref{tab:supplement-reaction-coefficients} give the unrounded values. ---: on a bound. $k$ and $b$ are an interaction at 313.15 K, where it depends on temperature, and its slope in $1/T$, except that $k_{\mathrm{MDEA,w}}$ is given at 423 K with a slope in $T$. R4: constant term $A_4$ and enthalpy increment $\delta h$. The bounds of $\delta h$ are measured from the starting correlation, as are those of the change of $\ln K_4$ at 313.15 K, ' + ' and '.join(f"{bounds(*r4[a]['bounds']['level'])} for {a.upper()}" for a in ('dea', 'amp')) + '.')
     apure, ROLE = read(AM344 + 'pure-binary-on-05e94210.json')['pure'], {'fitted': 'fitted', 'assessment_not_fitted': 'not fitted'}
     data_rows.append(head('AMP, pure component', 11))
     for key, who in [('Klepacova2011', r"Klep\'a\v{c}ov\'a et al.\ \cite{klepacovaVaporPressuresSeveral2011}"), ('Belabbaci2010', r'Belabbaci et al.\ \cite{belabbaciInvestigationIsothermalVapour2010}'), ('Pappa2006', r'Pappa et al.\ \cite{pappaMeasurementThermodynamicModeling2006}'), ('Ayad2023', r'Ayad et al.\ \cite{ayadMeasurementsModelingThermodynamic2023}')]:
@@ -1045,7 +1045,12 @@ def transfer_displays(outputs):
             pairs=[['--'.join(map(symbol, ends)), terms['k_ij'], next((terms[k] + unit for k, unit in SLOPES.items() if k in terms), '--')]
                    for ends, terms in pairs.items()],
             reactions=[[f"{'R4' if law.endswith('hydrolysis') else 'R5'} ({who})", *(full(f'{law}/{c}') for c in 'abcd')] for law in sorted(laws, key=lambda law: law.endswith('dissociation'))])
-    AMINE_PARAMETERS['increments'] = ' and '.join(f"${r4[a]['delta_h_J_mol']:.15g}$ J/mol for {a.upper()}" for a in ('dea', 'amp'))
+    AMINE_PARAMETERS['increments'] = {a.upper(): r4[a]['delta_h_J_mol'] for a in ('dea', 'amp')}
+    AMINE_PARAMETERS['ion_masses'] = ', '.join(
+        f"{label} {1000 * record[s + '/molar_mass'][0]:.10g}"
+        for i, (who, record, neutral) in enumerate(AMINES)
+        for j, s, label in ROWS if j == i and s != neutral
+    ) + ' g/mol'
     def amp_loading(r):
         return float(r['row']['alpha_mol_CO2_per_mol_AMP'])
 
@@ -1619,6 +1624,11 @@ def transfer_displays(outputs):
                 if (p, b) == (prop, band):
                     brows.append([PROPS[prop], band.capitalize() + ', ' + kelvins(points), BROLE[role],
                                   *band_cells(points, prop == 'CO2 partial pressure' and (band == 'stripper' or role.endswith('wt%')))])
+                    if (p, b, role) == ('CO2 partial pressure', 'stripper', 'not fitted'):
+                        # The earlier model did not fit the Wagner pressures; its role for the others is not stated.
+                        for name, wagner in ((r'\quad Wagner et al.', True), (r'\quad other sources', False)):
+                            subset = [q for q in points if (q[0] == 'Wagner2013') == wagner]
+                            brows.append([name, 'Stripper, ' + kelvins(subset), BROLE[role], *band_cells(subset, True)])
     brows.append(head(r'\COtwo partial pressures at nominal 30 wt\% MEA by source, fitted and not fitted together', 8))
     brows.extend([SOURCE_LABEL[source], kelvins(points), '', *band_cells(points)] for source, points in sorted(by_source.items()))
     kim_hot = [row for row in compare_mea['kim_2007'] if float(row['T_K']) == 393.15]
@@ -1937,7 +1947,7 @@ def mea_tables(outputs):
         molecular += [AMINE_PARAMETERS[who]['molecular'] for who in ('DEA', 'MDEA', 'AMP')]
         born = [[full[s][0], full[s][7]] for s in inorganic] + [['', '']] * 2
         water_law = next(c for c in document['correlations'] if c.get('component_id') == 'water' and c.get('family') == 'segment_diameter')
-        table('supplement_species_parameters.tex', r"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\"uckel diameter is $\sigma$; a single-sphere ion ($m^{\mathrm{seg}}=1$) has the packing diameter $0.88\sigma$; the Born diameter of an amine ion is $\sigma$. Association sites: two of each type on \ce{DEA}, \ce{DEAH+}, \ce{MDEA} and \ce{MDEAH+}, and one of each on \ce{H2O}, \ce{CO2}, \ce{MEA} and \ce{AMP}; the \ce{CO2} association values apply to bonding with water only. The chain cations \ce{DEAH+} and \ce{MDEAH+} keep the dispersion between their own segments. The constant of $\sigma_w(T)$ is $\sigma_0=\boldsymbol{" + full_precision(water_law['constant']['value']['magnitude']) + r"}$~\AA; Section~\ref{sec:s-mea-species} gives the other coefficients.",
+        table('supplement_species_parameters.tex', r"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Molar masses of the DEA, MDEA and AMP ions: " + AMINE_PARAMETERS['ion_masses'] + r". Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\"uckel diameter is $\sigma$; a single-sphere ion ($m^{\mathrm{seg}}=1$) has the packing diameter $0.88\sigma$; the Born diameter of an amine ion is $\sigma$. Association sites: two of each type on \ce{DEA}, \ce{DEAH+}, \ce{MDEA} and \ce{MDEAH+}, and one of each on \ce{H2O}, \ce{CO2}, \ce{MEA} and \ce{AMP}; the \ce{CO2} association values apply to bonding with water only. The chain cations \ce{DEAH+} and \ce{MDEAH+} keep the dispersion between their own segments. The constant of $\sigma_w(T)$ is $\sigma_0=\boldsymbol{" + full_precision(water_law['constant']['value']['magnitude']) + r"}$~\AA; Section~\ref{sec:s-mea-species} gives the other coefficients.",
               [species_headings[0], species_headings[1], r'$\sigma$ (\AA)', r'$u/k_B$ (K)', r'$\epsilon^{AB}/k_B$ (K)', r'$\kappa^{AB}$'], listing, ['l'] + ['r']*5, sep=2.5, size=r'\fontsize{8.6}{10.4}\selectfont')
         second = [r'\par\medskip', r'\begin{tabular}{@{}lrrr@{\hspace{24pt}}lr@{}}', r'\toprule', r'Species & $d_V$ (L/mol) & $d_T$ (K) & $M$ (g/mol) & Ion & $d^{\mathrm{Born}}$ (\AA) \\', r'\midrule',
                   *[' & '.join(cell(x, 'r') for x in [*a, *b]) + r' \\' for a, b in zip(molecular, born, strict=True)], r'\bottomrule', r'\end{tabular}']
@@ -1987,7 +1997,7 @@ def mea_tables(outputs):
         if any(float(r[3]) for r in listing if r[0].endswith('(MEA)')):
             raise ValueError('The note on the logarithmic term assumes that it is zero for the MEA correlations')
         listing += [row for who in ('DEA', 'MDEA', 'AMP') for row in AMINE_PARAMETERS[who]['reactions']]
-        table('supplement_reaction_coefficients.tex', r"Unrounded coefficients of the equilibrium constants on the molality basis, $\ln K=A+B/T+C\ln(T/T_0)+DT$ with $T$ in kelvin. || Main-text Table~\ref{main-tab:reaction-equilibrium-constants} defines the reactions and gives the source of each correlation. $T_0=1$ K for R1--R3 and 313.15 K for R5 of MDEA and AMP. Bold: fitted in this work; $B$ of these two correlations contains the fitted enthalpy increment $\delta h$, " + AMINE_PARAMETERS['increments'] + r", measured from the starting correlation.", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], listing, ['l']+['r']*4, size=r'\footnotesize')
+        table('supplement_reaction_coefficients.tex', r"Unrounded coefficients of the equilibrium constants on the molality basis, $\ln K=A+B/T+C\ln(T/T_0)+DT$ with $T$ in kelvin. || Main-text Table~\ref{main-tab:reaction-equilibrium-constants} defines the reactions and gives the source of each correlation. $T_0=1$ K for R1--R3 and 313.15 K for R5 of MDEA and AMP. Bold: fitted in this work; $B$ of R4 for DEA and AMP contains the fitted enthalpy increment $\delta h$, " + ' and '.join(f'${full_precision(v)}$ J/mol for {who}' for who, v in AMINE_PARAMETERS['increments'].items()) + r", measured from the starting correlation.", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], listing, ['l']+['r']*4, size=r'\footnotesize')
         # Separate stoichiometry and coefficients to preserve every printed digit at readable size.
         reaction_names = dict(R1='Water autoprotolysis', R2=r'\ce{CO2} hydration', R3='Bicarbonate dissociation', R4='Carbamate hydrolysis', R5='Amine dissociation')
         reaction_rows = [[r[0], reaction_names[r[0]], r[1].replace('MEACOO-', 'ACOO-').replace('MEAH+', 'AH+').replace('MEA', 'A')] for r in rr]

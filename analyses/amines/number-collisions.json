@@ -675,6 +675,14 @@
   },
   {
     "file": "analyses/amines/displays.py",
+    "context": "112 current-not-fitted pressures",
+    "token": "112",
+    "reason": "definition",
+    "statement": "MEA_TRACKING_ADDITIONAL_PRESSURES = '112 current-not-fitted pressures'",
+    "literal": true
+  },
+  {
+    "file": "analyses/amines/displays.py",
     "context": "$\\\\boldsymbol{\\1}$",
     "token": "1",
     "reason": "syntax",
@@ -1499,19 +1507,37 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": ".5875 & 1.5 & \\res{",
+    "context": "0.50, 0.80 and 0.95 for MEA",
+    "token": "0.80",
+    "reason": "condition"
+  },
+  {
+    "file": "docs/scientific/latex/supplement.tex",
+    "context": "within 1 wt\\% of the lowest",
+    "token": "1",
+    "reason": "condition"
+  },
+  {
+    "file": "docs/scientific/latex/supplement.tex",
+    "context": "388.15 K in 10 K steps",
+    "token": "10",
+    "reason": "condition"
+  },
+  {
+    "file": "docs/scientific/latex/supplement.tex",
+    "context": "025 steps & 1.5 $P_{\\mathrm{b}}$ & ",
     "token": "1.5",
     "reason": "condition"
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "vapor grid: 30 wt\\%; 3",
+    "context": "Grid at 30 wt\\%: 3",
     "token": "30",
     "reason": "condition"
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "& 0.50, 0.80, 0.95 &",
+    "context": "& 0.50, 0.80, 0.95 $P",
     "token": "0.80",
     "reason": "condition"
   },
@@ -1541,7 +1567,7 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "supplement} & 1.05, 3.0 & \\res{dea-",
+    "context": "supplement} & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{dea-",
     "token": "3.0",
     "reason": "condition"
   },
@@ -1559,7 +1585,7 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "steps & 1.05, 3.0 & \\res{mdea",
+    "context": "steps & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{mdea",
     "token": "3.0",
     "reason": "condition"
   },
@@ -1571,13 +1597,13 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "supplement} & 1.05, 3.0 & \\res{amp-",
+    "context": "supplement} & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{amp-",
     "token": "3.0",
     "reason": "condition"
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "states & 1.05, 3.0 & \\res{amp-",
+    "context": "states & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{amp-",
     "token": "3.0",
     "reason": "condition"
   },
@@ -1648,10 +1674,10 @@
   },
   {
     "file": "analyses/amines/displays.py",
-    "context": "slope in $1/T$; R4:",
+    "context": "slope in $1/T$, except",
     "token": "1",
     "reason": "equation",
-    "statement": "notes=r'Tables~\\ref{tab:supplement-species-parameters}--\\ref{tab:supplement-reaction-coefficients} give the unrounded values. ---: on a bound. $k$ and $b$ are an interaction at 313.15 K, where it depends on temperature, and its slope in $1/T$; R4: constant term $A_4$ and enthalpy increment $\\delta h$; $\\delta h$ measured from the starting correlation.')"
+    "statement": "notes=r'Tables~\\ref{tab:supplement-species-parameters}--\\ref{tab:supplement-reaction-coefficients} give the unrounded values. ---: on a bound. $k$ and $b$ are an interaction at 313.15 K, where it depends on temperature, and its slope in $1/T$, except that $k_{\\mathrm{MDEA,w}}$ is given at 423 K with a slope in $T$. R4: constant term $A_4$ and enthalpy increment $\\delta h$. The bounds of $\\delta h$ are measured from the starting correlation, as are those of the change of $\\ln K_4$ at 313.15 K, ' + ' and '.join(f\"{bounds(*r4[a]['bounds']['level'])} for {a.upper()}\" for a in ('dea', 'amp')) + '.')"
   },
   {
     "file": "analyses/amines/displays.py",
@@ -1742,28 +1768,28 @@
     "context": "factor: 1.5 for wat",
     "token": "1.5",
     "reason": "definition",
-    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
+    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Molar masses of the DEA, MDEA and AMP ions: \" + AMINE_PARAMETERS['ion_masses'] + r\". Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
   },
   {
     "file": "analyses/amines/displays.py",
     "context": "water and 1 for eve",
     "token": "1",
     "reason": "definition",
-    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
+    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Molar masses of the DEA, MDEA and AMP ions: \" + AMINE_PARAMETERS['ion_masses'] + r\". Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
   },
   {
     "file": "analyses/amines/displays.py",
     "context": "mathrm{seg}}=1$) has t",
     "token": "1",
     "reason": "definition",
-    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
+    "statement": "table('supplement_species_parameters.tex', r\"Unrounded species parameters of the four models. || Bold: fitted in this work; --: not used. The first six species are shared by the four models. The second part gives the permittivity coefficients and the molar mass $M$ of the molecular species and the Born diameters of the inorganic ions. Molar masses of the DEA, MDEA and AMP ions: \" + AMINE_PARAMETERS['ion_masses'] + r\". Values not listed follow these rules. Solvation factor: 1.5 for water and 1 for every other species. Ions: the Debye--H\\\"uckel diameter is $\\sigma$; a single-sphere ion ($m^{\\mathrm{seg}}=1$) has the packing diameter $0.88\\sigma$; the Born diameter of an amine ion is $\\sigma$. Association sites: two of each type on \\ce{DEA}, \\ce{DEAH+}, \\ce{MDEA} and \\ce{MDEAH+}, and one of each on \\ce{H2O}, \\ce{CO2}, \\ce{MEA} and \\ce{AMP}; the \\ce{CO2} association values apply to bonding with water only. The chain cations \\ce{DEAH+} and \\ce{MDEAH+} keep the dispersion between their own segments. The constant of $\\sigma_w(T)$ is $\\sigma_0=\\boldsymbol{\" + full_precision(water_law['constant']['value']['magnitude']) + r\"}$~\\AA; Section~\\ref{sec:s-mea-species} gives the other coefficients.\","
   },
   {
     "file": "analyses/amines/displays.py",
     "context": "correlation. $T_0=1$ K for ",
     "token": "1",
     "reason": "definition",
-    "statement": "table('supplement_reaction_coefficients.tex', r\"Unrounded coefficients of the equilibrium constants on the molality basis, $\\ln K=A+B/T+C\\ln(T/T_0)+DT$ with $T$ in kelvin. || Main-text Table~\\ref{main-tab:reaction-equilibrium-constants} defines the reactions and gives the source of each correlation. $T_0=1$ K for R1--R3 and 313.15 K for R5 of MDEA and AMP. Bold: fitted in this work; $B$ of these two correlations contains the fitted enthalpy increment $\\delta h$, \" + AMINE_PARAMETERS['increments'] + r\", measured from the starting correlation.\", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], listing, ['l']+['r']*4, size=r'\\footnotesize')"
+    "statement": "table('supplement_reaction_coefficients.tex', r\"Unrounded coefficients of the equilibrium constants on the molality basis, $\\ln K=A+B/T+C\\ln(T/T_0)+DT$ with $T$ in kelvin. || Main-text Table~\\ref{main-tab:reaction-equilibrium-constants} defines the reactions and gives the source of each correlation. $T_0=1$ K for R1--R3 and 313.15 K for R5 of MDEA and AMP. Bold: fitted in this work; $B$ of R4 for DEA and AMP contains the fitted enthalpy increment $\\delta h$, \" + ' and '.join(f'${full_precision(v)}$ J/mol for {who}' for who, v in AMINE_PARAMETERS['increments'].items()) + r\", measured from the starting correlation.\", ['Reaction','$A$','$B$ (K)','$C$','$D$ (K$^{-1}$)'], listing, ['l']+['r']*4, size=r'\\footnotesize')"
   },
   {
     "file": "analyses/amines/displays.py",
@@ -1855,19 +1881,19 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "025 steps & 1.05, 3.0 & \\res{mea-liqu",
+    "context": "025 steps & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{mea-liqu",
     "token": "3.0",
     "reason": "condition"
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "loadings 0.05, 0.1, 0",
+    "context": "$10^{-5}$, 0.05, 0.1, 0",
     "token": "0.05",
     "reason": "condition"
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "loadings 0.05, 0.1, 0.2, 0",
+    "context": "0.05, 0.1, 0.2, 0",
     "token": "0.1",
     "reason": "condition"
   },
@@ -1885,7 +1911,7 @@
   },
   {
     "file": "docs/scientific/latex/supplement.tex",
-    "context": "1 steps & 1.05, 3.0 & \\res{mea-liqu",
+    "context": "1 steps & 1.05, 3.0 $P_{\\mathrm{b}}$ & \\res{mea-liqu",
     "token": "3.0",
     "reason": "condition"
   }
