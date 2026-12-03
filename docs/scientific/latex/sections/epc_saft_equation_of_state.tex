@@ -22,6 +22,9 @@ Throughout, $\mathcal I$ is the set of ions, and $\varepsilon$ denotes a relativ
 
 % P:theory-02a
 The hard-chain and dispersion terms are those of Gross and Sadowski \cite{Gross2001}, the association term follows Wertheim's first-order theory in the form used with PC-SAFT \cite{Kleiner2007}, and the Debye--H\"uckel term is that of Cameretti et al.\ \cite{Cameretti2005}; Section~\ref{supp-sec:s-contributions} of the Supplementary Material gives the four terms.
+% P:theory-contributions-04
+Only donor--acceptor pairs bond, and cross-association between an amine species and water uses the Wolbach--Sandler rule \cite{Kleiner2007}.
+The Debye--H\"uckel term describes ions of diameter $d_i^{\mathrm{DH}}$ in a continuum of relative permittivity $\varepsilon_{\mathrm{bulk}}$.
 The hard-sphere diameter $d_i$ of a neutral species or chain cation depends on temperature \cite{Gross2001}, with the water diameter $\sigma_w(T)=\sigma_0+a_1\exp(b_1T)+a_2\exp(b_2T)$ in place of a constant $\sigma_i$ (Section~\ref{supp-sec:s-parameters}).
 A single-sphere ion has the temperature-independent packing diameter $d_i=0.88\sigma_i$ \cite{Held2014}.
 
@@ -35,14 +38,10 @@ Dispersion between ions of the same charge sign, including a single-sphere ion w
 A temperature-dependent interaction is linear in reciprocal temperature,
 \begin{equation}
  k_{ij}(T)=k_{ij}(T_{\mathrm{ref}})+b_{ij}(T^{-1}-T_{\mathrm{ref}}^{-1}),
- \qquad T_{\mathrm{ref}}=\SI{313.15}{\kelvin},
+ \qquad T_{\mathrm{ref}}=\SI{313.15}{\kelvin}.
  \label{eq:kij-temperature}
 \end{equation}
-with three exceptions that are linear in temperature, $k_{ij}(T)=k_{ij}(T_{\mathrm{ref}})+(\mathrm{d}k_{ij}/\mathrm{d}T)(T-T_{\mathrm{ref}})$: the water--bicarbonate and water--carbonate interactions, about \SI{313.15}{\kelvin}, and the MDEA--water interaction, about \SI{423}{\kelvin}.
-
-% P:theory-contributions-04
-Only donor--acceptor pairs bond, and cross-association between an amine species and water uses the Wolbach--Sandler rule \cite{Kleiner2007}.
-The Debye--H\"uckel term describes ions of diameter $d_i^{\mathrm{DH}}$ in a continuum of relative permittivity $\varepsilon_{\mathrm{bulk}}$.
+Three interactions are instead linear in temperature, $k_{ij}(T)=k_{ij}(T_{\mathrm{ref}})+(\mathrm{d}k_{ij}/\mathrm{d}T)(T-T_{\mathrm{ref}})$: the water--bicarbonate and water--carbonate interactions, about \SI{313.15}{\kelvin}, and the MDEA--water interaction, about \SI{423}{\kelvin}.
 
 % P:theory-04
 The Born term has the solvation-shell and dielectric-saturation form of Figiel et al.\ \cite{Figiel2025,Figiel2026Correction}:
@@ -92,14 +91,14 @@ The water--bicarbonate and water--carbonate interactions are fixed from data tha
 They are fitted to the osmotic coefficients of aqueous sodium bicarbonate and sodium carbonate tabulated by Peiper and Pitzer from their ion-interaction model, 45 values for each salt at 278--\SI{318}{\kelvin} and up to \SI{1}{\mole\per\kilogram} \cite{peiperThermodynamicsAqueousCarbonate1982}.
 The fit is made at the ionic compositions printed with each tabulated value, with the dissolved \COtwo subtracted as an ideal solute, and the average absolute relative deviation (AARD) is \res{salt-sodium-bicarbonate-osmotic-aard-theory}\,\% for sodium bicarbonate and \res{salt-sodium-carbonate-osmotic-aard-theory}\,\% for sodium carbonate (Section~\ref{supp-sec:s-salt}).
 Wangler et al.\ fitted a water--bicarbonate interaction to the same source with their own water and ion parameters \cite{Wangler2018}.
-Fixing them from salt data keeps the base free of amine data; Table~\ref{supp-tab:supplement-shared-interaction-sensitivity} compares the deviations obtained with the salt-fitted interaction and with one fitted to the MEA data.
+Fixing them from salt data keeps the base free of amine data and represents the fitted pressures as well as a water--bicarbonate interaction fitted to the MEA data does: the deviations are \res{mea-salt-fitted-interaction-pressure-aard-theory} against \res{mea-mea-fitted-interaction-pressure-aard-theory}\,\% for MEA and \res{mdea-salt-fitted-interaction-pressure-aard-theory} against \res{mdea-mea-fitted-interaction-pressure-aard-theory}\,\% for MDEA (Table~\ref{supp-tab:supplement-shared-interaction-sensitivity}).
 
 % P:theory-amine-species
 MEA and AMP are two-site chains and DEA and MDEA four-site chains; the MEA, DEA and MDEA parameters are taken from the literature, and the \res{amp-pure-adjusted-coordinate-count-theory} pure-component parameters of AMP were fitted here to vapor pressures and liquid densities (\cref{tab:species-parameters,tab:transfer-species}, Table~\ref{supp-tab:transfer-deviations}).
 No amine species bonds with \COtwo.
 The MEA and AMP cations and the three carbamates are single spheres; the DEA and MDEA cations keep the segment count and association sites of their amine, with zero self-association energy.
 For every amine ion the Debye--H\"uckel and Born diameters equal the segment diameter.
-The tie assumes that the solvation of a chain cation is set by a sphere of one segment diameter centered on its protonated nitrogen, where the charge sits, while the whole chain enters the hard-chain, dispersion and association terms.
+This equality assumes that the solvation of a chain cation is set by a sphere of one segment diameter centered on its protonated nitrogen, where the charge sits, while the whole chain enters the hard-chain, dispersion and association terms.
 
 % P:theory-permittivity-inputs
 The permittivity coefficients of each amine were fitted beforehand to measured permittivities without \COtwo: for MEA those of the aqueous solution at \SI{298.15}{\kelvin} \cite{agieienkoWhatGasStream2024a}, and for DEA, MDEA and AMP those of Hsieh et al.\ \cite{hsiehDielectricConstantsAqueous2007}.
@@ -122,6 +121,8 @@ With the fugacity coefficient $\ln\phi_i=\mu_i^{\mathrm{res}}/(RT)-\ln Z$ and co
 \end{equation}
 where $M_w$ is the molar mass of water, $m^\circ=\SI{1}{\mole\per\kilogram}$, and $P_{\mathrm{src}}=\SI{100}{\kilo\pascal}$ is the pressure at which the reference states of every reaction are evaluated, the same value as the ideal-gas standard pressure $P^\circ$ of the caloric functions (\cref{sec:caloric-model}).
 The correlations of \cref{tab:reaction-equilibrium-constants} depend on temperature only, and a fixed reference pressure adds no pressure dependence to them.
+
+% P:theory-06-gibbs
 At a given temperature and pressure the reference states do not depend on composition, so all phases compared at that state share one Gibbs energy, $G^*=G_{\mathrm{EOS}}+RT\sum_in_ib_i(T,P_{\mathrm{src}})$, where $RTb_i$ is the reference contribution of species $i$.
 Equilibrium compositions and the phase searches minimize $G^*$, and densities and enthalpies (\cref{sec:caloric-model}) follow from the same function (Section~\ref{supp-sec:s-files}).
 With the molality $m_i=x_i/(x_wM_w)$, \cref{eq:activities} is the usual molality activity $a_i=\gamma_i^mm_i/m^\circ$ with the activity coefficient normalized at infinite dilution in water.

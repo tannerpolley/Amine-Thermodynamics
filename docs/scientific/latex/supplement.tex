@@ -274,6 +274,7 @@ For the Jakobsen NMR calculations, dilution changes the solvent composition, and
 Pressures and species fractions are calculated at each source's solvent composition, including the reported molality and temperature for Hilliard and Xu \cite{Hilliard2008,Xu2011}.
 \res{mea-xu-pressure-rows-excluded-above-admitted-temperature} Xu pressure observations above \SI{393.15}{\kelvin} and a B\"ottinger state with quantifiable oxazolidone are excluded; oxazolidone is absent from the model.
 The pressure sources are Aronu, Hilliard, Idris, Jou, Ma'mun and Xu, with Wagner assessed separately \cite{Aronu2011,Hilliard2008,idrisSpeciationMEACO2Adducts2014,Jou1995,Mamun2005,Xu2011,wagnerSolubilityCarbonDioxide2013}.
+The fit contains \res{mea-hilliard-fitted-pressure-count-methods} of the \res{mea-hilliard-pressure-count-methods} Hilliard pressures, the remaining one being at \SI{\res{mea-hilliard-unfitted-pressure-temperature-methods}}{\kelvin}, and \res{mea-jou-fitted-pressure-count-methods} of the \res{mea-jou-pressure-count-methods} Jou pressures.
 Omitting the carrier gas from the bubble calculation can matter at low \COtwo pressure; Neumann et al.\ instead include nitrogen \cite{neumannNewModelCombining2022}.
 
 % P:supplement-mea-heat
@@ -376,6 +377,7 @@ The MDEA species calculations for B\"ottinger et al.\ are made at 0.5 and at 2.5
 Over all observations the AARD is insensitive to the assigned pressure, \res{mdea-bottinger-amine-sum-aard-across-assigned-pressures}\,\% for the amine sum and \res{mdea-bottinger-bicarbonate-aard-five-bar}/\res{mdea-bottinger-bicarbonate-aard-twenty-five-bar}\,\% for bicarbonate plus carbonate at each assigned pressure.
 The pressures of Seo and Hong conflict with those of Lawson and Garst: at a loading of 0.404 in 30 wt\% DEA at \SI{353.15}{\kelvin} Seo and Hong report \SI{11.6}{\kilo\pascal}, whereas Lawson and Garst report 16.0 and \SI{16.7}{\kilo\pascal} at a loading of 0.410 in 25 wt\% DEA at \SI{338.71}{\kelvin}.
 The total pressures of P\'erez-Salado Kamps et al.\ are used at the corrected temperatures of Table~6 of Ermatchkov et al.\ \cite{ermatchkovSolubilityCarbonDioxide2006}.
+Near a loading of 1 in 10 and 20 wt\% MDEA the calculated pressure is up to \res{mdea-sedighi-dilute-pressure-ratio-maximum} times the atmospheric pressure at which Sedighi et al.\ \cite{sedighiExperimentalMeasurementThermodynamic2024} measured the solubility, and at lower loadings in 40 and 50 wt\% it falls to \res{mdea-sedighi-concentrated-pressure-ratio-minimum} times that pressure.
 The MDEA calculations use the ideal-gas heat-capacity correlation of Neumann et al.\ \cite{neumannThermodynamicPropertiesMethyl2022}.
 The carbamate fractions of Ciftja et al.\ are taken as carbamate per total AMP.
 The \COtwo-free observations of Tong et al.\ are the unloaded solution of that work.

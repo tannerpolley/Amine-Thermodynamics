@@ -7,16 +7,17 @@ Fitted observations enter the objective of a model, and the model predicts all o
 The objectives contain \res{mea-objective-observations-methods} observations for MEA, \res{dea-objective-observations-methods} for DEA, \res{mdea-objective-observations-methods} for MDEA and \res{amp-reported-objective-row-count-methods} for AMP; Table~\ref{supp-tab:supplement-mea-comparison} gives the MEA sets that are compared and are not pressures.
 
 % P:methods-selection
-The MEA objective contains the \COtwo partial pressures of two sources at nominal 30 wt\% and up to \SI{333.15}{\kelvin}: \res{mea-hilliard-fitted-pressure-count-methods} of the \res{mea-hilliard-pressure-count-methods} of Hilliard \cite{Hilliard2008}, whose remaining pressure is at \SI{\res{mea-hilliard-unfitted-pressure-temperature-methods}}{\kelvin}, and \res{mea-jou-fitted-pressure-count-methods} of the \res{mea-jou-pressure-count-methods} of Jou et al.\ \cite{Jou1995}.
-The other sources at 30 wt\%, the pressures at 15 and 45 wt\% and those at higher temperatures are compared but not fitted.
+The MEA objective contains the \COtwo partial pressures of Hilliard \cite{Hilliard2008} and of Jou et al.\ \cite{Jou1995} at nominal 30 wt\% and up to \SI{333.15}{\kelvin}.
+The other sources at 30 wt\%, the pressures at 15 and 45 wt\% and those at higher temperatures are predicted.
 The DEA objective contains the \COtwo partial pressures of Lawson and Garst \cite{lawsonGasSweeteningData1976} in 25 wt\% DEA at 311--\SI{380}{\kelvin}, measured with methane in the cell, which the calculation omits, and those of Lal et al.\ \cite{lalSolubilityH2SCO21985} in 20.6 wt\% DEA at or above \SI{0.05}{\kilo\pascal}.
-Four further DEA pressure sets are compared and not fitted.
-The pressures of Lal et al.\ below \SI{0.05}{\kilo\pascal} lie under the pressure above which that source states its accuracy, 15\,\%, and its authors consider four of them probably in error \cite{lalSolubilityH2SCO21985}.
-The pressures of Seo and Hong \cite{seoSolubilitiesCarbonDioxide1996} conflict with those of Lawson and Garst, giving a lower pressure at nearly the same loading and a higher temperature and DEA content (Section~\ref{supp-sec:s-transfer-data}).
-The pressures of Lawson and Garst at \SI{394}{\kelvin} and at 50--54.5 wt\% DEA lie above the fitted temperatures and DEA contents.
-For MDEA the loaded total pressures of Kuranov et al.\ at \SI{413}{\kelvin} are held out as an extrapolation, and for AMP all loaded total pressures of Hartono et al.\ and of Tong et al., 313--\SI{393}{\kelvin}, are fitted.
-The fitted loaded pressures of MDEA and AMP are total pressures, and their \COtwo partial pressures are not fitted.
-The \emph{fitted conditions} of a model are the temperatures and unloaded amine contents of its fitted loaded-solution pressures, for DEA at \COtwo partial pressures of at least \SI{0.05}{\kilo\pascal}; they do not restrict the loading, so held-out pressures within them can lie at loadings below the fitted ones.
+The lower pressures of Lal et al.\ are not fitted, because the source states its accuracy, 15\,\%, only above that pressure and considers four of them probably in error.
+The pressures of Seo and Hong \cite{seoSolubilitiesCarbonDioxide1996} conflict with those of Lawson and Garst, giving a lower pressure at nearly the same loading and a higher temperature and DEA content (Section~\ref{supp-sec:s-transfer-data}), and are not fitted.
+The pressures of Lawson and Garst at \SI{394}{\kelvin} and at 50--54.5 wt\% DEA test the model above its fitted temperatures and DEA contents.
+
+% P:methods-selection-total
+The MDEA and AMP objectives contain loaded total pressures: those of Kuranov et al.\ up to \SI{393}{\kelvin}, with their pressures at \SI{413}{\kelvin} held out as an extrapolation, and all those of Hartono et al.\ and of Tong et al., 313--\SI{393}{\kelvin}.
+The \COtwo partial pressures of MDEA and AMP are not fitted.
+The \emph{fitted conditions} of a model are the temperatures and unloaded amine contents of its fitted loaded-solution pressures, for DEA at \COtwo partial pressures of at least \SI{0.05}{\kilo\pascal}; they do not restrict the loading.
 
 % P:methods-02
 Each observable follows its experimental definition: a sum reported by nuclear magnetic resonance (NMR) is compared with the same calculated sum \cite{Bottinger2008}, and bubble calculations omit carrier gas, so calculated $y_{\COtwo}P$ is compared with a measured \COtwo partial pressure and calculated $P$ with a measured total pressure.
@@ -52,15 +53,13 @@ with the logarithmic form for pressures.
 
 % P:methods-weights
 Section~\ref{supp-sec:s-objective} gives the scale $s_l$ and weight $w_l$ of each data set.
-Table~\ref{supp-tab:supplement-objective-contributions} gives the contribution of every data set to its objective; the loaded-solution pressures contribute \res{dea-loaded-pressures-objective-share-methods} and \res{amp-loaded-pressures-objective-share-methods}\,\% of the DEA and AMP objectives.
-In the MDEA objective each group enters as the mean of its squared standardized residuals, so that the many densities do not dominate, and the \COtwo-free total pressures of Kim et al.\ \cite{kimEbulliometricDeterminationVaporLiquid2008} and Kuranov et al.\ \cite{kuranovSolubilitySingleGases1996} have the scale of its loaded pressures, $s_l=\res{mdea-reported-binary-pressure-log-scale}$.
+Table~\ref{supp-tab:supplement-objective-contributions} gives the contribution of every data set to its objective.
+In the MDEA objective each group enters as the mean of its squared standardized residuals, so that the many densities do not dominate, and the \COtwo-free total pressures of Kim et al.\ \cite{kimEbulliometricDeterminationVaporLiquid2008} and Kuranov et al.\ \cite{kuranovSolubilitySingleGases1996} have the scale of its loaded pressures, $s_l=\res{mdea-reported-binary-pressure-log-scale}$ in $\ln P$, or about \res{mdea-reported-binary-pressure-scale-percent}\,\% in pressure.
 The MEA--water observations of Cai et al.\ \cite{caiBinaryIsobaricVaporLiquid1996} contribute \res{mea-cai-objective-share-methods}\,\% of the MEA objective but respond only to the MEA--water interaction and its temperature coefficient, so they determine those two parameters and leave the weighting among the loaded-solution data unchanged.
 
 % P:methods-starts
 The minimization is a bounded nonlinear least-squares calculation with the epcsaft package, solved by the trust-region Levenberg--Marquardt method of Ceres Solver \cite{agarwalCeresSolver2023} and stopped on a relative function tolerance of $10^{-10}$.
-The analysis and figure code was written with the help of OpenAI Codex and Claude (Anthropic) under the author's direction.
-For MEA, \res{mea-tied-start-count-methods} starts reach the same objective value at the printed precision, and for DEA \res{dea-tied-start-count-methods} starts do.
-For AMP, \res{amp-tied-start-count-methods} starts reach the same objective value at the printed precision (Section~\ref{supp-sec:s-uncertainty}).
+Fits from \res{mea-tied-start-count-methods} starts for MEA, \res{dea-tied-start-count-methods} for DEA and \res{amp-tied-start-count-methods} for AMP reach the same objective value for each amine at the printed precision (Section~\ref{supp-sec:s-uncertainty}).
 
 % P:methods-06
 Agreement is reported as AARD, relative bias and root-mean-square error (RMSE),
@@ -71,6 +70,8 @@ Agreement is reported as AARD, relative bias and root-mean-square error (RMSE),
  \label{eq:aard}
 \end{equation}
 where $N$ is the number of observations in the set, restricted for AARD and bias to nonzero observations.
+
+% P:methods-06-covariance
 For the parameters that are not on a bound, the local covariance is
 \begin{equation}
  \operatorname{cov}(\boldsymbol\theta_I)=s_C^2(J_I^{\mathsf T}J_I)^{-1},\qquad
@@ -78,7 +79,6 @@ For the parameters that are not on a bound, the local covariance is
  \label{eq:conditional-covariance}
 \end{equation}
 where $J_I$ is the weighted residual Jacobian and $\mathcal R$ is the set of the $N_{\mathrm{resp}}$ observations in the objective whose calculated value depends on at least one fitted parameter; a parameter on a bound is held fixed and has no standard error.
-Observations that respond to no fitted parameter, the Kiepe pressures of the MEA objective and the pure-water pressures of the MDEA objective, are left out of both the sum and the count.
 These standard errors are local, from the linearized model at the fitted parameters.
 
 \subsection{Phase-stability search}\label{sec:methods-phase}
@@ -95,14 +95,13 @@ A liquid trial phase also satisfies the reaction equilibria of \cref{eq:activity
 $B$ is the conservation matrix, whose rows are the independent conserved groups of the true species, so that $B\boldsymbol\nu_r=0$ for every reaction.
 The vector $\boldsymbol\lambda$ holds the Lagrange multipliers of the corresponding balances at the searched state, divided by $RT$, so that $B^{\mathsf T}\boldsymbol\lambda$ is the tangent plane of that state (\cref{fig:tangent-plane-stability}).
 A negative distance that is confirmed by a finite, mass-conserving transfer lowering the Gibbs energy by more than its numerical error estimate is a \emph{detected instability}, classed as toward a second liquid or toward a vapor from the density of the trial phase.
-A liquid--liquid split is reported when a separate equilibrium calculation at the same feed, temperature and pressure gives two distinct liquids of lower Gibbs energy.
-The searched states are the measured states of each amine and grids of temperature, amine content and loading at the concentrations and loadings of its data.
-The MDEA grid is restricted to the concentrations and loadings of the measured loaded solutions (Section~\ref{supp-sec:s-phase} gives the grids and the starting compositions).
-The states of measured pressures are searched as liquids at 1.05 times the calculated bubble pressure, and for AMP also at 3 times, so that such a state has the measured temperature and liquid composition but a calculated pressure.
-The states of heat, density and species measurements are searched at their measured or assigned pressure.
-The grid states are searched at 1.05 and 3 times the calculated bubble pressure, with further MEA states at 1.5 times and below it.
-A completed search either detects no instability or confirms a lower-energy state containing a second liquid or a vapor.
-Where the Gibbs-energy difference is smaller than its estimated numerical error, the calculation cannot establish a split.
+A \emph{confirmed liquid--liquid split} is reported when a separate equilibrium calculation at the same feed, temperature and pressure gives two distinct liquids of lower Gibbs energy.
+
+% P:methods-phase-states
+The searched states are the measured states of each amine and grids of temperature, amine content and loading at the concentrations and loadings of its data, for MDEA those of its loaded solutions only (Section~\ref{supp-sec:s-phase} gives the grids, pressures and starting compositions).
+The states of measured pressures are searched as liquids at 1.05 times the calculated bubble pressure, so that such a state has the measured temperature and liquid composition but a calculated pressure.
+The states of heat, density and species measurements are searched at their measured or assigned pressure, and the grid states at 1.05 and 3 times the calculated bubble pressure.
+Each search either detects no instability or confirms a lower-energy state containing a second liquid or a vapor.
 
 \begin{figure}[pos=!htbp]
 \centering

@@ -336,6 +336,9 @@ def shared_interaction_table(shared, table, num):
     rows = [[labels[key], len(case['common']),
              *[num(case['models'][name]['AARD_percent'], 2) for name in ('salt-anchored','MEA-fitted')]]
             for key, case in shared['comparisons'].items()]
+    for amine, case in (('mea', MEA_LEGACY_PRESSURE_GROUP), ('mdea', 'MDEA Kuranov')):
+        for name, label in (('salt-anchored', 'salt'), ('MEA-fitted', 'mea')):
+            TABLE_AARD[f'{amine}-{label}-fitted-interaction'] = shared['comparisons'][case]['models'][name]['AARD_percent']
     bicarbonate = shared['bicarbonate']
     table('supplement-shared-interaction-sensitivity',
           'Deviations of the MEA and MDEA models, with the water--anion interactions fixed from the sodium-salt data, and of the same fits with the water--bicarbonate interaction fitted to the MEA data, on identical observations.',
@@ -344,6 +347,8 @@ def shared_interaction_table(shared, table, num):
           notes=rf'In the fits with the MEA-fitted interaction, the water--bicarbonate interaction is the constant ${bicarbonate:.3f}$; the water--carbonate interaction is $-0.25$ \cite{{Held2014}} in the MEA fit and the salt-fitted one in the MDEA fit; these fits keep the observation weights and parameter bounds of the models.')
 # This work's AARD and the published AARDs on each source of the main published-models table, by source, for the discussion.
 PUBLISHED_COMPARISON = {}
+# Unrounded AARDs that the tables print and the prose repeats to one decimal.
+TABLE_AARD = {}
 PAIR_ARMS = ("mea/shared-ion-diameter", "mea/neutral-cation-dispersion", "mea/wider-carbamate-interaction",
              "mea/zero-ion-pair-interactions", "mdea/neutral-cation-dispersion")
 PAIR_GROUPS = {"mea": ("Hilliard2008", "Jou1995", "Hilliard + Jou"), "mdea": ("Kuranov", "Kim", "Kuranov-binary")}
@@ -1249,6 +1254,10 @@ def transfer_displays(outputs):
         [(ptotal + r', \COtwo-free', amp_free),
          (pco2, [r for r in arows if r['group'] == 'kundu'])], amp_inside)
 
+    for place, within in (('inside', True), ('outside', False)):
+        TABLE_AARD[f'amp-kundu-{place}'] = stats(
+            [r for r in arows if r['group'] == 'kundu' and amp_inside(r) == within], predicted='value')['AARD_percent']
+
     def measured_splits(outcomes):
         return str(sum(row["outcome"] == "two liquids" for key, row in outcomes.items()
                        if not key.startswith("grid:")))
@@ -2055,7 +2064,7 @@ def mea_tables(outputs):
         for row in read(E/'paper-evidence/fitted-rows.csv'):
             previous_groups.setdefault(rowkey(row['group'], row['quantity']), []).append(row)
         # The #341 comparison used these retained Polley–Hedengren predictions.
-        published = read(BUNDLE/'results/same-data-comparison/part1/published/selected-assessment/state-targets.csv')
+        published = read(MEA_EARLIER_MODEL_TARGETS)
         published_pressures = [r for r in published if r['kind'] in ('canonical', 'wagner', 'transfer')
                                and r['status'] == 'Available']
         published_by_target = {r['target']: r for r in published_pressures}
@@ -2110,6 +2119,8 @@ def mea_tables(outputs):
         if {r['target'] for r in within} != within_ids:
             raise ValueError('The MEA comparison must include the full held-out absorber pressure pool')
         current_aard, prior_aard = paired_pressure_scores(within)
+        TABLE_AARD['mea-earlier-model-unfitted'] = prior_aard
+        TABLE_AARD['mea-earlier-model-fitted'] = paired_pressure_scores(rows_for[MEA_TRACKING_FITTED_PRESSURES])[1]
         pressure_cite = PRESSURE_CITE | {'Wagner2013': 'wagnerSolubilityCarbonDioxide2013'}
 
         def pressure_label(label, rows):
@@ -2528,6 +2539,7 @@ MEA_NOMINAL_PRESSURE_RECORDS = (
     STUDY + "results/display-replays/wagner.json.gz",
 )
 MEA_ABSORBER_MAX_K = 353.2
+MEA_EARLIER_MODEL_TARGETS = 'analyses/mea_parameter_bundle/results/same-data-comparison/part1/published/selected-assessment/state-targets.csv'
 MEA_PUBLISHED_DEVIATIONS = 'analyses/mea_parameter_bundle/results/paper-evidence-341/same-data-comparison/published-deviations.json'
 
 
@@ -3221,6 +3233,8 @@ def result_values(required):
         for passage in ("", "-transfer"):
             add(f"mdea-{name}-binary-pressure-log-scale{passage}", manifest, "1 / sqrt(n * weight) for Kuranov-binary",
                 f"{mdea_binary_pressure_scale(read(manifest)):g}")
+    add("mdea-reported-binary-pressure-scale-percent", manifest, "100 / sqrt(n * weight) for Kuranov-binary",
+        f"{100 * mdea_binary_pressure_scale(read(manifest)):.1f}")
     endpoint = MOVE + "mdea/reported/fit/A.json.gz"
     coordinate = next(row for row in read(endpoint)["endpoint"]["coordinates"]
                       if row["identity"].startswith("pair/mdea-water/k_ij/a0"))
@@ -3348,7 +3362,8 @@ def result_values(required):
             selected = [row for row in rows if row["group"] == group and (unit is None or row["unit"] == unit)]
             summary = stats(selected, predicted="value")
             for metric in metrics:
-                passages = ("transfer", "literature") if label == "kundu-pressure" else ("transfer",)
+                passages = {"kundu-pressure": ("transfer", "literature"), "kuranov-held-out-pressure": ("transfer", "discussion"),
+                            "lawson-hot-pressure": ("transfer", "discussion")}.get(label, ("transfer",))
                 for passage in passages:
                     digits = 2 if label == "kundu-pressure" else 1
                     sign = "+" if metric == "bias_percent" else ""
@@ -4042,7 +4057,7 @@ def result_values(required):
         if score["n"] < len(NUMBER_WORDS):
             add(f"dea-held-out-{label}-count-words-transfer", record, f"sources.{name}.rows[value]: count", count_word(score["n"]))
         add(f"dea-held-out-{label}-aard-transfer", record, f"sources.{name}.rows[value]: AARD", f"{score['AARD_percent']:.1f}")
-        add(f"dea-held-out-{label}-bias-transfer", record, f"sources.{name}.rows[value]: bias", f"{score['bias_percent']:.1f}")
+        add(f"dea-held-out-{label}-bias-transfer", record, f"sources.{name}.rows[value]: bias", f"{score['bias_percent']:+.1f}")
     record = "analyses/amines/results/rich-mea-pressure/pressure.csv"
     rich = [r for r in read(record) if r["status"] == "available" and not r["measurement"].startswith("wetted-wall")]
     def mean_error(rows):
@@ -4163,20 +4178,33 @@ def result_values(required):
     for name, source, loaded in (('amundsen-loaded', 'Amundsen2009', True), ('han', 'Han2012', None)):
         add(f'mea-{name}-density-aard-results', mea_comparisons, f'density[row.source={source}{", loading>0" if loaded else ""}]: AARD %',
             f'{stats([q for q in mea_comparisons_data["density"] if q["row"]["source"]==source and (loaded is None or float(q["row"]["loading"])>0)], predicted="value")["AARD_percent"]:.2f}')
-    tong = values['amp-reported-tong-total-pressure-aard-literature']
+    for name, key, records in (
+        ('mea-salt-fitted-interaction-pressure-aard-theory', 'mea-salt-fitted-interaction', W_ABLATION),
+        ('mea-mea-fitted-interaction-pressure-aard-theory', 'mea-mea-fitted-interaction', W_ABLATION),
+        ('mdea-salt-fitted-interaction-pressure-aard-theory', 'mdea-salt-fitted-interaction', W_ABLATION),
+        ('mdea-mea-fitted-interaction-pressure-aard-theory', 'mdea-mea-fitted-interaction', W_ABLATION),
+        ('mea-earlier-model-fitted-pressure-aard-results', 'mea-earlier-model-fitted', MEA_EARLIER_MODEL_TARGETS),
+        ('mea-earlier-model-unfitted-pressure-aard-results', 'mea-earlier-model-unfitted', MEA_EARLIER_MODEL_TARGETS),
+        ('amp-kundu-inside-pressure-aard-transfer', 'amp-kundu-inside', STUDY + 'results/AMP_free/properties.json.gz'),
+        ('amp-kundu-outside-pressure-aard-limits', 'amp-kundu-outside', STUDY + 'results/AMP_free/properties.json.gz'),
+    ):
+        add(name, records, f'table AARD: {key}', f'{TABLE_AARD[key]:.1f}')
+    tong_record = STUDY + 'results/AMP_free/properties.json.gz'
     for amine, source, records, ours in (
         ('mea', 'Hilliard', (*MEA_NOMINAL_PRESSURE_RECORDS, MEA_PUBLISHED_DEVIATIONS), None),
         ('mea', 'Jou', (*MEA_NOMINAL_PRESSURE_RECORDS, MEA_PUBLISHED_DEVIATIONS), None),
         ('mdea', 'Kuranov', (W_MDEA_PROPERTIES, KURANOV_DATA), None),
-        ('amp', 'Tong', tong['record'], tong['value']),
+        ('amp', 'Tong', tong_record, stats([r for r in read(tong_record)['rows'] if r['group'] in ('tong', 'tong-baseline')],
+                                           predicted='value')['AARD_percent']),
     ):
         row = PUBLISHED_COMPARISON[source]
         published = sorted(row['published'], key=float)
         add(f'{amine}-{source.lower()}-pressure-aard-discussion', records,
-            tong['key'] if ours else 'published-models table: this work AARD', ours or row['ours'])
+            'rows[tong,tong-baseline].observed,value' if ours else 'published-models table: this work AARD',
+            f"{float(ours or row['ours']):.1f}")
         for end, value in (('minimum', published[0]), ('maximum', published[-1])):
             add(f'{amine}-{source.lower()}-published-{end}-aard-discussion', records,
-                f'published-models table: {end} published AARD on {source}', value)
+                f'published-models table: {end} published AARD on {source}', f'{float(value):.1f}')
     add('mea-carbonate-share-maximum-calculated-to-observed-ratio', mea_comparisons, 'max(carbonate_share[].value / observed)', format(max(q["value"]/q["observed"] for q in mea_comparisons_data["carbonate_share"]), '.3f'))
     add('mea-carbonate-share-geometric-mean-detailed-supplement', mea_comparisons, 'exp(mean(log(carbonate_share[].value / observed)))', format(math.exp(mean(math.log(q["value"]/q["observed"]) for q in mea_comparisons_data["carbonate_share"])), '.4f'))
     add('mdea-bottinger-bicarbonate-aard-five-bar', mdea_properties, 'rows[Bottinger-bicarbonate-5bar,value,observed].AARD percent', format(stats([q for q in mdea_properties_data["rows"] if q["group"]=="Bottinger-bicarbonate-5bar" and q["observed"] and q["status"]=="Available"],predicted="value")["AARD_percent"], '.2f'))
