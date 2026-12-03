@@ -1,0 +1,841 @@
+{
+  "engine": {
+    "version": "0.1.2",
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+  },
+  "frozen": {
+    "path": "analyses/amines/results/move/mdea/reported/fit/A.json.gz",
+    "sha256": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+    "retained_reactions": [
+      "R1",
+      "MDEA-dissociation"
+    ],
+    "reference_pressure_Pa": 100000
+  },
+  "reference_temperature_K": 353.15,
+  "binary": {
+    "fits": {
+      "Stage 0": {
+        "branch_diagnostic": [
+          {
+            "T_K": 313.15,
+            "m": 0.9204,
+            "pressure_Pa": 3784041.459019679,
+            "message": "converged: residual 1.865174681370263e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1452814935586644e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 0.95,
+            "pressure_Pa": 3939657.246006228,
+            "message": "converged: residual 9.7699626167013776e-15 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1369194194761661e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.0,
+            "pressure_Pa": 4218529.374450948,
+            "message": "converged: residual 2.042810365310288e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1228864276329157e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.025,
+            "pressure_Pa": 4368368.645316818,
+            "message": "converged: residual 3.6415315207705135e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1159223273157424e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.05,
+            "pressure_Pa": 4528715.33650828,
+            "message": "converged: residual 1.5987211554602254e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1090044251492229e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.075,
+            "pressure_Pa": 4707330.067765532,
+            "message": "converged: residual 2.5757174171303632e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 0 iterations, contraction absent, floor 7.1021572765039219e-11, amplification 0"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.1,
+            "pressure_Pa": null,
+            "message": "phase V has no locally unique anchored root: vapor branch not admitted by the finite search: the sole stable root 28540.898492795655 mol/m3 lies above the negative-slope sample 5500.8867224314117 mol/m3"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.15,
+            "pressure_Pa": null,
+            "message": "phase V has no locally unique anchored root: vapor branch not admitted by the finite search: the sole stable root 29118.889971018682 mol/m3 lies above the negative-slope sample 5625.3626661489525 mol/m3"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.2,
+            "pressure_Pa": null,
+            "message": "stalled: residual 0.0061627163131740973 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 18 iterations, contraction absent, floor 7.1542201243123042e-11, amplification 0; LOCAL_INFEASIBILITY"
+          },
+          {
+            "T_K": 313.15,
+            "m": 1.2337,
+            "pressure_Pa": null,
+            "message": "stalled: residual 0.0093265023587328147 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 71 iterations, contraction absent, floor 7.1984024344008975e-11, amplification 0; LOCAL_INFEASIBILITY"
+          },
+          {
+            "T_K": 313.16,
+            "m": 1.5318,
+            "pressure_Pa": null,
+            "message": "phase V has no locally unique anchored root: vapor branch not admitted by the finite search: the sole stable root 33711.399270153546 mol/m3 lies above the negative-slope sample 4290.8156704809599 mol/m3"
+          },
+          {
+            "T_K": 313.16,
+            "m": 1.7194,
+            "pressure_Pa": null,
+            "message": "stalled: residual 0.00015769611781071431 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 58 iterations, contraction absent, floor 1.136720227700927e-10, amplification 0; LOCAL_INFEASIBILITY"
+          }
+        ],
+        "predictions": [
+          1262768.644744556,
+          1461830.4482140918,
+          1979269.719320244,
+          3451763.3920473373,
+          3783525.428258754,
+          3785163.1510608196,
+          null,
+          null,
+          null,
+          3679203.4701421876,
+          4252140.932611903,
+          4688904.439148658,
+          4995710.407436403,
+          5186160.86416964
+        ],
+        "failures": [
+          {
+            "locator": "Kuranov 1996 p. 1960 Table 1 row 7",
+            "message": "stalled: residual 0.0093266161888429632 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 34 iterations, contraction absent, floor 7.1983986305756257e-11, amplification 0; LOCAL_INFEASIBILITY",
+            "pressure": null
+          },
+          {
+            "locator": "Kuranov 1996 p. 1960 Table 1 row 8",
+            "message": "phase V has no locally unique anchored root: vapor branch not admitted by the finite search: the sole stable root 33711.399270153488 mol/m3 lies above the negative-slope sample 4290.8156704809526 mol/m3",
+            "pressure": null
+          },
+          {
+            "locator": "Kuranov 1996 p. 1960 Table 1 row 9",
+            "message": "stalled: residual 0.0001576961178000598 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 64 iterations, contraction absent, floor 1.1367209282128449e-10, amplification 0; LOCAL_INFEASIBILITY",
+            "pressure": null
+          }
+        ],
+        "VLE_available": 6,
+        "Henry_AARD_pct": 108.62974450011433
+      },
+      "constant": {
+        "coefficients": [
+          -0.03623381605466337
+        ],
+        "objective": 0.015357558616979173,
+        "conditional_SE": [
+          0.0010312514542321046
+        ],
+        "VLE_AARD_pct": 4.6612181391387395,
+        "Henry_AARD_pct": 9.43362298114063,
+        "predictions": [
+          506707.95590540324,
+          581668.3739358976,
+          770218.4315215931,
+          1246212.0261966975,
+          1337939.8900689275,
+          1338600.9977758473,
+          1761119.9753261644,
+          2151999.2810587524,
+          2392535.280832432,
+          1523482.116381672,
+          1873197.482748292,
+          2184704.8352527646,
+          2449144.4275035397,
+          2663128.917835466
+        ],
+        "Henry_signed_errors_pct": [
+          12.433914900444588,
+          0.3452084173193315,
+          -7.17642135837443,
+          -11.980910150495871,
+          -15.23166007906893
+        ]
+      },
+      "linear": {
+        "coefficients": [
+          -0.03274374190466026,
+          0.00013525601491453865
+        ],
+        "objective": 0.003050787091237048,
+        "conditional_SE": [
+          0.0006941573211410981,
+          1.9444903335504657e-05
+        ],
+        "VLE_AARD_pct": 3.6632430747336318,
+        "Henry_AARD_pct": 2.0481008838727126,
+        "predictions": [
+          483535.6877284384,
+          554948.5799979253,
+          734485.5304361777,
+          1187072.9570005923,
+          1274167.0874426253,
+          1274933.6395665132,
+          1675345.8701892484,
+          2044876.4998828024,
+          2271570.4521549162,
+          1453892.5128470573,
+          1906781.320037752,
+          2351570.2376737627,
+          2766771.4957964933,
+          3137080.076813574
+        ],
+        "Henry_signed_errors_pct": [
+          7.298159463846865,
+          2.1442590691064023,
+          -0.08665639138291104,
+          -0.5658032467313556,
+          -0.14562624829602688
+        ]
+      },
+      "reciprocal": {
+        "coefficients": [
+          -0.03241471602851584,
+          -15.989352725165265
+        ],
+        "objective": 0.0031540992473265677,
+        "conditional_SE": [
+          0.0007430515678644045,
+          2.347166225436031
+        ],
+        "VLE_AARD_pct": 3.6986570852313676,
+        "Henry_AARD_pct": 2.4300924245406046,
+        "predictions": [
+          483017.03704730887,
+          554350.6627478615,
+          733686.4036938798,
+          1185752.6748370233,
+          1272743.896000588,
+          1273536.6124777256,
+          1673435.4678074687,
+          2042509.2647376982,
+          2268901.7817739793,
+          1452332.8133493236,
+          1920473.326608547,
+          2367943.1488880664,
+          2769529.1763362815,
+          3109798.9682262246
+        ],
+        "Henry_signed_errors_pct": [
+          7.183052683981983,
+          2.8777253830702287,
+          0.6089946582095385,
+          -0.466695767204206,
+          -1.0139936302370645
+        ]
+      }
+    },
+    "selected": "linear",
+    "row_order": "h2o_h2s_binary_data.csv",
+    "objectives": "Equal weight for the mean squared log residual of each property",
+    "conditional_SE_basis": "Local least-squares curvature and residual scale. The five Henry targets share one correlation.",
+    "reactive_binary_check": [
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 1",
+        "pressure_Pa": 483087.70728829445,
+        "status": "converged: residual 5.6843418860808015e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.3160765007367444e-11, amplification 0",
+        "relative_change_pct": -0.09264682039261674
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 2",
+        "pressure_Pa": 554447.5598413945,
+        "status": "converged: residual 5.6843418860808015e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.3006192875658877e-11, amplification 0",
+        "relative_change_pct": -0.09028226660795502
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 3",
+        "pressure_Pa": 733845.1281577555,
+        "status": "converged: residual 2.8421709430404007e-13 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.2615749865055351e-11, amplification 0",
+        "relative_change_pct": -0.0871905914936022
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 4",
+        "pressure_Pa": 1186024.2045928803,
+        "status": "converged: residual 5.6843418860808015e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.1619906839586168e-11, amplification 0",
+        "relative_change_pct": -0.08834776342322437
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 5",
+        "pressure_Pa": 1273027.945746173,
+        "status": "converged: residual 1.4210854715202004e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.142639389804909e-11, amplification 0",
+        "relative_change_pct": -0.08940285051144414
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 6",
+        "pressure_Pa": 1273793.4195536247,
+        "status": "converged: residual 5.6843418860808015e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.1421025271229396e-11, amplification 0",
+        "relative_change_pct": -0.0894336754088787
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 7",
+        "pressure_Pa": 1673728.710574078,
+        "status": "converged: residual 5.6843418860808015e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 2 iterations, contraction absent, floor 7.052748572958049e-11, amplification 0",
+        "relative_change_pct": -0.09652691088722909
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 8",
+        "pressure_Pa": 2042710.9147605398,
+        "status": "converged: residual 1.1368683772161603e-13 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 3 iterations, contraction absent, floor 6.9688338939204317e-11, amplification 0",
+        "relative_change_pct": -0.10590297860955111
+      },
+      {
+        "locator": "Kuranov 1996 p. 1960 Table 1 row 9",
+        "pressure_Pa": 2269005.233632615,
+        "status": "converged: residual 1.1368683772161603e-13 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 3 iterations, contraction absent, floor 6.9169866846781283e-11, amplification 0",
+        "relative_change_pct": -0.11292709499138853
+      }
+    ]
+  },
+  "salt": {
+    "target_class": "Wangler DH-only model lines, digitized; secondary surrogate",
+    "row_order": "wangler_surrogate.csv",
+    "sodium_source": "analyses/amines/results/move/salt/sodium-salts/fit/summary.json.gz",
+    "sodium_record_sha256": "a84cd3b1118283c7a5058ca9d4e02fcbd134bac03b750ae956669398751c1789",
+    "reference_pressure_Pa": 101325.0,
+    "fits": {
+      "m=1,Born=0.5": {
+        "segments": 1.0,
+        "born_over_sigma": 0.5,
+        "coefficients": [
+          -1.1492187657191049,
+          -0.007738289552521621
+        ],
+        "osmotic_AARD_pct": 4.06495998395969,
+        "objective": 0.004781222436836885,
+        "predicted_water_activity": [
+          0.9950253763338844,
+          0.9891462468844677,
+          0.9773868851915958,
+          0.9698110101192527,
+          0.9588289337084367,
+          0.953826669781608,
+          0.9425765687531371,
+          0.93688830588309,
+          0.9331112037750015,
+          0.9899586005968445,
+          0.9849741472911594,
+          0.9729279056000473,
+          0.9668643530480432,
+          0.9569210368690431,
+          0.9485429409454881,
+          0.9394840608359658,
+          0.9271900674333292,
+          0.9165365690974149,
+          0.9085018452266335,
+          0.9047394223102135
+        ],
+        "series_AARD_pct": {
+          "8": 1.6561490381816881,
+          "9": 6.035805303232601
+        }
+      },
+      "m=1,Born=0.75": {
+        "segments": 1.0,
+        "born_over_sigma": 0.75,
+        "coefficients": [
+          -0.7209086139492722,
+          -0.007013764413346569
+        ],
+        "osmotic_AARD_pct": 3.9508514067336673,
+        "objective": 0.004523961527269695,
+        "predicted_water_activity": [
+          0.9950238426854285,
+          0.9891399763299437,
+          0.9773683911519314,
+          0.9697870630915785,
+          0.9588059487195973,
+          0.9538088244087725,
+          0.9425838363515889,
+          0.9369162270279006,
+          0.933156093279501,
+          0.9899408123298765,
+          0.9849394597139951,
+          0.9728504850915973,
+          0.9667701202355289,
+          0.9568119446894487,
+          0.9484361672779633,
+          0.9393965182183993,
+          0.927157256529723,
+          0.9165775175339566,
+          0.9086141148779283,
+          0.9048895704205648
+        ],
+        "series_AARD_pct": {
+          "8": 1.6037103002237336,
+          "9": 5.871239584787248
+        }
+      },
+      "m=1,Born=1": {
+        "segments": 1.0,
+        "born_over_sigma": 1.0,
+        "coefficients": [
+          -0.5111835474265457,
+          -0.006680601118586179
+        ],
+        "osmotic_AARD_pct": 3.8980334363798663,
+        "objective": 0.004407624295238721,
+        "predicted_water_activity": [
+          0.9950231083122253,
+          0.989136977207488,
+          0.9773595369579295,
+          0.9697755772360882,
+          0.9587948666411243,
+          0.9538001723725384,
+          0.9425871522932469,
+          0.9369294238072695,
+          0.9331774216955546,
+          0.9899325898338752,
+          0.9849234044676599,
+          0.9728144759655516,
+          0.9667261497366363,
+          0.9567606848988737,
+          0.9483855508894936,
+          0.9393542919516109,
+          0.9271396627909062,
+          0.9165935136073959,
+          0.908662776397451,
+          0.9049556287199593
+        ],
+        "series_AARD_pct": {
+          "8": 1.5786446986216092,
+          "9": 5.7957151309093495
+        }
+      },
+      "m=1,Born=1.25": {
+        "segments": 1.0,
+        "born_over_sigma": 1.25,
+        "coefficients": [
+          -0.387133078022207,
+          -0.006491707857694709
+        ],
+        "osmotic_AARD_pct": 3.8677275238457707,
+        "objective": 0.004341706631643666,
+        "predicted_water_activity": [
+          0.9950226787340137,
+          0.9891352240890129,
+          0.9773543592465525,
+          0.9697688546864331,
+          0.9587883642190915,
+          0.9537950826141948,
+          0.9425890475943116,
+          0.9369370974865181,
+          0.9331898550167054,
+          0.9899278800401199,
+          0.9849142029753243,
+          0.9727937919756826,
+          0.9667008541730783,
+          0.9567310994166074,
+          0.9483562169405543,
+          0.9393296279853546,
+          0.927128929432784,
+          0.916601889515293,
+          0.9086897892998498,
+          0.904992581206917
+        ],
+        "series_AARD_pct": {
+          "8": 1.5639954074749116,
+          "9": 5.752599255421928
+        }
+      },
+      "m=1.6686,Born=0.5": {
+        "segments": 1.6686,
+        "born_over_sigma": 0.5,
+        "coefficients": [
+          0.2376589458158825,
+          1.4991576253816563e-05
+        ],
+        "osmotic_AARD_pct": 3.7111298541779845,
+        "objective": 0.003987137855903818,
+        "predicted_water_activity": [
+          0.9950204295678495,
+          0.9891267812444281,
+          0.9773316383719095,
+          0.9697404219711337,
+          0.9587615039497775,
+          0.9537736761011442,
+          0.9425926765913686,
+          0.9369603964009025,
+          0.9332289795636032,
+          0.9898990568395855,
+          0.9848583429146592,
+          0.9726680365296347,
+          0.9665457737869091,
+          0.9565450887008518,
+          0.9481646547737692,
+          0.9391555423518108,
+          0.92701939402758,
+          0.9165862788474779,
+          0.9087679681415667,
+          0.9051212730868952
+        ],
+        "series_AARD_pct": {
+          "8": 1.5047901598018893,
+          "9": 5.516316876849335
+        }
+      },
+      "m=1.6686,Born=0.75": {
+        "segments": 1.6686,
+        "born_over_sigma": 0.75,
+        "coefficients": [
+          0.39562144358129714,
+          4.195517205982733e-06
+        ],
+        "osmotic_AARD_pct": 3.646173628024478,
+        "objective": 0.0038594976072408734,
+        "predicted_water_activity": [
+          0.9950193315269036,
+          0.9891222965249424,
+          0.9773183390475083,
+          0.9697230905459135,
+          0.9587446094676342,
+          0.9537603725050047,
+          0.9425973375642835,
+          0.9369800268491719,
+          0.9332609728000586,
+          0.9898896659157956,
+          0.984840013759728,
+          0.9726268283901389,
+          0.966495362062158,
+          0.9564861351048086,
+          0.9481063019643297,
+          0.9391067880653882,
+          0.9269992531954606,
+          0.9166055324428928,
+          0.9088257800005863,
+          0.9051996995103132
+        ],
+        "series_AARD_pct": {
+          "8": 1.4671060277545918,
+          "9": 5.429047119154386
+        }
+      },
+      "m=1.6686,Born=1": {
+        "segments": 1.6686,
+        "born_over_sigma": 1.0,
+        "coefficients": [
+          0.4717502559203175,
+          -1.6541350012283916e-05
+        ],
+        "osmotic_AARD_pct": 3.6158209933877377,
+        "objective": 0.0038010662876344385,
+        "predicted_water_activity": [
+          0.9950188083811862,
+          0.9891201616913782,
+          0.9773120067930352,
+          0.9697148347185323,
+          0.9587365611462962,
+          0.9537540419740795,
+          0.9425996192568292,
+          0.9369894985248696,
+          0.9332763885635528,
+          0.9898853522210844,
+          0.9848315969934057,
+          0.9726079087546287,
+          0.9664722207434792,
+          0.9564590967605257,
+          0.9480795924743064,
+          0.9390845931245048,
+          0.9269904537784944,
+          0.9166151744025515,
+          0.9088534857200146,
+          0.9052370689481141
+        ],
+        "series_AARD_pct": {
+          "8": 1.4490939275679964,
+          "9": 5.388597683603889
+        }
+      },
+      "m=1.6686,Born=1.25": {
+        "segments": 1.6686,
+        "born_over_sigma": 1.25,
+        "coefficients": [
+          0.5165077981032135,
+          -3.377894142372184e-05
+        ],
+        "osmotic_AARD_pct": 3.5982252666204193,
+        "objective": 0.003767530864107353,
+        "predicted_water_activity": [
+          0.9950185017824923,
+          0.9891189110250291,
+          0.9773082965343113,
+          0.9697099962632088,
+          0.9587318445128551,
+          0.9537503347580434,
+          0.9426009777665004,
+          0.9369950902579788,
+          0.9332854817815571,
+          0.9898828688663039,
+          0.9848267511493075,
+          0.9725970090611056,
+          0.9664588835766521,
+          0.9564435031588235,
+          0.9480641802901916,
+          0.93907177988649,
+          0.926985375593742,
+          0.916620763476575,
+          0.9088695353886829,
+          0.9052587184477048
+        ],
+        "series_AARD_pct": {
+          "8": 1.4385172892887619,
+          "9": 5.365259066255412
+        }
+      }
+    },
+    "start_sensitivity": {
+      "1": [
+        {
+          "start": [
+            -0.7,
+            0.0
+          ],
+          "segments": 1.0,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            -0.5111833112124677,
+            -0.006680598896677178
+          ],
+          "osmotic_AARD_pct": 3.898033315703774,
+          "objective": 0.004407624295177265,
+          "predicted_water_activity": [
+            0.9950231083153864,
+            0.9891369772228614,
+            0.9773595370222188,
+            0.9697755773461916,
+            0.9587948668327257,
+            0.9538001726057337,
+            0.9425871526275711,
+            0.9369294241954125,
+            0.9331774221200688,
+            0.9899325898643557,
+            0.9849234045365075,
+            0.9728144761846651,
+            0.9667261500583546,
+            0.9567606854220226,
+            0.9483855516098859,
+            0.9393542929094512,
+            0.9271396641048771,
+            0.9165935152562036,
+            0.9086627783124109,
+            0.9049556307631191
+          ],
+          "series_AARD_pct": {
+            "8": 1.578644688804757,
+            "9": 5.795714919530243
+          }
+        },
+        {
+          "start": [
+            0.7,
+            0.0
+          ],
+          "segments": 1.0,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            -0.5111837682448247,
+            -0.006680604047199174
+          ],
+          "osmotic_AARD_pct": 3.8980335262483075,
+          "objective": 0.004407624295155184,
+          "predicted_water_activity": [
+            0.9950231083129977,
+            0.9891369772120977,
+            0.9773595369828579,
+            0.9697755772852936,
+            0.9587948667444398,
+            0.9538001725089897,
+            0.9425871525249245,
+            0.9369294240990117,
+            0.9331774220316179,
+            0.9899325898035248,
+            0.98492340439899,
+            0.9728144757469582,
+            0.9667261494154915,
+            0.9567606843763297,
+            0.948385550169466,
+            0.9393542909936873,
+            0.9271396614759003,
+            0.9165935119561752,
+            0.9086627744787471,
+            0.9049556266723938
+          ],
+          "series_AARD_pct": {
+            "8": 1.5786446375409011,
+            "9": 5.79571534428164
+          }
+        },
+        {
+          "start": [
+            -0.038,
+            -0.0036
+          ],
+          "segments": 1.0,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            -0.5111834831025563,
+            -0.006680600235190304
+          ],
+          "osmotic_AARD_pct": 3.8980334109605184,
+          "objective": 0.004407624295192199,
+          "predicted_water_activity": [
+            0.9950231083117904,
+            0.9891369772054841,
+            0.9773595369476993,
+            0.9697755772163696,
+            0.9587948666009884,
+            0.9538001723201476,
+            0.9425871522063277,
+            0.9369294236989214,
+            0.9331774215715313,
+            0.9899325898427854,
+            0.9849234044877784,
+            0.9728144760297155,
+            0.9667261498308808,
+            0.9567606850522757,
+            0.948385551100908,
+            0.9393542922328733,
+            0.9271396631770777,
+            0.9165935140923105,
+            0.9086627769609616,
+            0.9049556293213042
+          ],
+          "series_AARD_pct": {
+            "8": 1.5786447188270196,
+            "9": 5.7957150681606535
+          }
+        }
+      ],
+      "1.6686": [
+        {
+          "start": [
+            -0.7,
+            0.0
+          ],
+          "segments": 1.6686,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            0.47174628398859203,
+            -1.6609284911830646e-05
+          ],
+          "osmotic_AARD_pct": 3.61582328124002,
+          "objective": 0.003801066286332091,
+          "predicted_water_activity": [
+            0.9950188085694515,
+            0.9891201626443193,
+            0.9773120111812854,
+            0.9697148427150734,
+            0.95873657636947,
+            0.9537540612958549,
+            0.9425996496134962,
+            0.936989535441747,
+            0.9332764301911481,
+            0.9898853506097182,
+            0.9848315934079266,
+            0.9726078976934074,
+            0.9664722047071826,
+            0.956459071153939,
+            0.9480795576716816,
+            0.9390845474244287,
+            0.9269903920037702,
+            0.9166150977314795,
+            0.908853397333478,
+            0.9052369749523478
+          ],
+          "series_AARD_pct": {
+            "8": 1.4490890513058394,
+            "9": 5.388605833004351
+          }
+        },
+        {
+          "start": [
+            0.7,
+            0.0
+          ],
+          "segments": 1.6686,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            0.47174776959175796,
+            -1.658418718648612e-05
+          ],
+          "osmotic_AARD_pct": 3.615822408549634,
+          "objective": 0.0038010662866396405,
+          "predicted_water_activity": [
+            0.99501880850218,
+            0.9891201623034923,
+            0.9773120096092357,
+            0.9697148398474663,
+            0.9587365709031034,
+            0.953754054353715,
+            0.9425996386937827,
+            0.9369895221548623,
+            0.9332764152036668,
+            0.9898853512105089,
+            0.9848315947447452,
+            0.972607901817229,
+            0.9664722106857001,
+            0.9564590807000454,
+            0.9480795706457318,
+            0.9390845644604315,
+            0.92699041503127,
+            0.9166151263110185,
+            0.9088534302793008,
+            0.905237009988687
+          ],
+          "series_AARD_pct": {
+            "8": 1.4490908230187542,
+            "9": 5.388602796711263
+          }
+        },
+        {
+          "start": [
+            -0.038,
+            -0.0036
+          ],
+          "segments": 1.6686,
+          "born_over_sigma": 1.0,
+          "coefficients": [
+            0.47174644451475767,
+            -1.6608263444674042e-05
+          ],
+          "osmotic_AARD_pct": 3.615823094973494,
+          "objective": 0.00380106628633582,
+          "predicted_water_activity": [
+            0.9950188085793186,
+            0.9891201626922731,
+            0.9773120113871112,
+            0.9697148430741555,
+            0.9587365770125362,
+            0.9537540620898334,
+            0.9425996507899107,
+            0.936989536831867,
+            0.933276431730053,
+            0.9898853506643029,
+            0.9848315935292395,
+            0.972607898066662,
+            0.966472205247596,
+            0.9564590720150964,
+            0.9480795588402194,
+            0.9390845489562452,
+            0.9269903940699923,
+            0.9166151002913833,
+            0.9088534002807868,
+            0.905236978084833
+          ],
+          "series_AARD_pct": {
+            "8": 1.4490889603267734,
+            "9": 5.388605568775357
+          }
+        }
+      ]
+    }
+  }
+}
