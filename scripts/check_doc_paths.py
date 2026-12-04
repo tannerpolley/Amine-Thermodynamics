@@ -13,9 +13,8 @@ DOCUMENTS = (
     "docs/scientific/CONTEXT.md",
     "docs/scientific/README.md",
     "docs/scientific/DOCUMENT_AUTHORITY_INDEX.md",
-    "docs/scientific/writing/STYLE.md",
 )
-LOCAL_ONLY = ("literature", "upstream", "docs/scientific/latex/builds")
+LOCAL_ONLY = ("literature", "upstream")
 # These references are in the installed PSE plugin's managed protocol.
 PSE_REFERENCES = {"references/visualize/slide-decks.md", "references/workflow/retrospective.md"}
 LINK = re.compile(r'\]\((?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\)')

@@ -9,9 +9,10 @@ defines the assessment sequence and GitHub owns task state.
   reported models and current analyses.
 - [Evidence map](../../analyses/evidence-map.qmd) connects source locators to
   data and calculations.
-- [Manuscript metadata](latex/submission_metadata.yml) records submission and
-  archive identity. Read the [standing editorial decisions](writing/STYLE.md)
-  before editing the manuscript or figures.
+- [Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) owns the manuscript,
+  supplement, submission and archive metadata, editorial style, and slide decks.
+  Read the [standing editorial decisions](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/STYLE.md) before editing
+  manuscript displays.
 - [Pre-rebuild bundle](../../analyses/mea_parameter_bundle/notebook.qmd) and
   [September audit](REPOSITORY_AUDIT_2026-09-08.md) document earlier work.
 

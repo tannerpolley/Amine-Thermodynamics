@@ -34,10 +34,8 @@ def test_tracked_file_size_boundaries(tmp_path):
     assert "bytes" in tracked_size_problem(large_binary)
 
 
-def test_cse_layout_keeps_cas_and_retires_central_notebook():
+def test_analysis_layout_excludes_publication_sources():
     assert not (ROOT / "docs/scientific/notebook").exists()
-    main = (ROOT / "docs/scientific/latex/main.tex").read_text()
-    assert r"\documentclass[a4paper,fleqn]{cas-sc}" in main
-    assert r"\graphicspath{{figures/generated/}}" in main
-    assert (ROOT / "docs/scientific/latex/figures/generated").is_dir()
+    for retired in ("docs/scientific/latex", "docs/scientific/writing/STYLE.md"):
+        assert not (ROOT / retired).exists()
     assert (ROOT / "analyses/amines/notebook.qmd").is_file()

@@ -11,10 +11,10 @@ agent role: chemical engineer specializing in electrolyte thermodynamics and rea
 - Status: authoritative repository definition under ePC-SAFT Governance D-038 (reconciled 2026-12-02)
 - Scope: reactive $\text{CO}_2$ absorption thermodynamics in four aqueous alkanolamines — MEA (primary), DEA (secondary), MDEA (tertiary), and AMP (sterically hindered primary) — on one fixed, salt-anchored explicit-ion ePC-SAFT base, plus downstream process/column interfaces and follow-on amine/blend scoping (`PZ`, binary blends).
 - Current publication & parameter status (2026-12-03):
-  - **Submitted manuscript:** *Modeling $\text{CO}_2$ solubility in aqueous alkanolamine solutions with ePC-SAFT*, submitted to *Fluid Phase Equilibria* (tag `fpe-submitted-2026-11-30`, [Zenodo deposit](https://doi.org/10.5281/zenodo.24802371); metadata in `docs/scientific/latex/submission_metadata.yml`, standing editorial rules in `docs/scientific/writing/STYLE.md`).
-  - **Active workflow & reported models:** `analyses/amines/` (`run.py`, `fit.py`, `phase.py`, `properties.py`, `displays.py`, `notebook.qmd`) owns the current four-amine calibrations and phase-stability searches under the `reported` directories under `analyses/amines/results/move/`, fitted on Engine wheel W (`epcsaft` commit `c8867574`, SHA-256 `48309bb7…`). `pyproject.toml` and `uv.lock` pin Engine `38fba6d4` (SHA-256 `9a87674e…`), which replays the fits without material change (`analyses/amines/results/shared/wheel-qualification-38fba6d4/README.md`). Verify manuscript tables/figures with `uv run --locked python -m analyses.amines.displays --check`.
+  - **Submitted manuscript:** *Modeling $\text{CO}_2$ solubility in aqueous alkanolamine solutions with ePC-SAFT*, submitted to *Fluid Phase Equilibria* (tag `fpe-submitted-2026-11-30`, [Zenodo deposit](https://doi.org/10.5281/zenodo.24802371); current manuscript and submission records in [Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics)).
+  - **Active workflow & reported models:** `analyses/amines/` (`run.py`, `fit.py`, `phase.py`, `properties.py`, `displays.py`, `notebook.qmd`) owns the current four-amine calibrations and phase-stability searches under the `reported` directories under `analyses/amines/results/move/`, fitted on Engine wheel W (`epcsaft` commit `c8867574`, SHA-256 `48309bb7…`). `pyproject.toml` and `uv.lock` pin Engine `38fba6d4` (SHA-256 `9a87674e…`), which replays the fits without material change (`analyses/amines/results/shared/wheel-qualification-38fba6d4/README.md`). Verify manuscript displays with `displays --check --latex-root PATH` against the selected Publications checkout.
   - **Active post-submission tracks:**
-    - `#451`: tangent-plane stability schematic figure (`docs/scientific/latex/figures/tangent-plane-stability.tex` → `docs/scientific/latex/figures/generated/tangent-plane-stability.pdf`) for the FPE revision.
+    - `#451`: [Tangent-plane stability schematic](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/figures/tangent-plane-stability.tex) for the FPE revision.
     - `#450`: MEA rich-loading/stripper prototypes under `analyses/amines/results/prototype/` and `docs/scientific/research/mea-vle-reconciliation.md`; fitting stopped at `PAS′` after independent `pse:review` (`7ea696bfa`, Verdict: Approve), kept open pending `MEA-Absorption-Column` #114 film retest. Prototypes do not alter reported parameters or the manuscript.
     - `#424`: transfer-claim control refits (`analyses/amines/results/move/shared/transfer-control/`; 9 arms, the 3 searches left open on `c8867574` closed on `38fba6d4`; transfer holds for DEA, fails for MDEA, and the AMP release is not admissible; awaits independent review).
     - Future-paper scaffolding: `analyses/pz_scoping/` and `analyses/part-ii-route.md`.
@@ -48,16 +48,16 @@ through an Engine issue and adopts them through a pinned wheel.
 
 This repository owns MEA chemistry hypotheses, source translations, data
 roles, model selection, the fitting question, validation design, parameter
-adoption, scientific figures, and the manuscript. It does not copy generic
+adoption, and the generation of displays from retained results. It does not copy generic
 Engine equations, restore retired APIs, or maintain local generic runtime or
 fitting wrappers.
 
 ## Scientific map
 
-- **Formulation:** `docs/scientific/latex/sections/epc_saft_equation_of_state.tex` and
+- **Formulation:** [manuscript formulation](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/sections/epc_saft_equation_of_state.tex) and
   `docs/ePC-SAFT/` describe the selected equations and their literature basis.
-- **Methods:** `docs/scientific/latex/sections/data_methods.tex`, analysis scripts, and the
-  installed `epcsaft` public APIs own executable methods.
+- **Methods:** Analysis scripts and the installed `epcsaft` public APIs own executable methods.
+  The [manuscript methods section](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/sections/data_methods.tex) reports them.
 - **Verification and decisions:** analysis receipts, exact result tables, and
   GitHub issues own numerical evidence and gate outcomes.
 - **Source data:** `data/reference/MEA/` and its manifests preserve observations,
@@ -65,8 +65,8 @@ fitting wrappers.
 - **Analyses:** each populated directory under `analyses/` owns one bounded
   reproduction, diagnostic, or retained evidence set.
 - **Active workflow & notebooks:** `analyses/amines/` owns the four-amine (MEA, DEA, MDEA, AMP) fits, phase-stability searches, display generation (`displays.py`), and `analyses/amines/notebook.qmd`. Historical pre-rebuild notebooks (including `analyses/mea_parameter_bundle/notebook.qmd`) remain archived historical records and do not supersede `analyses/amines/`.
-- **Manuscript & editorial rules:** the CAS journal source is `docs/scientific/latex/main.tex` (with `supplement.tex`, `submission_metadata.yml`, and standing editorial decisions in `docs/scientific/writing/STYLE.md`).
-- **Bibliography:** `docs/scientific/latex/references.bib` (plus `transfer_sources.bib`); Better BibTeX / Zotero Companion (`mea-thermodynamics`) remain the upstream citation sources.
+- **Manuscript & editorial rules:** [Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) owns the journal source, supplement, submission metadata, editorial style, and slide decks.
+- **Bibliography:** Better BibTeX and Zotero Companion (`mea-thermodynamics`) supply authoritative citation metadata to the [manuscript bibliography](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/references.bib).
 - **Zotero Companion:** registered project `mea-thermodynamics` (`pse-zotero wiki-context mea-thermodynamics`).
 
 ## Established work and remaining questions
@@ -259,19 +259,6 @@ The immutable, hash-addressed snapshot of MEA-curated inputs consumed by the uni
 
 ## Prose avoid rules
 
-Use one row per confirmed repository-specific preference. Scopes are
-repository-relative POSIX globs; separate multiple scopes or exceptions with
-semicolons. Keep personal preferences in `~/.config/pse/config.toml`.
-
-| Avoid | Prefer | Meaning | Scope | Exceptions | Evidence |
-|---|---|---|---|---|---|
-| provisional | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| undecided | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| unresolved | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| could not be evaluated | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| evaluable | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| did not finish | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| unfinished | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| refused | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| not converged | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
-| did not converge | the diagnosed result, or return the failure to the investigator | Marks a numerical non-result; write it only after its record meets fix-before-a-negative-disposition, and add the exact excepted phrase here with that record | docs/scientific/latex/main.tex; docs/scientific/latex/supplement.tex; docs/scientific/latex/sections/*.tex; docs/scientific/latex/tables/*.tex; docs/scientific/latex/submission/* |  | Owner decision 2026-11-25 (#429): an undiagnosed numerical failure is a blocker, not manuscript content |
+Return undiagnosed numerical failures to the investigator before reporting
+a manuscript result (owner decision 2026-11-25, #429). The
+[Publications editorial style](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/STYLE.md) records the manuscript wording rules.

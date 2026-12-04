@@ -7,10 +7,6 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-PUBLISHED_PATH = "docs/scientific/latex/references.bib"
-PUBLISHED_LINE_HASH = "248491963d1ff382cd0ce4c72665e02d099d27b575caed9e9fe920c63e68d507"
-
-
 @lru_cache(maxsize=1)
 def patterns():
     raw = os.environ.get("PRIVATE_SOURCE_PATTERNS")
@@ -38,7 +34,7 @@ def search(command, root, data=None):
     return result.stdout
 
 
-def scan(root):
+def scan(root, *, allowed_line=None):
     values = patterns()
     if any(any(char in value for char in "\r\n\0") for value in values):
         raise SystemExit("Invalid private-source check configuration.")
@@ -60,7 +56,7 @@ def scan(root):
             if not separator or not second_separator or not number.isdigit():
                 raise SystemExit("Invalid private-source search output.")
             line, _, matches = matches.partition(b"\n")
-            if path == PUBLISHED_PATH.encode() and hashlib.sha256(line).hexdigest() == PUBLISHED_LINE_HASH:
+            if allowed_line is not None and allowed_line(path, line):
                 continue
             label = hashlib.sha256(path).hexdigest()[:12]
             failures.append(f"tracked path {label}, line {int(number)}: private-source identifier")

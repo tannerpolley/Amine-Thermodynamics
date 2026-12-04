@@ -14,7 +14,6 @@
 - [ ] `uv run --locked python scripts/validate_project.py quick` (changed-file
   limits, path checks, data inventory, Ruff, and root tests)
 - [ ] `uv run --locked pytest -q mea_enrtl/tests`
-- [ ] `uv run --locked python -m analyses.amines.displays --check`
-- For manuscript changes, report the LaTeX hygiene findings and verify the
-  built PDF against its hash receipt.
+- When analysis changes affect published displays, report parity against the
+  Publications revision checked with `displays --check --latex-root PATH`.
 - For Engine-dependent work, record the wheel SHA-256 and any material limits.

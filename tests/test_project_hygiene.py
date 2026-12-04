@@ -1,5 +1,4 @@
 import json
-import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -8,54 +7,10 @@ import pytest
 from matplotlib.figure import Figure
 from PIL import Image
 
-import check_manuscript_freshness as freshness
 import project_paths
+from analyses.amines import displays
 from analyses.amines.display_preview import compare_page, preview
-from check_doc_paths import resolves
-from check_latex_hygiene import prose_rules, scan
-
-
-def test_freshness_compares_hashes_not_timestamps(tmp_path, monkeypatch):
-    source, pdf, log, receipt = (tmp_path / name for name in ("main.tex", "main.pdf", "main.log", "receipt.json"))
-    for path in (source, pdf, log):
-        path.write_text(path.name)
-    for name, path in {
-        "ROOT": tmp_path, "PDF_PATH": pdf, "LOG_PATH": log,
-        "BLG_PATH": tmp_path / "main.blg", "RECEIPT_PATH": receipt,
-    }.items():
-        monkeypatch.setattr(freshness, name, path)
-    monkeypatch.setattr(freshness, "manuscript_inputs", lambda document: [source])
-    monkeypatch.setattr("sys.argv", ["check_manuscript_freshness", "--write-receipt"])
-    assert freshness.main() == 0
-
-    os.utime(pdf, ns=(1, 1))
-    monkeypatch.setattr("sys.argv", ["check_manuscript_freshness"])
-    assert freshness.main() == 0
-    source.write_text("edited")
-    with pytest.raises(RuntimeError, match="input_sha256"):
-        freshness.main()
-    log.write_text("Citation demo undefined")
-    with pytest.raises(RuntimeError, match="undefined citations"):
-        freshness.main()
-
-
-def test_latex_hygiene_reports_labels_and_locators_with_scoped_exceptions():
-    path = "docs/scientific/latex/main.tex"
-    context = "## Prose avoid rules\n| provisional | result | meaning | *.tex | provisional value | decision |"
-    content = (
-        r"\newcommand{\sample}[1]{#1}% F3"
-        "\nThe provisional value and the provisional fit F2 A4 PAS′ M3, #456, "
-        "a01bc34, /home/" "example/project and docs/work.md."
-    )
-    findings = scan(path, content, list(prose_rules(context)))
-    assert [match["text"] for match in findings] == [
-        "F2", "A4", "PAS′", "M3", "#456", "a01bc34", "/home/" "example/project", "docs/work.md.", "provisional",
-    ]
-    assert {match["line"] for match in findings} == {2}
-    assert scan("another.txt", "provisional", list(prose_rules(context))) == []
-    assert [item["rule"] for item in scan(path, "commit deadbeef " + "a" * 64, [])] == [
-        "commit-or-hash", "commit-or-hash",
-    ]
+from check_doc_paths import DOCUMENTS, resolves
 
 
 @pytest.mark.skipif(not shutil.which("pdftoppm"), reason="Poppler is required for PDF preview")
@@ -129,3 +84,21 @@ def test_change_set_includes_branch_index_and_worktree(tmp_path, monkeypatch):
     (tmp_path / "untracked").touch()
     (tmp_path / "deleted").unlink()
     assert project_paths.changed_files() == list(map(Path, ("branch", "editable", "staged", "untracked")))
+
+
+def test_entry_docs_route_publication_ownership():
+    for name in DOCUMENTS:
+        text = (project_paths.ROOT / name).read_text()
+        assert "Publications/Amine-Thermodynamics" in text, name
+        assert "docs/scientific/latex/" not in text, name
+        assert "docs/scientific/writing/STYLE.md" not in text, name
+
+
+def test_display_cli_rejects_missing_publications_root(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(displays, "ROOT", tmp_path / "Amine-Thermodynamics")
+    monkeypatch.delenv("AMINE_PUBLICATIONS_ROOT", raising=False)
+    monkeypatch.setattr("sys.argv", ["displays", "--check"])
+    with pytest.raises(SystemExit) as error:
+        displays.main()
+    assert error.value.code == 2
+    assert "Set --latex-root or AMINE_PUBLICATIONS_ROOT" in capsys.readouterr().err

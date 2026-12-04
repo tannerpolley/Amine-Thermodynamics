@@ -68,8 +68,9 @@ def verify_tracked_file_size() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate the Amine-Thermodynamics project layout and analysis artifacts.")
-    parser.add_argument("mode", choices=["structure", "quick", "confidence"],
-                        help="Check structure, add lint and tests (quick), or also check displays (confidence).")
+    parser.add_argument("mode", nargs="?", default="structure", choices=["structure", "quick"],
+                        help="Check structure (default) or add lint and tests (quick).")
+    parser.add_argument("--latex-root", type=Path, help="Also run display parity against this Publications directory.")
     args = parser.parse_args()
 
     commands = list(STRUCTURAL_COMMANDS)
@@ -78,8 +79,8 @@ def main() -> int:
             [RUFF, "check", "src", "scripts", "analyses", "tests"],
             [PY, "-m", "pytest", "-q", "--ignore=upstream"],
         ])
-    if args.mode == "confidence":
-        commands.append([PY, "-m", "analyses.amines.displays", "--check"])
+    if args.latex_root is not None:
+        commands.append([PY, "-m", "analyses.amines.displays", "--check", "--latex-root", str(args.latex_root.resolve())])
     status = verify_tracked_file_size()
     if status:
         return status

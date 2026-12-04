@@ -11,12 +11,15 @@ From the repository root:
 ```bash
 uv sync --locked --group dev
 uv run --locked python -m analyses.amines.run --help
-uv run --locked python -m analyses.amines.displays --check
 ```
+
+Run display parity against the
+[Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) manuscript checkout with
+`displays --check --latex-root PATH`.
 
 With Poppler installed, use `displays --preview PDF` for scratch PNGs and
 `displays --compare BEFORE.pdf AFTER.pdf` for per-page comparison.
-`displays --compare COMMIT` checks generated displays against a Git revision.
+`displays --compare COMMIT` checks generated displays against a Publications Git revision.
 
 - [Evidence map](evidence-map.qmd) links primary-source locators, reference
   rows, transformations, and retained results.
