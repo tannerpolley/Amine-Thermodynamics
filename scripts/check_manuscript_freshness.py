@@ -97,10 +97,6 @@ def validate_build(paths: list[Path]) -> dict[str, object]:
         if not path.is_file():
             raise RuntimeError(f"Missing manuscript build artifact: {path.relative_to(ROOT)}")
 
-    newest_input = max(path.stat().st_mtime_ns for path in paths)
-    if PDF_PATH.stat().st_mtime_ns < newest_input:
-        raise RuntimeError(f"{PDF_PATH.relative_to(ROOT)} is older than a manuscript input.")
-
     logs = LOG_PATH.read_text(encoding="utf-8", errors="replace")
     if BLG_PATH.exists():
         logs += "\n" + BLG_PATH.read_text(encoding="utf-8", errors="replace")

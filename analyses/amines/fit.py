@@ -7,7 +7,6 @@ import gzip
 from hashlib import sha256
 import json
 from math import isclose
-import os
 from time import monotonic
 import tomllib
 
@@ -15,6 +14,7 @@ from .model import parameter_values, replay, row_manifest, target_identity, with
 from .properties import endpoint_diagnostics, property_rows
 from .wheel import engine_commit, evaluates, verify
 from .records import ROOT, RESULTS, input_path, read
+from MEA.common.workers import worker_count
 from MEA.solvent_specification import jsonable
 
 
@@ -753,7 +753,7 @@ def attempt(fit_set, declaration, label, path, *, previous=None):
     recorded = declaration.get("start_controls", {}).get(label, ())
     if stage < len(recorded):
         controls = recorded[stage]
-    controls = controls | dict(workers=int(os.environ["AGENT_HEAVY_CORES"]))
+    controls = controls | dict(workers=worker_count())
     controls.setdefault("maximum_elapsed_time_seconds", fit_set["maximum_seconds"])
     counts = declaration.get("evaluation_counts", {}).get(label)
     if counts is not None:

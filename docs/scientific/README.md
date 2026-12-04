@@ -1,31 +1,29 @@
 # Start scientific work here
 
-Read `docs/scientific/CONTEXT.md` in this directory first. Its established-work table connects the
-estimation strategy, source audits, measurement inventories and completed
-studies to their existing records, followed by the unresolved questions.
-Use the installed PSE skill appropriate to that question.
+Read the [scientific context](CONTEXT.md) for the physical question, intended
+use, Engine boundary, and existing evidence. The [document authority index](DOCUMENT_AUTHORITY_INDEX.md)
+locates the owning records. The [scientific plan](PREDICTIVE_MEA_PROGRAM.md)
+defines the assessment sequence and GitHub owns task state.
 
-The [scientific plan](PREDICTIVE_MEA_PROGRAM.md) owns estimation and assessment
-requirements. The [document index](DOCUMENT_AUTHORITY_INDEX.md) identifies
-other record owners. The [working notebook](../../analyses/mea_parameter_bundle/notebook.qmd)
-presents retained bundle results; the [September audit](REPOSITORY_AUDIT_2026-09-08.md)
-records known discrepancies. The [evidence map](../../analyses/evidence-map.qmd)
-traces sources to retained data and results and lists the query commands.
-For sources and retained data, start with the registered Zotero Companion
-project `mea-thermodynamics`:
+- [Four-amine notebook](../../analyses/amines/notebook.qmd) records the
+  reported models and current analyses.
+- [Evidence map](../../analyses/evidence-map.qmd) connects source locators to
+  data and calculations.
+- [Manuscript metadata](latex/submission_metadata.yml) records submission and
+  archive identity. Read the [standing editorial decisions](writing/STYLE.md)
+  before editing the manuscript or figures.
+- [Pre-rebuild bundle](../../analyses/mea_parameter_bundle/notebook.qmd) and
+  [September audit](REPOSITORY_AUDIT_2026-09-08.md) document earlier work.
+
+Use the installed PSE skill for the work stage. For literature, start with
+the registered Zotero Companion project `mea-thermodynamics`.
 
 ```bash
 pse-zotero wiki-context mea-thermodynamics --query "<terms>" --json
 pse-zotero wiki-evidence <ZOTERO_KEY> --query "<terms>" --json
 ```
 
-Use `wiki-context --global --query "<terms>" --json` when the project view has
-no match. Read exact source passages and check their hashes before making a
-scientific claim. The project page and paper briefs provide navigation;
-the source passages and retained numerical results support claims. Full-paper
-reading copies remain in the ignored [literature shelf](../../literature/README.md),
-with source identities in its index.
-
-A new agent should report what is established, which result supports it, and
-what remains unresolved before proposing further research. Continue existing
-records; create another study only for a distinct unanswered question.
+Use `wiki-context --global --query "<terms>" --json` if the project view has no
+match. The Zotero source and its verified locator support scientific claims.
+The ignored [literature shelf](../../literature/README.md) is a local reading
+copy of the source files.

@@ -8,7 +8,6 @@ from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 import json
 import math
-import os
 from types import SimpleNamespace
 
 import numpy as np
@@ -18,6 +17,7 @@ from .wheel import verify
 
 import epcsaft
 from epcsaft import _core, equilibrium as eq, regression as reg
+from MEA.common.workers import worker_count
 from MEA.solvent_specification import jsonable, stability_payload, supplied_negative
 
 LOWEST_LOADING = 1e-5
@@ -1717,7 +1717,7 @@ def fresh_searches(amine, route, point, target, *, resume=False):
 
     checks = {}
     unique = [state for state in declared if state["key"] not in aliases]
-    settings = dict(max_workers=int(os.environ["AGENT_HEAVY_CORES"]), mp_context=get_context("fork"),
+    settings = dict(max_workers=worker_count(), mp_context=get_context("fork"),
                     initializer=_bind_search)
     def existing(protocol):
         path = target / f"{protocol}.json.gz"
@@ -1813,7 +1813,7 @@ def reported_searches(amine, fit_set, route, point, target):
         if record["wheel"] != wheel or record["endpoint_fingerprint"] != endpoint:
             raise ValueError(f"{amine} {fit_set} {protocol}: phase baseline belongs to a different wheel or endpoint")
         distinct = [state for state in declared if state["key"] not in aliases]
-        with ProcessPoolExecutor(max_workers=int(os.environ["AGENT_HEAVY_CORES"]), mp_context=get_context("fork"),
+        with ProcessPoolExecutor(max_workers=worker_count(), mp_context=get_context("fork"),
                                  initializer=_bind_search, initargs=(route, point, witnesses)) as pool:
             searches = {row["key"]: row["search"] for row in pool.map(_search, distinct, chunksize=4)}
         confirmations = []
@@ -1840,7 +1840,7 @@ def reported_searches(amine, fit_set, route, point, target):
         held = [row for path in sorted((folder / "measured").glob("*.json.gz")) for row in read(path)]
         bank = measured_trial_bank()
         census = read(folder / "screen/census-raw.json.gz")["data"]
-        with ProcessPoolExecutor(max_workers=int(os.environ["AGENT_HEAVY_CORES"]), mp_context=get_context("fork"),
+        with ProcessPoolExecutor(max_workers=worker_count(), mp_context=get_context("fork"),
                                  initializer=_bind_search, initargs=(route, point, bank)) as pool:
             results = list(pool.map(_census, census, chunksize=4))
             measured = list(pool.map(_measured, held, chunksize=4))

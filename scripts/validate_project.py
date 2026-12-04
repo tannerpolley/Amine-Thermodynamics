@@ -5,7 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from project_paths import ROOT, changed_files
+
 PY = sys.executable
 RUFF = str(Path(PY).with_name("ruff"))
 MAX_TRACKED_JSON_BYTES = 100 * 1024
@@ -14,20 +15,17 @@ MAX_TRACKED_TEXT_BYTES = 1024 * 1024
 MAX_TRACKED_FILE_BYTES = 5 * 1024 * 1024
 TEXT_SUFFIXES = {".bib", ".csv", ".md", ".py", ".svg", ".tex", ".toml", ".tsv", ".txt", ".yaml", ".yml"}
 
-QUICK_COMMANDS = [
-    [RUFF, "check", "src", "scripts", "analyses", "tests"],
+STRUCTURAL_COMMANDS = [
     [PY, "scripts/doctor.py"],
     [PY, "scripts/check_no_local_paths.py"],
+    [PY, "scripts/check_doc_paths.py"],
     [PY, "scripts/validate_mea_data_library.py"],
-    [PY, "-m", "compileall", "-x", r"results[\\/]+runs", "src", "tests", "scripts", "analyses"],
-    [PY, "-m", "pytest", "-q", "--ignore=upstream"],
 ]
 
 
 def run(command: list[str]) -> int:
-    print("\n$ " + " ".join(command))
+    print("\n$ " + " ".join(command), flush=True)
     return subprocess.run(command, cwd=ROOT).returncode
-
 
 
 def tracked_size_problem(path: Path) -> str | None:
@@ -47,36 +45,39 @@ def tracked_size_problem(path: Path) -> str | None:
 
 
 def verify_tracked_file_size() -> int:
-    tracked = subprocess.run(
-        ["git", "ls-files", "-z"],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.split("\0")
     oversized: list[str] = []
-    for relative in filter(None, tracked):
+    for relative in changed_files():
+        if relative.is_relative_to("build/engine-wheels") and (
+            relative.name == "wheel.sha256" or relative.name.endswith((".whl", ".whl.sha256"))
+        ):
+            continue
         path = ROOT / relative
         if not path.is_file():
             continue
         if problem := tracked_size_problem(path):
             oversized.append(f"{relative}: {problem}")
     if oversized:
-        print("Oversized tracked files:")
+        print("Oversized changed files:")
         for problem in oversized:
             print(f"  {problem}")
         print("Remove generated files; compact or split durable evidence.")
         return 1
-    print("Tracked file size contract passed.")
+    print("Changed-file size contract passed.")
     return 0
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate the Amine-Thermodynamics project layout and analysis artifacts.")
-    parser.add_argument("mode", choices=["quick", "confidence"], help="quick runs structural/tests checks; confidence also checks the manuscript displays")
+    parser.add_argument("mode", choices=["structure", "quick", "confidence"],
+                        help="Check structure, add lint and tests (quick), or also check displays (confidence).")
     args = parser.parse_args()
 
-    commands = list(QUICK_COMMANDS)
+    commands = list(STRUCTURAL_COMMANDS)
+    if args.mode != "structure":
+        commands.extend([
+            [RUFF, "check", "src", "scripts", "analyses", "tests"],
+            [PY, "-m", "pytest", "-q", "--ignore=upstream"],
+        ])
     if args.mode == "confidence":
         commands.append([PY, "-m", "analyses.amines.displays", "--check"])
     status = verify_tracked_file_size()

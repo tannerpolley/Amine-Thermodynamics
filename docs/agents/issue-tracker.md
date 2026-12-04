@@ -46,3 +46,9 @@ parameter-evidence records, validation artifacts, and manuscript claims. The
 Provider owns EOS evaluation, typed parameter and applicability schemas, and
 derivatives. Equilibrium owns reaction/balance constraints, Ipopt execution,
 and equilibrium certificates. Regression owns parameter optimization.
+
+For each Engine issue this repository depends on, apply
+`needed-by:amine-thermodynamics`. Add `priority:high` while it blocks current
+amine work, document why in an issue comment, and remove the labels when the
+need ends. The Engine roadmap tooling owns its `work:*` and `status:*` labels.
+Owner direction, 2026-10-13.

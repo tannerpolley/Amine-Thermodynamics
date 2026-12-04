@@ -3,7 +3,6 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
-import copy
 import importlib
 import math
 from multiprocessing import get_context

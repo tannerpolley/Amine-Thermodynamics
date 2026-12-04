@@ -5,7 +5,7 @@ import csv
 import hashlib
 import json
 import math
-import os
+from MEA.common.workers import worker_count
 import tomllib
 from pathlib import Path
 
@@ -13,7 +13,7 @@ import epcsaft
 import numpy as np
 from epcsaft import equilibrium as eq, regression as reg
 
-from .common.deviation_statistics import deviation_statistics
+from .common.deviation_statistics import deviation_statistics as deviation_statistics
 
 
 def jsonable(value):
@@ -150,10 +150,11 @@ class SolventSpecification:
             if len({r["continuation"]["order"] for r in records}) != len(records):
                 raise ValueError("Duplicate continuation order")
             first = self.problems[records[0]["problem"]]
-            signature = lambda p: [
-                (q.name, q.kind, q.support, type(q.amount).__name__,
-                 getattr(q.amount, "value", None), getattr(q.amount, "guess", None))
-                for q in p.phases]
+            def signature(p):
+                return [
+                            (q.name, q.kind, q.support, type(q.amount).__name__,
+                             getattr(q.amount, "value", None), getattr(q.amount, "guess", None))
+                            for q in p.phases]
             previous, predecessor, failure = None, None, None
             for record in records:
                 problem = self.problems[record["problem"]]
@@ -375,7 +376,7 @@ class SolventSpecification:
         """Fit the calibration rows plus optional (observation, weight) stability requirements."""
         coords = self.coordinates()
         records = self.inputs["observations"]["fitted"]
-        controls = reg.FitControls(**{"workers": int(os.environ.get("AGENT_HEAVY_CORES", os.cpu_count())), **self.spec["optimizer"]})
+        controls = reg.FitControls(**{"workers": worker_count(), **self.spec["optimizer"]})
         result = reg.fit(
             self.parameters,
             coords,

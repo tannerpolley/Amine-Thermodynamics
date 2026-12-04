@@ -2,11 +2,11 @@
 
 import copy
 import csv
-import os
 
 from .model import ROOT, parameter_mapping
 from .wheel import evaluates, verify
 from .records import RESULTS, read
+from MEA.common.workers import worker_count
 from MEA.solvent_specification import jsonable
 import epcsaft
 from epcsaft import regression as reg
@@ -298,7 +298,7 @@ def salt_fit(name, laws, active, rows_of, *, base):
         function_tolerance=1e-12,
         parameter_tolerance=1e-12,
         gradient_tolerance=1e-10,
-        workers=int(os.environ["AGENT_HEAVY_CORES"]),
+        workers=worker_count(),
     )
     fit = reg.fit(parameters, coordinates, [x["item"] for x in rows], controls=controls)
     fitted = copy.deepcopy(laws)

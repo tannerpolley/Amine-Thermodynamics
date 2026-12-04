@@ -1,0 +1,30 @@
+name: Project validation
+
+on: [push, pull_request]
+
+jobs:
+  checks:
+    # The pinned Linux x86-64 Engine wheel requires glibc 2.39.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+      - name: Install build and preview tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential poppler-utils
+      - run: uv sync --locked --group dev
+      - run: uv run --locked ruff check src scripts analyses tests
+      - run: uv run --locked pytest -q --ignore=upstream
+      - run: uv run --locked pytest -q mea_enrtl/tests
+      - run: uv run --locked python -m analyses.amines.displays --check
+      - name: Check changed files and document paths
+        env:
+          DIFF_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git cat-file -e "${DIFF_BASE}^{commit}" 2>/dev/null; then
+            export PROJECT_DIFF_BASE="$DIFF_BASE"
+          fi
+          uv run --locked python scripts/validate_project.py structure

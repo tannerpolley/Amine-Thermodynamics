@@ -12,11 +12,14 @@ def test_caloric_anchors(tmp_path):
     shutil.copytree(Path(__file__).resolve().parents[1]/'analyses/solvent_specification_mea', folder, ignore=shutil.ignore_patterns('results','*.py','notebook*'))
     path = folder/'inputs/caloric.json'
     old = hashlib.sha256(path.read_bytes()).hexdigest()
-    data = json.loads(path.read_text()); source = data['components']['monoethanolamine']
+    data = json.loads(path.read_text())
+    source = data['components']['monoethanolamine']
     source.update(enthalpy_anchor_j_per_mol=1234.5, entropy_anchor_j_per_mol_k=6.75)
-    path.write_text(json.dumps(data)); config = folder/'MEA.toml'
+    path.write_text(json.dumps(data))
+    config = folder/'MEA.toml'
     config.write_text(config.read_text().replace(old,hashlib.sha256(path.read_bytes()).hexdigest()))
-    spec = SolventSpecification(config); i = spec.parameters.component_ids.index('monoethanolamine')
+    spec = SolventSpecification(config)
+    i = spec.parameters.component_ids.index('monoethanolamine')
     intervals = list(spec.thermal.component_intervals)
     intervals[i] = [e.IdealInterval(*source['range_k'],True,True,e.IdealCorrelation(e.IdealPolynomial(source['coefficients'],313.15,1234.5,6.75),data['reference_pressure_pa']))]
     parameters = e.Parameters.from_mapping(spec.inputs['endpoint'],components=['monoethanolamine'])

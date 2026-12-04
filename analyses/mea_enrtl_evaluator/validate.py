@@ -329,8 +329,8 @@ def write_report(r, failures):
     ]
     dugas_rows = [["Dugas and Rochelle 2011 (7 m MEA, 40 and 60 °C)", r["dugas"][ZHANG]["n"],
                    *[f"{r['dugas'][k]['MAPE_percent']:.0f} ({r['dugas'][k]['bias_percent']:+.0f})" for k in identities], "not fitted", "not fitted"]]
-    speciation_rows = [[s.replace("_", " "), r["speciation"][ZHANG, s]["n"], *[f"{r['speciation'][k, s]['MAE_mole_fraction']:.4f}" for k in identities], z, l]
-                       for s, z, l in (("Bottinger_2007", "not fitted", "not fitted"), ("Jakobsen_2005", "fitted", "fitted"), ("Matin_2012", "not fitted", "fitted"))]
+    speciation_rows = [[s.replace("_", " "), r["speciation"][ZHANG, s]["n"], *[f"{r['speciation'][k, s]['MAE_mole_fraction']:.4f}" for k in identities], zhang_role, li_role]
+                       for s, zhang_role, li_role in (("Bottinger_2007", "not fitted", "not fitted"), ("Jakobsen_2005", "fitted", "fitted"), ("Matin_2012", "not fitted", "fitted"))]
     heat_rows = [[f"{t:.0f}", a["n"], f"{a['MAE_kJ_mol']:.1f} ({a['bias_kJ_mol']:+.1f})", b["n"], f"{b['MAE_kJ_mol']:.1f} ({b['bias_kJ_mol']:+.1f})", f"{b['mean_observed_kJ_mol']:.0f}"]
                  for t in (40.0, 80.0, 120.0) for a, b in [(heat[ZHANG, t, True], heat[ZHANG, t, False])]]
     bench_rows = [[k, f"{b['converged']} of {b['states']}", f"{b['median_ms']:.2f}", f"{b['p95_ms']:.2f}", f"{b['max_ms']:.2f}", f"{b['median_iterations']} ({b['max_iterations']})"]

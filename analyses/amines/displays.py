@@ -15,6 +15,7 @@ from operator import getitem
 from pathlib import Path
 from posixpath import normpath
 import re
+import subprocess
 from statistics import mean
 import tomllib
 
@@ -452,12 +453,10 @@ def correlated_pairs_table(table, num):
 
 
 def transfer_displays(outputs):
-    BASE = 'analyses/dea_transfer/results/refit-413/'
     MEA = 'analyses/mea_parameter_bundle/results/'  # read as retained files, so replacing them refreshes every MEA number shown here
     SALT = MEA + 'salt-anchored-435/'
     MEAFIT = SALT + 'MEA/F4/'
     MEAEVIDENCE = SALT + 'MEA/evidence/F4/'
-    ROUND7 = 'analyses/round_7/'
     ROUND8 = 'analyses/round_8/results/'
 
     GROUP = re.compile(r'(?<![\w.{-])-?\d{5,}(?:\.\d+)?(?![\w}])')  # numbers with five or more integer digits get a thin-space digit group
@@ -501,7 +500,8 @@ def transfer_displays(outputs):
     def table(name, caption, headers, rows, widths, long=False, notes='', size=r'\small', spec=''):
         columns = spec or ''.join(r'>{\raggedright\arraybackslash}p{' + str(w) + r'\linewidth}' for w in widths)
         head = ' & '.join(headers) + r' \\ \midrule' + '\n'
-        keep = lambda row: row[0].startswith(r'\addlinespace') or (row[0].startswith('R4, ') and not row[0].endswith('$d$'))
+        def keep(row):
+            return row[0].startswith(r'\addlinespace') or (row[0].startswith('R4, ') and not row[0].endswith('$d$'))
         body = '\n'.join(' & '.join(map(str, row)) + r' \\' + ('*' if keep(row) else '') for row in rows)
         if long:
             text = r'\begingroup' + size + r'\setlength{\tabcolsep}{2pt}\begin{longtable}{@{}' + columns + '@{}}\n'
@@ -529,7 +529,7 @@ def transfer_displays(outputs):
 
     fixed = FixedReference(read)
     fit_summary = read(FIT_SUMMARY)
-    amp_outcomes = read(W_AMP_CONTROLS)['rows']
+    read(W_AMP_CONTROLS)['rows']
     amp_enthalpy = fit_summary['amp_enthalpy']
 
     ddoc, mdoc, adoc = [fixed.fits[name]['endpoint'] for name in ('DEA', 'MDEA', 'AMP_free')]
@@ -539,7 +539,8 @@ def transfer_displays(outputs):
 
     fitted_names = [r'$k_{\mathrm{DEAH^+,w}}$ at 313.15 K', r'$k_{\mathrm{DEACOO^-,w}}$', r'R4 constant term $A_4$', r'R4 enthalpy increment $\delta h$',
                     r'$b_{\mathrm{DEAH^+,w}}$ (K)', r'$k_{\mathrm{DEAH^+,CO_2}}$']
-    head = lambda text, n: [r'\addlinespace\multicolumn{' + str(n) + r'}{@{}l}{\textit{' + text + '}}']
+    def head(text, n):
+        return [r'\addlinespace\multicolumn{' + str(n) + r'}{@{}l}{\textit{' + text + '}}']
     fit_rows = [head('DEA', 5)]
     binary_replay = read(W_DEA_BINARY)['rows']
     for row in binary_replay:
@@ -559,7 +560,6 @@ def transfer_displays(outputs):
                     bias_percent=math.fsum(relative) / len(relative) if relative else None)
 
 
-    dev = {group: deviations([r for r in data if r['group'] == group]) for group in SETS}
 
     def marks(rs):
         out = []
@@ -572,17 +572,25 @@ def transfer_displays(outputs):
         def get(key, scale=1):
             values = []
             for r in rs:
-                try: values.append(scale*float(r['row'][key]))
-                except (KeyError, ValueError, TypeError): pass
+                try:
+                    values.append(scale*float(r['row'][key]))
+                except (KeyError, ValueError, TypeError):
+                    pass
             return values
-        g = lambda v: f'${v:g}$'
-        if get('x_water'): return r'$x_{\mathrm{w}}=\,$' + span(get('x_water'), g), '---'
-        if get('DEA_kmol_per_m3'): amine = span(get('DEA_kmol_per_m3'), lambda v: num(v,1)) + r' kmol/m$^3$'
-        else: amine = span(get('DEA_mass_percent') or get('DEA_mass_fraction', 100), g) + r' wt\%'
-        if group == 'Carson': return amine, span(get('x_CO2'), lambda v: num(v,4)) + r'\textsuperscript{a}'
+        def g(v):
+            return f'${v:g}$'
+        if get('x_water'):
+            return r'$x_{\mathrm{w}}=\,$' + span(get('x_water'), g), '---'
+        if get('DEA_kmol_per_m3'):
+            amine = span(get('DEA_kmol_per_m3'), lambda v: num(v,1)) + r' kmol/m$^3$'
+        else:
+            amine = span(get('DEA_mass_percent') or get('DEA_mass_fraction', 100), g) + r' wt\%'
+        if group == 'Carson':
+            return amine, span(get('x_CO2'), lambda v: num(v,4)) + r'\textsuperscript{a}'
         return amine, span(get('alpha_mol_CO2_per_mol_DEA') or get('alpha_mol_CO2_per_mol_amine'), g)
 
-    count = lambda n, used: str(n) + (f' ({used})' if used != n else '')
+    def count(n, used):
+        return str(n) + (f' ({used})' if used != n else '')
     data_rows = [head('DEA', 11)]
     for group in dict.fromkeys(r['group'] for r in data):
         group_rows = [r for r in data if r['group'] == group]
@@ -615,8 +623,10 @@ def transfer_displays(outputs):
 
     # Manuscript figures use retained observations and endpoint predictions.
     def loading(row):
-        if 'alpha_mol_CO2_per_mol_DEA' in row: return float(row['alpha_mol_CO2_per_mol_DEA'])
-        if 'alpha_mol_CO2_per_mol_amine' in row: return float(row['alpha_mol_CO2_per_mol_amine'])
+        if 'alpha_mol_CO2_per_mol_DEA' in row:
+            return float(row['alpha_mol_CO2_per_mol_DEA'])
+        if 'alpha_mol_CO2_per_mol_amine' in row:
+            return float(row['alpha_mol_CO2_per_mol_amine'])
         fraction = float(row['DEA_mass_fraction'])
         water = (1-fraction)/0.01801528/(fraction/0.105137)
         x = float(row['x_CO2'])
@@ -686,7 +696,8 @@ def transfer_displays(outputs):
         ps=[r for r in data if r['group']==group and r['status']=='Available']
         ax.scatter([float(r['row']['x_water']) for r in ps],[r['observed']*scale for r in ps],facecolors='none',edgecolors=colors[0],label='Measured')
         ax.scatter([float(r['row']['x_water']) for r in ps],[r['value']*scale for r in ps],marker='x',color=colors[1],label='DEA model')
-        ax.set_title(f'({letter})', loc='left'); ax.set(xlabel='Water mole fraction',ylabel='Excess enthalpy (J/mol mixture)' if group=='Horstmann' else 'Bubble pressure (kPa)')
+        ax.set_title(f'({letter})', loc='left')
+        ax.set(xlabel='Water mole fraction',ylabel='Excess enthalpy (J/mol mixture)' if group=='Horstmann' else 'Bubble pressure (kPa)')
     fig.legend(*ax.get_legend_handles_labels(), loc='outside upper center', ncol=2, frameon=False)
     figure(fig,'dea-current-binary-comparisons.pdf')
     # MDEA and AMP: the same displays, built from each amine's retained files.
@@ -706,7 +717,6 @@ def transfer_displays(outputs):
     ax.set(xlabel='Temperature (K)', ylabel=r'$k_{\mathrm{MDEA,w}}$')
     ax.legend()
     figure(fig, 'mdea-gap-onset.pdf')
-    AM = 'analyses/amp_transfer/results/retransfer-412-f2-05e94210/'  # #412: F2 carbamate inputs
     f2 = MEAEVIDENCE
     mea_pressure = read(f2 + 'canonical-pressure.csv')
     mea_replay = fixed.load('E/MEA/replay.json.gz')
@@ -718,8 +728,10 @@ def transfer_displays(outputs):
     mrows = fixed.endpoint_record('MDEA/properties.json.gz', 'MDEA')['rows']
     def mdea_loading(r):
         q = r['row']
-        if r['group'] == 'corrected-Kamps': return float(q['m_CO2_mol_kg_water']) / float(q['m_MDEA_mol_kg_water'])
-        if r['group'] == 'Sedighi': return float(q['alpha_mol_CO2_per_mol_MDEA'])
+        if r['group'] == 'corrected-Kamps':
+            return float(q['m_CO2_mol_kg_water']) / float(q['m_MDEA_mol_kg_water'])
+        if r['group'] == 'Sedighi':
+            return float(q['alpha_mol_CO2_per_mol_MDEA'])
         return float(q['m_CO2_mol_per_kg_H2O']) / float(q['m_MDEA_mol_per_kg_H2O'])
     pressure['MDEA'] = [(mdea_loading(r), math.log(r['value']/r['observed']), r['role'], r['T_K']) for r in mrows if r['group'] in ('Kuranov', 'Kuranov-413K', 'corrected-Kamps', 'Sedighi') and r['status'] == 'Available']
     arows = aassessment['rows']
@@ -742,7 +754,6 @@ def transfer_displays(outputs):
     figure(fig, 'loaded-pressure-residuals.pdf')
     compare_mea = fixed.endpoint_record('display-replays/mea-comparisons.json.gz', 'MEA')
     caloric = fixed.endpoint_record('display-replays/caloric-and-species.json.gz', 'MEA')
-    AMF = AM + 'main/'  # the comparison fit with that slope also fitted, which has the splits
     AM344 = 'analyses/amp_transfer/results/retransfer-344-05e94210/'  # the pure-AMP prefit, which the refit keeps
     PCO2, PTOT, PBUB, HEAT, XFRAC = r'$p_{\COtwo}$', 'total pressure', 'bubble pressure', 'integral heat', 'mole fraction'
     KURANOV, MERKLEY, NMR = 'kuranovSolubilitySingleGases1996', 'merkleyEnthalpiesAbsorptionCarbon1987', 'bottingerOnlineNMRSpectroscopic2008'
@@ -767,8 +778,10 @@ def transfer_displays(outputs):
         'hartono-2021-supplemental': ('Hartono et al. (2021), 373--393 K', HARTONO, PTOT), 'kundu': ('Kundu et al.', 'kunduVaporLiquidEquilibriumCO22003', PCO2),
         'tong-baseline': (r'Tong et al., \COtwo-free', 'Tong2012', PBUB), 'tong': ('Tong et al.', 'Tong2012', PTOT),
     }
-    sig = lambda v: f'${float(f"{v:.3g}"):g}$'
-    pair = lambda s: f"{s['rows']}/{s['relative_rows']}"
+    def sig(v):
+        return f'${float(f"{v:.3g}"):g}$'
+    def pair(s):
+        return f"{s['rows']}/{s['relative_rows']}"
 
     def mark(rs, laws):
         out = []
@@ -782,7 +795,8 @@ def transfer_displays(outputs):
         def col(*keys, scale=1):
             return [scale*float(r['row'][k]) for r in rs for k in keys if r['row'].get(k) not in (None, '')]
         wt = col('MDEA_mass_percent', 'MDEA_wt_percent') or col('MDEA_mass_fraction', 'unloaded_MDEA_mass_fraction', 'initial_MDEA_mass_fraction', 'mass_fraction', scale=100)
-        if rs[0]['group'] == 'Jakobsen': wt = [23.0]  # Jakobsen et al., Table A5: all 8 NMR states are at 23 wt% MDEA
+        if rs[0]['group'] == 'Jakobsen':
+            wt = [23.0]  # Jakobsen et al., Table A5: all 8 NMR states are at 23 wt% MDEA
         molal, x = col('m_MDEA_mol_per_kg_H2O', 'm_MDEA_mol_kg_water'), col('liquid_x_MDEA')
         amount = span(wt, sig) + r' wt\%' if wt else span(molal, sig) + ' mol/kg' if molal else r'$x_{\mathrm{A}}=\,$' + span(x, sig) if x else '---'
         alpha = col('loading', 'alpha_exp', 'alpha_mol_CO2_per_mol_MDEA', 'loadNMR', 'alpha_sat_mol_CO2_per_mol_MDEA')
@@ -792,7 +806,8 @@ def transfer_displays(outputs):
     def amine(tag, label, sets, rows, stats, laws, basis):
         """Rows of one amine for the data table, and its range table, from its retained rows and statistics."""
         groups, out, range_rows = {}, [head(label, 11)], []
-        for r in rows: groups.setdefault(r['key'], []).append(r)
+        for r in rows:
+            groups.setdefault(r['key'], []).append(r)
         for key, rs in groups.items():
             title, source, quantity = sets[key]
             m, all_rows = mark(rs, laws), stats[key]['R1']
@@ -803,7 +818,8 @@ def transfer_displays(outputs):
                 for side in ('False', 'True'):
                     q = stats[key].get(law, {}).get(side)
                     cells += [pair(q), num(q['AARD_percent'],2)] if q else ['---', '---']
-            if set(cells) != {'---'}: range_rows.append([title + ', ' + quantity, *cells])
+            if set(cells) != {'---'}:
+                range_rows.append([title + ', ' + quantity, *cells])
         top = ' & ' + ' & '.join(r'\multicolumn{2}{@{}l}{' + code + ', ' + side + '}' for code in laws.values() for side in ['inside','outside']) + r' \\ '
         table('supplement-' + tag + '-ranges', f'Deviations of the {label} model from the {label} data inside and outside the ' + ('source' if tag == 'amp' else 'measured') + ' temperature ranges of the equilibrium constants.', [top + 'Data set', *[r'$N/N_{\mathrm{rel}}$', r'AARD (\%)']*2*len(laws)], range_rows, [round(.92-.16*2*len(laws),2)] + [.07,.09]*2*len(laws),
               notes=r'$N/N_{\mathrm{rel}}$: calculated observations / observations with a defined relative deviation; ---: no observations. Sets that use no reaction are omitted.')
@@ -833,7 +849,8 @@ def transfer_displays(outputs):
     def species_row(record, s, label, source, fitted):
         """One species in the column layout of the MEA species table; the keys in fitted are set in bold."""
         def get(key):  # a fitted segment diameter, and the Born diameter tied to it, keeps five significant figures
-            if key not in record: return '--'
+            if key not in record:
+                return '--'
             text = f'{record[key][0]:.4f}' if key.endswith('_diameter') and s + '/segment_diameter' in fitted else repr(round(record[key][0], 4)).removesuffix('.0')
             return (bold if key in fitted else str)('$' + text + '$')
         return [label, *[get(s + '/' + k) for k in ('segment_count', 'segment_diameter', 'dispersion_energy_over_k')], get(f'association/{s}/a/{s}/b/energy_over_k'), get(f'association/{s}/a/{s}/b/volume'), get(s + '/born_diameter'), source]
@@ -860,14 +877,17 @@ def transfer_displays(outputs):
                                      for (name, scale, digits), r in zip(MFIT, mfit, strict=True)]
 
     afeed = {r['identity']: r for r in read('analyses/amp_transfer/inputs/retransfer-344/observation-rows.csv')}
-    akey = lambda e: e['group'] + ('-y' if e['group'] == 'binary' and e['unit'] != 'Pa' else '')
-    for r in arows: r['key'] = akey(r)
+    def akey(e):
+        return e['group'] + ('-y' if e['group'] == 'binary' and e['unit'] != 'Pa' else '')
+    for r in arows:
+        r['key'] = akey(r)
     amass = {c['component_id']: c['fixed']['molar_mass']['value']['magnitude'] for c in adoc['parameters']['components']}
     def amp_mass_percent(feed):
         return 100*amass['aminomethylpropanol']/(amass['aminomethylpropanol'] + amass['water']*float(feed['water']))
     def amp_basis(rs):
         feed = [afeed[r['identity']] for r in rs]
-        if 'x_AMP' in rs[0]['row']: return r'$x_{\mathrm{A}}=\,$' + span([float(r['row']['x_AMP']) for r in rs], sig), '---'
+        if 'x_AMP' in rs[0]['row']:
+            return r'$x_{\mathrm{A}}=\,$' + span([float(r['row']['x_AMP']) for r in rs], sig), '---'
         wt = list(map(amp_mass_percent, feed))
         return span(wt, sig) + r' wt\%', span([float(f['alpha']) for f in feed], sig)
     aunc = fixed.conditional('AMP_free')
@@ -993,7 +1013,8 @@ def transfer_displays(outputs):
     AKEYS = ['aminomethylpropanol/water/k_ij', 'aminomethylpropanol/water/k_ij_reciprocal_temperature_slope', 'protonated-aminomethylpropanol/water/k_ij', 'protonated-aminomethylpropanol/water/k_ij_reciprocal_temperature_slope',
              'carbon-dioxide/protonated-aminomethylpropanol/k_ij', 'protonated-aminomethylpropanol/segment_diameter', 'carbamate-anion/segment_diameter', 'carbamate-hydrolysis/a']
     APURE = dict(zip(['aminomethylpropanol/segment_count', 'aminomethylpropanol/segment_diameter', 'aminomethylpropanol/dispersion_energy_over_k', 'association/aminomethylpropanol/a/aminomethylpropanol/b/energy_over_k', 'association/aminomethylpropanol/a/aminomethylpropanol/b/volume'], ['m', 'sigma', 'epsilon', 'eps_ab', 'kappa']))
-    permittivity = lambda s: {s + '/dielectric_volume', s + '/dielectric_temperature'}
+    def permittivity(s):
+        return {s + '/dielectric_volume', s + '/dielectric_temperature'}
     FITTED_HERE = [set(DEA_FITTED) | set(DEA_PAIR_COORDINATES) | DEA_PAIR_KEYS | permittivity('diethanolamine') | {
                       'diethanolamine/water/k_ij', 'diethanolamine/water/k_ij_reciprocal_temperature_slope',
                       'protonated-diethanolamine/water/k_ij_reciprocal_temperature_slope',
@@ -1027,7 +1048,8 @@ def transfer_displays(outputs):
         fitted = FITTED_HERE[i] | {'carbamate-hydrolysis/a', 'carbamate-hydrolysis/b'}
         def full(key):
             return '**' * (key in fitted) + repr(float(record[key][0])).removesuffix('.0') if key in record else '--'
-        symbol = lambda s: r'\ce{' + (who + 'COO-' if s == 'carbamate-anion' else NAMES[s]) + '}'
+        def symbol(s):
+            return r'\ce{' + (who + 'COO-' if s == 'carbamate-anion' else NAMES[s]) + '}'
         species = [(s, label) for j, s, label in ROWS if j == i]
         pairs = {}
         for key in record:
@@ -1123,7 +1145,8 @@ def transfer_displays(outputs):
     figure(fig, 'amp-isotherms.pdf')
 
     fig, axes = plt.subplots(2, 2, figsize=(6.48, 4.6), constrained_layout=True)
-    speciation_loading = lambda row: float(row['row']['loading'])
+    def speciation_loading(row):
+        return float(row['row']['loading'])
     speciation = [row for row in mrows if row['group'].startswith('Bottinger-')]
     mdea_species = fixed.load('MDEA/properties.json.gz')['speciation_curves']
     masses = {q['component_id']: q['fixed']['molar_mass']['value']['magnitude']
@@ -1147,7 +1170,8 @@ def transfer_displays(outputs):
                loc='outside lower center', ncols=len(stock_styles))
     figure(fig, 'mdea-speciation.pdf')
 
-    cell = lambda s: num(s['AARD_percent'],2) + ' (' + str(s['rows']) + ')'
+    def cell(s):
+        return num(s['AARD_percent'],2) + ' (' + str(s['rows']) + ')'
     def pressure_cell(rows):
         available = [r for r in rows if r.get('status', 'Available').lower() == 'available']
         if not available:
@@ -1334,7 +1358,8 @@ def transfer_displays(outputs):
                 ('species per total amine', 'Jakobsen2005', lambda r: r['group'] == 'Jakobsen'), ('integral heat', 'HemaBhavya2025', lambda r: r['quantity'] == 'AdditionEnthalpy'), ('heat capacity', 'Hilliard2008', lambda r: r['group'] == 'Cp'),
                 ('loaded density', 'Amundsen2009,Hartono2014', lambda r: r['group'] == 'loaded density'), (r'\COtwo-free density', 'Amundsen2009', lambda r: r['group'] == 'CO2-free density'),
                 ('MEA--water bubble temperature and vapor composition', 'caiBinaryIsobaricVaporLiquid1996', lambda r: r['group'] == 'Cai'), (r'\COtwo--water pressures', KIEPE_CITE, lambda r: r['group'] == 'Kiepe')]
-    tspan = lambda t: span(t, lambda v: num(v, 2))
+    def tspan(t):
+        return span(t, lambda v: num(v, 2))
     design, mea_n = [head('MEA', 5)], 0
     for label, cite, choose in MEA_SETS:
         rs = [r for r in mea_fit if choose(r)]
@@ -1350,22 +1375,27 @@ def transfer_displays(outputs):
     for r in data_rows:
         if len(r) == 1:
             who = re.search(r'textit\{([^}]*)\}', r[0])[1]
-            if ',' not in who: design.append(head(who, 5))
+            if ',' not in who:
+                design.append(head(who, 5))
             continue
         title, cite = r[0].split(r' \cite')
         role = 'fitted beforehand' if ',' in who and r[2] == 'fitted' else r[2] if r[2] in ('fitted', 'fitted beforehand') else r'development\textsuperscript{a}' if title.startswith(DEVELOPMENT) else None
         if role:
             design.append([r[1], r'\cite' + cite, r[3], r[4], role])
-            if role == 'fitted': objective_n[who] = objective_n.get(who, 0) + int(str(r[3]).split()[0])
+            if role == 'fitted':
+                objective_n[who] = objective_n.get(who, 0) + int(str(r[3]).split()[0])
     # Published models on the pressure sources this work fitted: this work at the temperatures it fitted there, beside every
     # published model that reports a deviation on the source, each over its own observations (owner decision 2026-11-27,
     # "Sets our model fitted"); the supplement table holds the sources and temperatures this work did not fit.
     PUB = {'Baygi2015 PC-SAFT': r'PC-SAFT \cite{Baygi2015}', 'Najafloo2018 SAFT-HR': r'SAFT-HR \cite{Najafloo2018}', 'Zhang2011 eNRTL': r'eNRTL \cite{Zhang2011}'}
     ERM = r'\cite{ermatchkovSolubilityCarbonDioxide2006}'
     ZHANG_CHEN = r'eNRTL \cite{zhangThermodynamicModelingCO22011}'  # Zhang and Chen, their Table 14: AARD 6.8 % on the 82 Kuranov total pressures and 17.7 % on the 101 Ermatchkov CO2 partial pressures, 313-413 K and 313-393 K, both in their regression
-    kelvin = lambda ts: span([round(float(t)) for t in ts], str)
-    source_key = lambda name: re.match(r"[A-Za-z']*", name)[0].replace("'", '')
-    yes = lambda role: {'fitted': 'yes', 'not fitted': 'no'}.get(role, role)
+    def kelvin(ts):
+        return span([round(float(t)) for t in ts], str)
+    def source_key(name):
+        return re.match(r"[A-Za-z']*", name)[0].replace("'", '')
+    def yes(role):
+        return {'fitted': 'yes', 'not fitted': 'no'}.get(role, role)
     mea_points = collections.defaultdict(list)
     for role, source, T, observed, value in mea_nominal_pressure_points():
         if value is None:
@@ -1392,7 +1422,8 @@ def transfer_displays(outputs):
         rows = sorted((theirs(r, PUB[r['model']], 'unclear' if r['model'].startswith('Najafloo') else None) for r in published[key]),
                       key=lambda row: (row[1] != 'yes', float(row[4])))
         return [head(heading, 5), ours(points), *rows]
-    absorber = lambda points: [p for p in points if temperature_band(p[1]) == 'absorber']
+    def absorber(points):
+        return [p for p in points if temperature_band(p[1]) == 'absorber']
     main_rows = mea_group('Hilliard', r'Hilliard \cite{Hilliard2008}, MEA $p_{\COtwo}$', mea_points['Hilliard'])
     main_rows += mea_group('Jou', r'Jou et al.\ \cite{Jou1995}, MEA $p_{\COtwo}$', absorber(mea_points['Jou']))
     other_rows = mea_group('Mamun', r"Ma'mun et al.\ \cite{Mamun2005}, MEA $p_{\COtwo}$", mea_points['Mamun'])
@@ -1502,7 +1533,8 @@ def transfer_displays(outputs):
     mea_scales = collections.defaultdict(list)
     for row in read('analyses/mea_parameter_bundle/results/paper-evidence-341/objective-groups.csv'):  # unchanged scales and weights
         mea_scales[row['group'], row['quantity']].append((float(row['scale']), float(row['weight'])))
-    sixth = lambda value: f'{value:.6g}'
+    def sixth(value):
+        return f'{value:.6g}'
     def mea_scale(*keys):
         scales, weights = zip(*(pair for key in keys for pair in mea_scales[key]))
         return span(scales, sixth), span(weights, sixth)
@@ -1564,7 +1596,8 @@ def transfer_displays(outputs):
     EARLIER = r'\cite{polleyReactiveEPCSAFTModeling2026}'
     PROPS = {'CO2 partial pressure': r'\COtwo partial pressure', 'heat of absorption': 'Absorption heat', 'heat capacity': 'Heat capacity', 'density': 'Density'}
     BROLE = {'fitted': 'fitted', 'not fitted': 'not fitted', 'not fitted, 15 wt%': r'not fitted, 15 wt\%', 'not fitted, 45 wt%': r'not fitted, 45 wt\%', 'not fitted, source-flagged': r'not fitted, flagged\textsuperscript{a}'}
-    trange = lambda b: f"{float(b['T_min_K']):.0f}" + ('' if round(float(b['T_min_K'])) == round(float(b['T_max_K'])) else f"--{float(b['T_max_K']):.0f}")
+    def trange(b):
+        return f"{float(b['T_min_K']):.0f}" + ('' if round(float(b['T_min_K'])) == round(float(b['T_max_K'])) else f"--{float(b['T_max_K']):.0f}")
     # Relative deviations of the model of Polley and Hedengren on the same pressures.
     earlier = {r['target']: float(r['predicted']) / float(r['observed']) - 1 for r in read(MEA_EARLIER_MODEL_TARGETS)
                if r['kind'] in ('canonical', 'wagner', 'transfer') and r['status'] == 'Available'}
@@ -1616,7 +1649,8 @@ def transfer_displays(outputs):
         return [count(len(points), len(values)), num(math.fsum(map(abs, values))/len(values), 2), num(math.fsum(values)/len(values), 2),
                 num(100*math.fsum(abs(q[4]) for q in points)/len(points), 2) if prior else '',
                 r'\cite{' + ','.join(BAND_CITE[q] for q in sorted({q[0] for q in points})) + '}']
-    kelvins = lambda points: trange(dict(T_min_K=min(q[1] for q in points), T_max_K=max(q[1] for q in points))) + ' K'
+    def kelvins(points):
+        return trange(dict(T_min_K=min(q[1] for q in points), T_max_K=max(q[1] for q in points))) + ' K'
     brows = []
     for prop in PROPS:
         for band in ('absorber', 'intermediate', 'stripper'):
@@ -1886,7 +1920,8 @@ def mea_tables(outputs):
         separate = {'component/water/segment_count', 'component/water/dispersion_energy_over_k', 'association/water/a/water/b/energy_over_k', 'association/water/a/water/b/volume',
                     'pair/carbon-dioxide/water/k_ij', 'pair/carbon-dioxide/water/k_ij/reciprocal_temperature_slope',
                     'component/monoethanolamine/dielectric_volume', 'component/monoethanolamine/dielectric_temperature'}
-        unordered = lambda i: '/'.join(['pair', *sorted(i.split('/')[1:3]), *i.split('/')[3:]]) if i.startswith('pair/') else i
+        def unordered(i):
+            return '/'.join(['pair', *sorted(i.split('/')[1:3]), *i.split('/')[3:]]) if i.startswith('pair/') else i
         fitted = {unordered(i) for i in [*coords, *separate]}
         shown = set()
         def value(identity, mark='', decimals=None):
@@ -1916,7 +1951,8 @@ def mea_tables(outputs):
         species_headings = ['Species', r'$m^{\mathrm{seg}}$', r'\makecell[rb]{$\sigma$\\(\AA)}', r'\makecell[rb]{$u/k_B$\\(K)}', r'\makecell[rb]{$\epsilon^{AB}/k_B$\\(K)}', r'$\kappa^{AB}$', '$z$',
                             r'\makecell[rb]{$d^\mathrm{Born}$\\(\AA)}', '$f$', r'\makecell[rb]{$d_V$\\(L/mol)}', r'\makecell[rb]{$d_T$\\(K)}']
         # Per species: the Ref. entry of the main-text table, then the supplement's source of a quantity (column of species_rows) that differs from it.
-        note = lambda letters: r'$^{\mathrm{' + letters + '}}$'
+        def note(letters):
+            return r'$^{\mathrm{' + letters + '}}$'
         held = r'\cite{Held2014}'
         gross = r'\cite{Gross2001}'
         sources = [(r'\cite{Gross2001,Kleiner2007}', 'b', {1: gross, 2: gross, 3: gross, 4: r'Half the water value \cite{Kleiner2007}', 5: r'Water value \cite{Kleiner2007}'}),
@@ -1989,8 +2025,10 @@ def mea_tables(outputs):
         for r in reaction['reactions']:
             law = next((n for n in document['reaction_correlations'] if n['reaction_id']==r['reaction_id']), None)
             values = {c['identity'].split(':')[-1]:c['value']['magnitude'] for c in law['coefficients']} if law else dict(r['correlation'])
-            if not law: values['a'] += reaction['common_source_standard_state']['source_to_common_ln_k_offsets'][int(r['reaction_id'][1:])-1]
-            if r['reaction_id']=='R5': values = dict(zip(('a','b_k','c','d_per_k'),[-math.log(10)*values['b'],-math.log(10)*values['a_k'],0,-math.log(10)*values['c_per_k']]))
+            if not law:
+                values['a'] += reaction['common_source_standard_state']['source_to_common_ln_k_offsets'][int(r['reaction_id'][1:])-1]
+            if r['reaction_id']=='R5':
+                values = dict(zip(('a','b_k','c','d_per_k'),[-math.log(10)*values['b'],-math.log(10)*values['a_k'],0,-math.log(10)*values['c_per_k']]))
             lhs, rhs = r['equation'].replace('CO3--','CO3^{2-}').split(' <=> ')
             rr.append([r['reaction_id'],r'\ce{'+lhs+r'} $\rightleftharpoons$ \ce{'+rhs+'}',*[full_precision(values.get(k,0)) for k in ('a','b_k','c','d_per_k')]])
         listing = [[r[0] + (' (MEA)' if r[0] in ('R4', 'R5') else ''), *r[2:]] for r in rr]
@@ -2018,7 +2056,8 @@ def mea_tables(outputs):
                  r'\bottomrule', r'\end{tabular}']
         OUTPUTS['reaction_equilibrium_constants.tex'] = OUTPUTS['reaction_equilibrium_constants.tex'].replace(r'\par\smallskip\parbox', '\n'.join(extra) + '\n' + r'\par\smallskip\parbox')
         groups = {}
-        for r in fitrows: groups.setdefault(rowkey(r['group'],r['quantity']),[]).append(r)
+        for r in fitrows:
+            groups.setdefault(rowkey(r['group'],r['quantity']),[]).append(r)
         cp = read(E/'same-data-comparison/part1-scores.json')
         replay = study.load('E/MEA/replay.json.gz')
         predictions = {r['identity']: r for r in replay['rows']}
@@ -2109,15 +2148,18 @@ def mea_tables(outputs):
         same_names = {'Species fractions': 'All species fractions',
                       'broad Cp': 'Hilliard heat capacities at 313.15--393.15 K'}
         # The published fitting account of the earlier model does not give the role of each pressure and species observation.
-        earlier_role = lambda role: 'not stated' if 'see role note' in role else role.split(';')[0].replace('formulation ','').replace('comparison', r'com\-parison')
+        def earlier_role(role):
+            return 'not stated' if 'see role note' in role else role.split(';')[0].replace('formulation ','').replace('comparison', r'com\-parison')
         hilliard = read('analyses/round_5/results/records/Hilliard-Cp.json')['current_broad_roles']
         # Fitted quantities that the earlier model was scored on with identical observations.
         same = {('common149','partial_pressure'): MEA_TRACKING_FITTED_PRESSURES, ('Jakobsen','amount_ratio'): 'Species ratios', ('common149','addition_enthalpy'): 'Vinjarapu2024 heats', ('Cp','equilibrium_isobaric_heat_capacity'): f"{NUMBER_WORDS[hilliard['fitted']].capitalize()} Hilliard heat capacities"}
         earlier = {r['group']: r for r in cp}
         # #434: the retained role text of the Hilliard heat-capacity group counts two fitted observations; the fit has four of the 51.
-        role_of = lambda r: f"{hilliard['fitted']} fitted / {hilliard['outside']} not fitted" if r['group'] == 'broad Cp' else r['roles'][1].split(';')[0]
+        def role_of(r):
+            return f"{hilliard['fitted']} fitted / {hilliard['outside']} not fitted" if r['group'] == 'broad Cp' else r['roles'][1].split(';')[0]
         # Deviations show two decimals; an RMSE of the main-text table keeps four significant digits, as in its fitted block.
-        both = lambda r, value, main: [f'{float(value):.2f}', '--'] if r['metric'].startswith('AARD') else ['--', num(value) if main else f'{float(value):.2f}']
+        def both(r, value, main):
+            return [f'{float(value):.2f}', '--'] if r['metric'].startswith('AARD') else ['--', num(value) if main else f'{float(value):.2f}']
         data = [block(8, 'Fitted', True)]
         for key, rows in groups.items():
             r = earlier.get(same.get(key))
@@ -2144,7 +2186,8 @@ def mea_tables(outputs):
         absorber_limit = rf'\SI{{{MEA_ABSORBER_MAX_K:g}}}{{\kelvin}}'
         aside = []
         for r in cp:
-            if r['group'] in same.values() or 'pressures' in r['group']: continue
+            if r['group'] in same.values() or 'pressures' in r['group']:
+                continue
             unit = r['metric'].partition('(')[2].rstrip(')')
             main = r['group'] == 'Species fractions'
             (data if main else aside).append([cited(r['group'], heat_capacity_labels.get(r['group'], same_names.get(r['group'], r['group']))) + ('' if r['metric'].startswith('AARD') else f' ({unit})'), r['n'][0],
@@ -2219,16 +2262,23 @@ def mea_figures(outputs):
         off_window = {r['identity']: r for r in study.load('MEA/off-window.json.gz')['rows']}
 
         meta={r['observation_id']:r for r in read(ROOT/'data/reference/MEA/observations/vapor_liquid_equilibrium/Canonical_VLE_Observations.csv')}
-        canonical = read(evidence/'canonical-pressure.csv'); curves = curve('pressure')
+        canonical = read(evidence/'canonical-pressure.csv')
+        curves = curve('pressure')
         fitted = {r['id'] for r in read(evidence/'fitted-rows.csv') if r['quantity'] == 'PartialPressure'}
         fig,ax=plt.subplots(figsize=(6.8,4.4))
         pressure_temperatures = sorted({float(row['temperature_K']) for row in curves})
         for T in pressure_temperatures:
             color, style = temperature_style(T)
-            part=[r for r in curves if float(r['temperature_K'])==T and r['status']=='available']; part.sort(key=lambda r: float(r['analytical_loading'])); ax.plot([float(r['analytical_loading']) for r in part],[float(r['value'])/1000 for r in part],color=color,linestyle=style,label=f'{T:g} K')
-            part=[r for r in canonical if abs(float(r['temperature_K'])-T)<2]; ax.scatter([float(meta[r['target'].removesuffix('-pco2')]['CO2_loading']) for r in part],[float(r['observed'])/1000 for r in part],s=SIZE,marker=temperature_marker(T),facecolors=[color if r['target'] in fitted else 'none' for r in part],edgecolors=color)
-        ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='CO$_2$ partial pressure (kPa)',yscale='log'); ax.legend(handles=temperature_legend(pressure_temperatures),ncol=2); save(fig,'pressure')
-        fig,axes=plt.subplots(1,2,figsize=(6.8,3.4)); rows=read(evidence/'transfer.csv')
+            part=[r for r in curves if float(r['temperature_K'])==T and r['status']=='available']
+            part.sort(key=lambda r: float(r['analytical_loading']))
+            ax.plot([float(r['analytical_loading']) for r in part],[float(r['value'])/1000 for r in part],color=color,linestyle=style,label=f'{T:g} K')
+            part=[r for r in canonical if abs(float(r['temperature_K'])-T)<2]
+            ax.scatter([float(meta[r['target'].removesuffix('-pco2')]['CO2_loading']) for r in part],[float(r['observed'])/1000 for r in part],s=SIZE,marker=temperature_marker(T),facecolors=[color if r['target'] in fitted else 'none' for r in part],edgecolors=color)
+        ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='CO$_2$ partial pressure (kPa)',yscale='log')
+        ax.legend(handles=temperature_legend(pressure_temperatures),ncol=2)
+        save(fig,'pressure')
+        fig,axes=plt.subplots(1,2,figsize=(6.8,3.4))
+        rows=read(evidence/'transfer.csv')
         for ax,w,letter in zip(axes,[.15,.45],'ab'):
             part=[r for r in rows if float(meta[r['target'].removesuffix('-pco2')]['MEA_weight_fraction'])==w]
             for T,color in zip(sorted({r['temperature_K'] for r in part},key=float),COLORS):
@@ -2236,31 +2286,44 @@ def mea_figures(outputs):
                 sub=[r for r in part if r['temperature_K']==T]
                 ax.scatter([float(meta[r['target'].removesuffix('-pco2')]['CO2_loading']) for r in sub],[float(r['observed'])/1000 for r in sub],s=SIZE,marker=temperature_marker(T),facecolors='none',edgecolors=color,label=f'{float(T):g} K')
                 ax.scatter([float(meta[r['target'].removesuffix('-pco2')]['CO2_loading']) for r in sub],[off_window['off-window:'+r['target'].removesuffix('-pco2')]['value']/1000 if off_window['off-window:'+r['target'].removesuffix('-pco2')]['status'] == 'Available' else math.nan for r in sub],s=SIZE,color=color,marker='x')
-            ax.set_title(f'({letter}) {100*w:g} wt% MEA', loc='left'); ax.set(yscale='log',xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='CO$_2$ partial pressure (kPa)')
+            ax.set_title(f'({letter}) {100*w:g} wt% MEA', loc='left')
+            ax.set(yscale='log',xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='CO$_2$ partial pressure (kPa)')
         axes[0].legend(fontsize=9)
         save(fig,'concentration-pressure')
-        rows=curve('species'); obs=list({r['target']:r for r in read(evidence/'species-figure-data.csv')}.values()); membership={r['membership_id'].replace('|','::'):r['co2_loading_mol_per_mol_mea'] for r in read(ROOT/'data/reference/MEA/manifests/speciation_target_membership.csv')}
-        names=['MEA + MEAH+','MEACOO-','MEAH+','HCO3- + CO3^2-']; fig,axes=plt.subplots(2,2,figsize=(6.8,5.4))
+        rows=curve('species')
+        obs=list({r['target']:r for r in read(evidence/'species-figure-data.csv')}.values())
+        membership={r['membership_id'].replace('|','::'):r['co2_loading_mol_per_mol_mea'] for r in read(ROOT/'data/reference/MEA/manifests/speciation_target_membership.csv')}
+        names=['MEA + MEAH+','MEACOO-','MEAH+','HCO3- + CO3^2-']
+        fig,axes=plt.subplots(2,2,figsize=(6.8,5.4))
         species_temperatures = sorted({float(row['temperature_K']) for row in rows})
         for ax,name,letter in zip(axes.flat,names,'abcd'):
             for T in species_temperatures:
                 color, temperature_dash = temperature_style(T)
                 part=[r for r in rows if r['quantity']==name and float(r['temperature_K'])==T and r['status']=='available']
                 for below,style in [('False','-'),('True',':')]:
-                    sub=sorted([r for r in part if r['below_bubble_pressure']==below],key=lambda r:float(r['analytical_loading'])); ax.plot([float(r['analytical_loading']) for r in sub],[float(r['value']) for r in sub],color=color,linestyle=temperature_dash if below=='False' else ':',label=f'{T:g} K' if below=='False' else None)
-                sub=[r for r in obs if r['species']==('HCO3-' if name.startswith('HCO3') else name) and float(r['temperature_K'])==T]; ax.scatter([float(membership[r['target']]) for r in sub],[float(r['observed']) for r in sub],s=SIZE,marker=temperature_marker(T),facecolors='none',edgecolors=color)
-            ax.set_title(f'({letter}) ' + {'MEA + MEAH+':r'MEA + MEAH$^+$','MEACOO-':r'MEACOO$^-$','MEAH+':r'MEAH$^+$','HCO3- + CO3^2-':r'HCO$_3^-$ + CO$_3^{2-}$'}[name], loc='left'); ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='Liquid mole fraction')
+                    sub=sorted([r for r in part if r['below_bubble_pressure']==below],key=lambda r:float(r['analytical_loading']))
+                    ax.plot([float(r['analytical_loading']) for r in sub],[float(r['value']) for r in sub],color=color,linestyle=temperature_dash if below=='False' else ':',label=f'{T:g} K' if below=='False' else None)
+                sub=[r for r in obs if r['species']==('HCO3-' if name.startswith('HCO3') else name) and float(r['temperature_K'])==T]
+                ax.scatter([float(membership[r['target']]) for r in sub],[float(r['observed']) for r in sub],s=SIZE,marker=temperature_marker(T),facecolors='none',edgecolors=color)
+            ax.set_title(f'({letter}) ' + {'MEA + MEAH+':r'MEA + MEAH$^+$','MEACOO-':r'MEACOO$^-$','MEAH+':r'MEAH$^+$','HCO3- + CO3^2-':r'HCO$_3^-$ + CO$_3^{2-}$'}[name], loc='left')
+            ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel='Liquid mole fraction')
             ax.set_xlim(-.03,.83)
-            if name.startswith('HCO3'): ax.set(yscale='log')
-        axes[0,0].legend(handles=temperature_legend(species_temperatures),fontsize=9); save(fig,'speciation')
+            if name.startswith('HCO3'):
+                ax.set(yscale='log')
+        axes[0,0].legend(handles=temperature_legend(species_temperatures),fontsize=9)
+        save(fig,'speciation')
         for file,name,ylabel,quantity,scale in [('heat','heat-of-absorption','Integral heat (kJ/mol CO$_2$)','integral heat of absorption',1),('density','density-curves','Liquid density (kg/m$^3$)','liquid density',1)]:
-            rows=curve(file); fig,ax=plt.subplots(figsize=(6.8,3.8) if file == 'heat' else (5.8,3.2))
+            rows=curve(file)
+            fig,ax=plt.subplots(figsize=(6.8,3.8) if file == 'heat' else (5.8,3.2))
             for key,color in zip(dict.fromkeys(r['curve'] for r in rows),COLORS*3):
                 color, style = temperature_style(next(r['temperature_K'] for r in rows if r['curve']==key))
-                if file == 'density': color = DENSITY_MAP(DENSITY_NORM(float(next(r['temperature_K'] for r in rows if r['curve']==key))))
+                if file == 'density':
+                    color = DENSITY_MAP(DENSITY_NORM(float(next(r['temperature_K'] for r in rows if r['curve']==key))))
                 if file == 'heat' and key.startswith('322.5'):
                     style = ':' if '0.51' in key else '-.'
-                part=[r for r in rows if r['curve']==key and r['status']=='available' and r['quantity']==quantity]; part.sort(key=lambda r: float(r['analytical_loading'])); ax.plot([float(r['analytical_loading']) for r in part],[float(r['value'])*scale for r in part],label=key,color=color,linestyle=style)
+                part=[r for r in rows if r['curve']==key and r['status']=='available' and r['quantity']==quantity]
+                part.sort(key=lambda r: float(r['analytical_loading']))
+                ax.plot([float(r['analytical_loading']) for r in part],[float(r['value'])*scale for r in part],label=key,color=color,linestyle=style)
             obs=[r for r in read(evidence/f'{file}.csv') if file=='heat' or abs(float(r['mea_mass_fraction'])-.3)<1e-6]
             if file == 'heat':
                 conditions = sorted({(float(row['T_K']), float(row['P_Pa'])) for row in obs})
@@ -2268,7 +2331,8 @@ def mea_figures(outputs):
                 for T, P in conditions:
                     sub = [r for r in obs if float(r['T_K'])==T and float(r['P_Pa'])==P]
                     color, style = temperature_style(T)
-                    if T == 322.5: style = ':' if P==510000. else '-.'
+                    if T == 322.5:
+                        style = ':' if P==510000. else '-.'
                     face = color if P==1030000. else 'none'
                     ax.scatter([float(r['loading']) for r in sub], [float(r['observed_kJ_mol']) for r in sub],
                                s=SIZE, marker=temperature_marker(T), facecolors=face, edgecolors=color, zorder=3)
@@ -2285,13 +2349,20 @@ def mea_figures(outputs):
                 ax.legend(handles=handles, fontsize=8, ncol=2, loc='lower right', borderaxespad=.2, columnspacing=1)
                 ax.set_ylim(bottom=925)
                 fig.colorbar(matplotlib.cm.ScalarMappable(norm=DENSITY_NORM, cmap=DENSITY_MAP), ax=ax, label='Temperature (K)')
-            ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel=ylabel); save(fig,name)
-        rows=curve('mea-water'); fig,ax=plt.subplots(figsize=(5,2.4))
+            ax.set(xlabel='Loading (mol CO$_2$/mol total MEA)',ylabel=ylabel)
+            save(fig,name)
+        rows=curve('mea-water')
+        fig,ax=plt.subplots(figsize=(5,2.4))
         for key,color in zip(dict.fromkeys(r['curve'] for r in rows),COLORS):
             style = STYLES[list(dict.fromkeys(r['curve'] for r in rows)).index(key)]
-            part=[r for r in rows if r['curve']==key and r['quantity']=='bubble temperature' and r['status']=='available']; ax.plot([float(r['liquid_mea_mole_fraction']) for r in part],[float(r['value']) for r in part],color=color,linestyle=style,label=key)
-        replay=read(adopted/'replay.json')['rows']; obs=[dict(r['row'],observed=r['observed']) for r in replay if r['group']=='Cai' and r['row']['quantity']=='temperature']; points(ax,[dict(r,x_mea=r['feed']['monoethanolamine']) for r in obs],'x_mea','observed','Measured')
-        ax.set(xlabel='Liquid MEA mole fraction',ylabel='Bubble temperature (K)'); ax.legend(); save(fig,'mea-water')
+            part=[r for r in rows if r['curve']==key and r['quantity']=='bubble temperature' and r['status']=='available']
+            ax.plot([float(r['liquid_mea_mole_fraction']) for r in part],[float(r['value']) for r in part],color=color,linestyle=style,label=key)
+        replay=read(adopted/'replay.json')['rows']
+        obs=[dict(r['row'],observed=r['observed']) for r in replay if r['group']=='Cai' and r['row']['quantity']=='temperature']
+        points(ax,[dict(r,x_mea=r['feed']['monoethanolamine']) for r in obs],'x_mea','observed','Measured')
+        ax.set(xlabel='Liquid MEA mole fraction',ylabel='Bubble temperature (K)')
+        ax.legend()
+        save(fig,'mea-water')
 
     main()
 
@@ -2309,8 +2380,10 @@ def graphical_abstract(outputs):
     mdea = fixed.endpoint_record('MDEA/properties.json.gz', 'MDEA')['rows']
     mdea_curves = fixed.load('MDEA/properties.json.gz')['curves']
     amp = fixed.endpoint_record('AMP_free/properties.json.gz', 'AMP_free')
-    usable = lambda r: r['status'] == 'Available' and r['requested_tolerance_met']
-    kuranov = lambda r: r['group'] == 'Kuranov' and r['row']['m_MDEA_mol_per_kg_H2O'] == '3.9707'
+    def usable(r):
+        return r['status'] == 'Available' and r['requested_tolerance_met']
+    def kuranov(r):
+        return r['group'] == 'Kuranov' and r['row']['m_MDEA_mol_per_kg_H2O'] == '3.9707'
     # Per amine: (temperature, measured (loading, kPa), retained model curve (loading, kPa)) of each isotherm.
     panels = {
         'MEA': [(T, [(float(meta[r['target'].removesuffix('-pco2')]['CO2_loading']), float(r['observed'])/1000)
@@ -2345,14 +2418,16 @@ def graphical_abstract(outputs):
             ax.plot(*zip(*sorted(curve)), color=color, ls=dash, lw=1.1)
             ax.plot(*zip(*measured), ls='none', marker=marker, ms=2.8, mfc='none', mec=color, mew=.7)
             ax.text(.95, y, f'{T:.0f} K', color=color, transform=ax.transAxes, ha='right', va='bottom', fontsize=7)
-        ax.set_yscale('log'); ax.minorticks_off()
+        ax.set_yscale('log')
+        ax.minorticks_off()
         ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(3))
         ax.xaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter('%g'))
         ax.set_title(amine, fontsize=9, fontweight='bold', pad=2.5)
     for ax, partner, low, ticks, label in ((axes[0], axes[1], 1e-3, (1e-2, 1, 1e2, 1e4), 'CO$_2$ partial\npressure (kPa)'),
                                            (axes[2], axes[3], .1, (1, 1e2, 1e4), 'Total\npressure (kPa)')):
         for a in (ax, partner):
-            a.set_ylim(low, 1e4); a.set_yticks(ticks)
+            a.set_ylim(low, 1e4)
+            a.set_yticks(ticks)
         partner.tick_params(labelleft=False)
         ax.set_ylabel(label, labelpad=2, linespacing=1.1)
     fig.text(.45, .165, 'Loading (mol CO$_2$/mol amine)', ha='center', va='center')
@@ -4150,7 +4225,7 @@ def result_values(required):
     mea_comparisons_data = read(mea_comparisons)
     add('mea-kim-hot-flagged-interval-count-results', mea_comparisons, 'kim_2007[393.15 K,source_inconsistent or first_120].count', NUMBER_WORDS[sum(float(q["T_K"])==393.15 and "True" in (q["source_inconsistent"],q["first_120"]) for q in mea_comparisons_data["kim_2007"])])
     phase_summary = 'analyses/amines/results/shared/phase/display-summary.json.gz'
-    phase_summary_data = read(phase_summary)
+    read(phase_summary)
     mdea_fit = 'analyses/fixed_reaction_reference/results/MDEA/A.json.gz'
     mdea_fit_data = read(mdea_fit)
     mea_fit = 'analyses/fixed_reaction_reference/results/MEA/A.json.gz'
@@ -4444,9 +4519,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
-    mode.add_argument("--compare", metavar="COMMIT")
+    mode.add_argument("--preview", type=Path, metavar="PDF")
+    mode.add_argument("--compare", nargs="+", metavar="COMMIT_OR_PDF",
+                      help="Compare with one Git revision or render and compare two PDFs.")
     mode.add_argument("--bindings", nargs="?", const="", metavar="COMMIT")
     args = parser.parse_args()
+    if args.preview or (args.compare and len(args.compare) == 2):
+        from analyses.amines.display_preview import preview
+
+        pdfs = [args.preview] if args.preview else list(map(Path, args.compare))
+        try:
+            preview(pdfs)
+        except (RuntimeError, OSError, subprocess.CalledProcessError) as error:
+            parser.exit(1, f"{error}\n")
+        return
+    if args.compare:
+        if len(args.compare) != 1:
+            parser.error("--compare takes one Git revision or two PDF paths")
+        args.compare = args.compare[0]
     started = monotonic()
     verify()
     catalog = json.loads(Path(__file__).with_name("sources.json").read_text())

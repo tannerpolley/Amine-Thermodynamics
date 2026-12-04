@@ -20,6 +20,7 @@ test = [
 ]
 dev = [
     { include-group = "test" },
+    "mea-enrtl",
 ]
 idaes = [
     "idaes-pse>=2.8",
@@ -34,6 +35,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.uv.sources]
+mea-enrtl = { path = "mea_enrtl" }
 epcsaft = { path = "build/engine-wheels/main-38fba6d496b64f932c3235359f86fc4ffa7393cf/epcsaft-0.1.2-cp313-cp313-manylinux_2_39_x86_64.whl" }
 pcsaft = { git = "https://github.com/zmeri/PC-SAFT.git", rev = "eec3e7e4999c928e5015d2342b974c59a75d01d6" }
 
@@ -42,6 +44,7 @@ pcsaft = ["Cython>=3.0", "numpy>=2.0"]
 
 [tool.ruff]
 target-version = "py313"
+extend-exclude = ["**/results/**"]
 src = ["src", "scripts", "analyses", "tests"]
 
 [tool.ruff.lint.per-file-ignores]
@@ -53,6 +56,6 @@ src = ["src", "scripts", "analyses", "tests"]
 
 [tool.pytest.ini_options]
 # tests import the repository-root analyses/ tree, which is not an installed package
-pythonpath = ["."]
+pythonpath = [".", "scripts"]
 # the nested upstream/ Engine clones carry their own tests
 testpaths = ["tests", "scripts"]

@@ -14,6 +14,7 @@ import pytest
 
 for variable in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[variable] = "1"
+from MEA.common.workers import worker_count  # noqa: E402
 from MEA.solvent_specification import SolventSpecification, relative_error_statistic  # noqa: E402
 import epcsaft  # noqa: E402
 from epcsaft import equilibrium as eq, regression as reg  # noqa: E402
@@ -33,7 +34,7 @@ def evaluate(label):
     SPEC = SolventSpecification(AN / ("B1-historical.toml" if label == "B1" else f"{label}.toml"))
     rows = SPEC.inputs["observations"]["fitted"]
     with concurrent.futures.ProcessPoolExecutor(
-        max_workers=int(os.environ['AGENT_HEAVY_CORES']), mp_context=multiprocessing.get_context("fork")
+        max_workers=worker_count(), mp_context=multiprocessing.get_context("fork")
     ) as pool:
         records = list(pool.map(predict, rows))
     assert all(r["status"] == "Available" for r in records), records
@@ -70,7 +71,7 @@ def test_R1_R3_R5():
         if r["group"] == "Ermatchkov" and r["row"]["mass_fraction"] <= 0.49
     ]
     with concurrent.futures.ProcessPoolExecutor(
-        max_workers=int(os.environ['AGENT_HEAVY_CORES']), mp_context=multiprocessing.get_context("fork")
+        max_workers=worker_count(), mp_context=multiprocessing.get_context("fork")
     ) as pool:
         er = list(pool.map(predict, selected))
     aard = relative_error_statistic(er)
@@ -181,8 +182,9 @@ def test_nonfinite_split_is_unresolved(monkeypatch, tmp_path):
 def test_fitted_reactions_keep_destination_domains():
     state, fields = "aqueous-molality-infinite-dilution-water-v1", ("a", "b", "c", "d", "e", "f", "reference_temperature")
     domains = dict(aqueous=393.15, amended=436.85)
-    law = lambda a, b, s=state: SimpleNamespace(a=a, b=b, c=0.0, d=0.0, e=0.0, f=0.0, reference_temperature=313.15,
-                                                temperature_min=293.15, temperature_max=393.15, standard_state_id=s)
+    def law(a, b, s=state):
+        return SimpleNamespace(a=a, b=b, c=0.0, d=0.0, e=0.0, f=0.0, reference_temperature=313.15,
+                                                    temperature_min=293.15, temperature_max=393.15, standard_state_id=s)
     spec = SolventSpecification.__new__(SolventSpecification)
     spec.inputs = dict(coordinates=[dict(kind="reaction_enthalpy_shift", name=n) for n in ("R2", "R5")])
     spec.spec = dict(chemistry=dict(reactions={k: [dict(name=n, correlation=dict(vars(law(1.0, -1.0)), temperature_max=t))

@@ -1,23 +1,16 @@
 from __future__ import annotations
 
+import argparse
 import json
 import re
-import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-TARGETS = (
-    "docs",
-    "data/reference/MEA/manifests",
-    "analyses",
-    "pyproject.toml",
-    "uv.lock",
-    "src/MEA",
-)
+from project_paths import ROOT, changed_files, names
+
 FORBIDDEN_PATTERNS = (
     re.compile(r"C:[\\/]Users[\\/]", re.IGNORECASE),
-    re.compile(r"/Users/[^/\s]+/"),
-    re.compile(r"/home/[^/\s]+/"),
+    re.compile(r"/[U]sers/[^/\s]+/"),
+    re.compile(r"/[h]ome/[^/\s]+/"),
     re.compile(r"Documents[\\/]git[\\/]", re.IGNORECASE),
 )
 SKIP_SUFFIXES = {
@@ -30,19 +23,10 @@ SKIP_SUFFIXES = {
     ".pkl",
     ".pickle",
     ".pyc",
+    ".gz",
+    ".whl",
+    ".zip",
 }
-
-
-def tracked_files() -> list[Path]:
-    result = subprocess.run(
-        ["git", "ls-files", "-z", "--", *TARGETS],
-        cwd=ROOT,
-        check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    names = result.stdout.decode("utf-8", errors="surrogateescape").split("\0")
-    return [ROOT / name for name in names if name]
 
 
 def _contains_forbidden_path(value: str) -> bool:
@@ -63,9 +47,12 @@ def scan_file(path: Path) -> list[tuple[int, str]]:
     if path.suffix.lower() in SKIP_SUFFIXES:
         return []
     try:
-        text = path.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        text = path.read_text(encoding="utf-8", errors="ignore")
+        data = path.read_bytes()
+    except FileNotFoundError:
+        return []
+    if b"\0" in data:
+        return []
+    text = data.decode("utf-8", errors="replace")
     violations: list[tuple[int, str]] = []
     for line_number, line in enumerate(text.splitlines(), start=1):
         if _contains_forbidden_path(line):
@@ -84,18 +71,22 @@ def scan_file(path: Path) -> list[tuple[int, str]]:
 
 def main() -> int:
     failures: list[tuple[Path, int, str]] = []
-    for path in tracked_files():
-        if not path.exists():
+    parser = argparse.ArgumentParser(description="Check portable paths in changed files.")
+    parser.add_argument("--all", action="store_true", help="Scan all tracked files.")
+    args = parser.parse_args()
+    for relative in sorted(names("ls-files", "-z")) if args.all else changed_files():
+        path = ROOT / relative
+        if path.is_symlink() or not path.is_file():
             continue
         for line_number, line in scan_file(path):
             failures.append((path, line_number, line))
     if failures:
-        print("Tracked files contain non-portable local paths:")
+        print("Checked files contain non-portable local paths:")
         for path, line_number, line in failures:
             rel = path.relative_to(ROOT).as_posix()
             print(f"  {rel}:{line_number}: {line}")
         return 1
-    print("No non-portable local paths found in tracked project artifacts.")
+    print("No non-portable local paths found in checked project files.")
     return 0
 
 

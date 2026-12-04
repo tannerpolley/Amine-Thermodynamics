@@ -116,7 +116,8 @@ def water_calibration(route, point):
     T, P = 393.15, P_REF
     liquid = model.state(T, P=P, phase="liquid")
     vapor = model.state(T, P=P, phase="vapor")
-    slope = lambda rho: model.state(T, rho=rho).pressure_density_derivative
+    def slope(rho):
+        return model.state(T, rho=rho).pressure_density_derivative
     spinodal = brentq(slope, 0.75 * liquid.molar_density, liquid.molar_density)
     roots = dict(T_K=T, P_Pa=P, density_mol_m3=liquid.molar_density,
                  vapor_density_mol_m3=vapor.molar_density, spinodal_density_mol_m3=spinodal,
@@ -594,7 +595,8 @@ def reported_curves(amine, route, point):
     else:
         return {}
     fresh = curve_rows(route, point, declarations)["rows"]
-    key = lambda row: (row["curve"], row["identity"], row["loading"])
+    def key(row):
+        return (row["curve"], row["identity"], row["loading"])
     result = dict(curves=fresh, curve_differences=curve_differences(retained, fresh, key))
     if amine == "mdea":
         result["speciation_curves"] = mdea_speciation_curves(route, point)
