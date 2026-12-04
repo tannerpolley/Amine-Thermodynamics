@@ -39,7 +39,9 @@ def resolves(document: Path, target: str, *, link: bool) -> bool:
             continue
         relative = candidate.relative_to(ROOT)
         if any(relative.is_relative_to(prefix) for prefix in LOCAL_ONLY):
-            if git("check-ignore", "--no-index", "--", relative.as_posix(), check=False).returncode == 0:
+            rel_posix = relative.as_posix()
+            candidates = (rel_posix, f"{rel_posix}/") if url.path.endswith("/") or rel_posix in LOCAL_ONLY else (rel_posix,)
+            if any(git("check-ignore", "--no-index", "--", item, check=False).returncode == 0 for item in candidates):
                 return True
         if candidate.exists() or ("*" in str(relative) and next(ROOT.glob(str(relative)), None)):
             return True

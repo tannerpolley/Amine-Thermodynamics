@@ -88,11 +88,22 @@ def test_compare_reports_page_size_changes(tmp_path):
     assert compare_page(before, after, diff) == {"before_size": (2, 1), "after_size": (3, 1)}
 
 
-def test_document_paths_accept_repo_files_and_ignore_generated_local_docs():
+def test_document_paths_accept_repo_files_and_ignore_generated_local_docs(tmp_path, monkeypatch):
     doc = project_paths.ROOT / "README.md"
     assert resolves(doc, "docs/scientific/CONTEXT.md#owners", link=True)
     assert resolves(doc, "literature/README.md", link=True)
     assert not resolves(doc, "docs/scientific/CONTXET.md", link=True)
+
+    # Fresh clone check: directory-only .gitignore rule `/literature/` with no directory on disk.
+    subprocess.run(["git", "init", "-b", "main"], cwd=tmp_path, check=True, capture_output=True)
+    (tmp_path / ".gitignore").write_text("/literature/\n", encoding="utf-8")
+    (tmp_path / "README.md").write_text("", encoding="utf-8")
+    import check_doc_paths
+    monkeypatch.setattr(project_paths, "ROOT", tmp_path)
+    monkeypatch.setattr(check_doc_paths, "ROOT", tmp_path)
+    assert check_doc_paths.resolves(tmp_path / "README.md", "literature/", link=False)
+    assert check_doc_paths.resolves(tmp_path / "README.md", "literature/README.md", link=True)
+    assert not check_doc_paths.resolves(tmp_path / "README.md", "missing/", link=False)
 
 
 def test_change_set_includes_branch_index_and_worktree(tmp_path, monkeypatch):
