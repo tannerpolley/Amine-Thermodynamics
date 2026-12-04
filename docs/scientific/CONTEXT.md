@@ -112,7 +112,7 @@ The remaining questions are narrower than “develop an estimation strategy”:
   results and other-checkout corrections by exact inputs and Engine identity.
   A historical unavailable capability is not proof that the current Engine
   lacks it; inspect the pinned capability and current owning work.
-- **Independent assessment:** `holdout-evaluations.csv` records previously accessed
+- **Independent assessment:** [The holdout ledger](../../analyses/mea_parameter_bundle/results/holdout-evaluations.csv) records previously accessed
   Xu and Kim data. A new untouched comparison cannot be assumed from an old
   “reserved” label. The scientific plan owns the partition rules.
 - **Publication/adoption:** the September audit records historical numerical freshness

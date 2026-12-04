@@ -53,6 +53,9 @@ def test_latex_hygiene_reports_labels_and_locators_with_scoped_exceptions():
     ]
     assert {match["line"] for match in findings} == {2}
     assert scan("another.txt", "provisional", list(prose_rules(context))) == []
+    assert [item["rule"] for item in scan(path, "commit deadbeef " + "a" * 64, [])] == [
+        "commit-or-hash", "commit-or-hash",
+    ]
 
 
 @pytest.mark.skipif(not shutil.which("pdftoppm"), reason="Poppler is required for PDF preview")

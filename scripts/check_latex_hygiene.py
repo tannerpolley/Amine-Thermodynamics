@@ -12,7 +12,11 @@ LATEX = ROOT / "docs/scientific/latex"
 PATTERNS = {
     "development-label": re.compile(r"\b(?:[FA][0-9]|M[0-5])\b|\bPAS['’′]"),
     "issue-reference": re.compile(r"(?<!\w)#\s*\d+\b"),
-    "commit-or-hash": re.compile(r"\b(?=[a-f0-9]*[a-f])(?=[a-f0-9]*\d)[a-f0-9]{7,64}\b", re.I),
+    "commit-or-hash": re.compile(
+        r"\b(?:[a-f0-9]{40}|[a-f0-9]{64}|(?=[a-f0-9]*[a-f])(?=[a-f0-9]*\d)[a-f0-9]{7,12})\b"
+        r"|\bcommit[ \t]+[a-f0-9]{7,39}\b",
+        re.I,
+    ),
     "local-path": re.compile(r"(?:/[h]ome/|[A-Z]:[\\/]|(?<![\w/])(?:docs|analyses)/)[^\s{}]+"),
 }
 COMMENT = re.compile(r"(?<!\\)%.*")

@@ -6,7 +6,15 @@ from urllib.parse import unquote, urlsplit
 
 from project_paths import ROOT, git
 
-DOCUMENTS = ("AGENTS.md", "README.md", "docs/scientific/CONTEXT.md")
+DOCUMENTS = (
+    "AGENTS.md",
+    "README.md",
+    "analyses/README.md",
+    "docs/scientific/CONTEXT.md",
+    "docs/scientific/README.md",
+    "docs/scientific/DOCUMENT_AUTHORITY_INDEX.md",
+    "docs/scientific/writing/STYLE.md",
+)
 LOCAL_ONLY = ("literature", "upstream", "docs/scientific/latex/builds")
 # These references are in the installed PSE plugin's managed protocol.
 PSE_REFERENCES = {"references/visualize/slide-decks.md", "references/workflow/retrospective.md"}

@@ -22,8 +22,8 @@ With Poppler installed, use `displays --preview PDF` for scratch PNGs and
   rows, transformations, and retained results.
 - [Parameter bundle](mea_parameter_bundle/notebook.qmd) retains the pre-rebuild
   MEA estimates, comparisons, and research history.
-- [Fixed reaction reference](fixed_reaction_reference/) retains earlier
-  calculations at 100 kPa and their display inputs.
+- [Reaction-reference control](amines/results/shared/historical-reference-control/)
+  retains the comparison against the earlier system-pressure convention.
 - [eNRTL evaluator comparison](mea_enrtl_evaluator/) records the corresponding
   legacy-model results.
 - [Piperazine scoping](pz_scoping/) and the [follow-on route](part-ii-route.md)
