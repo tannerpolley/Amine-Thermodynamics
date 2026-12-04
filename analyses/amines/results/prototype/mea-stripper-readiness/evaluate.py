@@ -950,6 +950,18 @@ def property_summaries(prop, supplemental):
     return property_summary
 
 
+def hot_heat_summary(property_summary):
+    bands = {
+        "Absorption enthalpy | Kim2014 | 393.15",
+        "Absorption enthalpy | Vinjarapu2024 | 393.15",
+    }
+    return [
+        row
+        for row in property_summary
+        if row["dimension"] == "Source and temperature (K)" and row["band"] in bands
+    ]
+
+
 def main():
     wheel = verify()
     commit = engine_commit()
@@ -1190,6 +1202,7 @@ def main():
                     }
                     for arm in ("P0", "PAS", "PAS-prime")
                 },
+                hot_heat=hot_heat_summary(property_summary),
                 overall=[r for r in mle if r["dimension"] == "Overall"],
                 bubble_checks=total_checks,
                 prototype_pressure_checks=anchor_checks,
