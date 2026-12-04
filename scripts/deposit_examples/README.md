@@ -2,14 +2,14 @@
 
 The archive contains the fixed-reference MEA, DEA, MDEA and AMP declarations, processed observations, selected parameters and numerical results. The reported fit manifests and selections are under `analyses/amines/results/move/{mea,dea,mdea,amp}/reported/fit/`.
 
-Use Python 3.13 and uv on x86-64 Linux with glibc 2.39 or later. `uv.lock` pins the development wheel used for the reported fits and the reproduction commands. The calculation code verifies its hash and installed bytes. The archive also contains the earlier 1.3.0 and 1.3.1 wheels used for the MEA comparison calibration and earlier transfer calculations. See `provenance/source.json` for wheel paths and hashes. The project code is under MIT. Third-party measurements remain under the terms of their sources.
+Use Python 3.13 and uv on x86-64 Linux with glibc 2.39 or later. `uv.lock` pins the development wheel used for the reported fits and the reproduction commands. The calculation code verifies its hash and installed bytes. The archive also contains the earlier 1.3.0 and 1.3.1 wheels used for the MEA comparison calibration and earlier transfer calculations. See `provenance/source.json` for the science and manuscript revisions and wheel hashes. The project code is under MIT. Third-party measurements remain under the terms of their sources.
 
 From the deposit root, check the archived tables, figures and named manuscript values, then regenerate the display files from the retained results.
 
 ```sh
 sha256sum -c SHA256SUMS
-uv run --locked python -m analyses.amines.displays --check
-uv run --locked python -m analyses.amines.displays
+uv run --locked python -m analyses.amines.displays --check --latex-root docs/scientific/latex
+uv run --locked python -m analyses.amines.displays --latex-root docs/scientific/latex
 ```
 
 Build both PDFs with TeX Live and latexmk. The second pass resolves cross-references between the article and supplement.

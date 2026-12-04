@@ -6,14 +6,15 @@ import json
 import os
 from pathlib import Path
 import re
+from subprocess import CalledProcessError
 from tempfile import TemporaryDirectory
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-ROOT = Path(__file__).resolve().parents[1]
-SUBMISSION = ROOT / "docs/scientific/latex/submission_metadata.yml"
+from stage_manuscript_deposit import DEFAULT_MANUSCRIPT, ROOT, SUBMISSION, manuscript_revision
+
 RECORD_ID = 23323107
 CONCEPT_ID = "23323106"
 ORIGIN = "https://zenodo.org"
@@ -206,16 +207,25 @@ def main():
                         help="file holding the token, bare or as ZENODO_TOKEN=... (default: ~/.config/secrets/zenodo.env)")
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("draft", help="stage the archive in a new Zenodo version draft")
+    create.add_argument("--manuscript-root", type=Path, default=DEFAULT_MANUSCRIPT,
+                        help="staged Publications revision (default: sibling Publications/Amine-Thermodynamics)")
     create.add_argument("--deposit", type=Path, help="sealed directory (defaults to local_data_release)")
     create.add_argument("--dry-run", action="store_true", help="show requests without contacting Zenodo")
     create.add_argument("--draft-id", type=int, help="replace the archive in this open draft")
     commands.add_parser("publish", help="publish the specified draft").add_argument("draft_id", type=int)
     args = parser.parse_args()
     try:
-        text = SUBMISSION.read_text()
         if args.command == "draft":
+            manuscript_root = args.manuscript_root.resolve()
+            revision = manuscript_revision(manuscript_root)
+            metadata = (manuscript_root / SUBMISSION).read_bytes()
+            text = metadata.decode()
             destination = args.deposit or Path(field(text, "local_data_release").split(" (", 1)[0])
             destination = destination.expanduser().resolve()
+            provenance = json.loads((destination / "provenance/source.json").read_text())
+            if (revision != provenance.get("manuscript_commit")
+                    or sha256(metadata).hexdigest() != provenance.get("submission_metadata_sha256")):
+                raise ValueError("Check out the staged Publications revision before creating a Zenodo draft.")
             if args.dry_run:
                 draft(destination, text, dry_run=True)
                 return
@@ -226,7 +236,7 @@ def main():
             draft(destination, text, token=token, draft_id=args.draft_id)
         else:
             publish(args.draft_id, token)
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, CalledProcessError) as error:
         parser.exit(1, f"{error}\n")
 
 

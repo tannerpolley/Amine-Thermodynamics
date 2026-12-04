@@ -58,8 +58,10 @@ is a reading copy. Use its index to verify Zotero parent and attachment keys
 and hashes, refresh changed companions with provenance, and preserve
 supplements and corrigenda. Consult Zotero directly if a local copy is absent.
 
-Read [standing editorial decisions](docs/scientific/writing/STYLE.md) before
-editing the manuscript or figures. Follow the
+[Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) owns the manuscript,
+supplement, submission, editorial style, and slide decks. Read its
+[standing editorial decisions](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/STYLE.md) before editing manuscript
+displays. Follow the
 [issue tracker rules](docs/agents/issue-tracker.md) for project dependencies.
 
 ## Engine and Data

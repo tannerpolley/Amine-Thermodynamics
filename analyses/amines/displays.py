@@ -12,6 +12,7 @@ import json
 import math
 from math import fsum, sqrt
 from operator import getitem
+import os
 from pathlib import Path
 from posixpath import normpath
 import re
@@ -29,9 +30,7 @@ from analyses.amines.phase import FINITE_NEGATIVE, search_class
 from analyses.amines.wheel import verify
 
 ROOT = Path(__file__).resolve().parents[2]
-LATEX = ROOT / "docs/scientific/latex"
 BUNDLE = ROOT / "analyses/mea_parameter_bundle"
-TABLES = LATEX / "tables"
 MEA_REPORTED_PROPERTIES = "analyses/amines/results/mea/reported/properties/uncertainty-and-activities.json.gz"
 GIBBS_DERIVATIVES = "analyses/amines/results/shared/properties/gibbs-derivatives.json"
 FIT_SUMMARY = "analyses/amines/results/shared/fit/display-summary.json.gz"
@@ -452,7 +451,7 @@ def correlated_pairs_table(table, num):
           notes=rf'$C$ is the objective of main-text Eq.~(\ref{{main-eq:fit-objective}}) and the weighted RMSE is $\sqrt{{2C/N}}$, with the observations and weights of the reported model in every refit. The shared MEA ion diameter is ${diameter["value"]:.3f}\pm{diameter["standard_error"]:.3f}$~\AA. The \COtwo--water pressures of Kiepe et al.\ depend on no amine parameter and are not shown.')
 
 
-def transfer_displays(outputs):
+def transfer_displays(outputs, latex_root):
     MEA = 'analyses/mea_parameter_bundle/results/'  # read as retained files, so replacing them refreshes every MEA number shown here
     SALT = MEA + 'salt-anchored-435/'
     MEAFIT = SALT + 'MEA/F4/'
@@ -462,7 +461,7 @@ def transfer_displays(outputs):
     GROUP = re.compile(r'(?<![\w.{-])-?\d{5,}(?:\.\d+)?(?![\w}])')  # numbers with five or more integer digits get a thin-space digit group
 
     def emit(name, text):
-        outputs[LATEX / name] = GROUP.sub(r'\\num{\g<0>}', text) if name.endswith('.tex') else text
+        outputs[latex_root / name] = GROUP.sub(r'\\num{\g<0>}', text) if name.endswith('.tex') else text
 
     # Data sets: display name, citation key and measured property.
     SETS = {
@@ -634,7 +633,7 @@ def transfer_displays(outputs):
     def figure(fig,name):
         buffer = BytesIO()
         fig.savefig(buffer, format='pdf', metadata={'CreationDate': None, 'ModDate': None})
-        outputs[LATEX/'figures/generated'/name] = buffer.getvalue()
+        outputs[latex_root/'figures/generated'/name] = buffer.getvalue()
         plt.close(fig)
     plt.rcParams.update({'font.family': 'STIXGeneral', 'mathtext.fontset': 'stix', 'pdf.fonttype': 42,
                          'font.size': 8, 'legend.fontsize': 8, 'xtick.labelsize': 8, 'ytick.labelsize': 8,
@@ -1675,8 +1674,11 @@ def transfer_displays(outputs):
                 rf'\textsuperscript{{a}}{NUMBER_WORDS[kim_flagged].capitalize()} intervals of Kim and Svendsen at \SI{{393.15}}{{\kelvin}}, '
                 f'{NUMBER_WORDS[kim_inconsistent]} inconsistent with their integrals and the first {NUMBER_WORDS[kim_first_additions]} additions from zero loading, reported separately.')
 
-def mea_tables(outputs):
+def mea_tables(outputs, latex_root):
     OUTPUTS = {}
+    sections = "".join(path.read_text() for path in (latex_root / "sections").glob("*.tex"))
+    main_tables = set(re.findall(r'\\input\{tables/([^}]+)\}', sections))
+    supplement = (latex_root / "supplement.tex").read_text()
     NAMES = {'carbon-dioxide': r'\ce{CO2}', 'monoethanolamine': r'\ce{MEA}', 'water': 'water',
              'protonated-monoethanolamine': r'\ce{MEAH+}', 'carbamate-anion': r'\ce{MEACOO-}',
              'bicarbonate-anion': r'\ce{HCO3-}', 'carbonate-anion': r'\ce{CO3^{2-}}', 'hydronium-cation': r'\ce{H3O+}', 'hydroxide-anion': r'\ce{OH-}'}
@@ -1834,7 +1836,6 @@ def mea_tables(outputs):
     # cols: one entry per column: 'l' label, 'r' number, or a float width (fraction of linewidth) for wrapped text.
     # caption: the one-sentence title; text after ' || ' is set as notes under the table body, as the journal guide asks.
     def table(name, caption, headings, data, cols=None, landscape=False, sep=3, included_in=None, size=r'\small'):
-        main_tables = set(re.findall(r'\\input\{tables/([^}]+)\}', ''.join(p.read_text() for p in (ROOT/'docs/scientific/latex/sections').glob('*.tex'))))
         if name.removesuffix('.tex') in main_tables:
             def rounded(value):
                 return re.sub(r'(?<![\w.])[-+]?\d+\.\d{5,}(?:[eE][-+]?\d+)?', lambda m: (f'{float(m[0]):.4e}' if 0 < abs(float(m[0])) < .001 else f'{float(m[0]):.4f}'), str(value))
@@ -1854,7 +1855,7 @@ def mea_tables(outputs):
                 for row, after in zip(data, [*data[1:], None])]
         if len(data) <= 32 and not landscape and name != 'supplement_literature_comparison.tex':  # a table that fits on one page floats whole instead of breaking; a landscape page holds its table whole
             # The main text's journal class reads the table placement as its pos key; the supplement's article class reads it directly.
-            place = '[!htbp]' if name.endswith('_reference_state.tex') or '{tables/' + (included_in or name).removesuffix('.tex') + '}' in (ROOT/'docs/scientific/latex/supplement.tex').read_text() else '[pos=!htbp]'
+            place = '[!htbp]' if name.endswith('_reference_state.tex') or '{tables/' + (included_in or name).removesuffix('.tex') + '}' in supplement else '[pos=!htbp]'
             OUTPUTS[name] = '\n'.join([r'\begin{table}' + place + size + r'\setlength{\tabcolsep}{' + str(sep) + r'pt}\centering', caption, r'\begin{tabular}{' + spec + '}',
                                        r'\toprule', head, r'\midrule', *rows, r'\bottomrule', r'\end{tabular}',
                                        *([r'\par\smallskip\parbox{\linewidth}{' + notes + '}'] if notes else []), r'\end{table}', ''])
@@ -2219,9 +2220,9 @@ def mea_tables(outputs):
     reference_states()
     tables()
     for name, body in OUTPUTS.items():
-        outputs[TABLES / name] = body if name.endswith('_reference_state.tex') else GROUP.sub(r'\\num{\g<0>}', body)
+        outputs[latex_root / "tables" / name] = body if name.endswith('_reference_state.tex') else GROUP.sub(r'\\num{\g<0>}', body)
 
-def mea_figures(outputs):
+def mea_figures(outputs, latex_root):
     adopted = BUNDLE / 'results/salt-anchored-435/MEA/F4'
     evidence = adopted.parent / 'evidence/F4'
     plt.rcParams.update({'font.size':11,'font.family':'STIXGeneral','mathtext.fontset':'stix','pdf.fonttype':42,'figure.constrained_layout.use':True})
@@ -2247,7 +2248,7 @@ def mea_figures(outputs):
     def save(fig,name):
         with BytesIO() as buffer:
             fig.savefig(buffer, format='pdf', metadata={'CreationDate':None,'ModDate':None})
-            outputs[LATEX / 'figures/generated' / (name + '.pdf')] = buffer.getvalue()
+            outputs[latex_root / 'figures/generated' / (name + '.pdf')] = buffer.getvalue()
         plt.close(fig)
 
     def points(ax,rows,x,y,label,marker='o',scale=1):
@@ -2367,10 +2368,10 @@ def mea_figures(outputs):
     main()
 
 
-GRAPHICAL_ABSTRACT = LATEX / "submission/graphical_abstract"
+GRAPHICAL_ABSTRACT = Path("submission/graphical_abstract")
 
 
-def graphical_abstract(outputs):
+def graphical_abstract(outputs, latex_root):
     """Elsevier graphical abstract: the shared base over the lowest- and highest-temperature pressure isotherm of each amine, from the records of the manuscript pressure figures."""
     fixed = FixedReference(read)
     meta = {r['observation_id']: r for r in read(ROOT/'data/reference/MEA/observations/vapor_liquid_equilibrium/Canonical_VLE_Observations.csv')}
@@ -2445,25 +2446,25 @@ def graphical_abstract(outputs):
     for suffix, options in (('.png', {'dpi': 508}), ('.pdf', {'metadata': {'CreationDate': None, 'ModDate': None}})):
         with BytesIO() as buffer:
             fig.savefig(buffer, format=suffix[1:], facecolor='white', **options)
-            outputs[GRAPHICAL_ABSTRACT.with_suffix(suffix)] = buffer.getvalue()
+            outputs[latex_root / GRAPHICAL_ABSTRACT.with_suffix(suffix)] = buffer.getvalue()
     plt.close(fig)
 
 
-def render_all():
+def render_all(latex_root):
     outputs = {}
     with matplotlib.rc_context():
-        transfer_displays(outputs)
-    mea_tables(outputs)
+        transfer_displays(outputs, latex_root)
+    mea_tables(outputs, latex_root)
     with matplotlib.rc_context():
-        mea_figures(outputs)
+        mea_figures(outputs, latex_root)
     with matplotlib.rc_context():
-        graphical_abstract(outputs)
+        graphical_abstract(outputs, latex_root)
     return outputs
 
 
 
-def manuscript_sources():
-    return sorted([LATEX / "main.tex", LATEX / "supplement.tex", *LATEX.glob("sections/*.tex")])
+def manuscript_sources(latex_root):
+    return sorted([latex_root / "main.tex", latex_root / "supplement.tex", *latex_root.glob("sections/*.tex")])
 
 
 RES = re.compile(r"\\res\{([a-z0-9-]+)\}")
@@ -4372,16 +4373,16 @@ def sentences(source):
         start = end
 
 
-def bindings(values, outputs, commit=None):
+def bindings(values, outputs, latex_root, commit=None):
     from difflib import SequenceMatcher
 
-    for path in [*manuscript_sources(), *(path for path, body in outputs.items() if isinstance(body, str))]:
+    for path in [*manuscript_sources(latex_root), *(path for path, body in outputs.items() if isinstance(body, str))]:
         content = path.read_text() if path.is_file() else outputs[path]
         current = list(sentences(content))
         changed = set()
         removed_binding = set()
         if commit:
-            previous = list(sentences(at_revision(path, commit, missing="")))
+            previous = list(sentences(at_revision(path, commit, latex_root, missing="")))
             matcher = SequenceMatcher(None, [s for _, s in previous], [s for _, s in current], autojunk=False)
             for tag, before, after, start, stop in matcher.get_opcodes():
                 if tag != "equal":
@@ -4393,12 +4394,12 @@ def bindings(values, outputs, commit=None):
             for match in matches:
                 name = match[1]
                 row = values[name]
-                print(json.dumps(dict(file=str(path.relative_to(ROOT)), line=line, name=name,
+                print(json.dumps(dict(file=path.relative_to(latex_root).as_posix(), line=line, name=name,
                                       sentence=sentence, **row), ensure_ascii=False))
             if index in changed and not matches and (
                 index in removed_binding or NUMERAL.search(sentence) or NUMBER_WORD.search(sentence)
             ):
-                print(json.dumps(dict(file=str(path.relative_to(ROOT)), line=line, sentence=sentence),
+                print(json.dumps(dict(file=path.relative_to(latex_root).as_posix(), line=line, sentence=sentence),
                                  ensure_ascii=False))
 
 
@@ -4462,11 +4463,11 @@ def display_literals(path):
             yield node.lineno, node.value, lines[node.lineno - 1].strip()
 
 
-def typed_numbers(values, collisions):
+def typed_numbers(values, collisions, latex_root):
     def candidates():
-        for path in manuscript_sources():
+        for path in manuscript_sources(latex_root):
             text = manuscript_body(path.read_text())
-            yield path.relative_to(ROOT).as_posix(), 1, text, mask_syntax(text), None
+            yield path.relative_to(latex_root).as_posix(), 1, text, mask_syntax(text), None
         path = Path(__file__)
         for line, literal, statement in display_literals(path):
             yield path.relative_to(ROOT).as_posix(), line, literal, mask_syntax(literal), statement
@@ -4474,7 +4475,7 @@ def typed_numbers(values, collisions):
     registered = {value for row in values.values() for _, value in numeric_occurrences(row["value"], row["value"])}
     reviewed = collections.defaultdict(list)
     for i, entry in enumerate(collisions):
-        reviewed[entry["file"], entry["token"]].append((i, entry))
+        reviewed[entry["file"].removeprefix("docs/scientific/latex/"), entry["token"]].append((i, entry))
     used = collections.Counter()
     for file, line, text, masked, statement in candidates():
         for match, value in numeric_occurrences(text, masked):
@@ -4502,11 +4503,9 @@ def typed_numbers(values, collisions):
             yield f"Stale or ambiguous number collision: {entry['file']}: {entry['context']}"
 
 
-def at_revision(path, commit, *, missing=None, binary=False):
-    import subprocess
-
-    key = path.relative_to(ROOT).as_posix()
-    result = subprocess.run(["git", "show", f"{commit}:{key}"], cwd=ROOT, capture_output=True)
+def at_revision(path, commit, latex_root, *, missing=None, binary=False):
+    key = path.relative_to(latex_root).as_posix()
+    result = subprocess.run(["git", "show", f"{commit}:./{key}"], cwd=latex_root, capture_output=True)
     if result.returncode and missing is not None:
         return missing
     result.check_returncode()
@@ -4517,11 +4516,14 @@ def main():
     from time import monotonic
 
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--latex-root", type=Path,
+                        default=os.environ.get("AMINE_PUBLICATIONS_ROOT") or ROOT.parent / "Publications/Amine-Thermodynamics",
+                        help="manuscript source directory (default: AMINE_PUBLICATIONS_ROOT or sibling Publications/Amine-Thermodynamics)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--preview", type=Path, metavar="PDF")
     mode.add_argument("--compare", nargs="+", metavar="COMMIT_OR_PDF",
-                      help="Compare with one Git revision or render and compare two PDFs.")
+                      help="Compare with one Publications Git revision or render and compare two PDFs.")
     mode.add_argument("--bindings", nargs="?", const="", metavar="COMMIT")
     args = parser.parse_args()
     if args.preview or (args.compare and len(args.compare) == 2):
@@ -4537,20 +4539,32 @@ def main():
         if len(args.compare) != 1:
             parser.error("--compare takes one Git revision or two PDF paths")
         args.compare = args.compare[0]
+    latex_root = args.latex_root.resolve()
+    required = ("main.tex", "supplement.tex")
+    if not all((latex_root / name).is_file() for name in required):
+        parser.error(f"{latex_root} must contain main.tex and supplement.tex. "
+                     "Set --latex-root or AMINE_PUBLICATIONS_ROOT to the Publications/Amine-Thermodynamics directory.")
+    revision = args.compare or args.bindings
+    if revision and subprocess.run(
+        ["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],
+        cwd=latex_root, capture_output=True,
+    ).returncode:
+        parser.error(f"Unknown Publications Git revision: {revision}. Use a checkout with that revision as --latex-root.")
     started = monotonic()
     verify()
     catalog = json.loads(Path(__file__).with_name("sources.json").read_text())
     register_records(catalog)
-    outputs = render_all()
-    manuscript = "\n".join(COMMENT.sub("", path.read_text()) for path in manuscript_sources())
-    expected_tables = {LATEX / (name + ".tex") for name in re.findall(r"\\input\{(tables/[^}]+)\}", manuscript)}
-    expected_tables |= {TABLES / (name + ".tex") for name in DEPOSIT_TABLES}
+    outputs = render_all(latex_root)
+    manuscript = "\n".join(COMMENT.sub("", path.read_text()) for path in manuscript_sources(latex_root))
+    tables_root = latex_root / "tables"
+    expected_tables = {latex_root / (name + ".tex") for name in re.findall(r"\\input\{(tables/[^}]+)\}", manuscript)}
+    expected_tables |= {tables_root / (name + ".tex") for name in DEPOSIT_TABLES}
     expected_figures = {
-        LATEX / "figures/generated" / name
+        latex_root / "figures/generated" / name
         for name in re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]+)\}", manuscript)
-        if not (LATEX / "figures" / name).with_suffix(".tex").is_file()  # standalone TikZ schematic
+        if not (latex_root / "figures" / name).with_suffix(".tex").is_file()  # standalone TikZ schematic
     }
-    expected = expected_tables | expected_figures | {GRAPHICAL_ABSTRACT.with_suffix(s) for s in (".png", ".pdf")}
+    expected = expected_tables | expected_figures | {latex_root / GRAPHICAL_ABSTRACT.with_suffix(s) for s in (".png", ".pdf")}
     if expected != outputs.keys():
         raise ValueError(f"Display files differ from the manuscript: missing {sorted(expected - outputs.keys())}; "
                          f"unused {sorted(outputs.keys() - expected)}")
@@ -4560,11 +4574,11 @@ def main():
             occurrences.update(RES.findall(COMMENT.sub("", body)))
     values = result_values(occurrences)
     if args.bindings is not None:
-        bindings(values, outputs, args.bindings or None)
+        bindings(values, outputs, latex_root, args.bindings or None)
         return
-    values_path = TABLES / "results.tex"
+    values_path = tables_root / "results.tex"
     values_text = tex_values(values)
-    source_path = TABLES / "number-sources.json"
+    source_path = tables_root / "number-sources.json"
     binding_sources = {record for value in values.values()
                        for record in (value["record"] if isinstance(value["record"], list) else [value["record"]])}
     unknown = binding_sources - catalog.keys()
@@ -4582,7 +4596,7 @@ def main():
         errors = []
         old_values = values
         if args.compare:
-            old_values_source = at_revision(values_path, args.compare, missing="")
+            old_values_source = at_revision(values_path, args.compare, latex_root, missing="")
             old_values = {name: {"value": value} for name, value in
                           re.findall(r"^\\resultvalue\{([^}]+)\}\{(.*)\}$", old_values_source, re.M)}
             for name in sorted(old_values.keys() | values.keys()):
@@ -4593,9 +4607,13 @@ def main():
         figures = tables = 0
         for path, content in outputs.items():
             if args.compare:
-                old = at_revision(path, args.compare, missing="", binary=isinstance(content, bytes))
-            else:
+                old = at_revision(path, args.compare, latex_root,
+                                  missing=b"" if isinstance(content, bytes) else "", binary=isinstance(content, bytes))
+            elif path.is_file():
                 old = path.read_bytes() if isinstance(content, bytes) else path.read_text()
+            else:
+                errors.append(f"Missing display: {path.relative_to(latex_root)}")
+                old = b"" if isinstance(content, bytes) else ""
             if isinstance(content, bytes):
                 figures += 1
                 equal = old == content
@@ -4603,10 +4621,10 @@ def main():
                 tables += 1
                 equal = visible(expand(old, old_values)) == visible(expand(content, values))
             if not equal:
-                errors.append(f"Changed display: {path.relative_to(LATEX)}")
+                errors.append(f"Changed display: {path.relative_to(latex_root)}")
         if args.check and (not values_path.exists() or values_path.read_text() != values_text):
             errors.append("Stale tables/results.tex")
-        if args.check and source_path.read_text() != source_text:
+        if args.check and (not source_path.exists() or source_path.read_text() != source_text):
             errors.append("Stale tables/number-sources.json")
         if args.check:
             unpaired = {name: occurrences[name] for name in occurrences.keys() | values.keys()
@@ -4614,7 +4632,7 @@ def main():
             if unpaired:
                 errors.append(f"Each result requires exactly one occurrence: {unpaired}")
             collisions = json.loads(Path(__file__).with_name("number-collisions.json").read_text())
-            errors.extend(typed_numbers(values, collisions))
+            errors.extend(typed_numbers(values, collisions, latex_root))
         if errors:
             for error in errors:
                 print(error)
@@ -4625,6 +4643,7 @@ def main():
     for path, content in outputs.items():
         data = content if isinstance(content, bytes) else content.encode()
         if not path.is_file() or path.read_bytes() != data:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
 
 
