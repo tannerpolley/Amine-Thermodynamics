@@ -1,0 +1,914 @@
+{
+  "schema": "mea-process-qualification-v1",
+  "decision": "Prototype evaluation pending selection",
+  "engine": {
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "wheel": {
+      "build/engine-wheels/main-38fba6d496b64f932c3235359f86fc4ffa7393cf/epcsaft-0.1.2-cp313-cp313-manylinux_2_39_x86_64.whl": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+    },
+    "source_fit_commit": "c8867574c4d1dc4f9f35ff9f2186a13c3208c1d3",
+    "source_fit_wheel": {
+      "build/engine-wheels/main-c8867574c4d1dc4f9f35ff9f2186a13c3208c1d3/epcsaft-0.1.0-cp313-cp313-manylinux_2_39_x86_64.whl": "48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c"
+    }
+  },
+  "sources": {
+    "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
+    "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2",
+    "analyses/mea_parameter_bundle/results/adoption-297/historical-spec/MEA.toml": "4ecc13a3240c7b3541439926e92fe7f20da7eca8c7ba77cb4d6b59bdb5f290f8",
+    "analyses/mea_parameter_bundle/results/adoption-297/historical-spec/declarations.toml": "39a5d56835caec73fccc46b94a66cfa18a78e018ee063671b4c8dcea0b7349aa",
+    "analyses/mea_parameter_bundle/results/engine-3e83e19c-refit-chain/restricted-2/attempt-3/run/fit/usable-budget-endpoint.json": "00e77608a8489fc9e03a7d2a86c08cb5ff782bb441368a62fa6390b8bfe9cc91",
+    "analyses/solvent_specification_mea/inputs/endpoint-only-coordinates.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "analyses/solvent_specification_mea/inputs/endpoint-only-phase-states.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "analyses/solvent_specification_mea/inputs/caloric.json": "d371e5102e6368a51e7db0def4010ac67fa26875b31ee358077ebb904de41efb",
+    "uv.lock": "be2e0e217f2383e0501b386ea5757091ce26b9da73ca875b6384185c80c2ad51",
+    "pyproject.toml": "db78a63dd9926646ae3fd9cce4feca69368372837d7ff15b6048b727bea065ff",
+    "data/reference/MEA/manifests/chemical_reaction_source_contract.json": "39db0d7ef972dc7eb41328bdf2ec3f67f62c33fc2bf0fdc7bab471ade9aefb55",
+    "analyses/mea_parameter_bundle/data/input/state-packet.json.gz": "e9d3ea9903fec9b5239dddcfe5bb8449e9f1a1aff488f0900cc9a91479ba48ba",
+    "data/reference/MEA/observations/vapor_liquid_equilibrium/Canonical_VLE_Observations.csv": "d5cd6ea0d5d75f9994f5ed354463776a09b8f3cd081eb72ddef98dd4a356c53a",
+    "analyses/amines/results/prototype/mea-rich-stripper/inventory.csv": "6f6aae9f3bee7fecc4abfd2360ef4896d4133a04635f3f7184940272b97e2e92",
+    "analyses/amines/results/prototype/mea-loading-error/jou-dual-loadings.csv": "4362146977f90a4fc7dac8b010bc7aaa675b604ab390d09ee0d9b455d78aaf47",
+    "analyses/amines/results/prototype/mea-loading-error/pressure-scales.csv": "8f98514a9704291b6a9aeb424349369c6a056ca90749c24f6f572659c76f71fa",
+    "analyses/amines/results/mea/reported/phase/requests/measured.json.gz": "3c21e4629d53842e606866804e905f10fd02aa48842b56ed9105c330b2378bd7",
+    "analyses/amines/results/mea/reported/phase/requests/census.json.gz": "5ff5277e2754bfb5758048f0e68051d7074914fee099fb6f08eb11306645b626",
+    "analyses/mea_parameter_bundle/results/reduced-refit/split-trials.json": "f5583d73b7ba237510a1625041cc6d8ff6fda608f092adade31c2a331ad18fc9",
+    "analyses/mea_parameter_bundle/results/reduced-refit/split-registry.json": "161010ff9503a05bf8abc741d5f43cd2129206ba70848e2cd98c2243aa9da9db",
+    "analyses/amines/results/prototype/mea-stripper-gates/qualify.py": "81d7d6b6f53af61bcf0c1e433826285523c93904d95db32c402cfe345633fe6b",
+    "analyses/amines/results/prototype/mea-stripper-gates/evaluate.py": "38e0d4c73608ed79c1d43c37387a4168d3a00d18b5db6b22da577cc411cda69a",
+    "analyses/amines/results/prototype/mea-stripper-gates/handoff.py": "e8c1d792655d56589ce197fc69c079fbf7d93e599606405b3e016e0d744c6ac2",
+    "analyses/amines/results/prototype/mea-rich-stripper/objective-residuals.csv": "84821b2420d43800142ac26fc057eba33d26e278e12cee36c2bc38a78fbbbe6b",
+    "analyses/amines/results/prototype/mea-rich-stripper/pressure.csv": "f67f1172181f01f5f7bacd979a58546735b6520977b86db6da5ec73684263145",
+    "analyses/amines/results/prototype/mea-rich-stripper/starts.csv": "cc98cf9ca520bc0ee768693c91d4ec2a795f8c09ec981d97f6811603ff8cfe06",
+    "analyses/amines/results/prototype/mea-loading-error/objective-residuals.csv": "2d91e2f746f6fcdf63b591aa5626d22a4401bcba95662523523ab94d9fee865b",
+    "analyses/amines/results/prototype/mea-loading-error/pressure.csv": "1315bfdfbfc63469c07f8d7bbf5a61d911981dd7729e13b4ef4c324460ed1ee5",
+    "analyses/amines/results/prototype/mea-loading-error/starts.csv": "9461df5cd9de6c68007fcc920b1f9eaffd22fcae40dec4e941c6c598def9e47b",
+    "analyses/amines/results/move/dea/reported/fit/selection.json": "e018c9630318593177bfc7ccb25ec2f133be160503c89fde79b777d07a8880a1",
+    "analyses/amines/results/move/dea/reported/fit/A.json.gz": "f8b91089b3b1b2e5c4d15d7dad97a18078d2113eadb79df5edc402442cd565e7",
+    "analyses/amines/results/move/amp/reported/fit/selection.json": "28e47d682b21ab804265a67c4066f82c5a2bd823d304f996041f8e158c5f7c64",
+    "analyses/amines/results/move/amp/reported/fit/A.json.gz": "3cdbac1d2d36bee0651e564788b162cd1d35be38c9f575cf4a4166d7404e7ad6"
+  },
+  "species": [
+    "carbon-dioxide",
+    "monoethanolamine",
+    "water",
+    "protonated-monoethanolamine",
+    "carbamate-anion",
+    "bicarbonate-anion",
+    "carbonate-anion",
+    "hydronium-cation",
+    "hydroxide-anion"
+  ],
+  "reference_pressure_Pa": 100000.0,
+  "feed_basis": "Unloaded MEA mass fraction, mol CO2 per mol analytical MEA",
+  "phase_domains": {
+    "grid": {
+      "T_K": [
+        313.15,
+        393.15
+      ],
+      "alpha": [
+        1e-05,
+        0.6
+      ],
+      "pressure_over_bubble": [
+        1.05,
+        1.5,
+        3.0
+      ]
+    },
+    "measured": {
+      "T_K": [
+        293.15,
+        393.15
+      ],
+      "alpha": [
+        0.00333,
+        0.6965
+      ],
+      "P_Pa": [
+        6612.28,
+        3000000.0
+      ]
+    },
+    "census": {
+      "T_K": [
+        313.15,
+        393.15
+      ],
+      "alpha": [
+        1e-05,
+        0.6
+      ],
+      "P_Pa": [
+        3206.1542913259077,
+        1680500.677693759
+      ]
+    },
+    "extension": {
+      "T_K": [
+        353.15,
+        403.15
+      ],
+      "alpha": [
+        0.05,
+        0.6
+      ],
+      "pressure_over_bubble": [
+        1.05,
+        3.0
+      ]
+    }
+  },
+  "limits": [
+    "Tested discrete reactive bubble states for aqueous MEA and neutral CO2/MEA/H2O vapor.",
+    "403.15 K lies above the adopted reaction range. The locked Engine refuses these states.",
+    "Historical EOS coefficients warn outside 313.15\u2013353.15 K. Successful results elsewhere are numerical evaluations.",
+    "Finite phase searches cover their stated trials and pressures. Process prediction, equipment duties, and transport need separate validation.",
+    "Standalone model dossiers leave the paper donor chain on Fit A pending a separate adoption decision."
+  ],
+  "sets": {
+    "P0": {
+      "endpoint_fingerprint": "7f9419ad5119ba83c67859c2b5a21c76a842f6ac2c5c7665b5ef0c9de21c9ff7",
+      "source": {
+        "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
+        "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2"
+      },
+      "column_inputs": {
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/P0/parameters.json": "170580cddffa86c931fa897c9775eb8840d64ecbae116753f917070d6dddf24b",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/P0/engine-reactions.json": "97a8e55af684e6bcd8cec5273c68484da347d3b8821324c470cf9d74a13ac994",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/P0/ideal-gas-thermochemistry.json": "d371e5102e6368a51e7db0def4010ac67fa26875b31ee358077ebb904de41efb"
+      },
+      "fitted_coordinates": {
+        "pair/carbamate-anion/water/k_ij": -0.16605794832640522,
+        "pair/protonated-monoethanolamine/water/k_ij": -0.24595488791337555,
+        "pair/carbamate-anion/protonated-monoethanolamine/k_ij": -1.0,
+        "pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope": 108.62374754613361,
+        "component/protonated-monoethanolamine/segment_diameter": 5.0108681324898745,
+        "component/carbamate-anion/segment_diameter": 5.200200107588914,
+        "pair/monoethanolamine/water/k_ij": -0.08831189850064558,
+        "pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope": -5.382922471130227,
+        "component/protonated-monoethanolamine/dispersion_energy_over_k": 179.57266887119056,
+        "component/carbamate-anion/dispersion_energy_over_k": 203.8710244170402,
+        "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij": 1.0
+      },
+      "process": {
+        "ledger": {
+          "analyses/amines/results/prototype/mea-stripper-gates/process-P0.json.gz": "621f3b87c6d5388a2f019b23540a0f1aef69fbbdb8301339b78c6a06681f6bef"
+        },
+        "counts": {
+          "passed": 360,
+          "unavailable": 36
+        },
+        "sampled": [
+          303.15,
+          313.15,
+          323.15,
+          333.15,
+          343.15,
+          353.15,
+          363.15,
+          373.15,
+          383.15,
+          393.15,
+          403.15
+        ],
+        "ranges_by_unloaded_MEA_mass_fraction": {
+          "0.25": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3825.07570148567,
+              1205559.4764854803
+            ],
+            "pCO2_Pa": [
+              0.21133484695266133,
+              1016515.7238097616
+            ],
+            "liquid_density_kg_m3": [
+              958.1081597104412,
+              1108.9529804990618
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -3249140.0000064317,
+              -2905923.132042065
+            ]
+          },
+          "0.3": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3715.0690093846893,
+              1256866.8077159845
+            ],
+            "pCO2_Pa": [
+              0.18057501355904004,
+              1072213.3927126774
+            ],
+            "liquid_density_kg_m3": [
+              960.4713520071501,
+              1129.8894929422186
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2604845.6218898413,
+              -2275907.070801642
+            ]
+          },
+          "0.35": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3595.4328033874076,
+              1284203.549009628
+            ],
+            "pCO2_Pa": [
+              0.15155875709272099,
+              1104700.9092599691
+            ],
+            "liquid_density_kg_m3": [
+              962.6525351627495,
+              1150.0948399364581
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2145014.2730939644,
+              -1825933.2996064029
+            ]
+          }
+        },
+        "max_row_residual": 8.601986345889377e-13,
+        "loading_reversals": [],
+        "temperature_reversals": [],
+        "enthalpy_reversals": []
+      },
+      "phase": {
+        "grid": {
+          "counts": {
+            "no descent": 2484
+          },
+          "engine_replay": {
+            "analyses/amines/results/shared/wheel-qualification-38fba6d4/mea.json.gz": "a70ba49190741ab0f734c02108b5aee9c8141a291badd1164f10a476bdfebe34"
+          },
+          "ledger": {
+            "analyses/amines/results/move/mea/reported/phase/grid-completion.json.gz": "5c527085d853ce17eff3fb1bddac4fe9ee532e920a946d0cdbfbfef350aaa023"
+          }
+        },
+        "measured": {
+          "counts": {
+            "no descent": 321
+          },
+          "engine_replay": {
+            "analyses/amines/results/shared/wheel-qualification-38fba6d4/mea.json.gz": "a70ba49190741ab0f734c02108b5aee9c8141a291badd1164f10a476bdfebe34"
+          },
+          "ledger": {
+            "analyses/amines/results/move/mea/reported/phase/measured-completion.json.gz": "dd4f11c8163598fae86ced40820c894cc213ef2e8b3a73b6df8b163468e0aa9f"
+          }
+        },
+        "census": {
+          "counts": {
+            "no descent": 162
+          },
+          "engine_replay": {
+            "analyses/amines/results/shared/wheel-qualification-38fba6d4/mea.json.gz": "a70ba49190741ab0f734c02108b5aee9c8141a291badd1164f10a476bdfebe34"
+          },
+          "ledger": {
+            "analyses/amines/results/move/mea/reported/phase/census.json.gz": "494a3b86bce5c69c494d3b1a85329e0ba3c28492423481164525d7e05d7c70ee"
+          }
+        },
+        "extension": {
+          "counts": {
+            "no descent": 360,
+            "unavailable": 72
+          },
+          "seconds": 19.662731290998636,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-P0-extension.json.gz": "66117fe1846bc1856ca2064e7719942588eca5fdc121b3c9170984ac04d3f83b"
+          }
+        }
+      }
+    },
+    "PAS": {
+      "endpoint_fingerprint": "1cfe96b4d4c41aa5ecb76e1e7710aca68c6c5865c6fcb234884ff2a2948b7bb7",
+      "source": {
+        "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
+        "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2",
+        "analyses/amines/results/prototype/mea-rich-stripper/parameters.csv": "6f38c72acbb02983be32f13b98ea91490c7017fde11f5d2f912ec1be047b7e4b"
+      },
+      "column_inputs": {
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS/parameters.json": "26667768fb8cd7fd5c403c31ca34ef12cb762034e11bb7f6bbaa4d9582493dba",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS/engine-reactions.json": "dfde57fac4e2c6a5fc8d3054dc92246086c57c87f9bd524aca63542f8781137c",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS/ideal-gas-thermochemistry.json": "d371e5102e6368a51e7db0def4010ac67fa26875b31ee358077ebb904de41efb"
+      },
+      "fitted_coordinates": {
+        "pair/carbamate-anion/water/k_ij": -0.023142652157761068,
+        "pair/protonated-monoethanolamine/water/k_ij": -0.5,
+        "pair/carbamate-anion/protonated-monoethanolamine/k_ij": -1.0,
+        "pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope": 201.43049276406194,
+        "component/protonated-monoethanolamine/segment_diameter": 4.560227494955793,
+        "component/carbamate-anion/segment_diameter": 5.533090763752362,
+        "pair/monoethanolamine/water/k_ij": -0.0880667162227216,
+        "pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope": -4.25651684096008,
+        "component/protonated-monoethanolamine/dispersion_energy_over_k": 156.80060171915142,
+        "component/carbamate-anion/dispersion_energy_over_k": 220.27896251813456,
+        "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij": -1.0
+      },
+      "process": {
+        "ledger": {
+          "analyses/amines/results/prototype/mea-stripper-gates/process-PAS.json.gz": "bebef2c1aa4c57863e741f5e6f853303f0ed7de51d4f3ff9aa6131cf3a3885af"
+        },
+        "counts": {
+          "passed": 360,
+          "unavailable": 36
+        },
+        "sampled": [
+          303.15,
+          313.15,
+          323.15,
+          333.15,
+          343.15,
+          353.15,
+          363.15,
+          373.15,
+          383.15,
+          393.15,
+          403.15
+        ],
+        "ranges_by_unloaded_MEA_mass_fraction": {
+          "0.25": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3828.0672894165596,
+              1453178.002556391
+            ],
+            "pCO2_Pa": [
+              0.19687321472248312,
+              1263746.3994776097
+            ],
+            "liquid_density_kg_m3": [
+              958.5118072439313,
+              1125.6882875211438
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -3250301.853636808,
+              -2905842.14483417
+            ]
+          },
+          "0.3": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3719.0962714583857,
+              1588736.037595815
+            ],
+            "pCO2_Pa": [
+              0.1651289802397129,
+              1403800.2118004144
+            ],
+            "liquid_density_kg_m3": [
+              960.9263030078746,
+              1150.3457263907376
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2606367.6996327294,
+              -2275863.612858914
+            ]
+          },
+          "0.35": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3600.6341483421033,
+              1699911.9326298125
+            ],
+            "pCO2_Pa": [
+              0.13610181613294958,
+              1520383.7748972536
+            ],
+            "liquid_density_kg_m3": [
+              963.1562932528022,
+              1174.4786694748634
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2146902.021871327,
+              -1825927.4382996683
+            ]
+          }
+        },
+        "max_row_residual": 8.712376214760859e-13,
+        "loading_reversals": [],
+        "temperature_reversals": [],
+        "enthalpy_reversals": []
+      },
+      "phase": {
+        "grid": {
+          "counts": {
+            "no descent": 2484
+          },
+          "seconds": 150.87679319901508,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid.json.gz": "a621f13356d6983a4bb78cb9a69c9c7f0de83813d02d2c819a332bdfa46ea65c"
+          },
+          "ledger_parts": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid-1.json.gz": "495ec8ca320296772d2fb6ba87ad7bfb6df568abda6e0e07e601348158173852",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid-2.json.gz": "80a52a8bddfafe9a6e279cf23ffd22b4b28112fa488949942c117917123fafee",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid-3.json.gz": "06c9d81de4006230540bbc13cd3e2508a2b7fc736b7d3df0177efa3432c458b1",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid-4.json.gz": "885cb6318cbe14ea62af165299e21fc830e30af7bc75e59a533f89bb5c87ec0b",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-grid-5.json.gz": "66f290ab847f8aa58c57ec4f7b0c2ccd204e47d198fd65c82ca9c4ca5cce34f0"
+          }
+        },
+        "measured": {
+          "counts": {
+            "no descent": 321
+          },
+          "seconds": 136.76427540800069,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-measured.json.gz": "6b931572c2bab834cc9496e97f40eaed23bc8392476cfabfe9d4632ed9b207d6"
+          },
+          "completion": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-measured-completion.json.gz": "3314468ec2ecd61c127bffd62134801e9a3a8395b07ccf80f73423386e334e12"
+          },
+          "completion_seconds": 60.0833562159969
+        },
+        "census": {
+          "counts": {
+            "no descent": 162
+          },
+          "seconds": 71.46767944298335,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-census.json.gz": "4bd10871f93bd8b5841b483f36f8cc2893b408a8201b626a3d194d07112c8988"
+          }
+        },
+        "extension": {
+          "counts": {
+            "no descent": 360,
+            "unavailable": 72
+          },
+          "seconds": 19.841415290982695,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-extension.json.gz": "c83bb9eb5b42cfb6145e045ffb694813b4939d914f0de7eb63cfa2be09a6b44e"
+          }
+        }
+      },
+      "replay": {
+        "ledger": {
+          "analyses/amines/results/prototype/mea-stripper-gates/replay-PAS.json.gz": "31f93970009f6870796a8968223d8795dbc22fc45a9a31c3d0b9373a268f3085"
+        },
+        "expected_total": 254.18485797143043,
+        "actual_total": 254.18485797142668,
+        "objective_relative_difference": 1.4765966227514582e-14,
+        "max_pressure_relative_difference": 2.5868196473766147e-13,
+        "refused_objectives": 0,
+        "refused_pressures": 0
+      }
+    },
+    "PAS-prime": {
+      "endpoint_fingerprint": "02fd720af4e82eefefb8e2c61e40a1e36c537bc1da42b942b84bbd6916a8cf18",
+      "source": {
+        "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
+        "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2",
+        "analyses/amines/results/prototype/mea-loading-error/parameters.csv": "cca7a415ad241b844e2d5022d02a943d4c93e74d0840c7954ebebb6c7947b7b2"
+      },
+      "column_inputs": {
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS-prime/parameters.json": "9ce59138c4d44d01f49b112ae5fc06d6a2e0b33bfefd56a73e2ced5aba9203a5",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS-prime/engine-reactions.json": "a478f8671bd04b887895927fa3e9a841c83c104a02336ad1828b04890a6874f5",
+        "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS-prime/ideal-gas-thermochemistry.json": "d371e5102e6368a51e7db0def4010ac67fa26875b31ee358077ebb904de41efb"
+      },
+      "fitted_coordinates": {
+        "pair/carbamate-anion/water/k_ij": -0.025908132303548104,
+        "pair/protonated-monoethanolamine/water/k_ij": -0.5,
+        "pair/carbamate-anion/protonated-monoethanolamine/k_ij": -1.0,
+        "pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope": 195.28571717369027,
+        "component/protonated-monoethanolamine/segment_diameter": 4.540758482502515,
+        "component/carbamate-anion/segment_diameter": 5.549744544569462,
+        "pair/monoethanolamine/water/k_ij": -0.08814589366582444,
+        "pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope": -4.458423097133949,
+        "component/protonated-monoethanolamine/dispersion_energy_over_k": 159.87426972488447,
+        "component/carbamate-anion/dispersion_energy_over_k": 216.3936472666121,
+        "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij": -1.0
+      },
+      "process": {
+        "ledger": {
+          "analyses/amines/results/prototype/mea-stripper-gates/process-PAS-prime.json.gz": "140b548ac204b0b3b95d3c27e5e08ae67a4696349a4b2580e33724185e1abda4"
+        },
+        "counts": {
+          "passed": 360,
+          "unavailable": 36
+        },
+        "sampled": [
+          303.15,
+          313.15,
+          323.15,
+          333.15,
+          343.15,
+          353.15,
+          363.15,
+          373.15,
+          383.15,
+          393.15,
+          403.15
+        ],
+        "ranges_by_unloaded_MEA_mass_fraction": {
+          "0.25": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3827.4486998372186,
+              1481673.2999022214
+            ],
+            "pCO2_Pa": [
+              0.2002679551396442,
+              1291920.809981526
+            ],
+            "liquid_density_kg_m3": [
+              958.4787351699459,
+              1125.936669128698
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -3250179.1833016537,
+              -2905874.7465798315
+            ]
+          },
+          "0.3": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3718.2302676473023,
+              1625347.7513611964
+            ],
+            "pCO2_Pa": [
+              0.1685336420756001,
+              1439995.272658135
+            ],
+            "liquid_density_kg_m3": [
+              960.8849125087637,
+              1150.580555926463
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2606194.8925168137,
+              -2275891.8472884074
+            ]
+          },
+          "0.35": {
+            "T_K": [
+              303.15,
+              393.15
+            ],
+            "alpha": [
+              0.05,
+              0.6
+            ],
+            "bubble_Pa": [
+              3599.493640180535,
+              1743801.6720380622
+            ],
+            "pCO2_Pa": [
+              0.13936901526883214,
+              1563767.2505862075
+            ],
+            "liquid_density_kg_m3": [
+              963.1065025837578,
+              1174.6596823533046
+            ],
+            "system_enthalpy_J_per_mol_MEA": [
+              -2146677.3001529896,
+              -1825951.2951039993
+            ]
+          }
+        },
+        "max_row_residual": 8.694386883929015e-13,
+        "loading_reversals": [],
+        "temperature_reversals": [],
+        "enthalpy_reversals": []
+      },
+      "phase": {
+        "grid": {
+          "counts": {
+            "no descent": 2484
+          },
+          "seconds": 219.08299069301574,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid.json.gz": "9147d754aeeb0441794a00083a64669e0f020dc1d150493a7d71eb5cbcb29910"
+          },
+          "ledger_parts": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid-1.json.gz": "4ecbe1f0b4d488a8f5428cd6fb991ff59f5334d119f693947bc41d321dfd33be",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid-2.json.gz": "8baa9775c4998fb16333d7e0eec7b5e602f9feba5e428ea6f0597213a1750c36",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid-3.json.gz": "4f496c3b3bb92a30dc0172341c1626e7acb3b68548b80e07ff09c10e0873032b",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid-4.json.gz": "d59f520d7c29abd2016231f6452c9ecaa4c1ce1ede2126fd0b5acb821c428a07",
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-grid-5.json.gz": "311aeff9b6f374b1217539bdc6592aa3aeccb0a20c73389748f582b9f202f86f"
+          }
+        },
+        "measured": {
+          "counts": {
+            "no descent": 321
+          },
+          "seconds": 134.14685954499873,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-measured.json.gz": "2939e68fcd8b3ccd7a2dfe2d4e5d605e5fa646ea4f48ebb1ed66556c0d91de02"
+          },
+          "completion": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-measured-completion.json.gz": "ef630cd121f694c74d62810860029fabc4839163f0edf9baee30828b0b679958"
+          },
+          "completion_seconds": 60.91728600600618
+        },
+        "census": {
+          "counts": {
+            "no descent": 162
+          },
+          "seconds": 73.69855309400009,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-census.json.gz": "42df65bcb7578327124fa6577ade10a995e92b544b8747e001146bf6a3939bda"
+          }
+        },
+        "extension": {
+          "counts": {
+            "no descent": 360,
+            "unavailable": 72
+          },
+          "seconds": 31.35522644300363,
+          "ledger": {
+            "analyses/amines/results/prototype/mea-stripper-gates/phase-PAS-prime-extension.json.gz": "a9d6dff3196e72046e0a82ca13f98bfadad1096afab25bf9790a973ce4b1b35b"
+          }
+        }
+      },
+      "replay": {
+        "ledger": {
+          "analyses/amines/results/prototype/mea-stripper-gates/replay-PAS-prime.json.gz": "302c26baa3cd8ca92e895c34fab80cf7d4856ec04ee6ad90ad109835e04d017b"
+        },
+        "expected_total": 237.68977033875169,
+        "actual_total": 237.68977033874415,
+        "objective_relative_difference": 3.164135620181696e-14,
+        "max_pressure_relative_difference": 2.4868995751603507e-13,
+        "refused_objectives": 0,
+        "refused_pressures": 0
+      }
+    }
+  },
+  "transfer": {
+    "dea": {
+      "ledger": {
+        "analyses/amines/results/prototype/mea-stripper-gates/transfer-dea.json.gz": "53d2268ad08b32cdda71f7c03d401f53d4196c2349843c58fba46015e554e628"
+      },
+      "cases": {
+        "P0": {
+          "changes": {},
+          "fitted_rows": 108,
+          "fitted_refusals": 0,
+          "cost": 2.6081229442649776,
+          "fitted_pressure_rows": 58,
+          "paired_pressure_rows": 58,
+          "fitted_pressure_AARD_percent": 14.713523291528933,
+          "fitted_pressure_ratio_to_P0": [
+            1.0,
+            1.0
+          ],
+          "fitted_cost_by_observable": {
+            "partial_pressure": 2.262834229898147,
+            "addition_enthalpy": 0.34528871436683045
+          },
+          "all_rows": 299,
+          "all_refusals": 0
+        },
+        "PAS": {
+          "changes": {
+            "component/carbamate-anion/born_diameter": 6.4142405700265055,
+            "component/carbamate-anion/debye_huckel_diameter": 6.4142405700265055,
+            "component/carbamate-anion/dispersion_energy_over_k": 220.27896251813456,
+            "component/carbamate-anion/packing_diameter": 5.6445317016233245,
+            "component/carbamate-anion/segment_diameter": 6.4142405700265055,
+            "pair/bicarbonate-anion/protonated-diethanolamine/k_ij": -1.0
+          },
+          "fitted_rows": 108,
+          "fitted_refusals": 0,
+          "cost": 248.6107996723132,
+          "fitted_pressure_rows": 58,
+          "paired_pressure_rows": 58,
+          "fitted_pressure_AARD_percent": 54.31150046114765,
+          "fitted_pressure_ratio_to_P0": [
+            0.008078725879219989,
+            1.3178466425314335
+          ],
+          "fitted_cost_by_observable": {
+            "partial_pressure": 244.24610627553207,
+            "addition_enthalpy": 4.364693396781128
+          },
+          "all_rows": 299,
+          "all_refusals": 0
+        },
+        "PAS-prime": {
+          "changes": {
+            "component/carbamate-anion/born_diameter": 6.433546480795431,
+            "component/carbamate-anion/debye_huckel_diameter": 6.433546480795431,
+            "component/carbamate-anion/dispersion_energy_over_k": 216.3936472666121,
+            "component/carbamate-anion/packing_diameter": 5.661520903099979,
+            "component/carbamate-anion/segment_diameter": 6.433546480795431,
+            "pair/bicarbonate-anion/protonated-diethanolamine/k_ij": -1.0
+          },
+          "fitted_rows": 108,
+          "fitted_refusals": 0,
+          "cost": 246.3766020532309,
+          "fitted_pressure_rows": 58,
+          "paired_pressure_rows": 58,
+          "fitted_pressure_AARD_percent": 53.59597151740864,
+          "fitted_pressure_ratio_to_P0": [
+            0.008188736449805303,
+            1.2814946764414978
+          ],
+          "fitted_cost_by_observable": {
+            "partial_pressure": 242.75547730673284,
+            "addition_enthalpy": 3.6211247464980567
+          },
+          "all_rows": 299,
+          "all_refusals": 0
+        }
+      }
+    },
+    "amp": {
+      "ledger": {
+        "analyses/amines/results/prototype/mea-stripper-gates/transfer-amp.json.gz": "8d84c7ca240860321cee986a072da542ed4ed79f13cc61ba9f639d0d6ffc35e5"
+      },
+      "cases": {
+        "P0": {
+          "changes": {},
+          "fitted_rows": 214,
+          "fitted_refusals": 0,
+          "cost": 74.92815814187837,
+          "amp_diameter_floor": 5.200200107588914,
+          "amp_lift_to_floor": 0.0,
+          "amp_diameter_below_floor_A": 0.0,
+          "fitted_pressure_rows": 131,
+          "paired_pressure_rows": 131,
+          "fitted_pressure_AARD_percent": 8.88528833769413,
+          "fitted_pressure_ratio_to_P0": [
+            1.0,
+            1.0
+          ],
+          "fitted_cost_by_observable": {
+            "pressure": 72.74440255911729,
+            "mole_fraction": 0.3122711123133623,
+            "amount_ratio": 1.8714844704477234
+          },
+          "all_rows": 270,
+          "all_refusals": 0
+        },
+        "PAS": {
+          "changes": {
+            "component/carbamate-anion/born_diameter": 5.533090763752362,
+            "component/carbamate-anion/debye_huckel_diameter": 5.533090763752362,
+            "component/carbamate-anion/dispersion_energy_over_k": 220.27896251813456,
+            "component/carbamate-anion/packing_diameter": 4.869119872102079,
+            "component/carbamate-anion/segment_diameter": 5.533090763752362,
+            "pair/carbamate-anion/water/k_ij": -0.023142652157761068
+          },
+          "fitted_rows": 214,
+          "fitted_refusals": 0,
+          "cost": 215.7595305706446,
+          "amp_diameter_floor": 5.533090763752362,
+          "amp_lift_to_floor": 0.33289065616344793,
+          "amp_diameter_below_floor_A": 0.0,
+          "fitted_pressure_rows": 131,
+          "paired_pressure_rows": 131,
+          "fitted_pressure_AARD_percent": 9.934831656476739,
+          "fitted_pressure_ratio_to_P0": [
+            0.9963226598375833,
+            1.1184763446724364
+          ],
+          "fitted_cost_by_observable": {
+            "pressure": 73.61776178705485,
+            "mole_fraction": 0.3122711123133623,
+            "amount_ratio": 141.82949767127639
+          },
+          "all_rows": 270,
+          "all_refusals": 0
+        },
+        "PAS-prime": {
+          "changes": {
+            "component/carbamate-anion/born_diameter": 5.549744544569462,
+            "component/carbamate-anion/debye_huckel_diameter": 5.549744544569462,
+            "component/carbamate-anion/dispersion_energy_over_k": 216.3936472666121,
+            "component/carbamate-anion/packing_diameter": 4.883775199221127,
+            "component/carbamate-anion/segment_diameter": 5.549744544569462,
+            "pair/carbamate-anion/water/k_ij": -0.025908132303548104
+          },
+          "fitted_rows": 214,
+          "fitted_refusals": 0,
+          "cost": 228.19336697015393,
+          "amp_diameter_floor": 5.549744544569462,
+          "amp_lift_to_floor": 0.3495444369805476,
+          "amp_diameter_below_floor_A": 0.0,
+          "fitted_pressure_rows": 131,
+          "paired_pressure_rows": 131,
+          "fitted_pressure_AARD_percent": 9.99623584166472,
+          "fitted_pressure_ratio_to_P0": [
+            0.9961378679290346,
+            1.1254682026574556
+          ],
+          "fitted_cost_by_observable": {
+            "pressure": 73.81033227864332,
+            "mole_fraction": 0.3122711123133623,
+            "amount_ratio": 154.07076357919723
+          },
+          "all_rows": 270,
+          "all_refusals": 0
+        },
+        "PAS-fixed-diameter": {
+          "changes": {
+            "component/carbamate-anion/dispersion_energy_over_k": 220.27896251813456,
+            "pair/carbamate-anion/water/k_ij": -0.023142652157761068
+          },
+          "fitted_rows": 214,
+          "fitted_refusals": 0,
+          "cost": 150.40549889641704,
+          "amp_diameter_floor": 5.533090763752362,
+          "amp_lift_to_floor": 0.0,
+          "amp_diameter_below_floor_A": 0.33289065616344793,
+          "fitted_pressure_rows": 131,
+          "paired_pressure_rows": 131,
+          "fitted_pressure_AARD_percent": 9.550627878059542,
+          "fitted_pressure_ratio_to_P0": [
+            0.9973823291634202,
+            1.0819435695466677
+          ],
+          "fitted_cost_by_observable": {
+            "pressure": 72.31322071549518,
+            "mole_fraction": 0.3122711123133623,
+            "amount_ratio": 77.78000706860851
+          },
+          "all_rows": 270,
+          "all_refusals": 0
+        },
+        "PAS-prime-fixed-diameter": {
+          "changes": {
+            "component/carbamate-anion/dispersion_energy_over_k": 216.3936472666121,
+            "pair/carbamate-anion/water/k_ij": -0.025908132303548104
+          },
+          "fitted_rows": 214,
+          "fitted_refusals": 0,
+          "cost": 154.64069736539184,
+          "amp_diameter_floor": 5.549744544569462,
+          "amp_lift_to_floor": 0.0,
+          "amp_diameter_below_floor_A": 0.3495444369805476,
+          "fitted_pressure_rows": 131,
+          "paired_pressure_rows": 131,
+          "fitted_pressure_AARD_percent": 9.575033666314509,
+          "fitted_pressure_ratio_to_P0": [
+            0.997295724973183,
+            1.0850507195163175
+          ],
+          "fitted_cost_by_observable": {
+            "pressure": 72.31665935549105,
+            "mole_fraction": 0.3122711123133623,
+            "amount_ratio": 82.01176689758742
+          },
+          "all_rows": 270,
+          "all_refusals": 0
+        }
+      }
+    }
+  }
+}
