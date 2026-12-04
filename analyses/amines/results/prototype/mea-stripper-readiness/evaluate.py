@@ -18,6 +18,9 @@ OUT = Path(__file__).resolve().parent
 PROTOTYPES = RESULTS / "prototype"
 REPORTED = RESULTS / "move/mea/reported"
 VLE = mea.PRESSURE_INPUTS["canonical"].parent
+OBSERVATIONS = VLE.parent
+VINJARAPU = OBSERVATIONS / "calorimetry/Vinjarapu_2024_calorimetry_30wt.csv"
+SPECIATION = OBSERVATIONS / "liquid_speciation/Canonical_Combined_ChEq.csv"
 CP = mea.FIT_SETS["published-properties"]["cp_source"]
 KIM = mea.FIT_SETS["published-properties"]
 ARCIS = mea.BUNDLE / "results/salt-anchored-435/MEA/evidence/F4/heat.csv"
@@ -325,6 +328,29 @@ def pressure_inventory(fitted_ids):
                 )
                 raw_solvents[identity] = solvent
 
+    for row in csv_rows(VLE / "Kim_2014_VLE.csv"):
+        identity = row["record_id"]
+        observed = float(row["pCO2_kPa_reported"]) * 1000
+        reason = (
+            "Negative calorimeter subtraction result is nonphysical"
+            if observed < 0
+            else "Calorimeter subtraction assumes constant solvent partial pressure"
+        )
+        add(
+            identity,
+            source_coordinates(
+                "Kim2014",
+                float(row["temperature_degC"]) + 273.15,
+                float(row["CO2_loading_mol_per_mol_MEA"]),
+                float(row["MEA_mass_fraction"]),
+            ),
+            observed,
+            f"Kim_2014_VLE.csv ({row['source_row']})",
+            quantity="CO2 partial pressure from calorimeter subtraction",
+            lifecycle=row["pCO2_physical_status"],
+            excluded=reason,
+        )
+
     for row in inventory:
         identity, quantity = row["identity"], row["quantity"]
         if identity not in targets:
@@ -338,15 +364,6 @@ def pressure_inventory(fitted_ids):
                     float(row["observed"]),
                     row["locator"],
                     quantity="Loaded total pressure",
-                )
-            elif quantity == "CO2 partial pressure from calorimeter subtraction":
-                add(
-                    identity,
-                    coords,
-                    float(row["observed"]),
-                    row["locator"],
-                    quantity=quantity,
-                    excluded=row["reason"],
                 )
             else:
                 raise ValueError(f"Unmapped #450 observation {identity}")
@@ -485,8 +502,70 @@ def curve_rows(spec, templates, fitted):
             yield result(dict(identity=identity, T_K=T, loading=a), pred)
 
 
+def speciation_property(source):
+    return {
+        "Bottinger2008": "NMR speciation",
+        "Jakobsen2005": "NMR speciation",
+        "Matin2012": "Titration-derived speciation",
+    }[source]
+
+
+def speciation_disposition(canonical, properties):
+    scored_targets = {
+        r["identity"]: r
+        for r in properties
+        if r["arm"] == "P0"
+        and r["property"] in ("NMR speciation", "Titration-derived speciation")
+    }
+    linked = set()
+    for row in canonical:
+        source = row["source_key"]
+        state = f"{source}_state_{int(row['source_row_index']):03d}"
+        species = row["species"]
+        direct = f"{state}::{species}"
+        aggregate = f"{state}::HCO3- + CO3^2-"
+        basis = ""
+        if direct in scored_targets:
+            identity = direct
+            if source != "Jakobsen2005":
+                assert math.isclose(
+                    float(row["reported_value"]),
+                    scored_targets[identity]["observed"],
+                    abs_tol=1e-12,
+                ), row
+            basis = (
+                "Amount ratio to analytical MEA"
+                if source == "Jakobsen2005"
+                else "Retained packet mole fraction"
+            )
+        elif (
+            source == "Jakobsen2005"
+            and species in {"HCO3-", "CO3^2-"}
+            and aggregate in scored_targets
+        ):
+            identity = aggregate
+            basis = "Component of combined bicarbonate and carbonate amount ratio to analytical MEA"
+        else:
+            identity = ""
+        if identity:
+            linked.add(identity)
+            disposition, reason = "Evaluated", basis
+        else:
+            disposition = "Excluded"
+            reason = {
+                "active_v1": "No direct comparison target for this source state and species in the reported MEA route",
+                "transferability_candidate": "Reserved composition or temperature transfer candidate outside the retained comparison declarations",
+                "source_context_only": "Source context, including species outside the declared reaction model",
+                "diagnostic_only_basis_unverified": "Raman denominator or source basis remains unverified",
+            }[row["target_membership"]]
+        yield dict(
+            row, disposition=disposition, reason=reason, comparison_identity=identity
+        )
+    assert linked == scored_targets.keys(), scored_targets.keys() - linked
+
+
 def property_rows(
-    spec, point, props, templates, native_rows, packet, cp_rows, kim, arcis
+    spec, point, props, templates, native_rows, packet, cp_rows, kim, arcis, vinjarapu
 ):
     mapping = point["parameters"]
     finished = set()
@@ -504,7 +583,7 @@ def property_rows(
                 -0.001,
             )
         elif group in ("common149", "restored species", "Jakobsen"):
-            prop, unit = "NMR speciation", "mol/mol"
+            prop, unit = speciation_property(source), "mol/mol"
         elif group == "Cp":
             prop, unit, source = "Liquid Cp", "kJ/(kg K)", "Hilliard2008"
             scale = row["row"]["feed_amount_mol"] / (1000 * row["row"]["feed_mass_kg"])
@@ -533,6 +612,8 @@ def property_rows(
             role="Original fitted",
             observed=pred["observed"] * scale,
         )
+        if identity in vinjarapu:
+            meta["locator"] = vinjarapu[identity]["source_row"]
         item = result(meta, pred)
         if item["predicted"] is not None:
             item["predicted"] *= scale
@@ -644,7 +725,7 @@ def property_rows(
             yield result(
                 dict(
                     identity=row["identity"],
-                    property="NMR speciation",
+                    property=speciation_property(source),
                     subset="Broad speciation",
                     source=source,
                     T_K=observation["request"]["temperature"]["value"],
@@ -697,22 +778,53 @@ def property_rows(
                 if r["source"] == "Arcis2011"
             ],
         ),
-        (
-            "Kim2014",
-            [
-                dict(
-                    identity=r["record_id"],
-                    T_K=r["T_K"],
-                    pressure=heat["system_pressure_Pa"],
-                    previous_loading=r["previous_loading"],
-                    loading=r["loading"],
-                    observed=r["observed_kJ_mol"],
-                    loading_ceiling=heat["loading_ceiling"],
-                )
-                for r in heat["rows"]
-            ],
-        ),
     ]
+    retained_heat = [
+        {
+            "identity": row["record_id"],
+            "source": row["source"],
+            "T_K": row["T_K"],
+            "pressure": heat["system_pressure_Pa"],
+            "previous_loading": row["previous_loading"],
+            "loading": row["loading"],
+            "observed": row["observed_kJ_mol"],
+            "loading_ceiling": heat["loading_ceiling"],
+            "locator": vinjarapu[row["record_id"]]["source_row"]
+            if row["source"] == "Vinjarapu2024"
+            else row["record_id"],
+        }
+        for row in heat["rows"]
+    ]
+    covered = finished | {row["identity"] for row in retained_heat}
+    table4 = [row for row in vinjarapu.values() if row["source_table"] == "Table 4"]
+    # Admit the full source loading span to the existing bubble-pressure check.
+    ceiling = max(float(row["CO2_loading_mol_per_mol_MEA"]) for row in table4)
+    supplemental_heat = [
+        dict(
+            identity=row["record_id"],
+            source="Vinjarapu2024",
+            T_K=float(row["temperature_degC"]) + 273.15,
+            pressure=float(row["system_pressure_bar"]) * 1e5,
+            previous_loading=0.0,
+            loading=float(row["CO2_loading_mol_per_mol_MEA"]),
+            observed=float(row["dHint_kJ_per_mol_CO2_reported"]),
+            loading_ceiling=ceiling,
+            locator=row["source_row"],
+        )
+        for row in table4
+        if row["record_id"] not in covered
+    ]
+    for source in ("Kim2014", "Vinjarapu2024"):
+        series.append(
+            (
+                source,
+                [
+                    row
+                    for row in retained_heat + supplemental_heat
+                    if row["source"] == source
+                ],
+            )
+        )
     for source, intervals in series:
         for row in mea.heat_intervals(spec, mapping, templates, intervals):
             available = row["status"] == "available"
@@ -726,6 +838,10 @@ def property_rows(
                     loading=row["loading"],
                     previous_loading=row["previous_loading"],
                     system_pressure_Pa=row["pressure"],
+                    locator=row.get("locator", row["identity"]),
+                    bubble_pressure_Pa=row["diagnostic"]
+                    if row["status"] == "bubble_pressure_exceeded"
+                    else None,
                     unit="kJ/mol CO2",
                     role="Held out",
                     observed=row["observed"],
@@ -734,7 +850,9 @@ def property_rows(
                     status="Available" if available else row["status"],
                     value=row["predicted"],
                     requested_tolerance_met=available,
-                    message=row["diagnostic"],
+                    message="Bubble pressure exceeds the experimental pressure"
+                    if row["status"] == "bubble_pressure_exceeded"
+                    else row["diagnostic"],
                 ),
             )
 
@@ -846,6 +964,8 @@ def main():
     packet = mea.load_state_packet()["observations"]
     cp = csv_rows(CP)
     arcis = csv_rows(ARCIS)
+    vinjarapu = {r["record_id"]: r for r in csv_rows(VINJARAPU)}
+    canonical_species = csv_rows(SPECIATION)
     csv_rows(KIM["kim"])
     kim = list(
         mea.kim_intervals(KIM["kim"], KIM["heat_pressure"], KIM["loading_ceiling"])
@@ -933,6 +1053,7 @@ def main():
                 cp,
                 kim,
                 arcis,
+                vinjarapu,
             )
         )
         checks = document(REPORTED / "properties/bubble-checks.json.gz")["rows"]
@@ -1025,12 +1146,14 @@ def main():
         sensitivity.extend(dict(loading_rule=label, **r) for r in grouped)
 
     property_summary = property_summaries(prop, supplemental)
+    species_disposition = list(speciation_disposition(canonical_species, prop))
     for name, rows in (
         ("pressure-rows.csv", pressure),
         ("pressure-summary.csv", mle),
         ("jou-sensitivity.csv", sensitivity),
         ("property-rows.csv", prop),
         ("property-summary.csv", property_summary),
+        ("speciation-disposition.csv", species_disposition),
         ("isotherm-rows.csv", curves),
     ):
         write_csv(name, rows)
@@ -1049,6 +1172,23 @@ def main():
                         ("properties", prop),
                         ("isotherms", curves),
                     )
+                },
+                speciation_source_dispositions=dict(
+                    Counter(row["disposition"] for row in species_disposition)
+                ),
+                observation_status_counts={
+                    arm: {
+                        label: dict(
+                            Counter(r["status"] for r in rows if r["arm"] == arm)
+                        )
+                        for label, rows in (
+                            ("primary_pressure", primary),
+                            ("auxiliary_pressure", supplemental),
+                            ("properties", prop),
+                            ("isotherms", curves),
+                        )
+                    }
+                    for arm in ("P0", "PAS", "PAS-prime")
                 },
                 overall=[r for r in mle if r["dimension"] == "Overall"],
                 bubble_checks=total_checks,

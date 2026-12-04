@@ -69,19 +69,32 @@ AARD is 27.25%, 22.46%, and 20.66%. The overall conclusion survives
 the loading convention. [Jou sensitivity](jou-sensitivity.csv)
 
 The property table gives AARD in percent. The refits improve the pooled
-absorption enthalpy and loaded total pressure. Whole-suite speciation
-worsens and heat-capacity and density errors shift slightly. On the 94
-common149 speciation targets, AARD is 7.44%, 7.55%, and 7.71%. For the
-eight fitted Vinjarapu heats it is 2.03%, 3.86%, and 3.52%. The wider
-heat pool contains 73 scored Kim–Svendsen, 29 Kim 2014, and 14 Arcis
-observations alongside those eight fitted points. The property CSV gives
-the heat results by source and temperature and includes absolute deviations
-in the property units. [Property summary](property-summary.csv)
+absorption enthalpy and loaded total pressure. Both speciation cohorts
+show higher errors and heat-capacity and density errors shift slightly.
+The 61 Böttinger and Jakobsen NMR targets and 76 Matin targets derived
+from titration have separate scores. The 94 common149 speciation targets
+span both methods.
+
+The three vectors share 129 scored heat targets. At 393.15 K the five
+Vinjarapu Table 5 targets and seven Kim 2014 targets belong to separate
+source cohorts. All eight additional Vinjarapu Table 4 targets use
+integral heats from unloaded solvent at 313.15 K and 17.34 bar. Rows
+09–13 admit the liquid-only calculation for all three vectors. Row 14
+admits it for P0, and the two prototypes predict bubble pressures of
+28.59 and 29.87 bar. At rows 15–16, each vector predicts a bubble
+pressure above the experimental pressure. At row 09, the three models
+give 77.86, 80.85, and 80.52 kJ/mol CO₂ against 79 kJ/mol. The row ledger
+preserves each comparison and the bubble pressures that prevent matching the measured
+flow-mixing heat on the liquid-only basis. [Property rows](property-rows.csv)
 
 | Property | Scored / inventory | P0 | PAS | PAS′ |
 | --- | ---: | ---: | ---: | ---: |
-| NMR speciation | 137 / 137 | 16.530 | 18.938 | 19.239 |
-| Absorption enthalpy | 124 / 140 | 15.230 | 13.736 | 13.774 |
+| NMR speciation | 61 / 61 | 6.428 | 6.762 | 6.926 |
+| Matin titration-derived speciation | 76 / 76 | 24.638 | 28.711 | 29.122 |
+| Absorption enthalpy | 129 / 148 | 14.728 | 13.282 | 13.298 |
+| Vinjarapu Table 4 heat at 313.15 K | 13 / 16 | 2.128 | 3.160 | 2.742 |
+| Vinjarapu Table 5 heat at 393.15 K | 5 / 5 | 5.754 | 2.881 | 3.049 |
+| Kim 2014 heat at 393.15 K | 7 / 7 | 9.956 | 8.971 | 9.176 |
 | Liquid heat capacity | 60 / 77 | 2.777 | 2.814 | 2.811 |
 | Liquid density | 234 / 234 | 0.281 | 0.288 | 0.288 |
 | Loaded total pressure | 133 / 308 | 17.938 | 13.802 | 13.300 |
@@ -94,15 +107,16 @@ in the property units. [Property summary](property-summary.csv)
 
 ## Numerical accounting
 
-Each vector has 1,700 observation targets. All 1,266 admitted calculations
-converged at their requested tolerance. The 434 remaining targets have
-explicit source or domain dispositions.
+Each vector has 1,726 observation targets. The admitted calculations
+converged at their requested tolerance, with 1,272 available for P0 and
+1,271 each for PAS and PAS′. The remaining targets have explicit source
+or domain dispositions.
 
 | Observation family | Inventory per vector | Converged | Refusals per vector |
 | --- | ---: | ---: | --- |
 | Loaded MEA CO₂ partial pressure | 441 | 369 | 72 outside 293.15–393.15 K, including 16 colder and 56 hotter |
-| Other pressure targets | 572 | 243 | 51 outside the temperature interval and 278 with source exclusions |
-| Other properties | 687 | 654 | 17 above the retained heat-capacity loading domain and 16 above the calorimetry loading ceiling |
+| Other pressure targets | 590 | 243 | 51 outside the temperature interval and 296 with source exclusions |
+| Other properties | 695 | 660 P0, 659 PAS and PAS′ | 17 outside the heat-capacity loading domain, 16 above the calorimetry loading ceiling, and 2 P0 or 3 PAS and PAS′ with calculated bubble pressures above the experimental pressure |
 
 All 500 isotherm grid states per vector converged. The GC sensitivity
 has 124 Jou rows per vector, with ten recalculated loading coordinates.
@@ -138,9 +152,10 @@ plots and text. [Numerical provenance](summary.json)
   figure uses ±2 K for all five nominal panels and ±1.5 percentage points for 30
   wt% MEA. The three model curves use exactly 30 wt% at the listed temperature.
 - The pressure pool uses positive source CO₂ partial pressures. Wagner Table 4
-  and Aronu Table 4 enter as measured total pressure. The #450 Kim calorimeter
-  pressure subtractions retain their source exclusions, including two negative
-  values. The cross-property ledger includes loaded total pressure, Hilliard
+  and Aronu Table 4 enter as measured total pressure. All 27 Kim calorimeter
+  pressures appear in the auxiliary ledger with source exclusions. Ten give
+  negative subtractions and 17 use the constant solvent-pressure assumption.
+  The cross-property ledger includes loaded total pressure, Hilliard
   solvent partial pressures, CO₂-free Cai MEA–water boiling temperatures and
   vapor water mole fractions, and amine-free Kiepe CO₂–water total pressure.
   The Jou cell total pressures and estimated solvent terms and Tong's reported
@@ -149,7 +164,11 @@ plots and text. [Numerical provenance](summary.json)
   [Pressure inventory and dispositions](../mea-rich-stripper/inventory.csv)
 - Speciation keeps the retained measured species and aggregates on their
   declared amount basis. The common149 speciation subset has 94 targets.
-  Derived Jakobsen carbonate carbon shares are reported separately. Heat is
+  The canonical inventory records the disposition of all 639 source rows.
+  Its 139 evaluated source rows map to 137 targets because two Jakobsen
+  targets each combine bicarbonate and carbonate observations. The other
+  500 source rows carry explicit exclusions. Derived Jakobsen carbonate
+  carbon shares are reported separately. Heat is
   expressed as positive exothermic heat per mole of added CO₂, with the retained
   loading intervals and pressure checks. The four fitted heat capacities are
   converted from J per mol feed per K to kJ per kg per K. The broad density
@@ -175,6 +194,7 @@ plots and text. [Numerical provenance](summary.json)
 | [Jou sensitivity](jou-sensitivity.csv) | Canonical and GC-first scores for Jou and the resulting pooled pressure comparison |
 | [Property observations](property-rows.csv) | Non-VLE predictions, property units, conditions and dispositions |
 | [Property summary](property-summary.csv) | Property, source, temperature and fit-subset statistics, including separate pressure quantities |
+| [Canonical speciation dispositions](speciation-disposition.csv) | All source rows, with a comparison identity or an exclusion reason |
 | [Isotherm values](isotherm-rows.csv) | Curve values and solver outcomes at each retained grid point |
 | [Numerical provenance](summary.json) | Engine commit and wheel digest, input hashes, vector changes and bubble-start checks |
 | Isotherms | [PNG](figures/fig1_isotherms_absorber_stripper.png) · [PDF](figures/fig1_isotherms_absorber_stripper.pdf) |

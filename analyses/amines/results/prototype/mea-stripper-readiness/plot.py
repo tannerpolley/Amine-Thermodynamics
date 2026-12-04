@@ -297,23 +297,39 @@ def tradeoff(pressure, prop):
     )
     axes[1, 0].set_title("(c) CO₂ pressure by loading", loc="left")
     axes[1, 0].set_xlabel("AARD (%)")
-    property_groups = {
-        (r["arm"], r["band"]): r for r in prop if r["dimension"] == "Property"
-    }
-    props = ["NMR speciation", "Absorption enthalpy", "Liquid Cp", "Liquid density"]
+    property_groups = {(r["arm"], r["dimension"], r["band"]): r for r in prop}
+    properties = [
+        ("Property", "NMR speciation", "Böttinger/Jakobsen NMR"),
+        ("Property", "Titration-derived speciation", "Matin titration"),
+        ("Property", "Absorption enthalpy", "Absorption enthalpy"),
+        (
+            "Source and temperature (K)",
+            "Absorption enthalpy | Vinjarapu2024 | 393.15",
+            "393 K heat · Vinjarapu",
+        ),
+        (
+            "Source and temperature (K)",
+            "Absorption enthalpy | Kim2014 | 393.15",
+            "393 K heat · Kim 2014",
+        ),
+        ("Property", "Liquid Cp", "Liquid $C_p$"),
+        ("Property", "Liquid density", "Liquid density"),
+    ]
     ax = axes[1, 1]
-    y = np.arange(len(props))
+    y = np.arange(len(properties))
     for i, (arm, color, marker) in enumerate(zip(ARMS, COLORS, MARKERS, strict=True)):
-        values = [float(property_groups[arm, label]["AARD_percent"]) for label in props]
+        values = [
+            float(property_groups[arm, dimension, key]["AARD_percent"])
+            for dimension, key, _ in properties
+        ]
         ax.scatter(
-            values, y + (i - 1) * 0.17, color=color, marker=marker, s=30, zorder=3
+            values, y + (i - 1) * 0.20, color=color, marker=marker, s=25, zorder=3
         )
-    names = ("NMR speciation", "Absorption enthalpy", "Liquid $C_p$", "Liquid density")
     ax.set_yticks(
         y,
         [
-            f"{label}   ({property_groups['P0', key]['matched']})"
-            for key, label in zip(props, names, strict=True)
+            f"{label}   ({property_groups['P0', dimension, key]['matched']})"
+            for dimension, key, label in properties
         ],
     )
     ax.invert_yaxis()
@@ -334,18 +350,26 @@ def residuals(rows):
         left=0.095, right=0.97, bottom=0.15, top=0.89, wspace=0.11, hspace=0.27
     )
     bands = {
-        "≤313.15": ("≤313.15 K", "#0072B2", "o"),
+        "313.15": ("313.15 K nominal", "#0072B2", "o"),
         "333.15": ("333.15 K", "#009E73", "s"),
         "353.15": ("353.15 K", "#874D80", "D"),
         "373.15": ("373.15 K", "#D55E00", "^"),
         "393.15": ("393.15 K", "#806224", "v"),
-        "Other": ("Other temperatures", "#5E6670", "x"),
+        "Other": ("Other T, incl. 298 K", "#5E6670", "x"),
     }
     blocks = (
-        ("Absorber temperatures", ("≤313.15", "333.15"), (0.20, 0.50)),
+        ("Nominal absorber temperatures", ("313.15", "333.15"), (0.35, 0.50)),
         ("Intermediate and off-band temperatures", ("353.15", "Other"), None),
         ("Stripper temperatures", ("373.15", "393.15"), (0.15, 0.45)),
     )
+    calculated = []
+    for row in rows:
+        if row["status"] != "Available" or float(row["predicted"]) <= 0:
+            continue
+        nominal = row["temperature_band"]
+        if abs(float(row["T_K"]) - 313.15) <= 2:
+            nominal = "313.15"
+        calculated.append(dict(row, plot_band=nominal if nominal in bands else "Other"))
     for i, (title, keys, window) in enumerate(blocks):
         for j, (arm, label) in enumerate(
             zip(("P0", "PAS-prime"), ("P0", "PAS′"), strict=True)
@@ -359,22 +383,8 @@ def residuals(rows):
             for band in keys:
                 _, color, marker = bands[band]
                 points = [
-                    r
-                    for r in rows
-                    if r["arm"] == arm
-                    and r["status"] == "Available"
-                    and float(r["predicted"]) > 0
-                    and r["temperature_band"] == band
+                    r for r in calculated if r["arm"] == arm and r["plot_band"] == band
                 ]
-                if band == "Other":
-                    points = [
-                        r
-                        for r in rows
-                        if r["arm"] == arm
-                        and r["status"] == "Available"
-                        and float(r["predicted"]) > 0
-                        and r["temperature_band"] not in bands
-                    ]
                 ax.scatter(
                     [float(r["loading"]) for r in points],
                     [
@@ -404,7 +414,7 @@ def residuals(rows):
     fig.text(
         0.5,
         0.025,
-        "Shading spans α = 0.20–0.50 near 313–333 K and α = 0.15–0.45 near 373–393 K.",
+        "Shading marks the rich absorber (α = 0.35–0.50, 313–333 K nominal) and stripper (α = 0.15–0.45, 373–393 K nominal) spans.",
         ha="center",
         fontsize=9,
     )

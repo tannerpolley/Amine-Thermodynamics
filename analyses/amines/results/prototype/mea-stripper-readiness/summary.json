@@ -7,6 +7,8 @@
     "analyses/mea_parameter_bundle/results/paper-evidence-341/paper-evidence/canonical-pressure.csv": "841a3254e3576e9d6ad76c38c07ad15072ce8515337c46940b110733eb8b5de0",
     "analyses/mea_parameter_bundle/heat-capacity-264/sources.csv": "368637fac40a11ec2ced1af46c587a54de5bc527eea3512aa388f076b25491ed",
     "analyses/amines/results/mea/reported/properties/reference-diagnosis/replay/salt-anchored-435/MEA/evidence/F4/heat.csv": "7617a38cbea3acbde1c1b8d7b325d431b78f815cc8bafe5fe4272923a362210c",
+    "data/reference/MEA/observations/calorimetry/Vinjarapu_2024_calorimetry_30wt.csv": "61b6aaab4f5ae791a7064bc25efdba1b1fd81f0cce5d5975a280e950ea15522c",
+    "data/reference/MEA/observations/liquid_speciation/Canonical_Combined_ChEq.csv": "38326453cfe11b30f2e83e2c33e9342037a8f2bbbec0d95938384806e935383b",
     "analyses/mea_parameter_bundle/results/same-data-comparison/part1/published/kim2007-heat-pathways/kim-heat.csv": "f471457017db64cf167385726c7778e374b6ff3d261f0cae2e34e42c74bcab01",
     "analyses/amines/results/prototype/mea-loading-error/pressure.csv": "1315bfdfbfc63469c07f8d7bbf5a61d911981dd7729e13b4ef4c324460ed1ee5",
     "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
@@ -18,6 +20,7 @@
     "data/reference/MEA/observations/vapor_liquid_equilibrium/Wagner_2013_VLE.csv": "8e6a2efa193a2b676d0cbf793316434bbba7453c209baac6cdc9520dc8eb7944",
     "data/reference/MEA/observations/vapor_liquid_equilibrium/Tong_2012_VLE.csv": "17f7fe263c315d2a28238475828c5465c3d4785b26e11eb86714a1607cdf5166",
     "data/reference/MEA/observations/vapor_liquid_equilibrium/Dugas_2011_VLE.csv": "361e3cc4aed4d2ae04bf91df4534ed8807366ca4bcbc174d67ef8c10765d5527",
+    "data/reference/MEA/observations/vapor_liquid_equilibrium/Kim_2014_VLE.csv": "587c252cfa076b5783c47e3711354b7a3966d5a5135a99e52d645e66df6c6cee",
     "analyses/amines/results/move/mea/reported/properties/off-window.json.gz": "b7289e82f0cd4533ee0a25f92236eaf4c2d29c56625f0058fef4c2367d539d59",
     "analyses/amines/results/move/mea/reported/properties/wagner.json.gz": "8a725c347e541672ff001f158138fe3c424d1c75706f37effa375352f7bf1088",
     "analyses/amines/results/move/mea/reported/properties/expanded-pressure.json.gz": "b7901ba5d5d8056e23edabeb144940b46296d5a0c06222f9f7bcd526d517cfce",
@@ -73,19 +76,85 @@
       "PAS-prime": 441
     },
     "auxiliary_pressure": {
-      "P0": 572,
-      "PAS": 572,
-      "PAS-prime": 572
+      "P0": 590,
+      "PAS": 590,
+      "PAS-prime": 590
     },
     "properties": {
-      "P0": 687,
-      "PAS": 687,
-      "PAS-prime": 687
+      "P0": 695,
+      "PAS": 695,
+      "PAS-prime": 695
     },
     "isotherms": {
       "P0": 500,
       "PAS": 500,
       "PAS-prime": 500
+    }
+  },
+  "speciation_source_dispositions": {
+    "Excluded": 500,
+    "Evaluated": 139
+  },
+  "observation_status_counts": {
+    "P0": {
+      "primary_pressure": {
+        "Available": 369,
+        "OutsideDeclaredDomain": 72
+      },
+      "auxiliary_pressure": {
+        "Available": 243,
+        "SourceExcluded": 296,
+        "OutsideDeclaredDomain": 51
+      },
+      "properties": {
+        "Available": 660,
+        "OutsideDeclaredDomain": 17,
+        "above_ceiling": 16,
+        "bubble_pressure_exceeded": 2
+      },
+      "isotherms": {
+        "Available": 500
+      }
+    },
+    "PAS": {
+      "primary_pressure": {
+        "Available": 369,
+        "OutsideDeclaredDomain": 72
+      },
+      "auxiliary_pressure": {
+        "Available": 243,
+        "SourceExcluded": 296,
+        "OutsideDeclaredDomain": 51
+      },
+      "properties": {
+        "Available": 659,
+        "OutsideDeclaredDomain": 17,
+        "above_ceiling": 16,
+        "bubble_pressure_exceeded": 3
+      },
+      "isotherms": {
+        "Available": 500
+      }
+    },
+    "PAS-prime": {
+      "primary_pressure": {
+        "Available": 369,
+        "OutsideDeclaredDomain": 72
+      },
+      "auxiliary_pressure": {
+        "Available": 243,
+        "SourceExcluded": 296,
+        "OutsideDeclaredDomain": 51
+      },
+      "properties": {
+        "Available": 659,
+        "OutsideDeclaredDomain": 17,
+        "above_ceiling": 16,
+        "bubble_pressure_exceeded": 3
+      },
+      "isotherms": {
+        "Available": 500
+      }
     }
   },
   "overall": [
