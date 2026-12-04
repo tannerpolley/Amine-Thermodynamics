@@ -60,7 +60,7 @@ pressure row met its equilibrium tolerance.
 | PAS | 254.184857971430 | 1.48 × 10⁻¹⁴ | 202 | 2.59 × 10⁻¹³ |
 | PAS′ | 237.689770338752 | 3.16 × 10⁻¹⁴ | 404 | 2.49 × 10⁻¹³ |
 
-[Fit A locked-wheel receipt](../../shared/wheel-qualification-38fba6d4/mea.json.gz) · [PAS replay](replay-PAS.json.gz) · [PAS′ replay](replay-PAS-prime.json.gz)
+[Fit A locked-wheel replay](../../shared/wheel-qualification-38fba6d4/mea.json.gz) · [PAS replay](replay-PAS.json.gz) · [PAS′ replay](replay-PAS-prime.json.gz)
 
 ## Finite phase searches
 
@@ -135,7 +135,7 @@ objective rose from 1.87 to 77.78 with PAS and 82.01 with PAS′ at fixed
 diameter, while its pressure contribution moved by less than 0.5 objective
 units. A coupled four-amine substitution would require new
 DEA and AMP fits and qualification on the new donor. A standalone MEA export
-can coexist with the paper's original Fit A donor. [DEA receipts](transfer-dea.json.gz) · [AMP receipts](transfer-amp.json.gz)
+can coexist with the paper's original Fit A donor. [DEA prediction results](transfer-dea.json.gz) · [AMP prediction results](transfer-amp.json.gz)
 
 ## Column handoff and reproduction
 
