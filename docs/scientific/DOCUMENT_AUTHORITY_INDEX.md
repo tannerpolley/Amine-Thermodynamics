@@ -13,7 +13,7 @@ state. Scientific records retain decisions and evidence under the owners below.
 | [Submission metadata](latex/submission_metadata.yml) | Submission date, archived deposit, producing wheel and parameter identities |
 | [Editorial decisions](writing/STYLE.md) | Standing manuscript, supplement, and figure requirements |
 | [Pre-rebuild bundle notebook](../../analyses/mea_parameter_bundle/notebook.qmd) and [September audit](REPOSITORY_AUDIT_2026-09-08.md) | Historical estimates, assessment choices, and checkout discrepancies |
-| [ePC-SAFT](https://github.com/tannerpolley/epcsaft) | Current application-independent equations, equilibrium, regression, and native API |
+| [ePC-SAFT](https://github.com/tannerpolley/epcsaft) | Application-independent equations, phase equilibrium, and parameter fitting through epcsaft.equilibrium and epcsaft.regression.fit |
 | [ePC-SAFT Validation](https://github.com/tannerpolley/epcsaft-validation) | Historical methods, wheels, and archived validation evidence |
 
 Better BibTeX owns the Zotero bibliography export and Zotero Companion owns
