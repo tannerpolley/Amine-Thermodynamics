@@ -1,0 +1,583 @@
+{
+  "engine_commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+  "engine_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "sources": {
+    "hartono-2020-hot-vle.csv": {
+      "sha256": "5b836fb7519441eaadd319ade41646143b80ff095edb11252720b9bd7d82d5e7",
+      "rows": 53
+    },
+    "hartono-2020-partial-vle.csv": {
+      "sha256": "f565c51a71be41f988c927e705548bde07177a7e9c1fd203f34a20ec72e6e749",
+      "rows": 109
+    },
+    "hartono-2021-heats.csv": {
+      "sha256": "53329ebd22d93ccedafa4b1acf3d8c1c229097e44f1cd40f4b9113377a2f4fb9",
+      "rows": 37
+    },
+    "morlando-2025-table2.csv": {
+      "sha256": "6fab7a9cb56f0b1d2c77853324c50ad1f18a8e4c05d32f32a568386db0d3ef15",
+      "rows": 53
+    },
+    "mehdizadeh-2013-figure6.csv": {
+      "sha256": "a8bcdf93d5594a404d751d63b430d759ebaf64ff46810aa86043cb68fbb41678",
+      "rows": 87
+    },
+    "liquid-cp.csv": {
+      "sha256": "6bcfca27097b6b16b9cd46e5baccfce6b31cebb8ef48c78f4e66a08338576aad",
+      "rows": 36
+    },
+    "kim-2011-pka.csv": {
+      "sha256": "857579f30362e30e61175aa2dfa68cb1e037875cf7c9ccdf4a6d95c2c2b69d8c",
+      "rows": 13
+    },
+    "loaded-solid-observations.csv": {
+      "sha256": "23e1a38953b6727a1b1fc5989319c265dc2e15ccb05995d3f82b1bbf03d667ca",
+      "rows": 7
+    },
+    "ideal-gas-cp.json": {
+      "sha256": "6c52105c1daf2505defdfc5574d8f8aa2940a93a91c5e6d4bf27c0a4a3bd89d4",
+      "rows": null
+    }
+  },
+  "starts": [
+    {
+      "start": 1,
+      "initialization": "reported A0",
+      "status": "converged",
+      "initial_cost": 477.5489954528265,
+      "final_cost": 283.9013858493718,
+      "replay_cost": 283.90138584882726,
+      "retained_rows": 230,
+      "refused_rows": 0,
+      "iterations": 41,
+      "fingerprint": "9a5d6a1a17bc63a5b9505882c6307f0c011ca47b1ec241f4e52c5f9940c74130"
+    },
+    {
+      "start": 2,
+      "initialization": "perturbed A0",
+      "status": "converged",
+      "initial_cost": 485.8090073819275,
+      "final_cost": 283.90138585290214,
+      "replay_cost": 283.90138585301304,
+      "retained_rows": 230,
+      "refused_rows": 0,
+      "iterations": 36,
+      "fingerprint": "220a8171333d0149437e14ddb45e17b695c42b4b12db945b79d68dc8f30e5133"
+    },
+    {
+      "start": 3,
+      "initialization": "analyses/amp_transfer/results/retransfer-412-f2-05e94210/main/parameters.json",
+      "status": "converged",
+      "initial_cost": 1591.7793766187187,
+      "final_cost": 283.90138583258545,
+      "replay_cost": 283.9013858342367,
+      "retained_rows": 230,
+      "refused_rows": 0,
+      "iterations": 57,
+      "fingerprint": "6b4d31015aab9525705c9129beb0fcd56f3eefe0adba3370fea4e407a8b3492b"
+    }
+  ],
+  "selected_start": 3,
+  "arms": {
+    "A0": {
+      "benchmark": {
+        "hartono_2021_total": {
+          "attempted": 65,
+          "scored": 65,
+          "unscored": 0,
+          "aard_pct": 10.608214095346963,
+          "mae": 27274.788963663814,
+          "bias": -4163.5153124891
+        },
+        "hartono_2021_hot_holdout_total": {
+          "attempted": 18,
+          "scored": 18,
+          "unscored": 0,
+          "aard_pct": 6.849981265149293,
+          "mae": 24838.479416068367,
+          "bias": -16304.84685269112
+        },
+        "hartono_2020_total": {
+          "attempted": 53,
+          "scored": 53,
+          "unscored": 0,
+          "aard_pct": 10.882917659933812,
+          "mae": 60.40942888550689,
+          "bias": 49.65543924735163
+        },
+        "hartono_2020_total_373_393": {
+          "attempted": 46,
+          "scored": 46,
+          "unscored": 0,
+          "aard_pct": 10.459750564928425,
+          "mae": 59.594499868267064,
+          "bias": 47.210306134584236
+        },
+        "hartono_2020_pCO2": {
+          "attempted": 109,
+          "scored": 109,
+          "unscored": 0,
+          "aard_pct": 33.19044323295807,
+          "mae": 0.9338594415334978,
+          "bias": -0.08051452517546881
+        },
+        "tong_2012_total": {
+          "attempted": 45,
+          "scored": 45,
+          "unscored": 0,
+          "aard_pct": 10.349909643769514,
+          "mae": 29365.21691747249,
+          "bias": -3097.928386778165
+        },
+        "kundu_pCO2": {
+          "attempted": 51,
+          "scored": 51,
+          "unscored": 0,
+          "aard_pct": 15.637975993481152,
+          "mae": 5985.504758962292,
+          "bias": -2521.4986036147716
+        },
+        "ciftja_nmr_carbamate": {
+          "attempted": 57,
+          "scored": 57,
+          "unscored": 0,
+          "aard_pct": 23.447071463984933,
+          "mae": 0.0049202064633072275,
+          "bias": 0.00012302711511370283
+        },
+        "hartono_2021_heat": {
+          "attempted": 37,
+          "scored": 37,
+          "unscored": 0,
+          "aard_pct": 26.84009668567242,
+          "mae": 11.631262825152048,
+          "bias": -10.335902693727249
+        },
+        "hartono_2021_heat_calibration": {
+          "attempted": 34,
+          "scored": 34,
+          "unscored": 0,
+          "aard_pct": 27.036195272869115,
+          "mae": 11.900647320246973,
+          "bias": -10.506184689327942
+        },
+        "morlando_2025_total": {
+          "attempted": 50,
+          "scored": 50,
+          "unscored": 0,
+          "aard_pct": 14.167357710170663,
+          "mae": 22.809552411363857,
+          "bias": 9.331553391660421
+        },
+        "morlando_2025_pCO2": {
+          "attempted": 53,
+          "scored": 44,
+          "unscored": 9,
+          "aard_pct": 27.207153827006778,
+          "mae": 26.282421212959285,
+          "bias": 14.40869124112417
+        },
+        "morlando_2025_heat": {
+          "attempted": 50,
+          "scored": 50,
+          "unscored": 0,
+          "aard_pct": 16.9862354318104,
+          "mae": 12.811531220488911,
+          "bias": -11.513504890616609
+        },
+        "mehdizadeh_differential_heat": {
+          "attempted": 58,
+          "scored": 58,
+          "unscored": 0,
+          "aard_pct": 42.31702199171367,
+          "mae": 30.642102255806005,
+          "bias": -30.324486677504247
+        },
+        "cp_loaded": {
+          "attempted": 24,
+          "scored": 24,
+          "unscored": 0,
+          "aard_pct": 5.780991197261797,
+          "mae": 0.22482619743686563,
+          "bias": 0.21016330360101645
+        },
+        "cp_unloaded": {
+          "attempted": 12,
+          "scored": 12,
+          "unscored": 0,
+          "aard_pct": 5.573230536831498,
+          "mae": 0.2230790400826547,
+          "bias": 0.2230790400826547
+        },
+        "ice": {
+          "attempted": 14,
+          "scored": 14,
+          "unscored": 0,
+          "aard_pct": 0.349868147047284,
+          "mae": 0.8910404026346502,
+          "bias": 0.029860703430194185
+        }
+      },
+      "duty": [
+        {
+          "status": "available",
+          "w_AMP": "0.2",
+          "alpha_rich": "0.5862719510909875",
+          "alpha_lean": "0.08178702377204038",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "942302.0906306455",
+          "Cp_eq_mid_kJ_kg_K": "4.0028709158853175",
+          "steam_mol_per_mol_CO2": "0.27763671845846344",
+          "Q_des_GJ_t": "1.6028669674841058",
+          "Q_vap_GJ_t": "0.25262408704197914",
+          "Q_sens_GJ_t": "0.8300570413640601",
+          "Q_total_GJ_t": "2.685548095890145"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.268",
+          "alpha_rich": "0.528861028921382",
+          "alpha_lean": "0.07408346684928391",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "900031.3815207849",
+          "Cp_eq_mid_kJ_kg_K": "3.938161452867605",
+          "steam_mol_per_mol_CO2": "0.287992062160945",
+          "Q_des_GJ_t": "1.586944911911628",
+          "Q_vap_GJ_t": "0.2620465051694167",
+          "Q_sens_GJ_t": "0.6805628451166387",
+          "Q_total_GJ_t": "2.529554262197683"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.3",
+          "alpha_rich": "0.5066979905540506",
+          "alpha_lean": "0.07165517551558873",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "873614.6271983387",
+          "Cp_eq_mid_kJ_kg_K": "3.9049211399237054",
+          "steam_mol_per_mol_CO2": "0.2961623542518636",
+          "Q_des_GJ_t": "1.578133447883805",
+          "Q_vap_GJ_t": "0.26948072565651493",
+          "Q_sens_GJ_t": "0.6319670101229031",
+          "Q_total_GJ_t": "2.479581183663223"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.35",
+          "alpha_rich": "0.47748191798726264",
+          "alpha_lean": "0.06891763116270296",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "830317.0875158334",
+          "Cp_eq_mid_kJ_kg_K": "3.8468946575490772",
+          "steam_mol_per_mol_CO2": "0.31124578639302675",
+          "Q_des_GJ_t": "1.5640630789979502",
+          "Q_vap_GJ_t": "0.28320527295442954",
+          "Q_sens_GJ_t": "0.570606322612491",
+          "Q_total_GJ_t": "2.417874674564871"
+        }
+      ],
+      "phase": {
+        "parents": 18,
+        "completed": 18,
+        "no_resolved_descent": 18,
+        "unresolved_parents": 0,
+        "trial_evidence": {
+          "no_resolved_descent": 180
+        },
+        "descents": []
+      },
+      "envelope": {
+        "rows": 120,
+        "bubble": {
+          "available": 120
+        },
+        "cp": {
+          "Available": 120
+        },
+        "h": {
+          "Available": 120
+        }
+      },
+      "cp_original": {
+        "OutsideInterval": 9,
+        "ReferenceUnavailable": 9,
+        "Available": 18
+      },
+      "native_records": 307,
+      "native_available": 307
+    },
+    "A1": {
+      "benchmark": {
+        "hartono_2021_total": {
+          "attempted": 65,
+          "scored": 65,
+          "unscored": 0,
+          "aard_pct": 14.303437588313196,
+          "mae": 33039.577927360006,
+          "bias": -21990.424166054054
+        },
+        "hartono_2021_hot_holdout_total": {
+          "attempted": 18,
+          "scored": 18,
+          "unscored": 0,
+          "aard_pct": 16.93848446366014,
+          "mae": 63498.975168519275,
+          "bias": -63474.33639974327
+        },
+        "hartono_2020_total": {
+          "attempted": 53,
+          "scored": 53,
+          "unscored": 0,
+          "aard_pct": 10.60872652394655,
+          "mae": 64.75947924257379,
+          "bias": -10.958348653329171
+        },
+        "hartono_2020_total_373_393": {
+          "attempted": 46,
+          "scored": 46,
+          "unscored": 0,
+          "aard_pct": 11.303127751827684,
+          "mae": 68.67794081096783,
+          "bias": -11.882031992188207
+        },
+        "hartono_2020_pCO2": {
+          "attempted": 109,
+          "scored": 109,
+          "unscored": 0,
+          "aard_pct": 42.62897698645112,
+          "mae": 1.160570361864879,
+          "bias": 0.37937542639208516
+        },
+        "tong_2012_total": {
+          "attempted": 45,
+          "scored": 45,
+          "unscored": 0,
+          "aard_pct": 15.686790247120127,
+          "mae": 40860.008401578765,
+          "bias": -25584.53415275139
+        },
+        "kundu_pCO2": {
+          "attempted": 51,
+          "scored": 51,
+          "unscored": 0,
+          "aard_pct": 42.911684297652954,
+          "mae": 9419.425401310005,
+          "bias": 8243.730610604398
+        },
+        "ciftja_nmr_carbamate": {
+          "attempted": 57,
+          "scored": 57,
+          "unscored": 0,
+          "aard_pct": 34.81995600632957,
+          "mae": 0.008132514174036959,
+          "bias": 0.0009019293901286269
+        },
+        "hartono_2021_heat": {
+          "attempted": 37,
+          "scored": 37,
+          "unscored": 0,
+          "aard_pct": 17.65379167034165,
+          "mae": 8.300641195835025,
+          "bias": 0.641692288074317
+        },
+        "hartono_2021_heat_calibration": {
+          "attempted": 34,
+          "scored": 34,
+          "unscored": 0,
+          "aard_pct": 17.28556121657472,
+          "mae": 8.282160342633958,
+          "bias": 0.6453402119809404
+        },
+        "morlando_2025_total": {
+          "attempted": 50,
+          "scored": 50,
+          "unscored": 0,
+          "aard_pct": 17.381869422480825,
+          "mae": 18.77648401527406,
+          "bias": 6.198619395491715
+        },
+        "morlando_2025_pCO2": {
+          "attempted": 53,
+          "scored": 44,
+          "unscored": 9,
+          "aard_pct": 42.76054338483557,
+          "mae": 21.506126999172427,
+          "bias": 10.920322699275705
+        },
+        "morlando_2025_heat": {
+          "attempted": 50,
+          "scored": 50,
+          "unscored": 0,
+          "aard_pct": 31.00238048398873,
+          "mae": 23.092204062717595,
+          "bias": -23.00485944959221
+        },
+        "mehdizadeh_differential_heat": {
+          "attempted": 58,
+          "scored": 58,
+          "unscored": 0,
+          "aard_pct": 51.13673599368658,
+          "mae": 37.59100364070414,
+          "bias": -37.59100364070414
+        },
+        "cp_loaded": {
+          "attempted": 24,
+          "scored": 24,
+          "unscored": 0,
+          "aard_pct": 8.499900585038896,
+          "mae": 0.33152139479642867,
+          "bias": 0.33017726624397925
+        },
+        "cp_unloaded": {
+          "attempted": 12,
+          "scored": 12,
+          "unscored": 0,
+          "aard_pct": 8.829916094329233,
+          "mae": 0.35549422532924746,
+          "bias": 0.35549422532924746
+        },
+        "ice": {
+          "attempted": 14,
+          "scored": 14,
+          "unscored": 0,
+          "aard_pct": 0.590288413683301,
+          "mae": 1.5447664232514373,
+          "bias": -1.5444407642034232
+        }
+      },
+      "duty": [
+        {
+          "status": "available",
+          "w_AMP": "0.2",
+          "alpha_rich": "0.5478378269917105",
+          "alpha_lean": "0.10081139585682647",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "660222.9025879769",
+          "Cp_eq_mid_kJ_kg_K": "4.057687909162425",
+          "steam_mol_per_mol_CO2": "0.4472876416488938",
+          "Q_des_GJ_t": "1.4849719751057693",
+          "Q_vap_GJ_t": "0.4069909511396877",
+          "Q_sens_GJ_t": "0.9486956442492753",
+          "Q_total_GJ_t": "2.8406585704947322"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.268",
+          "alpha_rich": "0.4706583064632835",
+          "alpha_lean": "0.09861217007859642",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "533187.2554370838",
+          "Cp_eq_mid_kJ_kg_K": "3.9844147075075695",
+          "steam_mol_per_mol_CO2": "0.6063498605449686",
+          "Q_des_GJ_t": "1.420261687795005",
+          "Q_vap_GJ_t": "0.5517230602591233",
+          "Q_sens_GJ_t": "0.8398661403431429",
+          "Q_total_GJ_t": "2.811850888397271"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.3",
+          "alpha_rich": "0.4387954407526202",
+          "alpha_lean": "0.09901584930936076",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "478440.3141206586",
+          "Cp_eq_mid_kJ_kg_K": "3.9450695213216322",
+          "steam_mol_per_mol_CO2": "0.7193711725323324",
+          "Q_des_GJ_t": "1.3868282767515119",
+          "Q_vap_GJ_t": "0.6545621440648414",
+          "Q_sens_GJ_t": "0.8151158206774445",
+          "Q_total_GJ_t": "2.856506241493798"
+        },
+        {
+          "status": "available",
+          "w_AMP": "0.35",
+          "alpha_rich": "0.3952523515156336",
+          "alpha_lean": "0.10110144665362082",
+          "approach_K": "10.0",
+          "hot_liquid_P_Pa": "406364.1132202416",
+          "Cp_eq_mid_kJ_kg_K": "3.8750179704219656",
+          "steam_mol_per_mol_CO2": "0.9567955268791694",
+          "Q_des_GJ_t": "1.3319326265640032",
+          "Q_vap_GJ_t": "0.8705966480433718",
+          "Q_sens_GJ_t": "0.7950478765033026",
+          "Q_total_GJ_t": "2.997577151110678"
+        }
+      ],
+      "phase": {
+        "parents": 24,
+        "completed": 24,
+        "no_resolved_descent": 22,
+        "unresolved_parents": 0,
+        "trial_evidence": {
+          "no_resolved_descent": 235,
+          "numerically_resolved_descending_split_with_estimated_uncertainty": 5
+        },
+        "descents": [
+          {
+            "T_K": 393.15,
+            "w_AMP": 0.35,
+            "alpha": 0.65,
+            "pressure_Pa": 1141693.7523128297,
+            "trials": 1,
+            "tpd_over_rt": -0.00010811602729177139,
+            "split_delta_g_over_rt": -2.0352573756099446e-05,
+            "split_error_estimate_over_rt": 2.328259830926587e-09
+          },
+          {
+            "T_K": 403.15,
+            "w_AMP": 0.35,
+            "alpha": 0.65,
+            "pressure_Pa": 1570503.582811851,
+            "trials": 4,
+            "tpd_over_rt": -0.0023970955722347753,
+            "split_delta_g_over_rt": -0.005223959019986069,
+            "split_error_estimate_over_rt": 2.2630309997628966e-09
+          }
+        ]
+      },
+      "envelope": {
+        "rows": 140,
+        "bubble": {
+          "available": 140
+        },
+        "cp": {
+          "Available": 140
+        },
+        "h": {
+          "Available": 140
+        }
+      },
+      "cp_original": {
+        "OutsideInterval": 9,
+        "ReferenceUnavailable": 9,
+        "Available": 18
+      },
+      "native_records": 307,
+      "native_available": 307
+    }
+  },
+  "enrtl_AARD_percent": {
+    "Hartono 2020": {
+      "hartono_2020_total": 14.5,
+      "hartono_2020_pCO2": 27.1
+    },
+    "Yi 2024": {
+      "hartono_2020_total": 16.1,
+      "hartono_2020_pCO2": 23.7,
+      "tong_2012_total": 8.0,
+      "total_pressure_published_pool": 12.1,
+      "pCO2_published_pool": 18.9,
+      "heat_published_pool": 6.5
+    },
+    "Morlando 2025": {
+      "hartono_2021_total": 10.0,
+      "hartono_2020_total": 12.9,
+      "hartono_2020_pCO2": 20.7,
+      "tong_2012_total": 8.4,
+      "morlando_2025_total": 12.1,
+      "morlando_2025_heat": 11.5,
+      "total_pressure_published_pool": 10.4,
+      "pCO2_published_pool": 20.7
+    }
+  }
+}
