@@ -120,28 +120,33 @@ def widen_model(model, upper=UPPER):
     else:
         model["reactions"] = copy.deepcopy(model["reactions"])
         for reaction in model["reactions"]:
-            reaction["correlation"]["temperature_max"] = model["domains"][reaction["name"]][1]
+            lo, hi = model["domains"][reaction["name"]]
+            reaction["correlation"].update(temperature_min=lo, temperature_max=hi)
     return model
 
 
 def cesar_model(models, upper=UPPER):
     coefficients = json.loads((CESAR.HERE / "fits.json").read_text())["C2a"]["x"]
     model = CESAR.Model(*coefficients).b
-    native = {}
+    predecessor = {
+        r["name"]: (r["correlation"]["temperature_min"], r["correlation"]["temperature_max"])
+        for r in model["reactions"]
+    }
+    donor_domains = {k: v for k, v in SUITE["reaction_window"](models["amp"]).items()
+                     if k in {"R1", "R2", "R3"}}
     for donor in ("amp", "pz"):
         for r in models[donor]["point"]["reactions"]["aqueous"]:
             name = r["name"]
-            native[f"{donor}-{name}" if name not in {"R1", "R2", "R3"} else name] = (
-                r["correlation"]["temperature_min"], r["correlation"]["temperature_max"])
-    model["domains"] = {}
-    for r in model["reactions"]:
-        limits = native[r["name"]]
-        if r["name"] in {"R1", "R2", "R3"}:
-            limits = SUITE["reaction_window"](models["amp"])[r["name"]]
-        r["correlation"]["temperature_min"], r["correlation"]["temperature_max"] = limits
-        model["domains"][r["name"]] = limits
+            if name not in {"R1", "R2", "R3"}:
+                donor_domains[f"{donor}-{name}"] = (
+                    r["correlation"]["temperature_min"], r["correlation"]["temperature_max"])
+    assert donor_domains.keys() == predecessor.keys()
+    model["domains"] = donor_domains
     model["thermal_refs"] = [models["amp"]]
+    # Widen a deep copy of the cached reaction dictionaries using the donor laws' bounds.
     widen_model(model, upper)
+    model["original_domains"] = predecessor
+    model["donor_domains"] = donor_domains
     # Issue 461's PZ-specific bubble factory assumes MDEA. The generic
     # assembler already declares the correct AMP and PZ vapor support.
     model["template"] = BASE["make_blend_bubble"](model, 313.15, {W: 55., AMP: 5., PZ: 2.5, CO2: 1.})
@@ -287,7 +292,10 @@ def run_screen(models):
     water = water_check(solvents["MEA P0"][0])
     write_csv(HERE / "water_closure.csv", water)
     SUITE["dump"](HERE / "reaction_windows.json", {
-        label: {"prior_K": model["original_domains"], "prototype_K": model["domains"]}
+        label: {
+            "prior_K": model["original_domains"], "prototype_K": model["domains"],
+            **({"donor_K": model["donor_domains"]} if "donor_domains" in model else {}),
+        }
         for label, (model, _) in solvents.items()
     })
     files = {k: [] for k in ("stripper_duty", "stripper_states", "stripper_caloric")}

@@ -41,7 +41,7 @@ def data():
     return cases, states, caloric, water, tpd, morlando, li, merkley
 
 
-def write_summary(cases, states, caloric, water, tpd, morlando, li, merkley):
+def write_summary(cases, states, caloric, water, tpd, morlando, li, merkley, *, source_rows):
     tpd_counts = dict(
         parents=len(tpd), completed=sum(r["completed"] for r in tpd),
         parents_with_dense_descents=sum(bool(r.get("dense_descents")) for r in tpd),
@@ -57,7 +57,7 @@ def write_summary(cases, states, caloric, water, tpd, morlando, li, merkley):
               for a in ("mea", "dea", "mdea", "amp")]
     inputs = donors + [
         ROOT / "data/reference/MEA/thermal/physical-ideal-gas-calorics.json",
-        HERE / "ideal-gas-cp.json", HERE / "iapws95_reference.csv",
+        HERE / "ideal-gas-cp.json", HERE / "iapws95_reference.csv", HERE / "reaction_sources.json",
         prior / "amp-stripper-extension/ideal-gas-cp.json",
         prior / "pz-stage0/a12_inputs.zip",
         prior / "mea-stripper-gates/column-inputs/PAS-prime/parameters.json",
@@ -92,6 +92,11 @@ def write_summary(cases, states, caloric, water, tpd, morlando, li, merkley):
         pz_reaction_probe=read_csv(HERE / "pz_reaction_probe.csv"),
         reaction_endpoint_probe_status=dict(Counter(
             row["status"] for row in read_csv(HERE / "reaction_endpoint_probes.csv"))),
+        source_extrapolation=dict(
+            reaction_temperature_rows=len(source_rows),
+            outside_characterization=sum(r["outside_characterization"] for r in source_rows),
+            inside_characterization=sum(not r["outside_characterization"] for r in source_rows),
+        ),
         scores={
             "Morlando total pressure including unloaded bases (kPa)": score(morlando, "P_kPa", "P_total_kPa"),
             "Morlando loaded total pressure (kPa)": score([r for r in morlando if float(r["alpha"]) > 0], "P_kPa", "P_total_kPa"),
@@ -133,6 +138,7 @@ def source_envelope(states, morlando, li, merkley):
                              characterization_upper_K=hi, outside_characterization=not lo <= t <= hi,
                              outside_prototype=t > 423.15))
     write_csv(HERE / "source_extrapolation.csv", rows)
+    return rows
 
 
 def save(fig, stem):
@@ -233,9 +239,8 @@ def evidence_figure(water, morlando, li, merkley):
 
 if __name__ == "__main__":
     values = data()
-    write_summary(*values)
     cases, states, _, water, tpd, morlando, li, merkley = values
-    source_envelope(states, morlando, li, merkley)
+    write_summary(*values, source_rows=source_envelope(states, morlando, li, merkley))
     plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
                          "axes.grid": True, "grid.alpha": .22, "axes.axisbelow": True})
     duty_figure(cases, tpd)
