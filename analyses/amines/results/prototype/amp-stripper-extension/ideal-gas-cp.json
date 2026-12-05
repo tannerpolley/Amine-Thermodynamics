@@ -1,0 +1,18 @@
+{
+  "species": "aminomethylpropanol",
+  "CAS": "124-68-5",
+  "source": "Joback and Reid (1987), doi:10.1080/00986448708960487, Table II Eq. 9 and Table III, pp. 234, 236–237",
+  "basis": "Estimated ideal-gas molar heat capacity in J/(mol K), powers of absolute temperature in K",
+  "groups": {
+    "CH3": [2, 19.5, -0.00808, 0.000153, -9.67e-8],
+    "CH2": [1, -0.909, 0.095, -0.0000544, 1.19e-8],
+    "C": [1, -66.2, 0.427, -0.000641, 3.01e-7],
+    "OH": [1, 25.7, -0.0691, 0.000177, -9.88e-8],
+    "NH2": [1, 26.9, -0.0412, 0.000164, -9.76e-8]
+  },
+  "constant_corrections": [-37.93, 0.210, -0.000391, 2.06e-7],
+  "engine_interval_K": [273.0, 450.0],
+  "anchor_K": 298.15,
+  "check": "Andreeva (2021), Table F.1, 236.1 minus 72.1 = 164.0 J/(mol K) at 298.15 K. Gas–liquid difference is estimated, and this is a single-temperature comparison.",
+  "andreeva_pdf_sha256": "718d4c5345f4024ed22ef7c637429126b0c5fb7f952f78645dac508c79a0c4a3"
+}
