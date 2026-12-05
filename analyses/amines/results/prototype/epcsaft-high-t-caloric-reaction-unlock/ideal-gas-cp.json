@@ -1,0 +1,25 @@
+{
+  "water": {
+    "source": "IAPWS R6-95 (2018), Eq. 5 and Table 1, https://iapws.org/technical-guidance/release/IAPWS-95",
+    "lower_interval_K": [273.15, 400.0],
+    "upper_interval_K": [400.0, 500.0],
+    "join": "400 K owned by upper polynomial. Upper polynomial is fitted to Eq. 5 ideal-gas Cp with Cp, H, and S anchored at the lower law's endpoint."
+  },
+  "piperazine": {
+    "CAS": "110-85-0",
+    "source": "Joback and Reid (1987), doi:10.1080/00986448708960487, Eq. 9 and Table III p. 237",
+    "basis": "Estimated ideal-gas Cp in J/(mol K), ascending powers of absolute temperature in K",
+    "groups": {
+      "ring CH2": [4, -6.03, 0.0854, -0.000008, -1.8e-8],
+      "ring NH": [2, 11.8, -0.023, 0.000107, -6.28e-8]
+    },
+    "constant_corrections": [-37.93, 0.210, -0.000391, 2.06e-7],
+    "engine_interval_K": [273.0, 500.0],
+    "anchor_K": 298.15
+  },
+  "aminomethylpropanol": {
+    "record": "../amp-stripper-extension/ideal-gas-cp.json",
+    "engine_interval_K": [273.0, 450.0],
+    "use": "Retain verified issue 460 Joback coefficients and 450 K bound."
+  }
+}
