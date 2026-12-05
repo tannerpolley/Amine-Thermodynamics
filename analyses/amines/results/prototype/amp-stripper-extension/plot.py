@@ -54,7 +54,7 @@ def pressure_heat():
             ax.plot(*xy(data,"alpha","P_Pa",.001),style,color=color,lw=1.35)
             if T <= 353:
                 ay.plot(*xy(data,"alpha","dH_abs_kJ_mol",-1),style,color=color,lw=1.35)
-    ax.set(yscale="log",ylabel="Total pressure (kPa)",title="Bubble pressure",xlim=(0,1.03))
+    ax.set(yscale="log",ylabel="Total pressure (kPa)",title="Bubble pressure",xlim=(-.025,1.03))
     ay.set(ylabel=r"Heat released (kJ mol$^{-1}_{\mathrm{CO_2}}$)",title="Incremental absorption heat",xlim=(0,1.03))
     for a in axes:
         a.set_xlabel(r"CO$_2$ loading (mol CO$_2$ / mol AMP)")
@@ -71,7 +71,7 @@ def pressure_heat():
 
 
 def cp_ice_benchmark():
-    f, (ax,ay,az) = plt.subplots(1,3,figsize=(12,4.2),gridspec_kw={"width_ratios":[1.0,.88,1.63]},
+    f, (ax,ay,az) = plt.subplots(1,3,figsize=(12,4.5),gridspec_kw={"width_ratios":[1.0,.88,1.63]},
                                  layout="constrained")
     for arm,style in ARMS.items():
         cp = selected(rows(f"{arm}-liquid-cp.csv"),"P_MPa",.1)
@@ -92,8 +92,8 @@ def cp_ice_benchmark():
     ay.legend(frameon=False,fontsize=8)
     report = fit.read(HERE/"summary.json")
     labels = ["Hartono 2020 · total $P$","Hartono 2020 · $p_{CO_2}$","Tong 2012 · total $P$",
-              "Morlando 2025 · total $P$","Morlando 2025 · heat"]
-    keys = ["hartono_2020_total","hartono_2020_pCO2","tong_2012_total","morlando_2025_total","morlando_2025_heat"]
+              "Morlando 2025 · total $P$","Morlando 2025 · $\\Delta P$","Morlando 2025 · heat"]
+    keys = ["hartono_2020_total","hartono_2020_pCO2","tong_2012_total","morlando_2025_total","morlando_2025_delta_P","morlando_2025_heat"]
     scores = {arm:{k:d["aard_pct"] for k,d in report["arms"][arm]["benchmark"].items()} for arm in ARMS}
     scores.update({k:report["enrtl_AARD_percent"][k] for k in ("Yi 2024","Morlando 2025")})
     for i,(k,values) in enumerate(scores.items()):
@@ -102,7 +102,7 @@ def cp_ice_benchmark():
                 az.barh(j+(i-1.5)*.17,values[key],height=.155,color=COLORS[i],label=k if j==0 else None)
     az.set(yticks=range(len(labels)),yticklabels=labels,xlabel="AARD (%)",title="Matched source cohorts")
     az.invert_yaxis()
-    az.legend(frameon=False,ncol=2,fontsize=8,loc="lower right")
+    az.legend(frameon=False,ncol=2,fontsize=8,loc="upper right")
     save(f,"fig2_amp_cp_sle_and_enrtl")
 
 
@@ -119,9 +119,9 @@ def overlay(page):
         x = [x0+(float(r["svg_x"])-LEFT)/(RIGHT-LEFT)*(x1-x0) for r in group]
         y = [y0+(float(r["svg_y"])-TOP)/(BOTTOM-TOP)*(y1-y0) for r in group]
         ax.scatter(x,y,facecolors="none",edgecolors=c,s=44,lw=.9,label=f"{T-273.15:g} °C")
-    ax.set(xlim=(x0-38,x1+14),ylim=(y1+32,y0-9),xticks=[],yticks=[])
+    ax.set(xlim=(x0-65,x1+12),ylim=(y1+52,y0-12),xticks=[],yticks=[])
     ax.set_axis_off()
-    ax.legend(frameon=False,fontsize=8,ncol=2,loc="upper right",bbox_to_anchor=(1,.98))
+    ax.legend(frameon=False,fontsize=8,ncol=4,loc="lower center",bbox_to_anchor=(.5,1))
     fig.savefig(OUT/"digitization_qa.png",dpi=240,bbox_inches="tight")
     plt.close(fig)
 

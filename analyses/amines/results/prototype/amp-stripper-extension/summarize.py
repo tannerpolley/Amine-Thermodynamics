@@ -53,9 +53,12 @@ def evaluate_arm(arm):
                                  pressure_Pa=row["P_Pa"], trials=len(resolved),
                                  tpd_over_rt=q["tpd_over_rt"], split_delta_g_over_rt=q["split_delta_g_over_rt"],
                                  split_error_estimate_over_rt=q["split_error_estimate_over_rt"]))
+    a1_heat_fit_ids = {r["identity"] for r in fit.read(HERE/"A1-fit-replay.json.gz")
+                       if r["group"]=="hartono-2021-incremental-heat" and r["role"]=="fitted"}
     benchmark = {
         "hartono_2021_total": by_field(select({"loaded-pressure","hartono-2021-supplemental"}),"observed","value"),
-        "hartono_2021_hot_holdout_total": by_field(select({"hartono-2021-supplemental"}),"observed","value"),
+        "hartono_2021_hot_total": dict(by_field(select({"hartono-2021-supplemental"}),"observed","value"),
+                                       role="fitted" if arm=="A0" else "hot-holdout"),
         "hartono_2020_total": by_field(hot,"P_total_kPa","P_Pa",prediction_scale=.001),
         "hartono_2020_total_373_393": by_field([r for r in hot if float(r["T_K"])>=373],"P_total_kPa","P_Pa",prediction_scale=.001),
         "hartono_2020_pCO2": by_field(partial,"p_CO2_kPa","p_CO2_Pa",prediction_scale=.001),
@@ -63,9 +66,12 @@ def evaluate_arm(arm):
         "kundu_pCO2": by_field(select({"kundu"}),"observed","value"),
         "ciftja_nmr_carbamate": by_field(select({"nmr"}),"observed","value"),
         "hartono_2021_heat": by_field(select({"hartono-2021-incremental-heat"}),"observed","value",observed_scale=.001,prediction_scale=.001),
-        "hartono_2021_heat_calibration": by_field([r for r in select({"hartono-2021-incremental-heat"}) if r["role"]=="fitted"],"observed","value",observed_scale=.001,prediction_scale=.001),
+        "hartono_2021_heat_a1_fit_cohort": dict(by_field(
+            [r for r in select({"hartono-2021-incremental-heat"}) if r["identity"] in a1_heat_fit_ids],
+            "observed","value",observed_scale=.001,prediction_scale=.001),
+            role="comparison" if arm=="A0" else "fitted"),
         "morlando_2025_total": by_field([r for r in morlando if float(r["alpha"])>0],"P_total_kPa","P_Pa",prediction_scale=.001),
-        "morlando_2025_pCO2": by_field(morlando,"p_CO2_kPa","p_CO2_Pa",prediction_scale=.001),
+        "morlando_2025_delta_P": by_field(morlando,"p_CO2_kPa","predicted_delta_P_Pa",prediction_scale=.001),
         "morlando_2025_heat": by_field([r for r in morlando if r["minus_dH_kJ_mol"]],"minus_dH_kJ_mol","predicted_minus_dH_kJ_mol"),
         "mehdizadeh_differential_heat": by_field([r for r in heat if r["id"].startswith("mehdizadeh")],"minus_dH_kJ_mol","dH_abs_kJ_mol",prediction_scale=-1),
         "cp_loaded": by_field([r for r in cp if float(r["alpha"])>0],"cp_kJ_kg_K","Cp_eq_kJ_kg_K"),

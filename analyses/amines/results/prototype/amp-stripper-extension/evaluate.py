@@ -199,25 +199,54 @@ def pka(point):
     return values
 
 
+def replay_roles(arm, measurements, heat):
+    if arm.label == "A0":
+        return {r["identity"]: r["role"] for r in measurements} | {
+            r["identity"]: "comparison" for r in heat
+        }
+    return {r["identity"]: classify(r) for r in measurements} | {
+        r["identity"]: r["role"] for r in heat
+    }
+
+
+def partial_pressure_row(arm, row):
+    _, _, prediction = arm.bubble(float(row["T_K"]), float(row["w_AMP"]), float(row["alpha"]))
+    return dict(row, **prediction)
+
+
+def morlando_pressure_increments(records):
+    unloaded = {
+        (r["T_K"], r["w_AMP"]): float(r["P_Pa"])
+        for r in records if float(r["alpha"]) == 0 and r.get("P_Pa") not in (None, "")
+    }
+    result = []
+    for row in records:
+        baseline = unloaded.get((row["T_K"], row["w_AMP"]))
+        pressure = row.get("P_Pa")
+        increment = float(pressure) - baseline if baseline is not None and pressure not in (None, "") else None
+        result.append(dict(row, predicted_delta_P_Pa=increment))
+    return result
+
+
 def assess(arm):
     out = {}
     spec = arm.spec
     measurements = [r for r in spec.inputs["observations"]["fitted"] + spec.inputs["observations"]["comparisons"]
                     if r["kind"] in {"pressure", "partial_pressure", "amount_ratio", "mole_fraction"}]
     native_heat = heat_records(spec)
-    result = evaluate(spec, measurements + native_heat)
-    out["fit-replay"] = [dict(r, role=classify(o) if i < len(measurements) else o["role"],
-                              T_K=spec.problems[o.get("problem",o.get("initial"))].T)
-                         for i,(r,o) in enumerate(zip(result, measurements+native_heat, strict=True))]
+    observations = measurements + native_heat
+    roles = replay_roles(arm, measurements, native_heat)
+    out["fit-replay"] = [
+        dict(row, role=roles[row["identity"]], T_K=spec.problems[obs.get("problem", obs.get("initial"))].T)
+        for row, obs in zip(evaluate(spec, observations), observations, strict=True)
+    ]
     out["hot-vle"] = []
     for row in rows("hartono-2020-hot-vle.csv"):
         _, _, b = arm.bubble(float(row["T_K"]), float(row["w_AMP"]), float(row["alpha"]),
                              float(row["P_total_kPa"])*1000)
         out["hot-vle"].append(dict(row, **b))
-    out["partial-vle"], out["morlando"], out["digitized-heat"] = [], [], []
-    for row in rows("hartono-2020-partial-vle.csv"):
-        _, _, b = arm.bubble(float(row["T_K"]), float(row["w_AMP"]), float(row["alpha"]))
-        out["partial-vle"].append(dict(row, **b))
+    out["partial-vle"] = [partial_pressure_row(arm, row) for row in rows("hartono-2020-partial-vle.csv")]
+    out["morlando"], out["digitized-heat"] = [], []
     for row in rows("morlando-2025-table2.csv"):
         T,w,a,P = (float(row[k]) for k in ("T_K","w_AMP","alpha","P_total_kPa"))
         P *= 1000
@@ -233,6 +262,7 @@ def assess(arm):
                 gas = arm.co2.state(T,P=P,phase="vapor",derived_properties=True).total_enthalpy
                 heat["predicted_minus_dH_kJ_mol"] = (gas - (h1["H_J"]-h0["H_J"])/(a-previous))/1000
         out["morlando"].append(dict(row, **b, **heat))
+    out["morlando"] = morlando_pressure_increments(out["morlando"])
     for row in rows("mehdizadeh-2013-figure6.csv"):
         T,w,a = (float(row[k]) for k in ("T_K","w_AMP","alpha"))
         if row["id"].startswith("arcis"):

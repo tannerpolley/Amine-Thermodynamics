@@ -18,8 +18,8 @@ and external heat errors still limit stripper design use.
 | Record | Rows and experimental basis |
 |---|---|
 | [Hartono 2021 heats](hartono-2021-heats.csv) | Table 14, 37 CPA202 incremental-dose heats (313/333/353 K, 3 M or 26.8 wt% AMP, α 0.20–0.94), 34 fitted in A1. All 37 were evaluated for A0 and A1. The three small-dose rows carry a lower bound on reported uncertainty. Table 7 supplies preceding loadings and endpoint pressures for the finite-dose reconstruction. Where printed small-dose increments cannot be resolved, comparison uses a 0.001 mol/mol endpoint approximation and retains the flag. |
-| [Hartono 2020 total pressure](hartono-2020-hot-vle.csv) and [CO₂ partial pressure](hartono-2020-partial-vle.csv) | Tables 7–9, 53 independent total pressures at 0.9/9.0/26.8 wt% and 353–393 K, including 46 at 373/393 K and three unloaded baselines. Tables 4–6 have 109 independent partial pressures at 313–353 K. The two Hartono campaigns have different experimental states. Hartono 2020 Fig. 8 republishes Arcis and Mehdizadeh calorimetry with e-NRTL curves. |
-| [Morlando 2025 Table 2](morlando-2025-table2.csv) | 3 M AMP at 313.15/333.15/353.15 K. Three unloaded baselines and 50 loaded total pressures paired with 50 incremental CPA202 heats. Forty-four calculated CO₂ partial pressures are printed and six are suppressed due to uncertainty. Partials are total-pressure increments above unloaded solvent, while the model partial is vapor mole fraction times total pressure. Independent for A0 and A1. |
+| [Hartono 2020 total pressure](hartono-2020-hot-vle.csv) and [CO₂ partial pressure](hartono-2020-partial-vle.csv) | Tables 7–9, 53 independent total pressures at 0.9/9.0/26.8 wt% and 353–393 K, including 46 at 373/393 K and three unloaded baselines. Tables 4–6 have 109 independent partial pressures at 313–353 K. The 14 middle-column Table 6 rows use 333 K based on the text and Fig. 5c. Table 6 prints 323 K. The two Hartono campaigns have different experimental states. Hartono 2020 Fig. 8 republishes Arcis and Mehdizadeh calorimetry with e-NRTL curves. |
+| [Morlando 2025 Table 2](morlando-2025-table2.csv) | 3 M AMP at 313.15/333.15/353.15 K. Three unloaded baselines and 50 loaded total pressures paired with 50 incremental CPA202 heats. Forty-four calculated CO₂ partial pressures are printed and six are suppressed due to uncertainty. The printed partial-pressure proxy is the increment in total pressure above the unloaded baseline. The score uses the same increment in modeled total pressure at each temperature. True model vapor partial pressures are retained in the CSV. Independent for A0 and A1. |
 | [Mehdizadeh 2013 Fig. 6 and Arcis 2007 subset](mehdizadeh-2013-figure6.csv) | 58 differential heats of 25 wt% AMP (16/21/21 at 313.15/353.15/393.15 K), vector-digitized and checked against the [source overlay](figures/digitization_qa.png). Mehdizadeh §3 reports 2.5% experimental uncertainty. Compare at modeled incipient bubble pressure because row pressure is absent. An additional 29 Fig. 6 markers represent Arcis integral flow measurements for 30 wt% AMP at 322.5 K, over the study's 0.2–5 MPa campaign. The original study also measured 15 wt% AMP. Figure 6 lacks row pressure and the inlet loading can exceed saturation, so the 29 Arcis points remain without a matched model score. |
 | [Pérez Milian liquid heat capacity](liquid-cp.csv) | *Thermophysical Properties of Aqueous Amines Solutions for CO₂ Capture Applications*, Ch. 8, Tables 8.7 and 8.11, pp. 195 and 204, 12 unloaded and 24 loaded measurements at 30.15 wt% AMP, α = 0/0.1/0.2, 293.15–353.15 K and 0.1/10/20 MPa. Expanded relative Cp uncertainty is 1%. Verified against the university repository's rendered thesis tables. Direct PDF retrieval returned an HTML access screen, so the source PDF SHA-256 is unavailable. The retained CSV has its own SHA-256. [University repository](https://uvadoc.uva.es/handle/10324/79436) |
 | [Kim 2011](kim-2011-pka.csv) and [R4 comparison](pka-comparison.csv) | Table 8 has seven measured infinite-dilution molal ln K values through 363.15 K. Table 12 adds six measured protonation heats through 393.15 K. Fit A’s molal R4 law differs by at most 0.055 pKa and by 0.010 at 363.15 K. Its protonation-heat magnitude at 393.15 K is 58.4 kJ/mol, versus 52.2 measured. This limits thermal use of the extrapolated slope despite agreement in pKa. |
@@ -87,11 +87,12 @@ cohort. Some of those measurements were used to calibrate e-NRTL.
 | Cohort | Rows | A0 | A1 | Hartono e-NRTL (2020) | Yi e-NRTL (2024) | Morlando e-NRTL (2025) |
 |---|---:|---:|---:|---:|---:|---:|
 | Hartono 2020 total pressure | 53 | 10.9% | 10.6% | 14.5% | 16.1% | 12.9% |
-| Hartono 2020 CO₂ partial pressure | 109 | 33.2% | 42.6% | 27.1% | 23.7% | 20.7% |
+| Hartono 2020 CO₂ partial pressure | 109 | 28.4% | 41.8% | 27.1% | 23.7% | 20.7% |
 | Tong 2012 total pressure | 45 | 10.3% | 15.7% | | 8.0% | 8.4% |
 | Hartono 2021 total pressure | 65 | 10.6% | 14.3% | | | 10.0% |
 | Hartono 2021 hot subset | 18 | 6.8% | 16.9% | | | |
 | Morlando 2025 total pressure | 50 | 14.2% | 17.4% | | | 12.1% |
+| Morlando 2025 total-pressure increment | 44 | 25.7% | 39.8% | | | |
 | Morlando 2025 incremental heat | 50 | 17.0% | 31.0% | | | 11.5% |
 | Hartono 2021 incremental heat | 37 | 26.8% | 17.7% | | | |
 | Mehdizadeh heat, approximate pressure match | 58 | 42.3% | 51.1% | | | |
@@ -104,7 +105,7 @@ for A0 and 11.3% for A1. Yi’s published pooled values are 12.1% total
 pressure, 18.9% partial pressure and 6.5% heat. Its heat comparison used
 Kim and Arcis. Morlando reports 10.4% pooled total pressure, 12.9% for
 Hartono 2020 and 11.5% heat for the matched Morlando experimental cohort.
-Hartono 2020 partial-pressure MAE is 0.93 kPa in A0 and 1.16 kPa in A1.
+Hartono 2020 partial-pressure MAE is 0.79 kPa in A0 and 1.18 kPa in A1.
 
 The two 3 M calorimeter series differ by more than their printed uncertainties
 at overlapping states. Figure 1 shows experimental increments and model
