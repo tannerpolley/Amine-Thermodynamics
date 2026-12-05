@@ -262,8 +262,9 @@ def calorimetry(rows, best):
         ax.set_title(f"{w*100:.0f} wt% DEA · {t:.1f} K", loc="left", fontweight="bold")
     axes[0,0].legend(ncols=3, fontsize=8)
     fig.supxlabel(r"Analytical CO$_2$ loading (mol CO$_2$/mol DEA)")
-    fig.supylabel(r"Heat released (kJ/mol CO$_2$ added)")
-    fig.suptitle("Arcis calorimetry at 0.54–0.55 MPa")
+    fig.supylabel(r"Integral heat released (kJ/mol CO$_2$)")
+    fig.suptitle("Arcis calorimetry at 0.54–0.55 MPa\n"
+                 r"Models use CO$_2$ added. Arcis added vs. absorbed basis is unresolved.")
     finish(fig, "fig3_dea_hot_calorimetry")
 
 

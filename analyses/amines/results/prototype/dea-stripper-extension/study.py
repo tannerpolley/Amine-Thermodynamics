@@ -67,7 +67,8 @@ def extra_pressure(spec):
             spec.problems[key] = spec.problem("loaded-bubble", dict(T=t, P=p_guess, alpha=alpha, water=stock))
             flag = ""
             if group == "KM":
-                # Printed Eq. 1 requires a positive difference and a common subtraction per isotherm.
+                # The within-isotherm screen does not verify the Table II subtraction.
+                # Table V row 52 passes with 73.1 kPa printed versus 64.2 kPa from Table II.
                 delta = p_guess/1000-observed/1000
                 cohort = [float(r["total_pressure_kPa"])-float(r["p_CO2_kPa"])
                           for r in source_rows if (r["table"], r["T_C"]) == (row["table"], row["T_C"])]
