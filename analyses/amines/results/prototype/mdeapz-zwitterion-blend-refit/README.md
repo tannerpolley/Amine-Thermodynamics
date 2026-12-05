@@ -1,0 +1,89 @@
+# MDEA + piperazine cross-interaction prototype
+
+Issue [#466](https://github.com/tannerpolley/Amine-Thermodynamics/issues/466) tests whether releasing blend dispersion interactions improves aqueous MDEA + PZ pressure transfer and removes the cold, dense-fluid descent observed in #461. The prototype uses the Paper 1 shared base, MDEA Fit A and Stage 0 PZ A12. It changes only the stated blend coefficients. The numbers support model screening.
+
+**M2 lowered pressure error in all three campaigns and transferred to the 84-row Derks holdout. It retained the cold dense-fluid descent.** M1 cleared the finite stability grid and correlated Kamps closely, but underpredicted every Bishnoi pressure. The result separates improvement in pressure transfer from the phase-stability requirement.
+
+| Pressure campaign | M0 prediction | #461 one pair | M1 three pairs | M2 four pairs | Published Derks e-EOS |
+|---|---:|---:|---:|---:|---:|
+| Kamps total P, 10 | 44.17 | 40.03 (fit) | 5.10 (fit) | 27.69 (fit) | 6.5 (fit) |
+| Bishnoi CO₂ partial P, 13 | 41.09 | 65.11 | 89.17 | 20.93 (fit) | 31.1 (8 fitted), 27.7 (3 of 5 fitted) |
+| Derks CO₂ partial P, 84 | 77.90 | 110.98 | 26.24 | 21.71 | 19.95 (pooled from printed group AADs) |
+| Derks 4.0/0.6 mol/L, 20 | 18.56 | 69.43 | 38.66 | 12.83 | 27.2 |
+| Derks 2.8/0.7 mol/L, 36 | 75.48 | 95.03 | 24.85 | 34.02 | 16.2 |
+| Derks 0.5/1.5 mol/L, 28 | 123.40 | 161.17 | 19.17 | 12.21 | 19.6 |
+
+Entries are percent AARD (published AAD for Derks e-EOS). Unmarked entries are predictions. M2 betters the published e-EOS in two Derks composition groups and trails it by 17.82 percentage points in the 2.8/0.7 mol/L group. Across all 84 rows, its AARD is 1.75 percentage points higher. Its 27.69% Kamps fit error is below the approximate 35% Pitzer transfer deviation and above the 6.5% Derks Kamps fit error. With 5.10% on Kamps, M1 offers the closest correlation for that isotherm among the compared values. Its failure on Bishnoi shows why that fit alone is insufficient for transfer to low absorber partial pressures. The Kamps and Bishnoi fit and holdout roles are marked in the [benchmark ledger](benchmark.csv).
+
+All 492 replayed states have admitted pressures. The four arms each account for all 10 Kamps and 13 Bishnoi measurements, all 84 measured Derks rows and all 16 unreported Derks states. The largest native row residual was $9.46\times10^{-13}$ at requested tolerance $10^{-10}$. Relative pressure differences against the retained #461 M0 and one-pair results stay below $1.0\times10^{-12}$ on all 246 overlapping states. Every one of the 92 M1 objective calls (920 pressure evaluations including finite differences and replay) contains only Kamps. Each of the 148 M2 calls (3,404 pressure evaluations) contains exactly ten Kamps and thirteen Bishnoi observations. The independent model reconstruction in the replay matches the stored weighted calibration residuals exactly for M1 and M2.
+
+## Fluid stability and cyclic duty
+
+All 64 fluid grid parents completed their finite search, with 13 trials per parent, 832 trials total, no gas descents and no unresolved trials. M0 showed 14 dense descent trials on three parents. The #461 one-pair model had 22 on four parents. M1 had none. M2 had 11 on three parents (40 °C/loadings 0.35 and 0.50, 80 °C/loading 0.50). At 40 °C/loading 0.15 the minimum TPD/RT is numerical zero for M0, M1 and M2, and −0.06249 for the #461 one-pair fit. At 40 °C/loading 0.50, M0 reproduces −0.14856. It changes to −0.001282 for #461, numerical zero for M1 and −0.12493 for M2. Every arm cleared the 120 °C and 130 °C grid at all four loadings within this trial set. [Grid stability and trial-level records](stability_trials.json.gz)
+
+| Arm | Stripper (°C) | Swing (mol/kg unloaded) | Desorption (GJ/t CO₂) | Steam (GJ/t CO₂) | Sensible (GJ/t CO₂) | Total (GJ/t CO₂) |
+|---|---:|---:|---:|---:|---:|---:|
+| M0 | 110 | 0.7986 | 1.6142 | 0.3702 | 1.0594 | 3.0438 |
+| M0 | 120 | 0.8553 | 1.6020 | 0.3155 | 0.9847 | 2.9022 |
+| M0 | 130 | 0.8942 | 1.5462 | 0.2794 | 0.9375 | 2.7631 |
+| M2 | 110 | 0.8726 | 1.5711 | 0.3098 | 0.9444 | 2.8252 |
+| M2 | 120 | 0.9156 | 1.5406 | 0.2651 | 0.8927 | 2.6984 |
+| M2 | 130 | 0.9449 | 1.4686 | 0.2369 | 0.8610 | 2.5665 |
+
+M0 reproduces the #464 MDEA+PZ result through the retained precision (the #461 transfer coefficient used there is zero). M2 lowers screened duty by 7.18%, 7.02% and 7.11%, with respective swing increases of 9.26%, 7.05% and 5.66%. The rich loading rises from 0.22474 to 0.23218 and the lean loading falls at all three temperatures. The sensible term, divided by the larger swing, falls by 0.08–0.12 GJ/t CO₂. It contributes the largest reduction at 110 and 120 °C, and is comparable to the desorption reduction at 130 °C. All six duty sums and 18 caloric states are complete. All 105 bubble evaluations are admitted, with a maximum row residual of $3.41\times10^{-13}$. The largest absorber and lean target errors are 0.0000212 and 0.000805 Pa. All 14 duty endpoint parents completed 182 trials with zero resolved descents or unresolved trials. These endpoint results permit the specified homogeneous duty comparison. The separate M2 fluid descents, weakly identified cross coefficient and absence of measured duty in this study limit wider use. [Duty, pressures and swing](stripper_duty.csv)
+
+## Data and calculation
+
+Kamps Table 4 supplies ten total pressures at 353.14 K (80 °C), for 1.975 mol MDEA and 1.966 mol PZ per kg water. Bishnoi Table 5.7 supplies eight CO₂ partial pressures at 313 K and five at 343 K for 4.0 mol/L MDEA and 0.6 mol/L PZ. The Derks thesis Tables 8.6–8.10 supply 100 states and 84 reported CO₂ partial pressures at **298–323 K**. The latter printed range takes precedence over the approximate 40–70 °C range in the brief. The 16 blank pressure cells are prediction requests and contribute no error values. The inherited preparation calculation converts molarity to analytical moles of water per litre of unloaded stock at 298.15 K and 1 atm, retaining the same stock for every arm. Loading is mol CO₂ per mol of total analytical parent amines. The neutral reference is charge-balanced in equivalents. Only water, CO₂, MDEA and PZ enter the vapor support. [Retained sources and preparation basis](../amine-suite-stripper-blends/README.md)
+
+The pressure residual is the natural logarithm of calculated over measured pressure on its native measurement basis. M0 releases zero blend coordinates. The #461 comparison replays its single Kamps-only coefficient. M1 fits three cross pairs screened on Kamps alone. M2 fits four screened jointly on Kamps and Bishnoi. Residuals from each fitting campaign are divided by the square root of that campaign's row count. The two blocks receive equal total objective weight in M2. Bubble pressure initialization depends on the pressure basis alone. The fit code reads only the calibration campaigns for each arm, and the Derks file first enters the study after all candidate coordinates, starts and fit selection are frozen. This is a campaign holdout from estimation. AARD is the mean absolute relative difference in the native pressure, in percent.
+
+The screen applies #462's centered ±0.01 perturbations to ln pressure, with a ±0.005 repeat and diagnostic ±1 excursions for blend pairs. The model's PZ–bicarbonate interactions are controls around their fixed donor values; controls do not enter selection. The Engine rejects nonzero MDEAH⁺–PZH⁺ and MDEAH⁺–PZH₂²⁺ dispersion coordinates under its existing same-sign exclusion. Those cases stay in the screen ledger as structural refusals. Pivoted QR uses the calibration-weighted Jacobian of the ten admissible cross coordinates. Singular values describe the same matrix. Sensitivity RMS values are unweighted within each displayed screen. The bounded fits use a finite-difference Jacobian with absolute steps, following #462. Conditional local standard errors use the free-coordinate weighted Jacobian and the fitted variance on its residual degrees of freedom. Fixed bounds carry no conditional SE. These errors summarize curvature under the chosen objective and bound face.
+
+Fluid TPD uses the native finite liquid and vapor trial program at the larger of 100 kPa or 1.05 times the modeled bubble pressure for the 45 wt% MDEA + 5 wt% PZ stock. Four temperatures (40, 80, 120, 130 °C) cross four loadings (0.05, 0.15, 0.35, 0.50) for each arm; the 40 °C, 0.15 and 0.50 states reproduce #461's grid coordinates. A negative resolved TPD witnesses a downhill direction from the compressed parent. The search can identify fluid descents within its trial set. It does not address solids.
+
+The cyclic stripper uses the #464 water ideal-gas heat-capacity continuation to 500 K, PZ ideal-gas heat capacity and executable reaction windows through 423.15 K. The absorber is at 40 °C and targets 5 kPa CO₂. The lean exits target 10 kPa CO₂ at 110, 120 and 130 °C. Desorption uses liquid enthalpies at the common pressure max(100 kPa, 1.05 × hot rich bubble pressure), adding the pure CO₂ vapor enthalpy of the swing. Steam uses the rich-top equilibrium water/CO₂ vapor mole ratio and saturated-water enthalpy jump. Sensible duty uses the midpoint equilibrium liquid heat capacity and a 10 K exchanger approach. The three terms are per tonne of swung CO₂ and the swing is per kg unloaded solvent. Organic reaction fits extrapolate above their characterization intervals in these calculations. [Caloric declarations, source limits and duty method](../epcsaft-high-t-caloric-reaction-unlock/README.md)
+
+## Sensitivity and fit identification
+
+On Kamps total pressure, the two HPZCOO columns lead QR and have RMS sensitivities of 0.502 (MDEAH⁺–HPZCOO) and 0.346 (MDEA–HPZCOO) per unit $k_{ij}$. These are 9.72 and 6.70 times the MDEAH⁺–PZCOO⁻ lever (0.0516), consistent with the order-of-magnitude result for the leading zwitterion pair in #462. The third M1 pivot, MDEA–PZH⁺, has RMS 0.303. The first four Kamps Jacobian singular values are 0.6462, 0.3259, 0.08778 and 0.009374. The ten-column condition number is about $3.0\times10^{10}$, so the complete Kamps cross set is poorly constrained.
+
+With Bishnoi added, the joint pressure screen is led by MDEA–PZ (RMS 8.236), followed by MDEA–PZCOO⁻ (2.887) and MDEA–PZ(COO)₂²⁻ (0.679) in pivot order. MDEAH⁺–HPZCOO ranks fourth (0.331) and MDEA–HPZCOO fifth (0.238). MDEA–PZH⁺ has RMS 1.323 and enters sixth after projection against earlier columns. The zwitterion's strongest lever is 25 times smaller than the neutral–neutral lever in this joint screen. Its 1.41-fold RMS advantage over MDEAH⁺–PZCOO⁻ is much smaller than the Kamps ratio. The joint singular values begin 11.64, 1.677, 0.6516 and 0.5445, and the smallest is 0.0005694. Both full pivot orders repeat at half step. The maximum rowwise derivative change for the leading joint pair is 0.00298, compared with its RMS of 8.24. The strongest levers depend on which pressure regimes and compositions enter the objective.
+
+Of 1,863 screen requests including M0, 1,584 produced admissible pressures, 276 were rejected by the structural same-sign rule, and three full-excursion requests lacked an admitted pressure at MDEA–PZ $k_{ij}=+1$ on Bishnoi at 343 K. Every centered pressure on the ten eligible columns is available. The three full-excursion cases are at loading 0.006, 0.014 and 0.020. At 0.006 and 0.020 the native residual falls below $4.2\times10^{-13}$ on at least one start, but the vapor branch has no admitted locally unique anchor. The sole stable density root was about 42,360 or 42,755 mol/m³, respectively, above the negative-slope density sample near 1,930 mol/m³. The inherited pressure reporter produced a TypeError because the Engine withheld the pressure. At 0.014, four native pressure seeds (0.001, 0.01, 0.1 and 0.5 MPa) found no admitted state and the smallest maximum residual was 0.01186 against $10^{-10}$. This remains unresolved at the extreme bound and does not affect either centered QR or the retained fits.
+
+| Arm | Coordinate | Estimate | Conditional SE | Bounds and active face |
+|---|---|---:|---:|---|
+| #461 | MDEAH⁺–PZCOO⁻ | −0.921677 | | historical scan [−1, 0.8], interior |
+| M1 | MDEAH⁺–HPZCOO | −0.440125 | 0.025545 | [−1, +1], interior |
+| M1 | MDEA–HPZCOO | −0.403300 | 0.028929 | [−1, +1], interior |
+| M1 | MDEA–PZH⁺ | −1.000000 | | [−1, +1], lower |
+| M2 | MDEA–PZ | −0.066385 | 0.035240 | [−1, +1], interior |
+| M2 | MDEA–PZCOO⁻ | +0.475950 | 8.385543 | [−1, +1], interior |
+| M2 | MDEA–PZ(COO)₂²⁻ | −0.063188 | 0.125106 | [−1, +1], interior |
+| M2 | MDEAH⁺–HPZCOO | −0.169927 | 0.103566 | [−1, +1], interior |
+
+Both starts per fit terminated on the objective tolerance. For M1 the half sum of squared weighted residuals is 0.001770603738 or 0.001770603747 (8 and 10 optimizer-reported function evaluations). For M2 it is 0.081354997220 or 0.081354995237 (16 and 15 evaluations). The maximum within-fit replay discrepancy is zero in every weighted residual vector. The M2 endpoint condition number is about 773 in the four-coordinate free Jacobian. The conditional SE of 8.39 for the MDEA–PZCOO⁻ coefficient exceeds the whole allowed interval width (2). Agreement between starts leaves that coefficient weakly identified.
+
+The prespecified M3 screen compares mean log pressure ratios on the same Bishnoi stock at 313 and 343 K. M2 gives +0.04075 and +0.00644, a signed contrast of −0.03431 (about a 3.4% ratio change). This is smaller than the reported ±30% pressure uncertainty used to trigger the optional slope test, and the two means have the same sign. The isothermal AARD is larger at 343 K (36.21% vs. 11.37%), indicating scatter or loading-dependent error without a resolved mean temperature offset. M3 was unnecessary for this calibration result. Derks was outside this decision.
+
+## Published comparisons
+
+- The Kamps Pitzer model uses ternary parameters to predict the blend in Table 4. The source describes an approximately 35% total-pressure deviation (Fig. 4 and p. 2667). This is an approximate comparison marker. The paper supplies no pooled Table 4 AARD in that discussion. The Zotero attachment matches the curated Kamps PDF hash. [Kamps et al. (2003)](https://doi.org/10.1002/aic.690491019)
+- Derks's electrolyte equation of state directly fits the ten Kamps pressures (6.5% AAD). It fits 8/8 and 3/5 of the Bishnoi rows at 313 and 343 K (31.1% and 27.7% on the fitted rows). Its three held-out Derks groups have 20, 36 and 28 measured rows and 27.2%, 16.2% and 19.6% AAD, respectively. Pooling those rounded group values gives about 20.0%. Their separate speciation comparison shows remaining discrepancies even with that pressure accuracy. [Derks et al. (2010), Tables 14–16 and §3.4](https://pure.rug.nl/ws/portalfiles/portal/6738312/2010JChemThermodynDerks.pdf)
+- Bishnoi and Rochelle used the high-loading NMR dicarbamate ratio as a calibration constraint for the salt–water interaction, then refitted the blend VLE pressures. They compared the remaining NMR ratios with the calibrated e-NRTL model as speciation checks. [Bishnoi and Rochelle (2002), pp. 607 and 609](https://doi.org/10.1021/ie0103106)
+- Frailie's e-NRTL adjusts several MDEAH⁺ interactions involving PZ carbamate or HPZCOO, among other coordinates. The blend fit used loaded heat capacity and volatility plus separate CO₂ solubility campaigns (Chen, Xu and Li) for 7 m MDEA/2 m PZ and 5 m MDEA/5 m PZ, with solubility spanning 10–160 °C across those campaigns. Table 3-12 does not list the Kamps, Bishnoi or Derks pressure cohorts. Its absorber capacity estimates in Table 3-14 are model outputs for different stocks and pressure targets. Neither of these e-NRTL sources provides a cohort-aligned AARD for the comparison in this report. [Frailie (2014), §3.6.4 and Tables 3-11, 3-12 and 3-14](https://sites.utexas.edu/rochelle/wp-content/uploads/sites/3310/2015/02/Peter_Frailie_Dissertation_2014.pdf)
+
+## Reproduce and inspect
+
+Use `uv run --locked python` from the repository and run `study.py screen`, `study.py M1` and `study.py M2` in this directory. Evaluate the calibration-only temperature contrast with `temperature_diagnostic` in `replay.py` before accessing Derks. Run `study.py M3` if it is triggered, then `replay.py` and `render.py`. The campaign used one thread per process (OMP and OpenBLAS), at most three worker processes under `agent-heavy`, and an explicit per-stage time budget. Native equilibrium solves dominate the workload. Fitting twice per arm tests endpoint repeatability, and evaluation at measured coordinates plus the specified fluid and duty grids avoids an additional dense isotherm sweep.
+
+The Engine archive and installed files verified through `analyses.amines.wheel.verify()` as epcsaft 0.1.2 from commit 38fba6d496b64f932c3235359f86fc4ffa7393cf. The Paper 1 Publications display check exited 0 and read 154 records, 27 tables and 17 figures. Both 240 dpi PNGs were visually inspected. Both PDF exports contain vector artwork and embedded fonts.
+
+- [Sensitivity screen](screen.csv), [QR and SVD](directions.json), [sensitivity statistics](sensitivity.csv) and per-start JSON receipts with compressed evaluation histories.
+- [Pressure replay](pressure_predictions.csv) and [benchmark values and roles](benchmark.csv).
+- [Fluid stability parents](stability.csv), [bubble states](stability_states.csv) and [all trial records](stability_trials.json.gz).
+- [Duty ledger](stripper_duty.csv), [all duty bubble evaluations](stripper_states.csv), [caloric states](stripper_caloric.csv) and [duty endpoint TPD](stripper_tpd.json.gz).
+- [Sensitivity and parity PNG](figures/fig1_mdeapz_sensitivity_and_parity.png) · [vector PDF](figures/fig1_mdeapz_sensitivity_and_parity.pdf)
+- [Benchmarks, stability and duty PNG](figures/fig2_mdeapz_benchmark_and_duty.png) · [vector PDF](figures/fig2_mdeapz_benchmark_and_duty.pdf)
+- [Exact summary with input and Engine hashes](summary.json).
