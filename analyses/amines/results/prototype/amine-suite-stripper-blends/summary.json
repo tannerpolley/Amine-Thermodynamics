@@ -316,7 +316,7 @@
         "refine_success": true,
         "active_bound": false
       },
-      "PAS+MDEA": {
+      "MEA PAS\u2032+MDEA": {
         "pair": [
           "pas-carbamate-anion",
           "protonated-methyldiethanolamine"
@@ -492,6 +492,7 @@
         "blend": "MEA+MDEA",
         "source": "Austgen 1991",
         "arm": "zero",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -507,6 +508,7 @@
         "blend": "MEA+MDEA",
         "source": "Austgen 1991",
         "arm": "transfer",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -522,6 +524,7 @@
         "blend": "MEA+MDEA",
         "source": "Austgen 1991",
         "arm": "fit",
+        "role": "correlation",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -537,6 +540,7 @@
         "blend": "DEA+MDEA",
         "source": "Austgen 1991",
         "arm": "zero",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -552,6 +556,7 @@
         "blend": "DEA+MDEA",
         "source": "Austgen 1991",
         "arm": "transfer",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -567,6 +572,7 @@
         "blend": "DEA+MDEA",
         "source": "Austgen 1991",
         "arm": "fit",
+        "role": "correlation",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -579,9 +585,10 @@
         "max_abs_error_in_observed_unit": 85.41209160683093
       },
       {
-        "blend": "PAS+MDEA",
+        "blend": "MEA PAS\u2032+MDEA",
         "source": "Austgen 1991",
         "arm": "zero",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -594,9 +601,10 @@
         "max_abs_error_in_observed_unit": 688.200541875805
       },
       {
-        "blend": "PAS+MDEA",
+        "blend": "MEA PAS\u2032+MDEA",
         "source": "Austgen 1991",
         "arm": "transfer",
+        "role": "prediction",
         "states": 16,
         "status_counts": {
           "available": 16
@@ -612,6 +620,7 @@
         "blend": "MDEA+PZ",
         "source": "Kamps 2003",
         "arm": "zero",
+        "role": "prediction",
         "states": 10,
         "status_counts": {
           "available": 10
@@ -627,6 +636,7 @@
         "blend": "MDEA+PZ",
         "source": "Derks 2006 thesis",
         "arm": "zero",
+        "role": "prediction",
         "states": 100,
         "status_counts": {
           "available": 100
@@ -642,6 +652,7 @@
         "blend": "MDEA+PZ",
         "source": "Bishnoi 2000 thesis",
         "arm": "zero",
+        "role": "prediction",
         "states": 13,
         "status_counts": {
           "available": 13
@@ -657,6 +668,7 @@
         "blend": "MDEA+PZ",
         "source": "Kamps 2003",
         "arm": "transfer",
+        "role": "prediction",
         "states": 10,
         "status_counts": {
           "available": 10
@@ -672,6 +684,7 @@
         "blend": "MDEA+PZ",
         "source": "Derks 2006 thesis",
         "arm": "transfer",
+        "role": "prediction",
         "states": 100,
         "status_counts": {
           "available": 100
@@ -687,6 +700,7 @@
         "blend": "MDEA+PZ",
         "source": "Bishnoi 2000 thesis",
         "arm": "transfer",
+        "role": "prediction",
         "states": 13,
         "status_counts": {
           "available": 13
@@ -702,6 +716,7 @@
         "blend": "MDEA+PZ",
         "source": "Kamps 2003",
         "arm": "fit",
+        "role": "correlation",
         "states": 10,
         "status_counts": {
           "available": 10
@@ -717,6 +732,7 @@
         "blend": "MDEA+PZ",
         "source": "Derks 2006 thesis",
         "arm": "fit",
+        "role": "prediction",
         "states": 100,
         "status_counts": {
           "available": 100
@@ -732,6 +748,7 @@
         "blend": "MDEA+PZ",
         "source": "Bishnoi 2000 thesis",
         "arm": "fit",
+        "role": "prediction",
         "states": 13,
         "status_counts": {
           "available": 13
@@ -747,6 +764,7 @@
         "blend": "MEA+AMP",
         "source": "Choi 2020",
         "arm": "zero",
+        "role": "prediction",
         "states": 68,
         "status_counts": {
           "available": 68
@@ -762,6 +780,7 @@
         "blend": "MEA+AMP",
         "source": "Choi 2020",
         "arm": "transfer",
+        "role": "prediction",
         "states": 68,
         "status_counts": {
           "available": 68
@@ -777,16 +796,33 @@
         "blend": "MEA+AMP",
         "source": "Choi 2020",
         "arm": "fit",
-        "states": 68,
+        "role": "prediction",
+        "states": 45,
         "status_counts": {
-          "available": 68
+          "available": 45
         },
-        "observations": 68,
-        "scored": 68,
-        "AARD_pct": 68.53170145890067,
-        "bias_pct": 29.758355864844855,
-        "log_RMSE": 1.0531407954440084,
+        "observations": 45,
+        "scored": 45,
+        "AARD_pct": 75.012327389056,
+        "bias_pct": 35.967698865898676,
+        "log_RMSE": 1.0464887898455981,
         "max_abs_error_in_observed_unit": 154.57123853716317
+      },
+      {
+        "blend": "MEA+AMP",
+        "source": "Choi 2020",
+        "arm": "fit",
+        "role": "correlation",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 55.85221594337939,
+        "bias_pct": 17.609641297565656,
+        "log_RMSE": 1.0660355437966762,
+        "max_abs_error_in_observed_unit": 128.40711949805598
       }
     ],
     "predictions": {
@@ -820,6 +856,7 @@
       {
         "composition": "9/21 wt%",
         "arm": "zero",
+        "role": "prediction",
         "states": 22,
         "status_counts": {
           "available": 22
@@ -834,6 +871,7 @@
       {
         "composition": "15/15 wt%",
         "arm": "zero",
+        "role": "prediction",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -848,6 +886,7 @@
       {
         "composition": "21/9 wt%",
         "arm": "zero",
+        "role": "prediction",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -862,6 +901,7 @@
       {
         "composition": "9/21 wt%",
         "arm": "transfer",
+        "role": "prediction",
         "states": 22,
         "status_counts": {
           "available": 22
@@ -876,6 +916,7 @@
       {
         "composition": "15/15 wt%",
         "arm": "transfer",
+        "role": "prediction",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -890,6 +931,7 @@
       {
         "composition": "21/9 wt%",
         "arm": "transfer",
+        "role": "prediction",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -904,6 +946,7 @@
       {
         "composition": "9/21 wt%",
         "arm": "fit",
+        "role": "prediction",
         "states": 22,
         "status_counts": {
           "available": 22
@@ -918,6 +961,7 @@
       {
         "composition": "15/15 wt%",
         "arm": "fit",
+        "role": "correlation",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -932,6 +976,7 @@
       {
         "composition": "21/9 wt%",
         "arm": "fit",
+        "role": "prediction",
         "states": 23,
         "status_counts": {
           "available": 23
@@ -1094,7 +1139,7 @@
         },
         {
           "study": "blend",
-          "blend": "PAS+MDEA",
+          "blend": "MEA PAS\u2032+MDEA",
           "arm": "zero",
           "alpha": 0.5,
           "k_cross": 0.0,
@@ -1111,7 +1156,7 @@
         },
         {
           "study": "blend",
-          "blend": "PAS+MDEA",
+          "blend": "MEA PAS\u2032+MDEA",
           "arm": "transfer",
           "alpha": 0.15,
           "k_cross": -1.0,
@@ -1128,7 +1173,7 @@
         },
         {
           "study": "blend",
-          "blend": "PAS+MDEA",
+          "blend": "MEA PAS\u2032+MDEA",
           "arm": "transfer",
           "alpha": 0.5,
           "k_cross": -1.0,

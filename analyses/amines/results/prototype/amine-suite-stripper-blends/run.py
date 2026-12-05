@@ -31,6 +31,7 @@ from analyses.amines.wheel import engine_commit, verify
 PRIOR = HERE.parent / "low-hanging-checks"
 BASE = runpy.run_path(str(PRIOR / "run.py"))
 DONOR = ROOT / "analyses/amines/results/move"
+PAS_PRIME_BLEND = "MEA PAS′+MDEA"
 PZ = "piperazine"
 CO2 = "carbon-dioxide"
 MDEA = "methyldiethanolamine"
@@ -377,7 +378,7 @@ def blend_benchmark(models):
     rows, fit_evaluations, records, smoke = [], [], {}, []
     for names in cross_pairs():
         base, pair, inherit = prepared_blend(models, names)
-        name = "+".join(names).upper()
+        name = PAS_PRIME_BLEND if names == ("pas", "mdea") else "+".join(names).upper()
         source = observations(base, names)
         fit_rows = [r for r in source if r["eligible_for_fit"]]
         transfer = set_cross(base, pair, inherit)

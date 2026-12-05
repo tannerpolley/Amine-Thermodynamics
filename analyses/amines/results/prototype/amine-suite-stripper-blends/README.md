@@ -2,7 +2,7 @@
 
 [Issue #461](https://github.com/tannerpolley/Amine-Thermodynamics/issues/461) and [PZ Stage 4](https://github.com/tannerpolley/Amine-Thermodynamics/issues/454)
 
-**MDEA Fit A closes the sampled 30–50 wt% operating grid through 403.15 K.** Its independent high-temperature pressure errors range from 4.7% to 33.9% by campaign. Transferring the MEA carbamate–cation interaction improves MEA + MDEA pressure AARD from **129.3% to 76.5%**, with **49.7%** after fitting one pair. Transferring the same coefficient from PAS′ worsens agreement. Fitting one MDEA + PZ pair to Kamps improves its source AARD to **40.0%** and worsens both independent campaigns. **DEA + MDEA** is the lowest complete-duty case with good pressure agreement and clean sampled fluid searches at both 110 and 120 °C. The lower nominal MEA + MDEA duties accompany substantial pressure error and a rich-top fluid descent at 110 °C.
+**MDEA Fit A closes the sampled 30–50 wt% operating grid through 403.15 K.** Its independent high-temperature pressure errors range from 4.7% to 33.9% by campaign. Transferring the MEA carbamate–cation interaction improves MEA + MDEA pressure AARD from **129.3% to 76.5%**, with **49.7%** after fitting one pair. Transferring the same coefficient from PAS′ worsens agreement. Fitting one MDEA + PZ pair to Kamps improves its source AARD to **40.0%** and worsens both independent campaigns. **DEA + MDEA** has complete screening duties of 2.69 and 2.59 GJ/t CO₂ and clean sampled fluid searches at 110 and 120 °C, respectively, for 15 wt% DEA and 35 wt% MDEA on an unloaded basis. Separately, the zero and transfer arms each give 17.96% pressure AARD against Austgen Table IV at 40 and 80 °C for an unloaded aqueous stock with 2.0 mol/L DEA and 2.0 mol/L MDEA. MEA + MDEA has lower nominal duties and a rich-top fluid descent at 110 °C, alongside substantial pressure error in its own Austgen comparison.
 
 ## MDEA Fit A through 403.15 K
 
@@ -30,17 +30,19 @@ The six available high-temperature heat comparisons are at 388.71 K. The other s
 
 The models retain each amine endpoint and its source reaction coefficients, use a shared water/CO₂/ion base, and use the precursor's Wolbach–Sandler association construction. The native reaction windows are restored after assembly. Arm zero leaves the new cross-ion coefficient at zero. Arm transfer copies the corresponding single-amine carbamate–cation coefficient. Arm fit minimizes mean squared log-pressure error across the designated source campaign, screening coefficients from −1.0 to 0.8 and refining around the best grid value. All other coefficients are frozen. For the Austgen and molarity-based MDEA + PZ rows, the unloaded aqueous feed uses 298.15 K and 101.325 kPa for the composition conversion. The water amount is frozen across arms. Loading uses total analytical amine molecules, including one in the denominator per PZ molecule. [Blend parameters and limits](blend_parameters.json) · [Fit evaluation ledger](blend_fit_evaluations.csv)
 
-| Blend / pressure campaign | Measured rows | Zero AARD | Transfer AARD | Fitted AARD | Fitted cross coefficient |
-|---|---:|---:|---:|---:|---:|
-| MEA P0 + MDEA / Austgen Table III | 16 | 129.33% | 76.49% | 49.74% | −0.7367 |
-| DEA + MDEA / Austgen Table IV | 16 | 17.96% | 17.96% | 18.06% | −0.1625 |
-| MEA PAS′ + MDEA / Austgen Table III | 16 | 107.81% | 272.27% | — | — |
-| MDEA + PZ / Kamps Table 4, total pressure | 10 | 44.17% | 44.17% | 40.03% | −0.9217 |
-| MDEA + PZ / Derks, CO₂ partial pressure | 84 | 77.90% | 77.90% | 110.98% | Kamps fit |
-| MDEA + PZ / Bishnoi, CO₂ partial pressure | 13 | 41.09% | 41.09% | 65.11% | Kamps fit |
-| MEA + AMP / Choi, 15/15 wt% fit | 23 | 41.25% | 33.70% | 55.85% | +0.7553 |
-| MEA + AMP / Choi, 9/21 wt% comparison | 22 | 27.47% | 41.30% | 33.56% | 15/15 fit |
-| MEA + AMP / Choi, 21/9 wt% comparison | 23 | 104.95% | 106.49% | 114.67% | 15/15 fit |
+| Blend / pressure campaign | Measured rows | Zero AARD | Transfer AARD | Fitted-arm AARD | Fitted-arm role | Fitted cross coefficient |
+|---|---:|---:|---:|---:|---|---:|
+| MEA P0 + MDEA / Austgen Table III | 16 | 129.33% | 76.49% | 49.74% | Correlation | −0.7367 |
+| DEA + MDEA / Austgen Table IV | 16 | 17.96% | 17.96% | 18.06% | Correlation | −0.1625 |
+| MEA PAS′ + MDEA / Austgen Table III | 16 | 107.81% | 272.27% | — | — | — |
+| MDEA + PZ / Kamps Table 4, total pressure | 10 | 44.17% | 44.17% | 40.03% | Correlation | −0.9217 |
+| MDEA + PZ / Derks, CO₂ partial pressure | 84 | 77.90% | 77.90% | 110.98% | Prediction | Kamps fit |
+| MDEA + PZ / Bishnoi, CO₂ partial pressure | 13 | 41.09% | 41.09% | 65.11% | Prediction | Kamps fit |
+| MEA + AMP / Choi, 15/15 wt% fit | 23 | 41.25% | 33.70% | 55.85% | Correlation | +0.7553 |
+| MEA + AMP / Choi, 9/21 wt% comparison | 22 | 27.47% | 41.30% | 33.56% | Prediction | 15/15 fit |
+| MEA + AMP / Choi, 21/9 wt% comparison | 23 | 104.95% | 106.49% | 114.67% | Prediction | 15/15 fit |
+
+Zero and transfer arms are predictions made without fitting to the blend pressures. The fitted arm is a correlation on the rows used to estimate its coefficient and a prediction on the rows held out of estimation, including Derks and Bishnoi for MDEA + PZ and the 9/21 and 21/9 wt% Choi compositions for MEA + AMP.
 
 The inherited MEA coefficient is −1.0 for both MEA endpoints. The resulting P0 pressure gain supports the carbamate–counterion mechanism identified by Austgen, while the PAS′ result shows sensitivity to the MEA parameterization. The DEA and PZ donors supply zero for the corresponding own-cation pairs. A fitted DEA pair slightly improves the log-pressure objective while AARD changes by 0.10 percentage points. For MEA + AMP the −1.0 transfer reduces 15/15 wt% AARD and raises error at both other compositions. The +0.7553 fit slightly improves the 15/15 log-RMSE from 1.081 to 1.066 while increasing AARD. The 21/9 AARD is sensitive to one printed 0.025 kPa row, where all predictions are about 0.45–0.51 kPa. Keeping the other 22 observations gives AARDs of 25.1%, 33.4% and 31.1%, respectively. For AMP + MDEA, the AMP donor contributes zero and both arms give 42/42 smoke solves. The public Kontos et al. abstract identifies a matching experimental campaign. Verified tabular pressure rows were unavailable for scoring here. [Pressure predictions](blend_predictions.csv) · [Smoke grid](blend_smoke.csv) · [Austgen et al. (1991), Tables III–IV and blend discussion](https://doi.org/10.1021/ie00051a016) · [Choi et al. (2020), Table 3](https://doi.org/10.1021/acsomega.0c04046) · [Kontos et al. (2023)](https://doi.org/10.1016/j.fluid.2023.113800)
 
@@ -81,7 +83,7 @@ The 24 cases give 15 complete duty sums, four partial sums and five reaction-win
 | Physical CO₂ in loaded MEA | The retained Wong 2016 check gives fugacity-basis physical Henry biases of −69.82% (P0) and −56.12% (PAS′). At 303.15 K the measured apparent-to-fugacity corrected values rise from 3,554 to 3,634 Pa·m³/mol. Fit A falls from 1,223 to 765 across those points. This salting-in response limits extrapolation of blends containing the same MEA base into highly loaded, high-pressure operation. [Retained physical CO₂ ledger](../low-hanging-checks/physical_co2.csv) |
 | PZ vapor support and charge-neutral reference | The blend admits H₂O, CO₂, MDEA and PZ to vapor. A12's neutral zwitterion, HPZCOO, is liquid-only. The precursor blend rule divides charge compensation by cation count. PZH₂²⁺ then leaves +0.25 in charge-weighted reference ratios, and the Engine refuses reaction R1 before numerical iteration. The initial declaration refused all 220 attempted PZ source-coordinate states and all 42 attempted PZ smoke states across zero and transfer arms. Dividing by summed cation charges zeros the reference charge and enables the corrected solves. This is a blend declaration correction. |
 | Cross-ion transfer and identification | The P0 transfer improvement leaves a 76.5% pressure AARD. PAS′ worsens to 272.3%. DEA inherits zero. MDEA + PZ inherits zero, and one calibrated pair worsens both independent datasets. These results constrain the utility of a universal inherited scalar coefficient. |
-| Phase and precipitation scope | The native finite-bank checks find 11 blend parents and one operating parent with dense-fluid descents despite closed bubble solves. The most negative MDEA + PZ descent occurs at 40 °C and loading 0.50 for the zero and transfer arms. The study admits fluid trials with the declared vapor support. Loaded solid stability and explicit lower-Gibbs multiphase tie lines remain separate qualification questions. |
+| Phase and precipitation scope | The native finite-bank checks find 13 parents with dense-fluid descents, comprising 12 blend parents and one operating parent, despite closed bubble solves. The most negative MDEA + PZ descent occurs at 40 °C and loading 0.50 for the zero and transfer arms. The study admits fluid trials with the declared vapor support. Loaded solid stability and explicit lower-Gibbs multiphase tie lines remain separate qualification questions. |
 
 ## Source and run receipts
 

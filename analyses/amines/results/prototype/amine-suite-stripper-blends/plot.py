@@ -50,7 +50,7 @@ def parity():
         if values:
             lo, hi = min(values) / 1.25, max(values) * 1.25
             ax.plot([lo, hi], [lo, hi], color=".56", lw=1, ls="--", zorder=1)
-            ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo, hi))
+            ax.set(xscale="log", yscale="log", xlim=(lo, hi), ylim=(lo / 1.25, hi))
             if source == "Kamps 2003":
                 for axis in (ax.xaxis, ax.yaxis):
                     axis.set_major_locator(FixedLocator([200, 500, 1000, 2000, 5000]))
