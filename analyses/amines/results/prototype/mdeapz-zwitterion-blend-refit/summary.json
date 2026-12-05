@@ -1,0 +1,1212 @@
+{
+  "engine": {
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+  },
+  "fixed_model_sha256": {
+    "mapping": "43f1ff9dbb07c73ba9b24d879219d4eeafe6eff04da453fc68e4fb9414b0dff2",
+    "reactions": "0e40b3699ef667fdcfcb7b3443bcc1890467d211e58f8e317101f81e7862dde8",
+    "neutral_ref": "4af5110028b9542bf563f14b98afa933ef23e3803589a0a69a441d3f3245791c"
+  },
+  "input_sha256": {
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/kamps_table4.csv": "f687a1250cae3878aa184acf8c6a4f3a0c2f35df715d6f41ae901c5fb2870298",
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/bishnoi_table57.csv": "858d6ddc8bc9a7557b4ad3646a516970d400218485ff430aecf9c49722ae6b8f",
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/derks_vle.csv": "1ba317890454ffc687870082fdea8e2e99f63e5c3174c54b478083244de02a93",
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/blend_parameters.json": "4feb8af7704681686d30ad49962c95de9ae8633b5c185745ca619923f09dd982",
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/run.py": "812b07fab6d0d5cba8d40e45eef653f33e6777022746a0124b19792868ef6184",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/study.py": "e39e76cca2ca1420edf4cd21257f4dc21a3ac1e9a0dc43efe28d68bc75ada0be",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/ideal-gas-cp.json": "ed73f99364d98fff406466e3c557669cbbd5e17ea38b0153472780c4726bba0b",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/water_closure.csv": "df9e0c1004d21746bde0af6f4df12ed62a6e7b508178d699238b27e4f34c1986",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/stripper_duty.csv": "d5d73113def95ea63e1d32b93ce75bb236c4f76435d489a5dc5f97ae773dcd30",
+    "analyses/amines/results/prototype/pz-stage0/a12_inputs.zip": "7285551c2f859ecb0e468e3404c328b668ce1d30f8789a9a3bd02483b04ccb39",
+    "analyses/amines/results/prototype/amp-stripper-extension/ideal-gas-cp.json": "6c52105c1daf2505defdfc5574d8f8aa2940a93a91c5e6d4bf27c0a4a3bd89d4",
+    "analyses/amines/results/move/mdea/reported/fit/A.json.gz": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+    "analyses/amines/results/move/mdea/reported/fit/selection.json": "6250bdc8be56fb7b13f69c63c139120d5bd70e8727d67cba60694ae6caf650a2"
+  },
+  "parameters": {
+    "M0": {},
+    "#461": {
+      "MDEAH-PZCOO": -0.9216765555516214
+    },
+    "M1": {
+      "MDEAH-HPZCOO": -0.44012510386834003,
+      "MDEA-HPZCOO": -0.40330032024309237,
+      "MDEA-PZH": -0.999999999999283
+    },
+    "M2": {
+      "MDEA-PZ": -0.06638532833880402,
+      "MDEA-PZCOO": 0.47594995448193556,
+      "MDEA-PZDC": -0.06318753198733841,
+      "MDEAH-HPZCOO": -0.1699274888842812
+    }
+  },
+  "temperature_diagnostic": {
+    "groups": {
+      "313.0": {
+        "rows": 8,
+        "measured": 8,
+        "scored": 8,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 11.371404657561143,
+        "bias_percent": 4.832555469720232,
+        "mean_log_ratio": 0.04075335941238113,
+        "max_abs_row_residual": 4.973799150320701e-13
+      },
+      "343.0": {
+        "rows": 5,
+        "measured": 5,
+        "scored": 5,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 36.21290029841573,
+        "bias_percent": 8.020377978562362,
+        "mean_log_ratio": 0.0064385615836901385,
+        "max_abs_row_residual": 4.140609285727218e-13
+      }
+    },
+    "contrast_log_ratio": -0.03431479782869099,
+    "threshold_log_ratio": 0.26236426446749106,
+    "test_slope": false
+  },
+  "calibration_replay": {
+    "M1": {
+      "rows": 10,
+      "max_weighted_log_delta": 0.0
+    },
+    "M2": {
+      "rows": 23,
+      "max_weighted_log_delta": 0.0
+    }
+  },
+  "scores": {
+    "M0": {
+      "Kamps": {
+        "rows": 10,
+        "measured": 10,
+        "scored": 10,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 44.17302140655289,
+        "bias_percent": 21.282642083642877,
+        "mean_log_ratio": 0.09536445422797021,
+        "max_abs_row_residual": 5.616561388702244e-13,
+        "role": "zero-fit prediction"
+      },
+      "Bishnoi": {
+        "rows": 13,
+        "measured": 13,
+        "scored": 13,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 41.088889701667654,
+        "bias_percent": -29.710608242626446,
+        "mean_log_ratio": -0.5942643145724869,
+        "max_abs_row_residual": 3.979039320256561e-13,
+        "role": "zero-fit prediction"
+      },
+      "Derks": {
+        "rows": 100,
+        "measured": 84,
+        "scored": 84,
+        "unreported": 16,
+        "unreported_predicted": 16,
+        "AARD_percent": 77.90374342968892,
+        "bias_percent": 77.90374342968892,
+        "mean_log_ratio": 0.5407190702717325,
+        "max_abs_row_residual": 7.495394534718422e-13,
+        "role": "zero-fit prediction"
+      },
+      "Derks 4/0.6": {
+        "rows": 21,
+        "measured": 20,
+        "scored": 20,
+        "unreported": 1,
+        "unreported_predicted": 1,
+        "AARD_percent": 18.564885936848803,
+        "bias_percent": 18.564885936848803,
+        "mean_log_ratio": 0.16678180204292456,
+        "max_abs_row_residual": 6.054205830506432e-13,
+        "role": "zero-fit prediction"
+      },
+      "Derks 2.8/0.7": {
+        "rows": 41,
+        "measured": 36,
+        "scored": 36,
+        "unreported": 5,
+        "unreported_predicted": 5,
+        "AARD_percent": 75.4804804827976,
+        "bias_percent": 75.4804804827976,
+        "mean_log_ratio": 0.551507154739847,
+        "max_abs_row_residual": 7.495394534718422e-13,
+        "role": "zero-fit prediction"
+      },
+      "Derks 0.5/1.5": {
+        "rows": 38,
+        "measured": 28,
+        "scored": 28,
+        "unreported": 10,
+        "unreported_predicted": 10,
+        "AARD_percent": 123.40426542772067,
+        "bias_percent": 123.40426542772067,
+        "mean_log_ratio": 0.7939467246904481,
+        "max_abs_row_residual": 5.684341886080801e-13,
+        "role": "zero-fit prediction"
+      },
+      "Bishnoi 313 K": {
+        "rows": 8,
+        "measured": 8,
+        "scored": 8,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 33.84653646883902,
+        "bias_percent": -15.356829097897071,
+        "mean_log_ratio": -0.35976128773093247,
+        "max_abs_row_residual": 3.979039320256561e-13,
+        "role": "zero-fit prediction"
+      },
+      "Bishnoi 343 K": {
+        "rows": 5,
+        "measured": 5,
+        "scored": 5,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 52.67665487419344,
+        "bias_percent": -52.67665487419344,
+        "mean_log_ratio": -0.9694691575189738,
+        "max_abs_row_residual": 2.8523022429054557e-13,
+        "role": "zero-fit prediction"
+      }
+    },
+    "#461": {
+      "Kamps": {
+        "rows": 10,
+        "measured": 10,
+        "scored": 10,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 40.026296086834456,
+        "bias_percent": 30.279220898772984,
+        "mean_log_ratio": 0.2162452609429665,
+        "max_abs_row_residual": 6.943930939529063e-13,
+        "role": "fit"
+      },
+      "Bishnoi": {
+        "rows": 13,
+        "measured": 13,
+        "scored": 13,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 65.11149155989344,
+        "bias_percent": -65.11149155989344,
+        "mean_log_ratio": -1.1741838510674136,
+        "max_abs_row_residual": 2.8421709430404007e-13,
+        "role": "holdout prediction"
+      },
+      "Derks": {
+        "rows": 100,
+        "measured": 84,
+        "scored": 84,
+        "unreported": 16,
+        "unreported_predicted": 16,
+        "AARD_percent": 110.98145837025766,
+        "bias_percent": 39.37346514214723,
+        "mean_log_ratio": -0.17639942107765924,
+        "max_abs_row_residual": 9.458106944723613e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 4/0.6": {
+        "rows": 21,
+        "measured": 20,
+        "scored": 20,
+        "unreported": 1,
+        "unreported_predicted": 1,
+        "AARD_percent": 69.42928709636507,
+        "bias_percent": -69.42928709636507,
+        "mean_log_ratio": -1.1927459088027643,
+        "max_abs_row_residual": 3.979039320256561e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 2.8/0.7": {
+        "rows": 41,
+        "measured": 36,
+        "scored": 36,
+        "unreported": 5,
+        "unreported_predicted": 5,
+        "AARD_percent": 95.03280893983192,
+        "bias_percent": 5.091143736868807,
+        "mean_log_ratio": -0.473208692126059,
+        "max_abs_row_residual": 9.458106944723613e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 0.5/1.5": {
+        "rows": 38,
+        "measured": 28,
+        "scored": 28,
+        "unreported": 10,
+        "unreported_predicted": 10,
+        "AARD_percent": 161.16698711929968,
+        "bias_percent": 161.16698711929968,
+        "mean_log_ratio": 0.9311742757882157,
+        "max_abs_row_residual": 7.389644451905042e-13,
+        "role": "holdout prediction"
+      },
+      "Bishnoi 313 K": {
+        "rows": 8,
+        "measured": 8,
+        "scored": 8,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 69.78285354123018,
+        "bias_percent": -69.78285354123018,
+        "mean_log_ratio": -1.255506830483402,
+        "max_abs_row_residual": 2.8421709430404007e-13,
+        "role": "holdout prediction"
+      },
+      "Bishnoi 343 K": {
+        "rows": 5,
+        "measured": 5,
+        "scored": 5,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 57.63731238975461,
+        "bias_percent": -57.63731238975461,
+        "mean_log_ratio": -1.0440670840018325,
+        "max_abs_row_residual": 2.8421709430404007e-13,
+        "role": "holdout prediction"
+      }
+    },
+    "M1": {
+      "Kamps": {
+        "rows": 10,
+        "measured": 10,
+        "scored": 10,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 5.097316862348293,
+        "bias_percent": -1.337546116978543,
+        "mean_log_ratio": -0.015132463626056714,
+        "max_abs_row_residual": 4.547473508864641e-13,
+        "role": "fit"
+      },
+      "Bishnoi": {
+        "rows": 13,
+        "measured": 13,
+        "scored": 13,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 89.1718681403003,
+        "bias_percent": -89.1718681403003,
+        "mean_log_ratio": -4.0886720958522,
+        "max_abs_row_residual": 2.8421709430404007e-13,
+        "role": "holdout prediction"
+      },
+      "Derks": {
+        "rows": 100,
+        "measured": 84,
+        "scored": 84,
+        "unreported": 16,
+        "unreported_predicted": 16,
+        "AARD_percent": 26.243393931845098,
+        "bias_percent": -23.53825725789845,
+        "mean_log_ratio": -0.4271843346769896,
+        "max_abs_row_residual": 7.343152744580664e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 4/0.6": {
+        "rows": 21,
+        "measured": 20,
+        "scored": 20,
+        "unreported": 1,
+        "unreported_predicted": 1,
+        "AARD_percent": 38.66248923603197,
+        "bias_percent": -38.66248923603197,
+        "mean_log_ratio": -0.7431302500090775,
+        "max_abs_row_residual": 7.343152744580664e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 2.8/0.7": {
+        "rows": 41,
+        "measured": 36,
+        "scored": 36,
+        "unreported": 5,
+        "unreported_predicted": 5,
+        "AARD_percent": 24.847314509401635,
+        "bias_percent": -20.381696185379255,
+        "mean_log_ratio": -0.42673128627771006,
+        "max_abs_row_residual": 7.060693358522425e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 0.5/1.5": {
+        "rows": 38,
+        "measured": 28,
+        "scored": 28,
+        "unreported": 10,
+        "unreported_predicted": 10,
+        "AARD_percent": 19.16757082913893,
+        "bias_percent": -16.79367008104205,
+        "mean_log_ratio": -0.202091171667429,
+        "max_abs_row_residual": 5.115907697472721e-13,
+        "role": "holdout prediction"
+      },
+      "Bishnoi 313 K": {
+        "rows": 8,
+        "measured": 8,
+        "scored": 8,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 83.01169774935386,
+        "bias_percent": -83.01169774935386,
+        "mean_log_ratio": -3.694003658782607,
+        "max_abs_row_residual": 2.8421709430404007e-13,
+        "role": "holdout prediction"
+      },
+      "Bishnoi 343 K": {
+        "rows": 5,
+        "measured": 5,
+        "scored": 5,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 99.02814076581461,
+        "bias_percent": -99.02814076581461,
+        "mean_log_ratio": -4.720141595163549,
+        "max_abs_row_residual": 2.2737367544323206e-13,
+        "role": "holdout prediction"
+      }
+    },
+    "M2": {
+      "Kamps": {
+        "rows": 10,
+        "measured": 10,
+        "scored": 10,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 27.689556490851892,
+        "bias_percent": -7.740575738487434,
+        "mean_log_ratio": -0.12550026209180976,
+        "max_abs_row_residual": 4.686549165874864e-13,
+        "role": "fit"
+      },
+      "Bishnoi": {
+        "rows": 13,
+        "measured": 13,
+        "scored": 13,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 20.925826057889832,
+        "bias_percent": 6.058641050044129,
+        "mean_log_ratio": 0.02755536024749998,
+        "max_abs_row_residual": 4.973799150320701e-13,
+        "role": "fit"
+      },
+      "Derks": {
+        "rows": 100,
+        "measured": 84,
+        "scored": 84,
+        "unreported": 16,
+        "unreported_predicted": 16,
+        "AARD_percent": 21.705775356104485,
+        "bias_percent": 14.379489825687072,
+        "mean_log_ratio": 0.1116513125689843,
+        "max_abs_row_residual": 7.277524875509884e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 4/0.6": {
+        "rows": 21,
+        "measured": 20,
+        "scored": 20,
+        "unreported": 1,
+        "unreported_predicted": 1,
+        "AARD_percent": 12.832487779352093,
+        "bias_percent": 6.040528689504023,
+        "mean_log_ratio": 0.04975428482497456,
+        "max_abs_row_residual": 3.410605131648481e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 2.8/0.7": {
+        "rows": 41,
+        "measured": 36,
+        "scored": 36,
+        "unreported": 5,
+        "unreported_predicted": 5,
+        "AARD_percent": 34.01846201285183,
+        "bias_percent": 25.915199889495806,
+        "mean_log_ratio": 0.19851277428479228,
+        "max_abs_row_residual": 7.277524875509884e-13,
+        "role": "holdout prediction"
+      },
+      "Derks 0.5/1.5": {
+        "rows": 38,
+        "measured": 28,
+        "scored": 28,
+        "unreported": 10,
+        "unreported_predicted": 10,
+        "AARD_percent": 12.213240780823918,
+        "bias_percent": 5.504263412349446,
+        "mean_log_ratio": 0.04418445303723808,
+        "max_abs_row_residual": 5.684341886080801e-13,
+        "role": "holdout prediction"
+      },
+      "Bishnoi 313 K": {
+        "rows": 8,
+        "measured": 8,
+        "scored": 8,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 11.371404657561143,
+        "bias_percent": 4.832555469720232,
+        "mean_log_ratio": 0.04075335941238113,
+        "max_abs_row_residual": 4.973799150320701e-13,
+        "role": "fit"
+      },
+      "Bishnoi 343 K": {
+        "rows": 5,
+        "measured": 5,
+        "scored": 5,
+        "unreported": 0,
+        "unreported_predicted": 0,
+        "AARD_percent": 36.21290029841573,
+        "bias_percent": 8.020377978562362,
+        "mean_log_ratio": 0.0064385615836901385,
+        "max_abs_row_residual": 4.140609285727218e-13,
+        "role": "fit"
+      }
+    }
+  },
+  "best_calibration_arm": "M2",
+  "tpd": {
+    "M0": {
+      "parents": 16,
+      "completed": 16,
+      "trials": 208,
+      "dense_parents": 3,
+      "dense_descents": 14,
+      "gas_descents": 0,
+      "unresolved_trials": 0
+    },
+    "#461": {
+      "parents": 16,
+      "completed": 16,
+      "trials": 208,
+      "dense_parents": 4,
+      "dense_descents": 22,
+      "gas_descents": 0,
+      "unresolved_trials": 0
+    },
+    "M1": {
+      "parents": 16,
+      "completed": 16,
+      "trials": 208,
+      "dense_parents": 0,
+      "dense_descents": 0,
+      "gas_descents": 0,
+      "unresolved_trials": 0
+    },
+    "M2": {
+      "parents": 16,
+      "completed": 16,
+      "trials": 208,
+      "dense_parents": 3,
+      "dense_descents": 11,
+      "gas_descents": 0,
+      "unresolved_trials": 0
+    }
+  },
+  "stripper_tpd": {
+    "parents": 14,
+    "completed": 14,
+    "trials": 182,
+    "dense_parents": 0,
+    "dense_descents": 0,
+    "gas_descents": 0,
+    "unresolved_trials": 0
+  },
+  "stripper_duty": [
+    {
+      "case": "M0",
+      "T_strip_K": 383.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.22473765379807545,
+      "alpha_lean": 0.041437753919423,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.7053025658242404e-13,
+      "absorber_P_total_kPa": 10.680345716714799,
+      "absorber_y_water": 0.5318211092632426,
+      "absorber_y_carbon-dioxide": 0.46814964037313617,
+      "absorber_y_methyldiethanolamine": 2.6668444349321728e-05,
+      "absorber_y_piperazine": 2.5819192718476122e-06,
+      "absorber_p_CO2_kPa": 5.000000006340798,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 1.1368683772161603e-13,
+      "lean_P_total_kPa": 135.58592332097476,
+      "lean_y_water": 0.9249623684967009,
+      "lean_y_carbon-dioxide": 0.07375397504482972,
+      "lean_y_methyldiethanolamine": 0.0006070391058964872,
+      "lean_y_piperazine": 0.0006766173525729472,
+      "lean_p_CO2_kPa": 10.000000805045369,
+      "lean_original_reaction_extrapolation": "",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 1.1368683772161603e-13,
+      "hot_rich_P_total_kPa": 436.54935323790045,
+      "hot_rich_y_water": 0.28682112735717885,
+      "hot_rich_y_carbon-dioxide": 0.7129290110152929,
+      "hot_rich_y_methyldiethanolamine": 0.00017595296227537735,
+      "hot_rich_y_piperazine": 7.390866525293424e-05,
+      "hot_rich_p_CO2_kPa": 311.22869866326215,
+      "hot_rich_original_reaction_extrapolation": "",
+      "capacity_mol_per_kg_unloaded": 0.7986162444081617,
+      "capacity_mol_per_mol": 0.18329989987865244,
+      "absorber_target_error_Pa": 6.340798108794843e-06,
+      "lean_target_error_Pa": 0.0008050453690344739,
+      "Q_vap_GJ_t": 0.3701604781718269,
+      "hot_liquid_P_kPa": 458.3768208997955,
+      "co2_vapor_H_J_mol": -390310.6201601194,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=383.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.6141687583805495,
+      "Cp_mid_kJ_kg_loaded_K": 3.6308692469769497,
+      "Q_sens_GJ_t": 1.0594236469634286,
+      "Q_total_GJ_t": 3.043752883515805
+    },
+    {
+      "case": "M0",
+      "T_strip_K": 393.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.22473765379807545,
+      "alpha_lean": 0.0284306783743738,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.7053025658242404e-13,
+      "absorber_P_total_kPa": 10.680345716714799,
+      "absorber_y_water": 0.5318211092632426,
+      "absorber_y_carbon-dioxide": 0.46814964037313617,
+      "absorber_y_methyldiethanolamine": 2.6668444349321728e-05,
+      "absorber_y_piperazine": 2.5819192718476122e-06,
+      "absorber_p_CO2_kPa": 5.000000006340798,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 1.1368683772161603e-13,
+      "lean_P_total_kPa": 186.31682198936784,
+      "lean_y_water": 0.9445758563297367,
+      "lean_y_carbon-dioxide": 0.053672018955196896,
+      "lean_y_methyldiethanolamine": 0.0008010047971680802,
+      "lean_y_piperazine": 0.0009511199178983595,
+      "lean_p_CO2_kPa": 10.000000001485397,
+      "lean_original_reaction_extrapolation": "",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 2.2737367544323206e-13,
+      "hot_rich_P_total_kPa": 688.1961039836108,
+      "hot_rich_y_water": 0.2573908611361535,
+      "hot_rich_y_carbon-dioxide": 0.7423021984011946,
+      "hot_rich_y_methyldiethanolamine": 0.0002108547179853819,
+      "hot_rich_y_piperazine": 9.608574466644357e-05,
+      "hot_rich_p_CO2_kPa": 510.8494809181714,
+      "hot_rich_original_reaction_extrapolation": "",
+      "capacity_mol_per_kg_unloaded": 0.8552865526265363,
+      "capacity_mol_per_mol": 0.19630697542370165,
+      "absorber_target_error_Pa": 6.340798108794843e-06,
+      "lean_target_error_Pa": 1.485396694533847e-06,
+      "Q_vap_GJ_t": 0.31551147912254107,
+      "hot_liquid_P_kPa": 722.6059091827914,
+      "co2_vapor_H_J_mol": -389959.0473348358,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=393.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.6019513055454562,
+      "Cp_mid_kJ_kg_loaded_K": 3.618807265886857,
+      "Q_sens_GJ_t": 0.9847422811527158,
+      "Q_total_GJ_t": 2.902205065820713
+    },
+    {
+      "case": "M0",
+      "T_strip_K": 403.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.22473765379807545,
+      "alpha_lean": 0.019488165325965368,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.7053025658242404e-13,
+      "absorber_P_total_kPa": 10.680345716714799,
+      "absorber_y_water": 0.5318211092632426,
+      "absorber_y_carbon-dioxide": 0.46814964037313617,
+      "absorber_y_methyldiethanolamine": 2.6668444349321728e-05,
+      "absorber_y_piperazine": 2.5819192718476122e-06,
+      "absorber_p_CO2_kPa": 5.000000006340798,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 5.684341886080802e-14,
+      "lean_P_total_kPa": 252.70009138107292,
+      "lean_y_water": 0.9581358490995028,
+      "lean_y_carbon-dioxide": 0.0395726014396726,
+      "lean_y_methyldiethanolamine": 0.0010339770220127102,
+      "lean_y_piperazine": 0.0012575724388119906,
+      "lean_p_CO2_kPa": 9.999999999992045,
+      "lean_original_reaction_extrapolation": "pz-P1|pz-P2|pz-P3|pz-P4|pz-P5",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 1.5631940186722204e-13,
+      "hot_rich_P_total_kPa": 1041.2780103341395,
+      "hot_rich_y_water": 0.23691464296240194,
+      "hot_rich_y_carbon-dioxide": 0.7627011961761602,
+      "hot_rich_y_methyldiethanolamine": 0.00025703944634901025,
+      "hot_rich_y_piperazine": 0.0001271214150888987,
+      "hot_rich_p_CO2_kPa": 794.1839840337802,
+      "hot_rich_original_reaction_extrapolation": "pz-P1|pz-P2|pz-P3|pz-P4|pz-P5",
+      "capacity_mol_per_kg_unloaded": 0.8942480370082453,
+      "capacity_mol_per_mol": 0.20524948847211008,
+      "absorber_target_error_Pa": 6.340798108794843e-06,
+      "lean_target_error_Pa": -7.954525926834322e-09,
+      "Q_vap_GJ_t": 0.2794389972258936,
+      "hot_liquid_P_kPa": 1093.3419108508467,
+      "co2_vapor_H_J_mol": -389623.3076639644,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-candidate-293-15-to-393-15-k: temperature=403.15 above 393.15 kelvin; mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=403.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.546185688192393,
+      "Cp_mid_kJ_kg_loaded_K": 3.6050009770529576,
+      "Q_sens_GJ_t": 0.9374594701358058,
+      "Q_total_GJ_t": 2.7630841555540924
+    },
+    {
+      "case": "M2",
+      "T_strip_K": 383.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.23217846122038374,
+      "alpha_lean": 0.03190223623816168,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.4814737595953305e-13,
+      "absorber_P_total_kPa": 10.683424020287417,
+      "absorber_y_water": 0.531955812008945,
+      "absorber_y_carbon-dioxide": 0.46801474992420805,
+      "absorber_y_methyldiethanolamine": 2.6725139365485328e-05,
+      "absorber_y_piperazine": 2.7129274812686013e-06,
+      "absorber_p_CO2_kPa": 5.000000021189093,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 1.7053025658242404e-13,
+      "lean_P_total_kPa": 136.4297545256731,
+      "lean_y_water": 0.9257287267751868,
+      "lean_y_carbon-dioxide": 0.07329779632848306,
+      "lean_y_methyldiethanolamine": 0.0005720538420815188,
+      "lean_y_piperazine": 0.0004014230542486833,
+      "lean_p_CO2_kPa": 10.000000360367727,
+      "lean_original_reaction_extrapolation": "",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 1.1368683772161603e-13,
+      "hot_rich_P_total_kPa": 499.467283813841,
+      "hot_rich_y_water": 0.2518195761895579,
+      "hot_rich_y_carbon-dioxide": 0.7479797365076437,
+      "hot_rich_y_methyldiethanolamine": 0.0001492994149489617,
+      "hot_rich_y_piperazine": 5.138788784945935e-05,
+      "hot_rich_p_CO2_kPa": 373.59140734126527,
+      "hot_rich_original_reaction_extrapolation": "",
+      "capacity_mol_per_kg_unloaded": 0.8725801091295288,
+      "capacity_mol_per_mol": 0.20027622498222206,
+      "absorber_target_error_Pa": 2.1189093146745108e-05,
+      "lean_target_error_Pa": 0.0003603677267705052,
+      "Q_vap_GJ_t": 0.30975965565381175,
+      "hot_liquid_P_kPa": 524.440648004533,
+      "co2_vapor_H_J_mol": -390326.86259710795,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=383.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.5710627223860383,
+      "Cp_mid_kJ_kg_loaded_K": 3.5370202120204226,
+      "Q_sens_GJ_t": 0.9443747580667222,
+      "Q_total_GJ_t": 2.8251971361065724
+    },
+    {
+      "case": "M2",
+      "T_strip_K": 393.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.23217846122038374,
+      "alpha_lean": 0.022029974573242586,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.4814737595953305e-13,
+      "absorber_P_total_kPa": 10.683424020287417,
+      "absorber_y_water": 0.531955812008945,
+      "absorber_y_carbon-dioxide": 0.46801474992420805,
+      "absorber_y_methyldiethanolamine": 2.6725139365485328e-05,
+      "absorber_y_piperazine": 2.7129274812686013e-06,
+      "absorber_p_CO2_kPa": 5.000000021189093,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 1.1368683772161603e-13,
+      "lean_P_total_kPa": 187.45038844252588,
+      "lean_y_water": 0.9453470650255761,
+      "lean_y_carbon-dioxide": 0.05334744880011517,
+      "lean_y_methyldiethanolamine": 0.0007555730741595541,
+      "lean_y_piperazine": 0.000549913100149142,
+      "lean_p_CO2_kPa": 9.99999999999935,
+      "lean_original_reaction_extrapolation": "",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 3.410605131648481e-13,
+      "hot_rich_P_total_kPa": 790.5498716993616,
+      "hot_rich_y_water": 0.2255504156477226,
+      "hot_rich_y_carbon-dioxide": 0.7742045987728491,
+      "hot_rich_y_methyldiethanolamine": 0.00017932070092328318,
+      "hot_rich_y_piperazine": 6.566487850514753e-05,
+      "hot_rich_p_CO2_kPa": 612.0473462289316,
+      "hot_rich_original_reaction_extrapolation": "",
+      "capacity_mol_per_kg_unloaded": 0.9155923995883439,
+      "capacity_mol_per_mol": 0.21014848664714114,
+      "absorber_target_error_Pa": 2.1189093146745108e-05,
+      "lean_target_error_Pa": -6.501466032204917e-10,
+      "Q_vap_GJ_t": 0.2650883693003328,
+      "hot_liquid_P_kPa": 830.0773652843297,
+      "co2_vapor_H_J_mol": -389984.49332412693,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=393.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.5405780433161511,
+      "Cp_mid_kJ_kg_loaded_K": 3.511468781557242,
+      "Q_sens_GJ_t": 0.8926838679702916,
+      "Q_total_GJ_t": 2.6983502805867756
+    },
+    {
+      "case": "M2",
+      "T_strip_K": 403.15,
+      "fractions": "{\"methyldiethanolamine\": 0.45, \"piperazine\": 0.05}",
+      "alpha_rich": 0.23217846122038374,
+      "alpha_lean": 0.015312520190304744,
+      "absorber_status": "available",
+      "lean_status": "available",
+      "stripper_status": "available",
+      "absorber_max_row_residual": 1.4814737595953305e-13,
+      "absorber_P_total_kPa": 10.683424020287417,
+      "absorber_y_water": 0.531955812008945,
+      "absorber_y_carbon-dioxide": 0.46801474992420805,
+      "absorber_y_methyldiethanolamine": 2.6725139365485328e-05,
+      "absorber_y_piperazine": 2.7129274812686013e-06,
+      "absorber_p_CO2_kPa": 5.000000021189093,
+      "absorber_original_reaction_extrapolation": "",
+      "lean_max_row_residual": 5.684341886080802e-14,
+      "lean_P_total_kPa": 254.17328271193134,
+      "lean_y_water": 0.9589574063307016,
+      "lean_y_carbon-dioxide": 0.03934323823779265,
+      "lean_y_methyldiethanolamine": 0.0009767674646581428,
+      "lean_y_piperazine": 0.0007225879668477167,
+      "lean_p_CO2_kPa": 10.000000015417339,
+      "lean_original_reaction_extrapolation": "pz-P1|pz-P2|pz-P3|pz-P4|pz-P5",
+      "hot_rich_status": "available",
+      "hot_rich_max_row_residual": 1.7053025658242404e-13,
+      "hot_rich_P_total_kPa": 1194.7800093521357,
+      "hot_rich_y_water": 0.20840117633164362,
+      "hot_rich_y_carbon-dioxide": 0.7912923688230205,
+      "hot_rich_y_methyldiethanolamine": 0.0002204537541780986,
+      "hot_rich_y_piperazine": 8.600109115764685e-05,
+      "hot_rich_p_CO2_kPa": 945.420303822642,
+      "hot_rich_original_reaction_extrapolation": "pz-P1|pz-P2|pz-P3|pz-P4|pz-P5",
+      "capacity_mol_per_kg_unloaded": 0.9448595633720475,
+      "capacity_mol_per_mol": 0.216865941030079,
+      "absorber_target_error_Pa": 2.1189093146745108e-05,
+      "lean_target_error_Pa": 1.541733851695426e-05,
+      "Q_vap_GJ_t": 0.23692600216591841,
+      "hot_liquid_P_kPa": 1254.5190098197425,
+      "co2_vapor_H_J_mol": -389660.1266504507,
+      "co2_warnings": "mdea-mea-workflow-stage1/mea-candidate-293-15-to-393-15-k: temperature=403.15 above 393.15 kelvin; mdea-mea-workflow-stage1/mea-working-313-15-to-353-15-k: temperature=403.15 above 353.15 kelvin",
+      "Q_des_GJ_t": 1.4685645022992628,
+      "Cp_mid_kJ_kg_loaded_K": 3.49743025905679,
+      "Q_sens_GJ_t": 0.8610328668030325,
+      "Q_total_GJ_t": 2.5665233712682136
+    }
+  ],
+  "directions": {
+    "M1": {
+      "order": [
+        "MDEAH-HPZCOO",
+        "MDEA-HPZCOO",
+        "MDEA-PZH",
+        "MDEA-PZ",
+        "MDEAH-PZDC",
+        "MDEA-PZH2",
+        "MDEA-PZCOO",
+        "MDEA-PZDC",
+        "MDEAH-PZCOO",
+        "MDEAH-PZ"
+      ],
+      "R_diagonal": [
+        -0.5018900393033677,
+        0.31100782296353824,
+        -0.06743701325782855,
+        0.009030148370245218,
+        0.000709057196451614,
+        5.504278688475416e-05,
+        2.3632095208442076e-06,
+        -2.0058903029970225e-07,
+        1.7466603298829397e-09,
+        2.7039795304146824e-11
+      ],
+      "singular_values": [
+        0.6462192406955249,
+        0.3259050795374399,
+        0.08778267134108703,
+        0.00937393309015527,
+        0.000629468340804387,
+        5.604253260070966e-05,
+        2.5203687112692533e-06,
+        1.2848340117492345e-07,
+        1.9519764105345796e-09,
+        2.149300532420742e-11
+      ]
+    },
+    "M1_half_step": {
+      "order": [
+        "MDEAH-HPZCOO",
+        "MDEA-HPZCOO",
+        "MDEA-PZH",
+        "MDEA-PZ",
+        "MDEAH-PZDC",
+        "MDEA-PZH2",
+        "MDEA-PZCOO",
+        "MDEA-PZDC",
+        "MDEAH-PZCOO",
+        "MDEAH-PZ"
+      ],
+      "R_diagonal": [
+        -0.5011100404547524,
+        0.3110609759188656,
+        -0.06734393123039603,
+        0.00902885575612593,
+        0.0007093622573196764,
+        5.412459692744821e-05,
+        2.4455229996656474e-06,
+        -1.9261140895123216e-07,
+        1.7253004952190987e-09,
+        2.660139349560145e-11
+      ],
+      "singular_values": [
+        0.6455152224368865,
+        0.3259708833721091,
+        0.08760410876752486,
+        0.009363128331348,
+        0.0006301371899777063,
+        5.520748671153244e-05,
+        2.559655560227153e-06,
+        1.255149148936396e-07,
+        1.9000048443840735e-09,
+        2.1463475885272753e-11
+      ]
+    },
+    "M2": {
+      "order": [
+        "MDEA-PZ",
+        "MDEA-PZCOO",
+        "MDEA-PZDC",
+        "MDEAH-HPZCOO",
+        "MDEA-HPZCOO",
+        "MDEA-PZH",
+        "MDEAH-PZDC",
+        "MDEAH-PZ",
+        "MDEAH-PZCOO",
+        "MDEA-PZH2"
+      ],
+      "R_diagonal": [
+        10.955184706399118,
+        1.5844314023642239,
+        0.5417845400981544,
+        -0.4613916893391141,
+        0.30731353996840366,
+        0.19153536863202988,
+        0.08448294900139164,
+        -0.023263702893524113,
+        0.00300249648164891,
+        -0.0005792930588050239
+      ],
+      "singular_values": [
+        11.644020065829501,
+        1.6770353939144476,
+        0.6516384209904702,
+        0.5445234285219321,
+        0.32530973761060755,
+        0.19487692199654635,
+        0.0566844881699136,
+        0.023038850563973746,
+        0.00267270817063794,
+        0.0005694380167793282
+      ]
+    },
+    "M2_half_step": {
+      "order": [
+        "MDEA-PZ",
+        "MDEA-PZCOO",
+        "MDEA-PZDC",
+        "MDEAH-HPZCOO",
+        "MDEA-HPZCOO",
+        "MDEA-PZH",
+        "MDEAH-PZDC",
+        "MDEAH-PZ",
+        "MDEAH-PZCOO",
+        "MDEA-PZH2"
+      ],
+      "R_diagonal": [
+        10.956017566107953,
+        1.5854045389326616,
+        0.5415400104104406,
+        -0.46066613081525787,
+        0.3073722953008346,
+        0.1912975827389323,
+        0.08448648647976677,
+        -0.023262945677349135,
+        0.0029976879079842912,
+        -0.0005796974301789674
+      ],
+      "singular_values": [
+        11.644799308805538,
+        1.6777767248685667,
+        0.6509088626857464,
+        0.5445104439592942,
+        0.3254087171638337,
+        0.19461987213840595,
+        0.05664092078973347,
+        0.023042146881355544,
+        0.0026681679950261135,
+        0.0005698338508908397
+      ]
+    }
+  },
+  "fits": {
+    "M1": [
+      {
+        "arm": "M1",
+        "index": 0,
+        "start": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "keys": [
+          "MDEAH-HPZCOO",
+          "MDEA-HPZCOO",
+          "MDEA-PZH"
+        ],
+        "x": [
+          -0.44012510386834003,
+          -0.40330032024309237,
+          -0.999999999999283
+        ],
+        "lower": [
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "upper": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "active": [
+          0,
+          0,
+          -1
+        ],
+        "se": [
+          0.025545223033193176,
+          0.028929359480032432,
+          null
+        ],
+        "free_rank": 2,
+        "df": 8,
+        "free_singular_values": [
+          4.670064564909873,
+          0.5489018115935506
+        ],
+        "cost": 0.001770603737681869,
+        "nfev": 8,
+        "njev": 8,
+        "optimality": 1.2766829221787363e-06,
+        "success": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "replay_max_abs": 0.0,
+        "replay_cost": 0.001770603737681869,
+        "fitted_data": [
+          "Kamps"
+        ]
+      },
+      {
+        "arm": "M1",
+        "index": 1,
+        "start": [
+          0.08,
+          -0.08,
+          0.08
+        ],
+        "keys": [
+          "MDEAH-HPZCOO",
+          "MDEA-HPZCOO",
+          "MDEA-PZH"
+        ],
+        "x": [
+          -0.440124714467433,
+          -0.40329983504630385,
+          -0.999999999966961
+        ],
+        "lower": [
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "upper": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "active": [
+          0,
+          0,
+          -1
+        ],
+        "se": [
+          0.02554514816594521,
+          0.028929297235340615,
+          null
+        ],
+        "free_rank": 2,
+        "df": 8,
+        "free_singular_values": [
+          4.670062851178506,
+          0.5489032030794944
+        ],
+        "cost": 0.0017706037465789097,
+        "nfev": 10,
+        "njev": 10,
+        "optimality": 1.5796928785206033e-06,
+        "success": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "replay_max_abs": 0.0,
+        "replay_cost": 0.0017706037465789097,
+        "fitted_data": [
+          "Kamps"
+        ]
+      }
+    ],
+    "M2": [
+      {
+        "arm": "M2",
+        "index": 0,
+        "start": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "keys": [
+          "MDEA-PZ",
+          "MDEA-PZCOO",
+          "MDEA-PZDC",
+          "MDEAH-HPZCOO"
+        ],
+        "x": [
+          -0.06638259627744966,
+          0.47561216248532556,
+          -0.06317245240166985,
+          -0.16992786903551316
+        ],
+        "lower": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "upper": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "active": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "se": [
+          0.03524764921059674,
+          8.360031840714624,
+          0.1251268665127891,
+          0.10335917257790424
+        ],
+        "free_rank": 4,
+        "df": 19,
+        "free_singular_values": [
+          8.52441649397161,
+          3.2898541373910475,
+          0.9696370054262936,
+          0.011067966006947665
+        ],
+        "cost": 0.0813549972197021,
+        "nfev": 16,
+        "njev": 11,
+        "optimality": 3.771106744112232e-05,
+        "success": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "replay_max_abs": 0.0,
+        "replay_cost": 0.0813549972197021,
+        "fitted_data": [
+          "Kamps",
+          "Bishnoi"
+        ]
+      },
+      {
+        "arm": "M2",
+        "index": 1,
+        "start": [
+          0.08,
+          -0.08,
+          0.08,
+          -0.08
+        ],
+        "keys": [
+          "MDEA-PZ",
+          "MDEA-PZCOO",
+          "MDEA-PZDC",
+          "MDEAH-HPZCOO"
+        ],
+        "x": [
+          -0.06638532833880402,
+          0.47594995448193556,
+          -0.06318753198733841,
+          -0.1699274888842812
+        ],
+        "lower": [
+          -1.0,
+          -1.0,
+          -1.0,
+          -1.0
+        ],
+        "upper": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "active": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "se": [
+          0.03524022172052083,
+          8.385542586669942,
+          0.12510609609631784,
+          0.10356582944000549
+        ],
+        "free_rank": 4,
+        "df": 19,
+        "free_singular_values": [
+          8.52443987470987,
+          3.2898714377167457,
+          0.9696550221386344,
+          0.011034300067296972
+        ],
+        "cost": 0.08135499523698,
+        "nfev": 15,
+        "njev": 12,
+        "optimality": 1.2704098019903193e-05,
+        "success": true,
+        "message": "`ftol` termination condition is satisfied.",
+        "replay_max_abs": 0.0,
+        "replay_cost": 0.08135499523698,
+        "fitted_data": [
+          "Kamps",
+          "Bishnoi"
+        ]
+      }
+    ]
+  }
+}
