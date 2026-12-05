@@ -1,0 +1,97 @@
+# DEA absorber-to-stripper prototype
+
+**Keep reported Fit A for Paper 1. D1 is the stronger standalone prototype for further study, and none of the arms establishes a dependable stripper-pressure and duty model.** D1 narrows the pressure gap on admitted Kennard–Meisen VLE and on the hotter Kennard–Meisen comparison. It gives up the strongest independent pressure result, the complete Lawson–Garst 394.26 K isotherm, and barely changes the hot loaded-heat discrepancy. The D2 temperature term improves the fitted objective by 1.1%, with no gain on either hot holdout. The bubble and finite phase-screen results support numerical use at the screened states through 403.15 K. They do not establish pressure or heat accuracy there.
+
+[Issue #459](https://github.com/tannerpolley/Amine-Thermodynamics/issues/459) | [Row ledger](observations.csv) | [Full summary](summary.json) | [Reaction audit](reaction-audit.json)
+
+## Pressure, heat and property comparisons
+
+AARD is the average absolute relative deviation. Bias is the mean of calculated divided by observed minus one. Positive heat bias means overprediction of heat-release magnitude for the exothermic observations. All numerical rows are retained, including zero NMR entries, which contribute to absolute error only. Each arm has 850 ledger rows, with 849 numerical results and one source refusal. Haji-Sulaiman Table 2 prints a 313 K pressure as `104.0.727`. The row is retained under its source locator without interpreting it as a number.
+
+| Cohort | N | Fit A AARD | D1 AARD | D2 AARD |
+| --- | ---: | ---: | ---: | ---: |
+| Original hot pressure calibration, 366–380 K | 32 | 11.8% | 18.4% | 18.8% |
+| Lawson–Garst 394.26 K holdout | 7 | 8.7% | 26.3% | 27.0% |
+| Kennard–Meisen 100–140 °C and 20–30 wt%, admitted | 52 | 64.3% | 29.3% | 29.1% |
+| Kennard–Meisen 100–140 °C and 10 wt%, all printed | 28 | 132.7% | 90.2% | 88.0% |
+| Kennard–Meisen 150–205 °C, screened holdout | 60 | 162.8% | 125.3% | 125.4% |
+| Kennard–Meisen 100–205 °C, all printed | 156 | 124.2% | 85.5% | 85.0% |
+| Lal 373 K, below 50 Pa | 6 | 148.1% | 169.2% | 171.2% |
+| Lal at or above 50 Pa | 28 | 18.7% | 17.3% | 17.9% |
+| Seo–Hong 353 K | 5 | 166.5% | 117.8% | 115.5% |
+| Lee 373 K, smoothed Table II | 8 | 24.7% | 23.8% | 23.8% |
+| Böttinger carbamate, 23 positive of 25 | 23 | 14.1% | 26.5% | 25.1% |
+| Böttinger DEA + DEAH⁺ | 25 | 4.7% | 4.1% | 4.0% |
+| Böttinger bicarbonate + carbonate, 19 positive of 25 | 19 | 13.8% | 13.8% | 13.1% |
+| Carson 298.15 K integral heat | 50 | 1.29% | 1.33% | 1.19% |
+| Arcis 322.5 K, all comparison | 139 | 26.2% | 26.0% | 25.4% |
+| Arcis 372.9 K, all | 126 | 53.2% | 51.4% | 51.4% |
+| Arcis 372.9 K, above fitted loading limit | 105 | 62.7% | 60.8% | 60.8% |
+| Horstmann 363.15 K unloaded excess heat | 14 | 17.14% | 17.14% | 17.14% |
+| Weiland density | 44 | 0.94% | 1.71% | 1.64% |
+| Arcis unloaded density | 12 | 0.68% | 0.68% | 0.68% |
+| Maham pure DEA heat capacity | 5 | 0.45% | 0.45% | 0.45% |
+
+Fit A biases on the Lawson hot holdout, the screened Kennard–Meisen hot holdout, and the held-out Arcis hot heat are −3.0%, +162.8% and +62.4%. For D1 they are −26.3%, +125.3% and +60.5%. For D2 they are −27.0%, +125.4% and +60.6%. The Maham residual plus retained ideal-gas contribution replays data used in preparing that contribution. Horstmann excess enthalpy tests the unloaded mixture, and Carson tests CO₂ addition at 298.15 K. Neither validates hot loaded calorimetry. At 30 wt%, 372.9 K, 0.55 MPa and loading 0.593, Arcis reports a heat release of 19.7 kJ/mol added. Fit A and D1 predict 59.4 and 62.3 kJ/mol, respectively, even with a vapor phase allowed at the outlet.
+
+- [Pressure isotherms PNG](figures/fig1_dea_isotherms_absorber_stripper.png) · [PDF](figures/fig1_dea_isotherms_absorber_stripper.pdf)
+- [Tradeoffs and literature benchmarks PNG](figures/fig2_dea_tradeoff_and_benchmarks.png) · [PDF](figures/fig2_dea_tradeoff_and_benchmarks.pdf)
+- [Arcis heat PNG](figures/fig3_dea_hot_calorimetry.png) · [PDF](figures/fig3_dea_hot_calorimetry.pdf)
+
+## Experimental evidence and admission
+
+**Kennard and Meisen.** [Tables III–V](KennardMeisen1984_TablesIII-V.csv) contain 52 rows each at 10, 20 and 30 wt% DEA, from 100 to 205 °C. The archived Zotero PDF is parent `8HW4ATXJ`, attachment `MG4J7ISU`, SHA-256 `512fc0260b30765506bcfc24d927d15185a9cbc8452713c5ba4adcb0b10e9b65`. Each row carries the table, printed and PDF pages, and ordinal. Both scanned table pages were inspected. The CSV SHA-256 is `0478206738323041354ca9adbea5499d394cf2d36e3cfeb949ce8f562a14a13a`. Loading is the printed g CO₂/g DEA multiplied by the Engine molar-mass ratio DEA/CO₂. The reported stock percentages refer to CO₂-free DEA and water.
+
+Equation 1 subtracts the separately measured **CO₂-free aqueous DEA solution** vapor pressure from the measured total pressure. The authors assessed Dalton's-law addition against a pseudocritical compressibility estimate (reported gas Z of 0.92–1.00). They obtained liquid CO₂ by subtracting a van der Waals estimate of gas-phase CO₂ mass from the known injected amount. The paper estimates that a ±30% error in the vapor CO₂ mass translates to about ±10% in solubility under its typical vapor-to-liquid CO₂ inventory, and notes about 10% average agreement with comparison measurements at milder conditions. For this prototype, the printed CO₂ partial pressure is compared directly with the modeled vapor mole fraction times total pressure. At fixed temperature and stock the printed subtraction should be common to each row. The study flags the 19 rows with nonpositive total-minus-partial pressure or deviation greater than 2 kPa from the within-isotherm median. This screen catches isolated inconsistencies and is insensitive to any uniform offset. Table IV at 130 °C includes 2521.5 kPa partial pressure against 2075.4 kPa total. Table V at 160 °C has two pairs of subtraction offsets and all four rows are flagged. All printed values are retained without repairs.
+
+At each run the authors used a stirred 600 mL autoclave with 450 mL of stock solution. Constant pressure, usually attained in less than 15 min, was their equilibration criterion. They motivate these data by the irreversible degradation of DEA with CO₂ at elevated temperature and pressure. The pressure criterion supplies neither residence histories nor chemical verification of the absence of degradation. The 150–205 °C comparison therefore carries both model extrapolation and source-method limits. [Kennard and Meisen, pp. 309–312, Eq. 1 and Tables II–V](https://doi.org/10.1021/je00037a025).
+
+**Arcis et al.** NIST TRC ThermoML was publicly retrievable. The [heat CSV](Arcis2012_ThermoML_heat.csv) contains 265 rows (141 at 15 wt%, 124 at 30 wt%). The [density CSV](Arcis2012_ThermoML_density.csv) contains 12 unloaded density rows. The source XML SHA-256 is `bcaec6aadca7f0e41f21431438bf936dbe34bc116db2175e56d6ba2de25baa22`. The heat and density CSV hashes are `b56e32b8b12dbfafa65cedd2dfb7bea69b163ba1e7fb365de7d4823b2eeca412` and `f3e2910b774ed77f5b6618e322915817b51766ca381f6297e6c34281ac9e48ef`. Every row retains the dataset number, row ordinal, and the published positive heat-release magnitude and expanded uncertainty. The interpreted model observable is signed integral heat per injected mol CO₂ relative to pure gas CO₂ at the measured temperature and pressure. The state comparison switches from a homogeneous liquid to a liquid-plus-vapor equilibrium outlet if the predicted bubble pressure at injected loading exceeds the apparatus pressure. This accounts for the gas outlet enthalpy as well as absorbed CO₂.
+
+The ThermoML compiler labels the CO₂ coordinate mole fraction while the article abstract specifies mol CO₂/mol amine. A literal mole fraction is physically implausible, for example 0.0759 would already imply 2.80 mol/mol in 15 wt% DEA at 322.5 K and 0.55 MPa. The source coordinate is therefore treated as analytical loading, and the high-loading heat comparison remains conditional on injected rather than absorbed loading and the equilibrium representation of the flow calorimeter. ACS lists the full article as purchase access and its PDF returned HTTP 403. The public supplementary PDF (SHA-256 `a641f0dc3382ad9665a043fc860f15ee309b93bf9d157b38a23ac7463b8d3997`) supplies equilibrium coefficients and modeling methods but does not resolve the reported calorimeter-flow basis. Only 21 rows at 372.9 K and loading at or below 0.25 enter the fit, where modeled outlets are liquid in all three arms and the distinction between loading bases disappears in the model. The 322.5 K series and all 105 higher-loading 372.9 K rows stay outside calibration. [NIST TRC ThermoML record](https://trc.nist.gov/ThermoML/10.1021/je201012e.html) · [Arcis supplement](https://doi.org/10.1021/je201012e.s001).
+
+All retained reactive pressure sources were evaluated, including all 26 retained smoothed Lee rows, both Kennard–Meisen Table VI interpolations, Haji-Sulaiman, and the existing Lawson Table VIII comparison. The existing Cai binary series, all retained Horstmann pure and binary VLE, and Klepacova pure DEA pressures were also evaluated. The fit excludes Lee's smoothed values, the entire 10 wt% original Kennard–Meisen series and all original 150–205 °C states, and the complete seven-row Lawson 394.26 K isotherm. The Lawson block is a strict hot holdout for D1 and D2. Its earlier use as a Paper 1 comparison gives it a known fit-development history. The 60 screened 150–205 °C Kennard–Meisen rows are a second hot comparison in a separate measurement campaign.
+
+## Reaction extrapolation and lean-pressure diagnosis
+
+Fit A fixes the DEA dissociation direction DEAH⁺ + H₂O → DEA + H₃O⁺. D0's dissociation equilibrium constant at 403.15 K is 29.5 times its value at the Bower measurement ceiling of 323.15 K, so protonation weakens by this factor on the adopted standard state. The fitted hydrolysis constant at 403.15 K is 3.16 times its 331 K value. The 478.15 K factors are 321 and 7.22, respectively. Hydrolysis has a fitted standard enthalpy of +17.68 kJ/mol against +34.10 kJ/mol for the inverse of Aroua Eq. 14. The fitted hydrolysis constant at 403.15 K is about 50 times smaller than the extrapolated Aroua inverse. This contrast reflects a calibration change to both intercept and thermal slope beyond the measured 303–331 K range. The Engine calculation interval was explicitly extended to 478.15 K for this assessment with the law coefficients held at their respective arm values. The original EOS candidate-domain warnings still apply above 393.15 K. [Bower et al., Eq. 7, p. 73](https://doi.org/10.6028/jres.066a.008) · [Aroua et al., Eq. 14 and Tables 3–4](https://doi.org/10.1021/je970004s).
+
+Oscarson et al. measured protonation heats through 422.1 K and inferred temperature-dependent dissociation from a 298.2 K equilibrium anchor. Its inferred dissociation constant is about 16% smaller than Fit A's at 403.15 K. Substituting that form on the same basis in a one-factor check lowers the hot Lal predictions about 10% and Seo–Hong at 353 K about 7%. These changes are too small to account for the pressure gaps. The Oscarson calculation is a source sensitivity, with no substitution in D0, D1 or D2. [Oscarson et al., Eq. 7 and Tables 3–4, pp. 124–125](https://doi.org/10.1016/0040-6031(89)87124-2).
+
+- **Lal ultra-lean at 373.15 K.** Fit A predicts 10.3–48.5 Pa against 2.6–37 Pa, errors of 7.7–11.5 Pa in absolute terms. The dissolved molecular CO₂ share of analytical dissolved carbon is just 0.016–0.031%, so the result is sensitive to ionic partitioning. One-at-a-time ±0.1 changes in ln K give roughly 10% pressure changes for dissociation and 6–7% for hydrolysis. The smallest printed pressures magnify these errors on a relative scale. Lal reports accuracy of roughly ±15% above 50 Pa, much larger errors below that, and explicitly questions the four leanest CO₂ points on chromatograph resolution and titration grounds. The signs and magnitudes of the missing independent lean data remain unresolved. [Lal et al., pp. 681–684, Table 2 and Fig. 3](https://doi.org/10.1002/cjce.5450630423).
+- **Seo–Hong at 353.15 K.** Five measured pressures are 11.6–160.9 kPa. Fit A gives 59.8–183.8 kPa at the printed loadings, with the largest ratio at the lean end (5.15). A 3% loading change moves the predictions by roughly 10–13%. Hydrolysis perturbations of ±0.1 in ln K move pressure by less than 1%. The experimental 2–3% loading uncertainty and Oscarson's different R4 slope cannot account for the errors at the reported compositions. The data used N₂ at subatmospheric CO₂ pressures and a Raoult-law water-vapor correction. A discrepancy in the concentration- and loading-dependent equilibrium response remains, and the study cannot assign it uniquely between the model and experimental series. [Seo and Hong, methods pp. 258–259 and Table 1](https://doi.org/10.1021/je950197o).
+
+## Regression, envelope and benchmark
+
+D0 is the reported Fit A read from its immutable retained endpoint. D1 releases the three inherited DEA coordinates and the six reported DEA free coordinates. Carbamate segment, Debye–Hückel and Born diameters move together and packing remains at 0.88 times segment diameter. Its scale and bounds admit the transferred 6.03 Å starting diameter. Native Engine regression retains the reported pressure and Carson residual definitions. The 52 admitted hot pressures share a log-pressure scale of 0.12 and the 21 Arcis heats share their reported expanded-uncertainty scales with equal row weights within that cohort. The fit has 181 observation terms. Chemistry and EOS coordinates of the shared water, CO₂ and inorganic-ion base stay fixed. Starting differences and the coordinates admitted to the fit are serialized in the manifests. D2 adds one carbamate–water reciprocal-temperature slope about 313.15 K, bounded at ±160 K, because the original DEA cation–water slope and hydrolysis enthalpy shift were already free in D1. The fitted D2 slope is −26.1 K. The bicarbonate–DEAH⁺ interaction remains at its upper bound in both arms.
+
+| Arm | Objective, starts A / B | Replayed objective, A / B | Max scaled endpoint difference |
+| --- | --- | --- | ---: |
+| D1 | 13.859 / 59.385 | 8.609224236 / 8.609224236 | 0.00120 |
+| D2 | 8.609 / 71.201 | 8.513116970 / 8.513116970 | 0.00052 |
+
+Both starts for each arm stopped on optimizer tolerances and replayed within the repository's relative cost tolerance of 10⁻⁸. The pressure-only pilot in [pilot/](pilot/) retains both starts (cost 7.3371 on its different objective) and the exploratory Fit A property ledger. The pilot heat used a saturation-capped per-absorbed-mol observable and was superseded by the measured-feed comparison. The final reported Maham values use the retained ideal-gas polynomial plus the native residual heat capacity because the combined pure-state property API did not supply a total for this record.
+
+| Arm | Bubble states meeting tolerance | Completed finite screens | Resolved descents | Max bubble residual | Max stability-parent residual | Bubble-pressure span |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| D0 | 175/175 | 175/175 | 0 | 9.51 × 10⁻¹³ | 1.55 × 10⁻¹³ | 3.68 kPa–3.70 MPa |
+| D1 | 175/175 | 175/175 | 0 | 9.14 × 10⁻¹³ | 1.75 × 10⁻¹³ | 3.68 kPa–2.56 MPa |
+| D2 | 175/175 | 175/175 | 0 | 9.08 × 10⁻¹³ | 2.27 × 10⁻¹³ | 3.69 kPa–2.54 MPa |
+
+Each grid uses 15, 20, 25, 30 and 35 wt% DEA, seven temperatures from 303.15 to 403.15 K, and five loadings from 0.05 to 0.60. Each liquid parent is at 1.05 times the model's local bubble pressure, with the existing native finite tangent-plane search. The minimum raw TPD/RT is −1.14 × 10⁻¹³ for each arm and lies below the respective numerical resolution in magnitude. The maximum numerical difference in independently reproduced bubble pressures is about 10⁻¹² relative. These checks establish the extent of the search and local numerical evidence. The grid does not sample every intervening state or establish global stability.
+
+On the same 107 retained observations from Lawson Table II, Lal and Lee, Fit A, D1 and D2 give 23.7%, 29.4% and 30.0% AARD (48.2%, 53.9% and 54.6% relative RMSD). Restricting this common set to 91 observations at or above 50 Pa gives 15.2%, 20.7% and 21.3% AARD (22.2%, 25.0% and 25.6% relative RMSD).
+
+- Buenrostro-González et al. tabulate pooled e-NRTL pressure AARD of **18.5%** for 174 fitted DEA–CO₂–H₂O points. Barreau et al. give **22.32% relative RMSD** for 220 fitted points and observe overprediction at higher temperature in the 25 wt% Lawson series. The sources overlap the retained pressure pool, but the authors' regressed row sets and the prototype's assessment rows differ. The numerical ranking above applies to the common ePC-SAFT rows. It cannot establish parity or superiority to either e-NRTL model. [Buenrostro-González et al., Tables VI–VII](https://rmf.smf.mx/ojs/index.php/rmf/article/view/2764) · [Barreau et al., Eq. 47, Table 8 and Fig. 7](https://doi.org/10.2516/ogst:2006038a).
+- The Abu-Arabi and Al-Muhtaseb refitted Kent–Eisenberg model gives **12.7% and 10.1% AARD** at 393 and 413 K, respectively, for 2 N DEA. The nearest newly curated concentration is 20 wt% (the Lal stock conversion gives approximately 20.6 wt% at 2 mol/L). At those temperatures the six and four screened Kennard–Meisen rows give 67.7% and 114.9% for Fit A and 28.9% and 70.2% for D1. Those rows were within the D1 fit. Different source rows and the near, rather than identical, concentration make these contextual comparisons. The 8.7% Fit A Lawson holdout is at 25 wt% and does not beat the 2 N benchmark on common conditions. [Abu-Arabi and Al-Muhtaseb, Table 6, p. 268](https://doi.org/10.1068/htwu271).
+
+## Reproduce and inspect
+
+From the repository root, set `OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 AGENT_HEAVY_CORES=3 PYTHONPATH=.`. Run each command below with `uv run --locked python` and the script path under this directory. Run fit and phase stages via `agent-heavy` with a finite outer timeout (700 s per fit and 300 s per phase). The dominant fitting cost is reactive observation solves and their derivatives at each trial. The retained fitting worker reuses row and heat-state evaluations, while isotherms reuse the previous point's pressure as the next guess. The plotted values are loaded from saved tables.
+
+1. `curate.py <verified Kennard PDF> <verified ThermoML XML>` reproduces all three new source CSVs.
+2. `study.py fit D1 A` and `study.py fit D1 B`, then `study.py select D1`. The hot pressure differences above triggered the same sequence for D2.
+3. Run `study.py assess <arm>`, `diagnostics.py <arm>`, and `study.py phase <arm>` for D0, D1 and D2. Each uses the retained fit identity, and diagnoses and curve values stay in their own JSON records.
+4. `report.py D1 --display-exit 0` writes the combined CSV, summary JSON and all figures. The PNGs were visually checked, with vector PDF companions. The display code was supplied from the dedicated Paper 1 verification run.
+
+The locked ePC-SAFT 0.1.2 wheel is from Engine commit `38fba6d496b64f932c3235359f86fc4ffa7393cf`, SHA-256 `9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1`. The prescribed `displays --check` exited 0 with 27 tables, 17 figures and 154 records read. Property results, fit starts including replays, curve rows and phase-screen rows are retained in the `D0-*`, `D1-*` and `D2-*` gzip JSON files. [Summary and full source hashes](summary.json).
