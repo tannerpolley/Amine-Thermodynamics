@@ -1,0 +1,314 @@
+{
+  "engine_commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+  "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "input_sha256": {
+    "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2",
+    "analyses/amines/results/move/dea/reported/fit/A.json.gz": "f8b91089b3b1b2e5c4d15d7dad97a18078d2113eadb79df5edc402442cd565e7",
+    "analyses/amines/results/move/mdea/reported/fit/A.json.gz": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+    "analyses/amines/results/move/amp/reported/fit/A.json.gz": "3cdbac1d2d36bee0651e564788b162cd1d35be38c9f575cf4a4166d7404e7ad6",
+    "data/reference/MEA/thermal/physical-ideal-gas-calorics.json": "1df8da1f8f28c59dc62a2291becb93fdfa0760a4ccd0a103fe693d9996eb0f1a",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/ideal-gas-cp.json": "ed73f99364d98fff406466e3c557669cbbd5e17ea38b0153472780c4726bba0b",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/iapws95_reference.csv": "2af3289bd8c786821f5b7fefc3da8974b178574b64f9cce5cc1cdc843b41577b",
+    "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/reaction_sources.json": "05aae4808037ba1f8d2fe02ab9b635bdb45f2c15f7493c5573bd46816bda3e9a",
+    "analyses/amines/results/prototype/amp-stripper-extension/ideal-gas-cp.json": "6c52105c1daf2505defdfc5574d8f8aa2940a93a91c5e6d4bf27c0a4a3bd89d4",
+    "analyses/amines/results/prototype/pz-stage0/a12_inputs.zip": "7285551c2f859ecb0e468e3404c328b668ce1d30f8789a9a3bd02483b04ccb39",
+    "analyses/amines/results/prototype/mea-stripper-gates/column-inputs/PAS-prime/parameters.json": "9ce59138c4d44d01f49b112ae5fc06d6a2e0b33bfefd56a73e2ced5aba9203a5",
+    "analyses/amines/results/prototype/cesar1-epcsaft-vs-enrtl/fits.json": "fd94b1386d2c16fd548f0a2ea496d1cbf7fe4f892b1e00b9c88182c688a94d8f",
+    "analyses/amines/results/prototype/cesar1-epcsaft-vs-enrtl/C2_morlando.csv": "3e03fbbcdd0eeaa05b548ae9edd8718b97b6b92a66af3211b611366876fd9102",
+    "analyses/amines/results/prototype/cesar1-epcsaft-vs-enrtl/C2_li2013.csv": "dbfac29477ddb9616fc0736f136dca597fc55d88257655d16706659c04f62649",
+    "analyses/amines/results/prototype/amine-suite-stripper-blends/mdea_high_temperature_evidence.csv": "07d98ff6513549cf77884c6b9dc9b0d59e0a2a174a67d98b52be15eb9ed602ab"
+  },
+  "displays_check": {
+    "exit_code": 0,
+    "records": 154,
+    "tables": 27,
+    "figures": 17
+  },
+  "duty_status": {
+    "available": 27
+  },
+  "missing_sensible": 0,
+  "available_130C": 9,
+  "reaction_refusals_130C": 0,
+  "water_direct_enthalpy_refusals_130C": 0,
+  "bubble_trials": {
+    "available": 515
+  },
+  "bubble_trials_130C": {
+    "available": 109
+  },
+  "maximum_converged_bubble_residual": 8.866662100865692e-13,
+  "max_abs_absorber_target_error_Pa": 0.00010132427785691789,
+  "max_abs_lean_target_error_Pa": 0.0008050453690344739,
+  "enthalpy_status": {
+    "Available": 81
+  },
+  "cp_status": {
+    "Available": 81
+  },
+  "tpd": {
+    "parents": 63,
+    "completed": 63,
+    "parents_with_dense_descents": 1,
+    "dense_descents": 2,
+    "gas_descents": 0,
+    "trials": 700,
+    "unresolved_trials": 0,
+    "descents": [
+      {
+        "case": "MEA+MDEA",
+        "endpoint": "strip rich top",
+        "alpha": 0.5275745371689103,
+        "T_K": 383.15,
+        "bubble_status": "available",
+        "completed": true,
+        "P_kPa": 1494.3501895388242,
+        "parent_residual": 2.8421709430404007e-13,
+        "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+        "min_tpd_over_RT": -0.00425772180489048,
+        "dense_descents": 2,
+        "gas_descents": 0,
+        "unresolved_trials": 0
+      }
+    ]
+  },
+  "water": [
+    {
+      "T_K": "373.15",
+      "pressure_kPa": "101.43701797496307",
+      "residual_latent_J_mol": "40933.20011596691",
+      "total_latent_J_mol": "40933.2001159669",
+      "closure_J_mol": "-7.275957614183426e-12",
+      "vapor_H_J_mol": "-239363.8561884297",
+      "liquid_H_J_mol": "-280297.0563043966",
+      "old_vapor_H_J_mol": "-239363.8561884297",
+      "relative_vapor_H_change": "0.0",
+      "vapor_Cp_J_mol_K": "34.699316211026414",
+      "ideal_Cp_J_mol_K": "34.04519387651389",
+      "iapws_ideal_Cp_J_mol_K": "34.04519263021781",
+      "iapws_latent_J_mol": 40649.71775949874,
+      "latent_relative_error": 0.006973784126752536,
+      "iapws_Cp_vapor_J_mol_K": 37.47250068591841,
+      "vapor_Cp_relative_error": -0.07400585560424366
+    },
+    {
+      "T_K": "383.15",
+      "pressure_kPa": "143.2897696755107",
+      "residual_latent_J_mol": "40492.22405147626",
+      "total_latent_J_mol": "40492.22405147622",
+      "closure_J_mol": "-3.637978807091713e-11",
+      "vapor_H_J_mol": "-239044.63997051015",
+      "liquid_H_J_mol": "-279536.8640219864",
+      "old_vapor_H_J_mol": "-239044.63997051015",
+      "relative_vapor_H_change": "0.0",
+      "vapor_Cp_J_mol_K": "34.91014178020806",
+      "ideal_Cp_J_mol_K": "34.123230381250245",
+      "iapws_ideal_Cp_J_mol_K": "34.12322160135344",
+      "iapws_latent_J_mol": 40167.672994195884,
+      "latent_relative_error": 0.008079906877533904,
+      "iapws_Cp_vapor_J_mol_K": 38.27091875045489,
+      "vapor_Cp_relative_error": -0.08781542434768141
+    },
+    {
+      "T_K": "393.15",
+      "pressure_kPa": "198.3348833164354",
+      "residual_latent_J_mol": "40045.08529148617",
+      "total_latent_J_mol": "40045.085291486175",
+      "closure_J_mol": "7.275957614183426e-12",
+      "vapor_H_J_mol": "-238729.41104037594",
+      "liquid_H_J_mol": "-278774.4963318621",
+      "old_vapor_H_J_mol": "-238729.41104037594",
+      "relative_vapor_H_change": "0.0",
+      "vapor_Cp_J_mol_K": "35.1424137616834",
+      "ideal_Cp_J_mol_K": "34.20459202067141",
+      "iapws_ideal_Cp_J_mol_K": "34.204589363827104",
+      "iapws_latent_J_mol": 39671.67519836333,
+      "latent_relative_error": 0.00941251135112764,
+      "iapws_Cp_vapor_J_mol_K": 39.21851774874033,
+      "vapor_Cp_relative_error": -0.10393314742722148
+    },
+    {
+      "T_K": "403.15",
+      "pressure_kPa": "269.4483116342854",
+      "residual_latent_J_mol": "39590.954491159464",
+      "total_latent_J_mol": "39590.9544911595",
+      "closure_J_mol": "3.637978807091713e-11",
+      "vapor_H_J_mol": "-238418.81070513368",
+      "liquid_H_J_mol": "-278009.7651962932",
+      "old_vapor_H_J_mol": "",
+      "relative_vapor_H_change": "",
+      "vapor_Cp_J_mol_K": "35.39747246984364",
+      "ideal_Cp_J_mol_K": "34.28905350577252",
+      "iapws_ideal_Cp_J_mol_K": "34.28906574392312",
+      "iapws_latent_J_mol": 39159.74266688673,
+      "latent_relative_error": 0.011011610263654825,
+      "iapws_Cp_vapor_J_mol_K": 40.33364199343363,
+      "vapor_Cp_relative_error": -0.1223834317861403
+    },
+    {
+      "T_K": "423.15",
+      "pressure_kPa": "473.00833103262244",
+      "residual_latent_J_mol": "38657.96654872221",
+      "total_latent_J_mol": "38657.96654872218",
+      "closure_J_mol": "-2.9103830456733704e-11",
+      "vapor_H_J_mol": "-237814.22797566588",
+      "liquid_H_J_mol": "-276472.19452438806",
+      "old_vapor_H_J_mol": "",
+      "relative_vapor_H_change": "",
+      "vapor_Cp_J_mol_K": "35.98229613500321",
+      "ideal_Cp_J_mol_K": "34.466442946303246",
+      "iapws_ideal_Cp_J_mol_K": "34.46644040578236",
+      "iapws_latent_J_mol": 38079.70084776673,
+      "latent_relative_error": 0.015185668166543875,
+      "iapws_Cp_vapor_J_mol_K": 43.12669927797997,
+      "vapor_Cp_relative_error": -0.16566079163458292
+    },
+    {
+      "T_K": "500.0",
+      "pressure_kPa": "2562.9179746065856",
+      "residual_latent_J_mol": "34609.41606454553",
+      "total_latent_J_mol": "34609.41606454554",
+      "closure_J_mol": "1.4551915228366852e-11",
+      "vapor_H_J_mol": "-235799.00388141608",
+      "liquid_H_J_mol": "-270408.4199459616",
+      "old_vapor_H_J_mol": "",
+      "relative_vapor_H_change": "",
+      "vapor_Cp_J_mol_K": "39.487768875523855",
+      "ideal_Cp_J_mol_K": "35.22628499682765",
+      "iapws_ideal_Cp_J_mol_K": "35.22628069596155",
+      "iapws_latent_J_mol": 32914.756575949,
+      "latent_relative_error": 0.051486313887395996,
+      "iapws_Cp_vapor_J_mol_K": 62.388325815906065,
+      "vapor_Cp_relative_error": -0.367064777598883
+    }
+  ],
+  "pz_aqueous_cp": [
+    {
+      "T_K": "313.15",
+      "P_MPa": "0.1",
+      "w_PZ": "0.1001",
+      "observed_kJ_kg_K": "4.066",
+      "predicted_kJ_kg_K": "4.042484604647833",
+      "relative_error": "-0.0057834223689539055",
+      "warnings": ""
+    },
+    {
+      "T_K": "333.15",
+      "P_MPa": "0.1",
+      "w_PZ": "0.1001",
+      "observed_kJ_kg_K": "4.167",
+      "predicted_kJ_kg_K": "4.075605458949107",
+      "relative_error": "-0.02193293521739692",
+      "warnings": ""
+    },
+    {
+      "T_K": "353.15",
+      "P_MPa": "0.1",
+      "w_PZ": "0.1001",
+      "observed_kJ_kg_K": "4.205",
+      "predicted_kJ_kg_K": "4.106117716993561",
+      "relative_error": "-0.023515406184646648",
+      "warnings": ""
+    }
+  ],
+  "pz_reaction_probe": [
+    {
+      "T_K": "303.15",
+      "requested_tolerance_met": "True",
+      "P_kPa": "4.110851096558379",
+      "message": "converged: residual 5.1159076974727213e-13 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 3 iterations, contraction absent, floor 2.1373013766840763e-10, amplification 0",
+      "max_row_residual": "5.115907697472721e-13",
+      "warnings": "amp-transfer-242/mea-working-313-15-to-353-15-k: temperature=303.15 below 313.15 kelvin; amp-transfer-242/mea-working-313-15-to-353-15-k: temperature=303.15 below 313.15 kelvin"
+    },
+    {
+      "T_K": "423.15",
+      "requested_tolerance_met": "True",
+      "P_kPa": "521.8853302958358",
+      "message": "converged: residual 8.5265128291212022e-14 against EQUILIBRIUM_ROW_RESIDUAL 1e-10 after 3 iterations, contraction absent, floor 1.4847536027230842e-10, amplification 0",
+      "max_row_residual": "8.526512829121202e-14",
+      "warnings": "amp-transfer-242/mea-candidate-293-15-to-393-15-k: temperature=423.15 above 393.15 kelvin; amp-transfer-242/mea-working-313-15-to-353-15-k: temperature=423.15 above 353.15 kelvin; amp-transfer-242/mea-candidate-293-15-to-393-15-k: temperature=423.15 above 393.15 kelvin; amp-transfer-242/mea-working-313-15-to-353-15-k: temperature=423.15 above 353.15 kelvin"
+    }
+  ],
+  "reaction_endpoint_probe_status": {
+    "available": 18
+  },
+  "source_extrapolation": {
+    "reaction_temperature_rows": 535,
+    "outside_characterization": 188,
+    "inside_characterization": 347
+  },
+  "scores": {
+    "Morlando total pressure including unloaded bases (kPa)": {
+      "rows": 44,
+      "converged": 44,
+      "scored": 44,
+      "AARD_percent": 8.419744335738441,
+      "signed_relative_bias_percent": 2.4638326412902716,
+      "signed_absolute_bias": 12.725035652448195
+    },
+    "Morlando loaded total pressure (kPa)": {
+      "rows": 38,
+      "converged": 38,
+      "scored": 38,
+      "AARD_percent": 9.319254871873245,
+      "signed_relative_bias_percent": 3.2827816278442126,
+      "signed_absolute_bias": 16.412031719000293
+    },
+    "Morlando loaded total-pressure increment (kPa)": {
+      "rows": 38,
+      "converged": 38,
+      "scored": 38,
+      "AARD_percent": 47.08206790535236,
+      "signed_relative_bias_percent": 29.61700129937679,
+      "signed_absolute_bias": 26.920740378780604
+    },
+    "Li 140-160 \u00b0C (kPa)": {
+      "rows": 20,
+      "converged": 20,
+      "scored": 20,
+      "AARD_percent": 40.76109626782468,
+      "signed_relative_bias_percent": 40.76109626782468,
+      "signed_absolute_bias": 423.02540245557157
+    },
+    "Li 140-150 \u00b0C (kPa)": {
+      "rows": 15,
+      "converged": 15,
+      "scored": 15,
+      "AARD_percent": 41.83322755781166,
+      "signed_relative_bias_percent": 41.83322755781166,
+      "signed_absolute_bias": 397.81631413137796
+    },
+    "Li 160 \u00b0C diagnostic (kPa)": {
+      "rows": 5,
+      "converged": 5,
+      "scored": 5,
+      "AARD_percent": 37.54470239786375,
+      "signed_relative_bias_percent": 37.54470239786375,
+      "signed_absolute_bias": 498.6526674281523
+    },
+    "Merkley 422 K both endpoint conventions (J/mol)": {
+      "rows": 6,
+      "converged": 6,
+      "scored": 6,
+      "AARD_percent": 8.646274362102917,
+      "signed_relative_bias_percent": -8.359467141494187,
+      "signed_absolute_bias": 5528.267037976805
+    },
+    "Merkley 422 K Merkley-half-loading (J/mol)": {
+      "rows": 3,
+      "converged": 3,
+      "scored": 3,
+      "AARD_percent": 3.7208807409443065,
+      "signed_relative_bias_percent": -3.147266299726851,
+      "signed_absolute_bias": 2123.020571216863
+    },
+    "Merkley 422 K Merkley-outside (J/mol)": {
+      "rows": 3,
+      "converged": 3,
+      "scored": 3,
+      "AARD_percent": 13.571667983261527,
+      "signed_relative_bias_percent": -13.571667983261527,
+      "signed_absolute_bias": 8933.513504736746
+    }
+  }
+}
