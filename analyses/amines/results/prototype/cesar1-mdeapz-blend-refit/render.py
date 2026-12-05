@@ -113,7 +113,11 @@ fig.legend(
     ]
     + [
         Line2D([], [], ls="", marker=m, mfc="none", color="black", label=l)
-        for l, m in [("Hartono", "o"), ("Brúder", "x"), ("Morlando (ΔP)", "^")]
+        for l, m in [
+            ("Hartono", "o"),
+            ("Brúder", "x"),
+            ("Morlando proxy (ΔP = loaded − unloaded total P)", "^"),
+        ]
     ],
     loc="outside upper center",
     ncol=7,
@@ -123,12 +127,12 @@ finish(fig, "fig1_cesar1_sensitivity_and_isotherms")
 fig, axs = plt.subplots(2, 4, figsize=(13, 6.2), layout="constrained")
 panels = [
     ("Hartono_CO2", "Hartono partial P\n43 · C3/C4 fit"),
-    ("Bruder_CO2", "Brúder partial P\n49 · holdout"),
-    ("Tong_P", "Tong total P\n99 · holdout"),
-    ("Morlando_P_supported", "Morlando total P\n236 / 274¹ · holdout"),
+    ("Bruder_CO2", "Brúder partial P\n49 · C3/C4 holdout"),
+    ("Tong_P", "Tong total P\n99 · C3/C4 holdout"),
+    ("Morlando_P_supported", "Morlando total P\n236 C3/C4 holdout · 274 e-NRTL fit"),
     ("Hartono_all_P", "Hartono total P\n276 · outside objective"),
     ("Hartono_CESAR_heat", "Hartono heat\n44 · outside objective"),
-    ("Morlando_heat", "Morlando heat\n128 / 129¹ · holdout"),
+    ("Morlando_heat", "Morlando heat\n128 C3/C4 holdout · 129 e-NRTL fit"),
     ("sle", "Fosbøl solid onset\n24 · affinity fitted"),
 ]
 en = read(SRC, "enrtl")
@@ -147,7 +151,12 @@ for ax, (k, title) in zip(axs.flat, panels):
         for a, c in zip(arms, colors)
     ]
     r += [
-        (e["model"].split()[0] + " e-NRTL", float(e["AARD_percent"]), "#70716d")
+        (
+            e["model"].split()[0]
+            + (" fit" if e["role"] == "regressed" else " prediction"),
+            float(e["AARD_percent"]),
+            "#70716d",
+        )
         for e in en
         if e["dataset"] == k
     ]
@@ -161,7 +170,7 @@ for ax, (k, title) in zip(axs.flat, panels):
     ax.set_xlim(0, max(x[1] for x in r) * 1.24)
     ax.set_xlabel("MAE (K)" if k == "sle" else "AARD (%)")
 fig.supxlabel(
-    "¹ e-NRTL reports the larger panel. Hartono’s Brúder and Tong selections are unspecified. Yi’s heat score is approximate.",
+    "Gray bars show published e-NRTL results. Hartono’s Brúder and Tong selections are unspecified. Yi’s predicted heat score is approximate.",
     fontsize=9,
 )
 finish(fig, "fig2_cesar1_tweak_vs_enrtl")

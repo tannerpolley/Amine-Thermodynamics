@@ -33,7 +33,7 @@ IDS = {
     "PDC": "piperazine-dicarbamate",
     "HPC": "protonated-piperazine-carbamate",
 }
-CROSS = "A-P A-PH A-PC A-HPC P-AH P-AC AH-PC AH-PDC AH-HPC PH-AC".split()
+CROSS = "A-P A-PH A-PC A-PDC A-HPC P-AH P-AC AH-PC AH-PDC AH-HPC PH-AC".split()
 CONTROL = "PH-B PH2-B PH-W PH2-W PC-W PDC-W HPC-W A-W AH-W AC-W".split()
 DIEL = [
     s + "/" + f
