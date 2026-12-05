@@ -1,0 +1,1361 @@
+{
+  "engine": {
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+  },
+  "retained_input_sha256": {
+    "analyses/amines/results/prototype/low-hanging-checks/run.py": "f7aa35ad4a193dda87f5b3ea70dbfd5041b765b0581ea75c9755e06cec2e609d",
+    "analyses/amines/results/prototype/low-hanging-checks/physical_co2.csv": "8c5a9bf54ed264a340755a3585af93cb2b4574848cb2236f1251929398ee0793",
+    "analyses/amines/results/prototype/pz-stage0/a12_inputs.zip": "7285551c2f859ecb0e468e3404c328b668ce1d30f8789a9a3bd02483b04ccb39",
+    "analyses/amines/results/prototype/mea-stripper-gates/handoff_parameters.json": "efecde523edc56cef706e3cd08da79af989bac5d2fa726a43cf988d4fec595b4",
+    "analyses/amines/results/move/mdea/reported/properties/summary.json.gz": "aae484d22f69cad95d9334a9c1d8428896e0a1e00aaf6fac7775956124a6ab50",
+    "analyses/amines/results/move/mea/reported/fit/A.json.gz": "371f7b5bf02d2e20ca560cff39ab388bb6500223f600d17e41b3fd28f075d8a2",
+    "analyses/amines/results/move/mea/reported/fit/selection.json": "f377fd8606a2f76df58701aaed21cef7acf90943c76a08d41ee58514255ab191",
+    "analyses/amines/results/move/dea/reported/fit/A.json.gz": "f8b91089b3b1b2e5c4d15d7dad97a18078d2113eadb79df5edc402442cd565e7",
+    "analyses/amines/results/move/dea/reported/fit/selection.json": "e018c9630318593177bfc7ccb25ec2f133be160503c89fde79b777d07a8880a1",
+    "analyses/amines/results/move/mdea/reported/fit/A.json.gz": "e955c252bc664459fbf03cf9e27050b1ef4f5b86be3bc7d792949e8fcbcf2bc0",
+    "analyses/amines/results/move/mdea/reported/fit/selection.json": "6250bdc8be56fb7b13f69c63c139120d5bd70e8727d67cba60694ae6caf650a2",
+    "analyses/amines/results/move/amp/reported/fit/A.json.gz": "3cdbac1d2d36bee0651e564788b162cd1d35be38c9f575cf4a4166d7404e7ad6",
+    "analyses/amines/results/move/amp/reported/fit/selection.json": "28e47d682b21ab804265a67c4066f82c5a2bd823d304f996041f8e158c5f7c64"
+  },
+  "sources": {
+    "Kamps 2003": {
+      "rows": 10,
+      "sha256": "a6538ac98dd5b5442a9620389ce16f6e9ed40a1e74f7a71c999671f69d0a3c8d",
+      "pressure_observations": 10
+    },
+    "Derks 2006 thesis": {
+      "rows": 100,
+      "sha256": "7e2a237777029425322857f177279627a6195d2663c45fce496a20e1f19d1476",
+      "pressure_observations": 84
+    },
+    "Bishnoi 2000 thesis": {
+      "rows": 13,
+      "sha256": "d09171eb56dae09ec33aaf9bb79bab94e3afd0268bdd232847e6c1ca0da2b785",
+      "pressure_observations": 13
+    },
+    "Choi 2020": {
+      "rows": 68,
+      "sha256": "a2e4d2f65ea9d7e8ced9d4642f368f2e643e20652b198053bb889880a8bab62d",
+      "pressure_observations": 68
+    },
+    "Austgen 1991": {
+      "rows": 32,
+      "sha256": "8c0a6a57e5bf9e28b1f9da8022d54290506fe04b4286b6494ef8a44fd924f8db",
+      "pressure_observations": 32
+    }
+  },
+  "mdea": {
+    "grid": {
+      "n": 770,
+      "status_counts": {
+        "available": 770
+      },
+      "max_row_residual": 1.0123632880486645e-12,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 420
+    },
+    "T_403_grid": {
+      "n": 70,
+      "status_counts": {
+        "available": 70
+      },
+      "max_row_residual": 4.610128681325677e-13,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 70
+    },
+    "loading_monotonicity": {
+      "groups": 55,
+      "adjacent_pairs": 715,
+      "strict_increases": 715,
+      "reversals": []
+    },
+    "heating_monotonicity": {
+      "groups": 70,
+      "adjacent_pairs": 700,
+      "strict_increases": 700,
+      "reversals": []
+    },
+    "total_pressure_vs_loading": {
+      "groups": 55,
+      "adjacent_pairs": 715,
+      "strict_increases": 715,
+      "reversals": []
+    },
+    "total_pressure_vs_temperature": {
+      "groups": 70,
+      "adjacent_pairs": 700,
+      "strict_increases": 700,
+      "reversals": []
+    },
+    "high_temperature_evidence_373K_and_up": [
+      {
+        "group": "Kuranov",
+        "role": "fitted",
+        "unit": "Pa",
+        "states": 29,
+        "status_counts": {
+          "Available": 29
+        },
+        "observations": 29,
+        "scored": 29,
+        "AARD_pct": 4.03049236023167,
+        "bias_pct": 0.6442406440160016,
+        "log_RMSE": 0.04763302992326133,
+        "max_abs_error_in_observed_unit": 314823.1105882204
+      },
+      {
+        "group": "Kuranov-binary",
+        "role": "fitted",
+        "unit": "Pa",
+        "states": 4,
+        "status_counts": {
+          "Available": 4
+        },
+        "observations": 4,
+        "scored": 4,
+        "AARD_pct": 1.7141432456756978,
+        "bias_pct": 1.7141432456756978,
+        "log_RMSE": 0.01747260114622769,
+        "max_abs_error_in_observed_unit": 8036.934968129732
+      },
+      {
+        "group": "Kim",
+        "role": "fitted",
+        "unit": "Pa",
+        "states": 21,
+        "status_counts": {
+          "Available": 21
+        },
+        "observations": 21,
+        "scored": 21,
+        "AARD_pct": 1.8135440202951256,
+        "bias_pct": 1.8135440202951256,
+        "log_RMSE": 0.02159567670762198,
+        "max_abs_error_in_observed_unit": 3269.8140242027584
+      },
+      {
+        "group": "Ermatchkov",
+        "role": "not fitted",
+        "unit": "Pa",
+        "states": 32,
+        "status_counts": {
+          "Available": 32
+        },
+        "observations": 32,
+        "scored": 32,
+        "AARD_pct": 33.860429827269975,
+        "bias_pct": -33.860429827269975,
+        "log_RMSE": 0.5473555357007868,
+        "max_abs_error_in_observed_unit": 23437.631447051066
+      },
+      {
+        "group": "corrected-Kamps",
+        "role": "not fitted",
+        "unit": "Pa",
+        "states": 7,
+        "status_counts": {
+          "Available": 7
+        },
+        "observations": 7,
+        "scored": 7,
+        "AARD_pct": 21.407889251444033,
+        "bias_pct": -21.407889251444033,
+        "log_RMSE": 0.2520261265203581,
+        "max_abs_error_in_observed_unit": 936849.6537025422
+      },
+      {
+        "group": "Merkley-half-loading",
+        "role": "not fitted",
+        "unit": "J/mol",
+        "states": 6,
+        "status_counts": {
+          "Available": 3,
+          "ThermochemistryUnavailable": 3
+        },
+        "observations": 6,
+        "scored": 3,
+        "AARD_pct": 7.621738107178218,
+        "bias_pct": 7.621738107178218,
+        "log_RMSE": 0.07666345155452438,
+        "max_abs_error_in_observed_unit": 7039.610903669731
+      },
+      {
+        "group": "Merkley-outside",
+        "role": "not fitted",
+        "unit": "J/mol",
+        "states": 4,
+        "status_counts": {
+          "Available": 1,
+          "ThermochemistryUnavailable": 3
+        },
+        "observations": 4,
+        "scored": 1,
+        "AARD_pct": 6.264283409026117,
+        "bias_pct": 6.264283409026117,
+        "log_RMSE": 0.06075904486620354,
+        "max_abs_error_in_observed_unit": 3965.2913979135337
+      },
+      {
+        "group": "Kuranov-413K",
+        "role": "not fitted",
+        "unit": "Pa",
+        "states": 11,
+        "status_counts": {
+          "Available": 11
+        },
+        "observations": 11,
+        "scored": 11,
+        "AARD_pct": 4.737440448830339,
+        "bias_pct": -4.737440448830339,
+        "log_RMSE": 0.061218630958441565,
+        "max_abs_error_in_observed_unit": 318446.4586219108
+      },
+      {
+        "group": "Merkley",
+        "role": "not fitted",
+        "unit": "J/mol",
+        "states": 2,
+        "status_counts": {
+          "Available": 2
+        },
+        "observations": 2,
+        "scored": 2,
+        "AARD_pct": 0.4392092434502781,
+        "bias_pct": 0.3560730548908597,
+        "log_RMSE": 0.005632041205064646,
+        "max_abs_error_in_observed_unit": 493.0750249715056
+      }
+    ]
+  },
+  "blends": {
+    "parameter_search": {
+      "MEA+MDEA": {
+        "pair": [
+          "mea-carbamate-anion",
+          "protonated-methyldiethanolamine"
+        ],
+        "transferred_k": -1.0,
+        "domains_K": {
+          "R1": [
+            273.15,
+            498.15
+          ],
+          "R2": [
+            293.15,
+            393.15
+          ],
+          "R3": [
+            273.15,
+            498.15
+          ],
+          "mea-R4": [
+            293.15,
+            393.15
+          ],
+          "mea-R5": [
+            293.15,
+            393.15
+          ],
+          "mdea-MDEA-dissociation": [
+            288.71,
+            422.04
+          ]
+        },
+        "fit_rows": 16,
+        "best_k": -0.7366835640884254,
+        "search_interval": [
+          -1.0,
+          0.8
+        ],
+        "objective_log_pressure_mse": 0.2345229860370911,
+        "evaluated": 17,
+        "refine_success": true,
+        "active_bound": false
+      },
+      "DEA+MDEA": {
+        "pair": [
+          "dea-carbamate-anion",
+          "protonated-methyldiethanolamine"
+        ],
+        "transferred_k": 0.0,
+        "domains_K": {
+          "R1": [
+            293.15,
+            458.64
+          ],
+          "R2": [
+            293.15,
+            458.64
+          ],
+          "R3": [
+            293.15,
+            458.64
+          ],
+          "dea-DEA-dissociation": [
+            293.15,
+            458.64
+          ],
+          "dea-carbamate-hydrolysis": [
+            293.15,
+            458.64
+          ],
+          "mdea-MDEA-dissociation": [
+            288.71,
+            422.04
+          ]
+        },
+        "fit_rows": 16,
+        "best_k": -0.16245770693417114,
+        "search_interval": [
+          -1.0,
+          0.8
+        ],
+        "objective_log_pressure_mse": 0.0772575072905679,
+        "evaluated": 18,
+        "refine_success": true,
+        "active_bound": false
+      },
+      "PAS+MDEA": {
+        "pair": [
+          "pas-carbamate-anion",
+          "protonated-methyldiethanolamine"
+        ],
+        "transferred_k": -1.0,
+        "domains_K": {
+          "R1": [
+            273.15,
+            498.15
+          ],
+          "R2": [
+            293.15,
+            393.15
+          ],
+          "R3": [
+            273.15,
+            498.15
+          ],
+          "pas-R4": [
+            293.15,
+            393.15
+          ],
+          "pas-R5": [
+            293.15,
+            393.15
+          ],
+          "mdea-MDEA-dissociation": [
+            288.71,
+            422.04
+          ]
+        },
+        "fit_rows": 0
+      },
+      "MDEA+PZ": {
+        "pair": [
+          "piperazine-carbamate",
+          "protonated-methyldiethanolamine"
+        ],
+        "transferred_k": 0.0,
+        "domains_K": {
+          "R1": [
+            288.71,
+            422.04
+          ],
+          "R2": [
+            288.71,
+            422.04
+          ],
+          "R3": [
+            288.71,
+            422.04
+          ],
+          "mdea-MDEA-dissociation": [
+            288.71,
+            422.04
+          ],
+          "pz-P1": [
+            283.15,
+            395.0
+          ],
+          "pz-P2": [
+            283.15,
+            395.0
+          ],
+          "pz-P3": [
+            283.15,
+            395.0
+          ],
+          "pz-P4": [
+            283.15,
+            395.0
+          ],
+          "pz-P5": [
+            283.15,
+            395.0
+          ]
+        },
+        "fit_rows": 10,
+        "best_k": -0.9216765555516214,
+        "search_interval": [
+          -1.0,
+          0.8
+        ],
+        "objective_log_pressure_mse": 0.14477117613685808,
+        "evaluated": 19,
+        "refine_success": true,
+        "active_bound": false
+      },
+      "MEA+AMP": {
+        "pair": [
+          "mea-carbamate-anion",
+          "protonated-aminomethylpropanol"
+        ],
+        "transferred_k": -1.0,
+        "domains_K": {
+          "R1": [
+            273.15,
+            498.15
+          ],
+          "R2": [
+            293.15,
+            393.15
+          ],
+          "R3": [
+            273.15,
+            498.15
+          ],
+          "mea-R4": [
+            293.15,
+            393.15
+          ],
+          "mea-R5": [
+            293.15,
+            393.15
+          ],
+          "amp-AMP-dissociation": [
+            298.15,
+            393.2
+          ],
+          "amp-carbamate-hydrolysis": [
+            298.15,
+            393.2
+          ]
+        },
+        "fit_rows": 23,
+        "best_k": 0.7553079498792564,
+        "search_interval": [
+          -1.0,
+          0.8
+        ],
+        "objective_log_pressure_mse": 1.1364317806378756,
+        "evaluated": 16,
+        "refine_success": true,
+        "active_bound": false
+      },
+      "AMP+MDEA": {
+        "pair": [
+          "amp-carbamate-anion",
+          "protonated-methyldiethanolamine"
+        ],
+        "transferred_k": 0.0,
+        "domains_K": {
+          "R1": [
+            298.15,
+            393.2
+          ],
+          "R2": [
+            298.15,
+            393.2
+          ],
+          "R3": [
+            298.15,
+            393.2
+          ],
+          "amp-AMP-dissociation": [
+            298.15,
+            393.2
+          ],
+          "amp-carbamate-hydrolysis": [
+            298.15,
+            393.2
+          ],
+          "mdea-MDEA-dissociation": [
+            288.71,
+            422.04
+          ]
+        },
+        "fit_rows": 0
+      }
+    },
+    "source_and_arm": [
+      {
+        "blend": "MEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "zero",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 129.3336969794074,
+        "bias_pct": 118.31013777463619,
+        "log_RMSE": 0.8617579763771616,
+        "max_abs_error_in_observed_unit": 337.8632491706154
+      },
+      {
+        "blend": "MEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "transfer",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 76.48785557187378,
+        "bias_pct": 27.650693499899997,
+        "log_RMSE": 0.7452942699695284,
+        "max_abs_error_in_observed_unit": 1063.0750520679098
+      },
+      {
+        "blend": "MEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "fit",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 49.73768116038933,
+        "bias_pct": 35.66915641436933,
+        "log_RMSE": 0.48427573347948283,
+        "max_abs_error_in_observed_unit": 669.2310802192889
+      },
+      {
+        "blend": "DEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "zero",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 17.95505519632245,
+        "bias_pct": -17.10684463603767,
+        "log_RMSE": 0.2784902930176671,
+        "max_abs_error_in_observed_unit": 87.88775872023936
+      },
+      {
+        "blend": "DEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "transfer",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 17.95505519632245,
+        "bias_pct": -17.10684463603767,
+        "log_RMSE": 0.2784902930176671,
+        "max_abs_error_in_observed_unit": 87.88775872023936
+      },
+      {
+        "blend": "DEA+MDEA",
+        "source": "Austgen 1991",
+        "arm": "fit",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 18.05774243249494,
+        "bias_pct": -17.404907745801946,
+        "log_RMSE": 0.2779523471578679,
+        "max_abs_error_in_observed_unit": 85.41209160683093
+      },
+      {
+        "blend": "PAS+MDEA",
+        "source": "Austgen 1991",
+        "arm": "zero",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 107.81339371709903,
+        "bias_pct": 96.27380898517815,
+        "log_RMSE": 0.7695278364279551,
+        "max_abs_error_in_observed_unit": 688.200541875805
+      },
+      {
+        "blend": "PAS+MDEA",
+        "source": "Austgen 1991",
+        "arm": "transfer",
+        "states": 16,
+        "status_counts": {
+          "available": 16
+        },
+        "observations": 16,
+        "scored": 16,
+        "AARD_pct": 272.27167632820397,
+        "bias_pct": 149.2495073825458,
+        "log_RMSE": 2.4092204366638805,
+        "max_abs_error_in_observed_unit": 2552.6598276607942
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Kamps 2003",
+        "arm": "zero",
+        "states": 10,
+        "status_counts": {
+          "available": 10
+        },
+        "observations": 10,
+        "scored": 10,
+        "AARD_pct": 44.17302140655586,
+        "bias_pct": 21.282642083644774,
+        "log_RMSE": 0.44480779564629236,
+        "max_abs_error_in_observed_unit": 2185.8563410753104
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Derks 2006 thesis",
+        "arm": "zero",
+        "states": 100,
+        "status_counts": {
+          "available": 100
+        },
+        "observations": 84,
+        "scored": 84,
+        "AARD_pct": 77.90374342968059,
+        "bias_pct": 77.90374342968059,
+        "log_RMSE": 0.6044428382533542,
+        "max_abs_error_in_observed_unit": 109.0563385465178
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Bishnoi 2000 thesis",
+        "arm": "zero",
+        "states": 13,
+        "status_counts": {
+          "available": 13
+        },
+        "observations": 13,
+        "scored": 13,
+        "AARD_pct": 41.08888970166534,
+        "bias_pct": -29.710608242624442,
+        "log_RMSE": 0.9771541852549732,
+        "max_abs_error_in_observed_unit": 1.9641098012016123
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Kamps 2003",
+        "arm": "transfer",
+        "states": 10,
+        "status_counts": {
+          "available": 10
+        },
+        "observations": 10,
+        "scored": 10,
+        "AARD_pct": 44.17302140655586,
+        "bias_pct": 21.282642083644774,
+        "log_RMSE": 0.44480779564629236,
+        "max_abs_error_in_observed_unit": 2185.8563410753104
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Derks 2006 thesis",
+        "arm": "transfer",
+        "states": 100,
+        "status_counts": {
+          "available": 100
+        },
+        "observations": 84,
+        "scored": 84,
+        "AARD_pct": 77.90374342968059,
+        "bias_pct": 77.90374342968059,
+        "log_RMSE": 0.6044428382533542,
+        "max_abs_error_in_observed_unit": 109.0563385465178
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Bishnoi 2000 thesis",
+        "arm": "transfer",
+        "states": 13,
+        "status_counts": {
+          "available": 13
+        },
+        "observations": 13,
+        "scored": 13,
+        "AARD_pct": 41.08888970166534,
+        "bias_pct": -29.710608242624442,
+        "log_RMSE": 0.9771541852549732,
+        "max_abs_error_in_observed_unit": 1.9641098012016123
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Kamps 2003",
+        "arm": "fit",
+        "states": 10,
+        "status_counts": {
+          "available": 10
+        },
+        "observations": 10,
+        "scored": 10,
+        "AARD_pct": 40.02629608684025,
+        "bias_pct": 30.279220898778824,
+        "log_RMSE": 0.38048807620851677,
+        "max_abs_error_in_observed_unit": 1239.479530625771
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Derks 2006 thesis",
+        "arm": "fit",
+        "states": 100,
+        "status_counts": {
+          "available": 100
+        },
+        "observations": 84,
+        "scored": 84,
+        "AARD_pct": 110.98145837025695,
+        "bias_pct": 39.373465142143516,
+        "log_RMSE": 1.0088729353293433,
+        "max_abs_error_in_observed_unit": 797.1900707211904
+      },
+      {
+        "blend": "MDEA+PZ",
+        "source": "Bishnoi 2000 thesis",
+        "arm": "fit",
+        "states": 13,
+        "status_counts": {
+          "available": 13
+        },
+        "observations": 13,
+        "scored": 13,
+        "AARD_pct": 65.11149155989231,
+        "bias_pct": -65.11149155989231,
+        "log_RMSE": 1.2751467566409662,
+        "max_abs_error_in_observed_unit": 5.260686997060707
+      },
+      {
+        "blend": "MEA+AMP",
+        "source": "Choi 2020",
+        "arm": "zero",
+        "states": 68,
+        "status_counts": {
+          "available": 68
+        },
+        "observations": 68,
+        "scored": 68,
+        "AARD_pct": 58.33714624909254,
+        "bias_pct": 14.007854882673032,
+        "log_RMSE": 1.0796742012521787,
+        "max_abs_error_in_observed_unit": 122.00586238829763
+      },
+      {
+        "blend": "MEA+AMP",
+        "source": "Choi 2020",
+        "arm": "transfer",
+        "states": 68,
+        "status_counts": {
+          "available": 68
+        },
+        "observations": 68,
+        "scored": 68,
+        "AARD_pct": 60.77910950453948,
+        "bias_pct": -7.555641393004331,
+        "log_RMSE": 1.2008470060635945,
+        "max_abs_error_in_observed_unit": 76.07792820366723
+      },
+      {
+        "blend": "MEA+AMP",
+        "source": "Choi 2020",
+        "arm": "fit",
+        "states": 68,
+        "status_counts": {
+          "available": 68
+        },
+        "observations": 68,
+        "scored": 68,
+        "AARD_pct": 68.53170145890067,
+        "bias_pct": 29.758355864844855,
+        "log_RMSE": 1.0531407954440084,
+        "max_abs_error_in_observed_unit": 154.57123853716317
+      }
+    ],
+    "predictions": {
+      "n": 701,
+      "status_counts": {
+        "available": 701
+      },
+      "max_row_residual": 8.718731137445292e-13,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 414
+    },
+    "objective": {
+      "n": 1118,
+      "status_counts": {
+        "available": 1118
+      },
+      "max_row_residual": 8.741989467907092e-13,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 256
+    },
+    "smoke": {
+      "n": 336,
+      "status_counts": {
+        "available": 336
+      },
+      "max_row_residual": 4.1069261607663305e-11,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 113
+    },
+    "choi_by_composition": [
+      {
+        "composition": "9/21 wt%",
+        "arm": "zero",
+        "states": 22,
+        "status_counts": {
+          "available": 22
+        },
+        "observations": 22,
+        "scored": 22,
+        "AARD_pct": 27.46840234497869,
+        "bias_pct": -21.6002992786363,
+        "log_RMSE": 0.8530133207250548,
+        "max_abs_error_in_observed_unit": 122.00586238829763
+      },
+      {
+        "composition": "15/15 wt%",
+        "arm": "zero",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 41.25052269560731,
+        "bias_pct": -1.0917147400704794,
+        "log_RMSE": 1.081299661321278,
+        "max_abs_error_in_observed_unit": 104.76243113884212
+      },
+      {
+        "composition": "21/9 wt%",
+        "arm": "zero",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 104.95039440651277,
+        "bias_pct": 63.16739805101677,
+        "log_RMSE": 1.257458615728753,
+        "max_abs_error_in_observed_unit": 85.29040173952029
+      },
+      {
+        "composition": "9/21 wt%",
+        "arm": "transfer",
+        "states": 22,
+        "status_counts": {
+          "available": 22
+        },
+        "observations": 22,
+        "scored": 22,
+        "AARD_pct": 41.30462339188517,
+        "bias_pct": -41.24794964334471,
+        "log_RMSE": 1.025192224293653,
+        "max_abs_error_in_observed_unit": 76.07792820366723
+      },
+      {
+        "composition": "15/15 wt%",
+        "arm": "transfer",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 33.695612979401965,
+        "bias_pct": -26.08649253585303,
+        "log_RMSE": 1.1959413403065333,
+        "max_abs_error_in_observed_unit": 56.368093395904225
+      },
+      {
+        "composition": "21/9 wt%",
+        "arm": "transfer",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 106.49037535482458,
+        "bias_pct": 43.202635032778645,
+        "log_RMSE": 1.3519634544214172,
+        "max_abs_error_in_observed_unit": 71.67110307350049
+      },
+      {
+        "composition": "9/21 wt%",
+        "arm": "fit",
+        "states": 22,
+        "status_counts": {
+          "available": 22
+        },
+        "observations": 22,
+        "scored": 22,
+        "AARD_pct": 33.556074313989264,
+        "bias_pct": -8.403131200319972,
+        "log_RMSE": 0.807501830383232,
+        "max_abs_error_in_observed_unit": 154.57123853716317
+      },
+      {
+        "composition": "15/15 wt%",
+        "arm": "fit",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 55.85221594337939,
+        "bias_pct": 17.609641297565656,
+        "log_RMSE": 1.0660355437966762,
+        "max_abs_error_in_observed_unit": 128.40711949805598
+      },
+      {
+        "composition": "21/9 wt%",
+        "arm": "fit",
+        "states": 23,
+        "status_counts": {
+          "available": 23
+        },
+        "observations": 23,
+        "scored": 23,
+        "AARD_pct": 114.66613467825026,
+        "bias_pct": 78.40936240749912,
+        "log_RMSE": 1.2324585343350654,
+        "max_abs_error_in_observed_unit": 99.81663610031299
+      }
+    ],
+    "smoke_loading_monotonicity": {
+      "groups": 48,
+      "adjacent_pairs": 288,
+      "strict_increases": 288,
+      "reversals": []
+    }
+  },
+  "screen": {
+    "cases": 24,
+    "status_counts": {
+      "available": 15,
+      "endpoint unavailable": 5,
+      "partial caloric evidence": 4
+    },
+    "endpoints": {
+      "n": 398,
+      "status_counts": {
+        "available": 388,
+        "exception": 10
+      },
+      "max_row_residual": 7.047695760320494e-13,
+      "max_vapor_sum_error": 2.220446049250313e-16,
+      "available_with_EOS_warning": 242
+    },
+    "max_endpoint_CO2_target_error_Pa": 0.0008050453690344739,
+    "complete_duty_order": [
+      {
+        "T_K": "383.15",
+        "by_increasing_GJ_t": [
+          [
+            "MEA+MDEA",
+            2.425218866668448
+          ],
+          [
+            "DEA+MDEA",
+            2.6859467135840744
+          ],
+          [
+            "MEA PAS\u2032",
+            2.79306215924627
+          ],
+          [
+            "MEA P0",
+            2.8232992373990005
+          ],
+          [
+            "DEA",
+            2.911356768154084
+          ],
+          [
+            "MDEA",
+            2.9581678754857355
+          ]
+        ]
+      },
+      {
+        "T_K": "393.15",
+        "by_increasing_GJ_t": [
+          [
+            "MEA+MDEA",
+            1.7036992905917123
+          ],
+          [
+            "DEA+MDEA",
+            2.5860613677589543
+          ],
+          [
+            "MEA PAS\u2032",
+            2.6558635432437585
+          ],
+          [
+            "MEA P0",
+            2.6767661733224726
+          ],
+          [
+            "DEA",
+            2.799530577780488
+          ],
+          [
+            "MDEA",
+            2.8368727127556226
+          ]
+        ]
+      },
+      {
+        "T_K": "403.15",
+        "by_increasing_GJ_t": [
+          [
+            "DEA+MDEA",
+            2.4903695287067333
+          ],
+          [
+            "MDEA",
+            2.7018380453429307
+          ],
+          [
+            "DEA",
+            2.709602752922843
+          ]
+        ]
+      }
+    ]
+  },
+  "tpd": {
+    "blend_benchmark": {
+      "requested": 64,
+      "completed": 64,
+      "native_trials": 780,
+      "dense_descent_trials": 54,
+      "gas_descent_trials": 0,
+      "unresolved_trials": 0,
+      "parents_with_descents": 12,
+      "parents_without_witness": 52,
+      "witness_parents": [
+        {
+          "study": "blend",
+          "blend": "MEA+MDEA",
+          "arm": "zero",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 162.6517936142904,
+          "parent_residual": 1.8474111129762605e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.03231886225958647,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MEA+MDEA",
+          "arm": "fit",
+          "alpha": 0.5,
+          "k_cross": -0.7366835640884254,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 2.4158453015843406e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.005343901984815602,
+          "dense_descents": 3,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "PAS+MDEA",
+          "arm": "zero",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 4.973799150320701e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.06928115621317943,
+          "dense_descents": 2,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "PAS+MDEA",
+          "arm": "transfer",
+          "alpha": 0.15,
+          "k_cross": -1.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 2.2737367544323206e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.20367470132794097,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "PAS+MDEA",
+          "arm": "transfer",
+          "alpha": 0.5,
+          "k_cross": -1.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 3.410605131648481e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.06179542493501344,
+          "dense_descents": 6,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MDEA+PZ",
+          "arm": "zero",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 4.547473508864641e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.14856009554239336,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MDEA+PZ",
+          "arm": "transfer",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 4.547473508864641e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.14856009554239336,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MDEA+PZ",
+          "arm": "fit",
+          "alpha": 0.15,
+          "k_cross": -0.9216765555516214,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 1.7053025658242404e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.06248904599198113,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MDEA+PZ",
+          "arm": "fit",
+          "alpha": 0.5,
+          "k_cross": -0.9216765555516214,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 1.5916157281026244e-12,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.0012817894353531756,
+          "dense_descents": 6,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "MEA+AMP",
+          "arm": "fit",
+          "alpha": 0.5,
+          "k_cross": 0.7553079498792564,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0,
+          "parent_residual": 2.2737367544323206e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.00254358109626196,
+          "dense_descents": 2,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "AMP+MDEA",
+          "arm": "zero",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0610765173982,
+          "parent_residual": 3.410605131648481e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.00847515584379721,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        },
+        {
+          "study": "blend",
+          "blend": "AMP+MDEA",
+          "arm": "transfer",
+          "alpha": 0.5,
+          "k_cross": 0.0,
+          "T_K": 313.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 100.0610765173982,
+          "parent_residual": 3.410605131648481e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.00847515584379721,
+          "dense_descents": 5,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        }
+      ],
+      "incomplete": []
+    },
+    "mdea_audit": {
+      "requested": 45,
+      "completed": 45,
+      "native_trials": 450,
+      "dense_descent_trials": 0,
+      "gas_descent_trials": 0,
+      "unresolved_trials": 0,
+      "parents_with_descents": 0,
+      "parents_without_witness": 45,
+      "witness_parents": [],
+      "incomplete": []
+    },
+    "stripper_screen": {
+      "requested": 51,
+      "completed": 46,
+      "native_trials": 499,
+      "dense_descent_trials": 2,
+      "gas_descent_trials": 0,
+      "unresolved_trials": 0,
+      "parents_with_descents": 1,
+      "parents_without_witness": 45,
+      "witness_parents": [
+        {
+          "study": "stripper",
+          "case": "MEA+MDEA",
+          "endpoint": "strip rich top",
+          "alpha": 0.5275745371689103,
+          "T_K": 383.15,
+          "bubble_status": "available",
+          "completed": true,
+          "P_kPa": 1494.3501895388242,
+          "parent_residual": 2.8421709430404007e-13,
+          "status": "numerically resolved descending split with estimated uncertainty; unresolved trials 0",
+          "min_tpd_over_RT": -0.00425772180489048,
+          "dense_descents": 2,
+          "gas_descents": 0,
+          "unresolved_trials": 0
+        }
+      ],
+      "incomplete": [
+        {
+          "study": "stripper",
+          "case": "MEA P0",
+          "endpoint": "strip rich top",
+          "alpha": 0.5336349738944831,
+          "T_K": 403.15,
+          "bubble_status": "exception",
+          "completed": false,
+          "status": "bubble unavailable"
+        },
+        {
+          "study": "stripper",
+          "case": "MEA PAS\u2032",
+          "endpoint": "strip rich top",
+          "alpha": 0.5205326568192453,
+          "T_K": 403.15,
+          "bubble_status": "exception",
+          "completed": false,
+          "status": "bubble unavailable"
+        },
+        {
+          "study": "stripper",
+          "case": "AMP",
+          "endpoint": "strip rich top",
+          "alpha": 0.5066979905922746,
+          "T_K": 403.15,
+          "bubble_status": "exception",
+          "completed": false,
+          "status": "bubble unavailable"
+        },
+        {
+          "study": "stripper",
+          "case": "MEA+MDEA",
+          "endpoint": "strip rich top",
+          "alpha": 0.5275745371689103,
+          "T_K": 403.15,
+          "bubble_status": "exception",
+          "completed": false,
+          "status": "bubble unavailable"
+        },
+        {
+          "study": "stripper",
+          "case": "MDEA+PZ",
+          "endpoint": "strip rich top",
+          "alpha": 0.22473765379807545,
+          "T_K": 403.15,
+          "bubble_status": "exception",
+          "completed": false,
+          "status": "bubble unavailable"
+        }
+      ]
+    }
+  }
+}
