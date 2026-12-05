@@ -85,3 +85,5 @@ Keep both clones in place. A branch wheel is a local co-development candidate
 only, identified by its hash. Repeat qualification on the merged wheel.
 Runtime inputs come from local MEA records or Data packets materialized by
 commit, packet path and version, fingerprint, and file hashes.
+
+A local Git replace/graft on `227642c493c631a995fdd1146990771904668503` (2026-05-07) bypasses an unrecoverable historical missing commit (`e667ea7a...`) so `git log --all` traverses cleanly, while `git fsck` still reports raw historical missing objects.
