@@ -92,7 +92,7 @@ range. [Austgen et al., Tables III–IV and p. 545](https://doi.org/10.1021/ie00
 | DEA comparison | Fit A | Direct S1 ion transfer | Nonnegative fit | Additional repulsion fit |
 | --- | ---: | ---: | ---: | ---: |
 | Kennard–Meisen screened 150–205 °C AARD (%) | 162.8 | 185.3 | 124.1 | 162.8 |
-| Kennard–Meisen 180–205 °C holdout AARD (%) | 182.9 | 201.5 | 148.8 | 182.9 |
+| Kennard–Meisen 180–205 °C holdout AARD (%) | 183.0 | 201.5 | 148.8 | 183.0 |
 | Lawson 394.26 K holdout AARD (%) | 8.7 | 13.1 | 21.2 | 8.7 |
 
 DEA Fit A already has CO₂–DEAH⁺ at 0.443085 and CO₂–DEACOO⁻ at zero.
@@ -155,8 +155,12 @@ tests passed 19/19. [Engine probe](engine-probe.json)
 
 - **Wong, Table 3.** The 29 loaded 30 wt% MEA rows use reported cell pressure,
   analytical loading and Raman free molecular CO₂ concentration at 30, 40 and
-  50 °C. The reported apparent Henry ratio is converted with pure CO₂ vapor
-  fugacity at cell pressure. The equivalent model ratio is
+  50 °C. The [calculation](study.py#L95-L104) reconstructs the apparent Henry
+  ratio from the rounded tabulated pressure and concentration, then applies
+  the pure CO₂ vapor fugacity coefficient at cell pressure. This gives the
+  30 °C secant of +151 Pa m³/mol per unit loading. Applying the same fugacity
+  correction to Wong's printed Henry column gives +59 in the same units.
+  The equivalent model ratio is
   $H_c = f^L_{\mathrm{CO_2}}/c_{\mathrm{CO_2}} = P\phi^L_{\mathrm{CO_2}}/\rho_\mathrm{mol}$ in Pa m³/mol. The liquid is
   equilibrated at the measured pressure and loading. The 0.517 mol/kg NaClO₄
   Raman internal standard is absent from the model. Pressure varies along
