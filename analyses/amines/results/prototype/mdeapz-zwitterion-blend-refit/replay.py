@@ -199,8 +199,11 @@ def benchmark(scores):
                 value_percent=None,
                 metric="cohort AARD unavailable",
                 n=13,
-                role="fit; high-loading NMR verification",
-                source="Bishnoi and Rochelle 2002, pp. 604–612",
+                role=(
+                    "pressure fit with high-loading NMR dicarbamate ratio constraint; "
+                    "other NMR ratios compared after calibration"
+                ),
+                source="Bishnoi and Rochelle 2002, pp. 607 and 609",
             ),
             dict(
                 model="Frailie e-NRTL",
