@@ -7,12 +7,7 @@ import json
 import math
 from statistics import fmean
 
-from run import DONOR, HERE, PAS_PRIME_BLEND, PRIOR, ROOT, csv_rows, dump, engine_commit, source_receipt, verify
-
-
-def blend_label(label):
-    # The original retained run predates the explicit endpoint label.
-    return PAS_PRIME_BLEND if label == "PAS+MDEA" else label
+from run import DONOR, HERE, PRIOR, ROOT, csv_rows, dump, engine_commit, source_receipt, verify
 
 
 def grouped(rows, keys):
@@ -55,8 +50,7 @@ def ordering(rows, by, x, y):
 def tpd_summary(path):
     rows = json.loads(gzip.decompress(path.read_bytes()))
     def fields(row):
-        return {k: blend_label(v) if k == "blend" else v for k, v in row.items()
-                if k not in {"trials", "warnings"}}
+        return {k: v for k, v in row.items() if k not in {"trials", "warnings"}}
     witnesses = [r for r in rows if r.get("dense_descents", 0) or r.get("gas_descents", 0)]
     return dict(requested=len(rows), completed=sum(r["completed"] for r in rows),
                 native_trials=sum(len(r.get("trials", [])) for r in rows),
@@ -81,10 +75,6 @@ def main():
     grid = csv_rows("mdea_grid.csv")
     smoke = csv_rows("blend_smoke.csv")
     pressures = csv_rows("blend_predictions.csv")
-    for row in smoke + pressures:
-        row["blend"] = blend_label(row["blend"])
-    for row in pressures:
-        row["role"] = "correlation" if row["arm"] == "fit" and row["eligible_for_fit"] == "True" else "prediction"
     parameters = json.loads((HERE / "blend_parameters.json").read_text())
     fitted = csv_rows("blend_fit_evaluations.csv")
     screen = csv_rows("stripper_screen.csv")
@@ -127,16 +117,16 @@ def main():
                       for (group, role, unit), rr in grouped(
                           csv_rows("mdea_high_temperature_evidence.csv"), ("group", "role", "unit"))
                   ]),
-        blends=dict(parameter_search={blend_label(label): record for label, record in parameters.items()},
+        blends=dict(parameter_search=parameters,
                     source_and_arm=[
                         dict(blend=blend, source=source, arm=arm, role=role, **scores(rr, "observed_kPa", "predicted_kPa"))
-                        for (blend, source, arm, role), rr in grouped(pressures, ("blend", "source", "arm", "role"))
+                        for (blend, source, arm, role), rr in grouped(pressures, ("blend", "source", "arm", "evaluation_role"))
                     ],
                     predictions=states(pressures), objective=states(fitted), smoke=states(smoke),
                     choi_by_composition=[
                         dict(composition=composition, arm=arm, role=role, **scores(rr, "observed_kPa", "predicted_kPa"))
                         for (composition, arm, role), rr in grouped(
-                            [r for r in pressures if r["source"] == "Choi 2020"], ("composition", "arm", "role"))
+                            [r for r in pressures if r["source"] == "Choi 2020"], ("composition", "arm", "evaluation_role"))
                     ],
                     smoke_loading_monotonicity=ordering(smoke, ("blend", "arm", "T_K"), "alpha", "p_CO2_kPa")),
         screen=dict(cases=len(screen), status_counts=Counter(r["stripper_status"] for r in screen),

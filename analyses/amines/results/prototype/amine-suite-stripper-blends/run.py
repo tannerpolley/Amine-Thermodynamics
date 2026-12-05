@@ -374,6 +374,10 @@ def predict(model, rows, blend, arm, k):
     return results
 
 
+def evaluation_role(arm, eligible_for_fit):
+    return "correlation" if arm == "fit" and eligible_for_fit else "prediction"
+
+
 def blend_benchmark(models):
     rows, fit_evaluations, records, smoke = [], [], {}, []
     for names in cross_pairs():
@@ -416,7 +420,9 @@ def blend_benchmark(models):
                           active_bound=k in (coarse[0], coarse[-1]))
         records[name] = result
         for arm, k, model in arms:
-            rows.extend(predict(model, source, name, arm, k))
+            for row in predict(model, source, name, arm, k):
+                row["evaluation_role"] = evaluation_role(arm, row["eligible_for_fit"])
+                rows.append(row)
             fractions = {model["a1"]: .15, model["a2"]: .35}
             if names == ("mdea", "pz"):
                 fractions = {MDEA: .45, PZ: .05}
