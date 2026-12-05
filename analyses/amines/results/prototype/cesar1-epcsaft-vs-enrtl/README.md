@@ -1,6 +1,6 @@
 # CESAR1 pressure, heat and precipitation
 
-**The frozen AMP and PZ endpoints do not transfer quantitatively to CESAR1 CO₂ partial pressure.** On Hartono's 43 measured partial pressures, mean absolute relative deviations (AARD) are 133% for C0, 303% for C1 and 131% for C2. Hartono, Yi and Morlando report **11.5%, 20.1% and 14.6%**, respectively, after regressing e-NRTL on these data. The neutral blend interaction improves unloaded freezing and boiling but degrades loaded pressure. Adding the cross-ion interaction recovers approximately the C0 pressure surface. All three fluids have a resolved dense-phase descent at 80 °C and rich loading. These results do not qualify a stripper or absorber design model.
+**The frozen AMP and PZ endpoints do not transfer quantitatively to CESAR1 CO₂ partial pressure.** On Hartono's 43 measured partial pressures, mean absolute relative deviations (AARD) are 133% for C0, 303% for C1 and 131% for C2. Hartono, Yi and Morlando report **11.5%, 20.1% and 14.6%**, respectively, after regressing e-NRTL on these data. The neutral blend interaction improves unloaded freezing and boiling but degrades loaded pressure. Moving the neutral AMP–PZ interaction from −0.150 to −0.00250 accounts for most of C2’s pressure recovery. On the same 43 points, changing only C1’s neutral coordinate gives 134.8% AARD, while changing only its ion coordinate gives 293.5%. Changing both gives 131.2%. All three fluids have a resolved dense-phase descent at 80 °C and rich loading. These results do not qualify a stripper or absorber design model.
 
 | Dataset or outcome | C0 | C1 | C2 | Published e-NRTL comparison |
 |---|---:|---:|---:|---|
@@ -10,8 +10,8 @@
 | Hartono total P, 79 CESAR1 points | 19.5% | 35.8% | 20.1% | Published own-work scores pool blends |
 | Hartono total P, all 276 blend points | 24.5% | 33.8% | 24.6% | Hartono 10.2%, Yi 20.4%, fitted |
 | Tong total P, 99 points | 16.1% | 13.4% | 16.2% | Yi 23.7%, fitted |
-| Hartono CESAR1 heat, 44 points | 10.1% | 9.1% | 10.2% | Hartono predicted heat without publishing an AARD for this panel |
-| Hartono heat, both blends in Yi Fig. 7, 85 points | 9.4% | 8.7% | 9.5% | Yi reports approximately 7.3% in discussion; exact scoring mask unpublished |
+| Hartono CESAR1 heat, 44 points | 10.1% | 9.1% | 10.2% | Yi Fig. 7(a) reports approximately 7.3% for this solvent and campaign. Its scoring count is unstated. |
+| Hartono heat, both blends in Yi Fig. 7, 85 points | 9.4% | 8.7% | 9.5% | Pooled ePC-SAFT result only. Yi gives no pooled AARD for the two blends. |
 | Morlando heat, 128 printed values from three blends | 19.6% | 17.9% | 19.8% | Morlando 10.2%, fitted, 129 points reported |
 | Unloaded ternary total P, 36 points | 2.1% | 1.2% | 2.1% | Hartono 2013 Table 9 |
 | Unloaded first-solid onset MAE, 24 points | 6.68 K | 2.32 K | 6.60 K | Fosbøl Table 3 |
@@ -31,7 +31,7 @@ Differential heat uses the **isobaric Gibbs–Helmholtz derivative** of the chem
 
 ## Fluid and solid boundaries
 
-Each arm solved **78/78** in-domain bubbles at 40, 60, 80, 100, 120 and 130 °C and loadings from 0.05 through 0.65 in 0.05 increments. Total and CO₂ partial pressures rise at every adjacent loading on each isotherm. Each arm refused 13 states at 140 °C and 13 at 150 °C. The blend declaration ends at 403.15 K. This is a correlation-domain boundary with no modeled observation of a physical ceiling.
+Each arm solved **78/78** bubbles within the blend solver’s declared reaction interval at 40, 60, 80, 100, 120 and 130 °C and loadings from 0.05 through 0.65 in 0.05 increments. Of these, 39 states at 40–80 °C lie within the inherited AMP working temperature range (313.15–353.15 K). At 100 and 120 °C, all 26 states trigger the AMP working-range warning while remaining within the candidate range (293.15–393.15 K). At 130 °C all 13 also exceed the candidate limit. Those closures demonstrate numerical solvability under extrapolation. Total and CO₂ partial pressures rise at every adjacent loading on each isotherm. Each arm refused 13 states at 140 °C and 13 at 150 °C. The blend declaration ends at 403.15 K. This is a correlation-domain boundary with no modeled observation of a physical ceiling.
 
 At 40, 80, 120 and 130 °C and loadings 0.05, 0.35 and 0.65, native searches tested a compressed liquid at the larger of 1 bar and 1.05 times bubble pressure. Each arm completed all 12 searches and all 156 trials, with zero unresolved trials. At 80 °C and 0.65, six starts per arm found a descending split. The minimum TPD/RT was −0.00338, −0.00200 and −0.00228 for C0, C1 and C2 at 194.8, 218.2 and 197.2 kPa. The corresponding trial water/bicarbonate/AMPH⁺ mole fractions were 0.682/0.107/0.098, 0.709/0.098/0.089 and 0.693/0.103/0.095. The eleven other states per arm gave no resolved descent. All trial compositions, pressure, packing fraction and native quantities are retained. The trial compositions are witnesses of instability. Coexisting liquid compositions would require a separate split calculation.
 

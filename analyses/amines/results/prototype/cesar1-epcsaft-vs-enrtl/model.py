@@ -24,6 +24,15 @@ NN = (AMP, PZ)
 ION = ("protonated-aminomethylpropanol", "piperazine-carbamate")
 
 
+def amp_temperature_status(T):
+    """Temperature applicability of the inherited AMP parameters on the bubble grid."""
+    if not 293.15 <= T <= 393.15:
+        return "outside AMP candidate range"
+    if not 313.15 <= T <= 353.15:
+        return "outside AMP working range, within candidate range"
+    return "within AMP working range"
+
+
 @lru_cache
 def base():
     sle.verify()
@@ -100,6 +109,7 @@ class Model:
         ]
 
     def bubble(self, T, alpha, xamp=None, xpz=None):
+        # This reaction-solver interval permits extrapolation of the inherited AMP parameters.
         if not 293.15 <= T <= 403.15:
             raise ValueError(
                 f"{T} K outside declared reaction interval [293.15,403.15] K"

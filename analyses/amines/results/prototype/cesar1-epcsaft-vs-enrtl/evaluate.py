@@ -6,7 +6,7 @@ import json
 import math
 import sys
 import numpy as np
-from model import HERE, Model, sle, eq, CO2, W, PZ, AMP
+from model import HERE, Model, sle, eq, CO2, W, PZ, AMP, amp_temperature_status
 from fit_blend import loaded, solid, vle
 
 
@@ -141,6 +141,7 @@ def evaluate(arm):
                     spots.append(s)
             except Exception as e:
                 rec.update(status=str(e))
+            rec["amp_temperature_status"] = amp_temperature_status(tc + 273.15)
             grid.append(rec)
     save(f"{arm}_grid.csv", grid)
     save(f"{arm}_stability.csv", spots)

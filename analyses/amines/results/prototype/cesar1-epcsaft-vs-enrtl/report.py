@@ -98,6 +98,9 @@ def summarize(arm):
             descending_states=sorted(set((r["T_C"], r["alpha"]) for r, t in desc)),
             minimum_descending_TPD_over_RT=min(t["tpd"] for r, t in desc),
         ),
+        solved_grid_by_amp_temperature_status=dict(
+            Counter(r["amp_temperature_status"] for r in grid if r["status"] == "solved")
+        ),
         monotone_grid={
             t: all(
                 np.all(np.diff([float(r[p]) for r in grid if r["T_C"] == t]) > 0)

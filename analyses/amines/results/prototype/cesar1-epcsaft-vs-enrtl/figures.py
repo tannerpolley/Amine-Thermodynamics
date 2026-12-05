@@ -106,7 +106,7 @@ def benchmark():
         [
             ("Hartono_CO2", "CO₂ partial pressure\n43 CESAR1 measurements"),
             ("Hartono_all_P", "Total pressure\n276 multiblend measurements"),
-            ("Hartono_two_blend_heat", "Heat of absorption\n85 two-blend measurements"),
+            ("Hartono_CESAR_heat", "Heat of absorption\n44 CESAR1 points · Yi count unstated"),
             ("Morlando_heat", "Heat of absorption\n128 printed / 129 reported"),
         ],
     ):
