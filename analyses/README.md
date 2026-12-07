@@ -14,7 +14,7 @@ uv run --locked python -m analyses.amines.run --help
 ```
 
 Run display parity against the
-[Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) manuscript checkout with
+[Publications/papers/amine-thermodynamics](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics) manuscript checkout with
 `displays --check --latex-root PATH`.
 
 With Poppler installed, use `displays --preview PDF` for scratch PNGs and

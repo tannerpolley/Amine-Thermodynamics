@@ -208,7 +208,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("draft", help="stage the archive in a new Zenodo version draft")
     create.add_argument("--manuscript-root", type=Path, default=DEFAULT_MANUSCRIPT,
-                        help="staged Publications revision (default: sibling Publications/Amine-Thermodynamics)")
+                        help="staged Publications revision (default: sibling Publications/papers/amine-thermodynamics)")
     create.add_argument("--deposit", type=Path, help="sealed directory (defaults to local_data_release)")
     create.add_argument("--dry-run", action="store_true", help="show requests without contacting Zenodo")
     create.add_argument("--draft-id", type=int, help="replace the archive in this open draft")

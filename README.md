@@ -39,7 +39,7 @@ limit. The tracked Engine wheel archives are exempt from the file-size limit.
 
 ## Manuscript and citation
 
-[Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) owns the manuscript,
+[Publications/papers/amine-thermodynamics](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics) owns the manuscript,
 supplement, submission record, editorial style, and slide decks. The
 manuscript, *Modeling CO₂ solubility in aqueous alkanolamine solutions with
 ePC-SAFT*, was submitted to *Fluid Phase Equilibria* on 2026-11-30. Cite the
@@ -50,7 +50,7 @@ This repository renders displays from its retained results into the external
 manuscript checkout. Run parity separately from standalone analysis validation.
 
 ```bash
-uv run --locked python -m analyses.amines.displays --check --latex-root ../Publications/Amine-Thermodynamics
+uv run --locked python -m analyses.amines.displays --check --latex-root ../Publications/papers/amine-thermodynamics
 ```
 
 Omit `--check` to regenerate displays. The renderer accepts
