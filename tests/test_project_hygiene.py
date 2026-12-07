@@ -89,7 +89,7 @@ def test_change_set_includes_branch_index_and_worktree(tmp_path, monkeypatch):
 def test_entry_docs_route_publication_ownership():
     for name in DOCUMENTS:
         text = (project_paths.ROOT / name).read_text()
-        assert "Publications/Amine-Thermodynamics" in text, name
+        assert "Publications/papers/amine-thermodynamics" in text, name
         assert "docs/scientific/latex/" not in text, name
         assert "docs/scientific/writing/STYLE.md" not in text, name
 

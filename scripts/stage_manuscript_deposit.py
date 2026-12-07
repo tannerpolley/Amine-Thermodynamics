@@ -19,7 +19,7 @@ from check_private_source import path_is_blocked, scan
 # Keep the archive's LaTeX layout for readers of earlier deposits.
 LATEX = Path("docs/scientific/latex")
 NUMBER_SOURCES = Path("tables/number-sources.json")
-DEFAULT_MANUSCRIPT = ROOT.parent / "Publications/Amine-Thermodynamics"
+DEFAULT_MANUSCRIPT = ROOT.parent / "Publications/papers/amine-thermodynamics"
 SUBMISSION = Path("submission_metadata.yml")
 PUBLISHED_LINE_HASH = "248491963d1ff382cd0ce4c72665e02d099d27b575caed9e9fe920c63e68d507"
 HISTORICAL_TAG = "fpe-submitted-2026-11-30"
@@ -27,7 +27,7 @@ HISTORICAL_TAG = "fpe-submitted-2026-11-30"
 
 def manuscript_revision(root):
     if not (root / SUBMISSION).is_file():
-        raise ValueError(f"Set --manuscript-root to a Publications/Amine-Thermodynamics checkout "
+        raise ValueError(f"Set --manuscript-root to a Publications/papers/amine-thermodynamics checkout "
                          f"containing {SUBMISSION}. For the submitted version, use the tools at {HISTORICAL_TAG}.")
     subprocess.run(["git", "ls-files", "--error-unmatch", "--", str(SUBMISSION)],
                    cwd=root, check=True, capture_output=True)
@@ -201,7 +201,7 @@ def main():
     parser.add_argument("operation", choices=("stage", "rebuild", "seal"))
     parser.add_argument("destination", type=Path)
     parser.add_argument("--manuscript-root", type=Path, default=DEFAULT_MANUSCRIPT,
-                        help="Publications manuscript checkout (default: sibling Publications/Amine-Thermodynamics)")
+                        help="Publications manuscript checkout (default: sibling Publications/papers/amine-thermodynamics)")
     args = parser.parse_args()
     destination = args.destination.resolve()
     try:

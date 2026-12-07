@@ -4517,8 +4517,8 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--latex-root", type=Path,
-                        default=os.environ.get("AMINE_PUBLICATIONS_ROOT") or ROOT.parent / "Publications/Amine-Thermodynamics",
-                        help="manuscript source directory (default: AMINE_PUBLICATIONS_ROOT or sibling Publications/Amine-Thermodynamics)")
+                        default=os.environ.get("AMINE_PUBLICATIONS_ROOT") or ROOT.parent / "Publications/papers/amine-thermodynamics",
+                        help="manuscript source directory (default: AMINE_PUBLICATIONS_ROOT or sibling Publications/papers/amine-thermodynamics)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--preview", type=Path, metavar="PDF")
@@ -4543,7 +4543,7 @@ def main():
     required = ("main.tex", "supplement.tex")
     if not all((latex_root / name).is_file() for name in required):
         parser.error(f"{latex_root} must contain main.tex and supplement.tex. "
-                     "Set --latex-root or AMINE_PUBLICATIONS_ROOT to the Publications/Amine-Thermodynamics directory.")
+                     "Set --latex-root or AMINE_PUBLICATIONS_ROOT to the Publications/papers/amine-thermodynamics directory.")
     revision = args.compare or args.bindings
     if revision and subprocess.run(
         ["git", "rev-parse", "--verify", "--end-of-options", f"{revision}^{{commit}}"],

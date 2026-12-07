@@ -58,9 +58,9 @@ is a reading copy. Use its index to verify Zotero parent and attachment keys
 and hashes, refresh changed companions with provenance, and preserve
 supplements and corrigenda. Consult Zotero directly if a local copy is absent.
 
-[Publications/Amine-Thermodynamics](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics) owns the manuscript,
+[Publications/papers/amine-thermodynamics](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics) owns the manuscript,
 supplement, submission, editorial style, and slide decks. Read its
-[standing editorial decisions](https://github.com/tannerpolley/Publications/tree/main/Amine-Thermodynamics/STYLE.md) before editing manuscript
+[standing editorial decisions](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics/STYLE.md) before editing manuscript
 displays. Follow the
 [issue tracker rules](docs/agents/issue-tracker.md) for project dependencies.
 

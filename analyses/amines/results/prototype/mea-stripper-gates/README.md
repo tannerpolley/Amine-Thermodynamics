@@ -174,7 +174,7 @@ OMP_NUM_THREADS=1 agent-heavy -- timeout 240 uv run --locked python -m "$study.e
 OMP_NUM_THREADS=1 agent-heavy -- timeout 300 uv run --locked python -m "$study.evaluate" transfer
 uv run --locked python -m "$study.handoff"
 uv run --locked python -m "$study.handoff" --verify
-AMINE_PUBLICATIONS_ROOT="/path/to/Publications/Amine-Thermodynamics" uv run --locked python -m analyses.amines.displays --check
+AMINE_PUBLICATIONS_ROOT="/path/to/Publications/papers/amine-thermodynamics" uv run --locked python -m analyses.amines.displays --check
 ```
 
 The display check exited 0 with 27 tables and 17 figures from 154 records. The repository and MEA eNRTL suites each passed 106 tests. Ruff passed on the study scripts and the project.
