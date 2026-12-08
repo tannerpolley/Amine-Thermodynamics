@@ -224,6 +224,11 @@ def salting_diagnostics(evidence):
     for arm, label, point_file, count in (
         ("S1", "S1", "S1", 3), ("S2", "PAS′-SO", f"S2-{selected}", 6),
     ):
+        cont_path = SALTING / f"{arm}-pressure-continuation.csv"
+        evidence.read(cont_path)
+        cont_name = rel(cont_path)
+        require(diagnostic.get("continuation_input_sha256", {}).get(cont_name) == evidence.consumed[cont_name],
+                f"Stale Jou diagnosis continuation input for {arm}")
         point = evidence.read(SALTING / f"{point_file}-point.json.gz")
         tpd_data = evidence.read(SALTING / f"{arm}-tpd.json.gz")
         require(fit.fingerprint(point) == tpd_data["fingerprint"] and tpd_data["wheel"] == WHEEL["sha256"],

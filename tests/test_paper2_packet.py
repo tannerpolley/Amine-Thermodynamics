@@ -21,6 +21,9 @@ def test_frozen_duty_and_jou_coverage():
     tpd = {(row["metrics"]["tpd_available"], row["metrics"]["tpd_total"],
             row["metrics"]["tpd_descents"]) for row in packet["systems"]}
     assert len(packet["systems"]) == 5 and tpd == {(7, 7, 0)}
+    for arm in ("S1", "S2"):
+        key = f"analyses/amines/results/prototype/epcsaft-salting-out-co2-ion/{arm}-pressure-continuation.csv"
+        assert key in packet["inputs"]
     for result in packet["diagnostics"]["463-jou"]["systems"]:
         cohort = result["cohorts"]
         assert cohort["All VLE within declared window"] == cohort["Original All VLE within declared window"]
@@ -67,6 +70,13 @@ def test_merge_checks_signed_additions_and_is_order_independent(tmp_path):
 
     failure = assemble(second, [paths[0], paths[0]], check=False)
     assert failure.returncode != 0 and "Duplicate system ID" in failure.stderr
+    diag_collision = tmp_path / "diag-collision.json"
+    schema.write_packet(diag_collision, dict(
+        schema_version=schema.SCHEMA_VERSION, wheel=schema.WHEEL, inputs=inputs,
+        systems=[dict(single["systems"][0], id="mea-salting-s1")],
+    ))
+    failure = assemble(second, [diag_collision], check=False)
+    assert failure.returncode != 0 and "Duplicate system ID" in failure.stderr
     paths[0].write_bytes(paths[0].read_bytes() + b" ")
     failure = assemble(second, paths, check=False)
     assert failure.returncode != 0 and "SHA-256 mismatch" in failure.stderr
@@ -74,3 +84,24 @@ def test_merge_checks_signed_additions_and_is_order_independent(tmp_path):
     metrics = dict(single["systems"][0]["metrics"], n_available=0)
     with pytest.raises(ValueError, match="Pressure coverage"):
         schema.validate_metrics(metrics)
+
+
+def test_stale_jou_continuation_history_is_rejected(monkeypatch):
+    monkeypatch.syspath_prepend(str(PROTOTYPE))
+    build = import_module("build_packet")
+    evidence = build.Inputs()
+    orig_read = evidence.read
+
+    def stale_read(path):
+        data = orig_read(path)
+        if path.name == "jou_diagnostics.json.gz":
+            stale = dict(data)
+            stale["continuation_input_sha256"] = dict(data["continuation_input_sha256"])
+            first_key = next(iter(stale["continuation_input_sha256"]))
+            stale["continuation_input_sha256"][first_key] = "0" * 64
+            return stale
+        return data
+
+    monkeypatch.setattr(evidence, "read", stale_read)
+    with pytest.raises(ValueError, match="Stale Jou diagnosis continuation input"):
+        build.salting_diagnostics(evidence)

@@ -213,3 +213,5 @@ def validate_packet(packet, *, files=False):
         require(record["source"] in sources, "Diagnostic source is missing from the input manifest")
         for system in record["systems"]:
             validate_system(system)
+            require(system["id"] not in seen, f"Duplicate system ID: {system['id']}")
+            seen.add(system["id"])

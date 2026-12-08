@@ -11,6 +11,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from copy import copy
 from functools import cache
+from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ from analyses.amines import phase
 from analyses.amines.wheel import engine_commit, verify
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[4]
 SALTING = HERE.parent / "epcsaft-salting-out-co2-ion"
 study = importlib.import_module(f"analyses.amines.results.prototype.{SALTING.name}.study")
 eq = study.eq
@@ -421,8 +423,15 @@ def main():
     else:
         with ProcessPoolExecutor(args.workers) as pool:
             rows = list(pool.map(diagnose, cases))
+    continuation_inputs = {
+        (SALTING / f"{arm}-pressure-continuation.csv").relative_to(ROOT).as_posix(): sha256(
+            (SALTING / f"{arm}-pressure-continuation.csv").read_bytes()
+        ).hexdigest()
+        for arm in ARMS
+    }
     payload = dict(engine_commit=engine_commit(), wheel_sha256=verify(),
-                   S2_selected=study.selected_start(), rows=rows)
+                   S2_selected=study.selected_start(),
+                   continuation_input_sha256=continuation_inputs, rows=rows)
     raw = (json.dumps(payload, allow_nan=False, separators=(",", ":")) + "\n").encode()
     (HERE / "jou_diagnostics.json.gz").write_bytes(gzip.compress(raw, mtime=0))
     write_ledger(rows)
