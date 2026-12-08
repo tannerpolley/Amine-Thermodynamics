@@ -66,7 +66,7 @@ per composition and arm and applies to all three temperatures.
 D/A/N is parents with descents / fully available searches / requested parents.
 The grid descent regions below list inclusive sampled loadings in increments
 of 0.05 mol CO₂/mol amine. [Exact temperatures and each pressure-factor
-search](tpd_grid.csv) · [Every descent and competing liquid composition](tpd_descents.csv)
+search](tpd_grid.csv.gz) · [Every descent and competing liquid composition](tpd_descents.csv)
 
 | Blend and stock | Temperature (K) | 1.05× bubble pressure | 3× bubble pressure |
 | --- | ---: | ---: | ---: |
@@ -188,10 +188,10 @@ does not model equipment, hydraulic margins, or solid phases.
   conditional SEs, TPD counts and descent parents.
 - [Summary](summary.json) records the grid, exact counts, unavailable states,
   and input/output hashes.
-- [Duty rows](stripper_duties.csv), [TPD parent rows](tpd_grid.csv),
+- [Duty rows](stripper_duties.csv), [TPD parent rows](tpd_grid.csv.gz),
   [TPD trial descents](tpd_descents.csv) and [VLE metrics](vle_metrics.csv)
   are flat calculation outputs. Dict-valued CSV fields use JSON.
-- [Calculation ledger](calculation_ledger.json.gz) records loading-search
+- [Calculation ledger](calculation_ledger.json.gz) and per-blend TPD ledgers ([MEA+MDEA](tpd_ledger_mea_mdea.json.gz), [DEA+MDEA](tpd_ledger_dea_mdea.json.gz), [MEA+AMP](tpd_ledger_mea_amp.json.gz)) record loading-search
   bubble evaluations, liquid calorics, water checks, each measured and
   predicted CO₂ pressure and every finite-search trial.
 

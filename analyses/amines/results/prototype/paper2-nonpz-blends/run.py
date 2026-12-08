@@ -3,9 +3,11 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+import csv
 import gzip
 from hashlib import sha256
 from importlib import import_module
+import io
 from itertools import product
 import json
 import math
@@ -369,7 +371,17 @@ def write_table(path, rows):
 
 
 def dump_gzip(path, value):
-    path.write_bytes(gzip.compress(json.dumps(value, allow_nan=False).encode(), mtime=0))
+    path.write_bytes(gzip.compress(json.dumps(value, allow_nan=False, separators=(",", ":")).encode(), mtime=0))
+
+
+def write_gzip_table(path, rows):
+    raw = io.StringIO()
+    rendered = [{k: json.dumps(v, allow_nan=False) if isinstance(v, (dict, list)) else v
+                 for k, v in row.items()} for row in rows]
+    writer = csv.DictWriter(raw, fieldnames=list(rendered[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rendered)
+    path.write_bytes(gzip.compress(raw.getvalue().encode(), mtime=0))
 
 
 def output_path(name):
@@ -469,14 +481,19 @@ def main():
     assert Counter(r["cohort"] for r in parents) == dict(grid=len(grid_tasks)*len(LOADINGS)*len(FACTORS),
                                                           experiment=len(points)*len(FACTORS), duty=9*13)
     assert len(descents) == sum(r["n_descents"] for r in parents)
-    grid_path = output_path("tpd_grid.csv")
+    grid_path = output_path("tpd_grid.csv.gz")
     descents_path = output_path("tpd_descents.csv")
-    write_table(grid_path, parents)
+    write_gzip_table(grid_path, parents)
     write_table(descents_path, descents)
     write_table(output_path("stripper_duties.csv"), duties)
     write_table(output_path("vle_metrics.csv"), table)
     dump_gzip(output_path("calculation_ledger.json.gz"),
-              dict(bubble=bubble, calorics=caloric, water=list(water.values()), vle_points=points, tpd=screens))
+              dict(bubble=bubble, calorics=caloric, water=list(water.values()), vle_points=points))
+    tpd_ledgers = []
+    for blend_name, slug in (("MEA+MDEA", "mea_mdea"), ("DEA+MDEA", "dea_mdea"), ("MEA+AMP", "mea_amp")):
+        name = f"tpd_ledger_{slug}.json.gz"
+        dump_gzip(output_path(name), dict(tpd=[row for row in screens if row["blend"] == blend_name]))
+        tpd_ledgers.append(name)
     models = [dict(blend=key[0], arm=key[1], pairs=arm["pairs"], k=arm["values"], envelope=arm["grid"],
                    stocks_wt_pct=STOCKS[key], prior_reactions_K=arm["model"]["original_domains"],
                    prototype_reactions_K=arm["model"]["domains"]) for key, arm in ARMS.items()]
@@ -485,7 +502,8 @@ def main():
               SUITE_PATH / "blend_parameters.json", SUITE_PATH / "blend_predictions.csv", TRANSFER / "transfer.py",
               TRANSFER / "blend-fit.json.gz", TRANSFER / "blend.csv", PROTOTYPES / "low-hanging-checks/run.py",
               PROTOTYPES / "amp-stripper-extension/ideal-gas-cp.json"]
-    output_names = ("stripper_duties.csv", "tpd_grid.csv", "tpd_descents.csv", "vle_metrics.csv", "calculation_ledger.json.gz")
+    output_names = ("stripper_duties.csv", "tpd_grid.csv.gz", "tpd_descents.csv", "vle_metrics.csv",
+                    "calculation_ledger.json.gz", *tpd_ledgers)
     summary = dict(base_commit=BASE_COMMIT, engine_commit=SUITE["engine_commit"](), wheel_sha256=SUITE["verify"](),
                    grid=dict(T_K=TEMPERATURES, loadings=LOADINGS, pressure_factors=FACTORS),
                    tpd_census=tally(parents), max_predecessor_replay_delta=prior_delta,
@@ -494,10 +512,11 @@ def main():
                    input_sha256={str(path.relative_to(ROOT)): sha256(path.read_bytes()).hexdigest() for path in inputs},
                    outputs={name: sha256(output_path(name).read_bytes()).hexdigest() for name in output_names})
     SUITE["dump"](output_path("summary.json"), summary)
-    SUITE["dump"](output_path("packet_nonpz_blends.json"),
-                  dict(summary, schema_version=1, models=models, stripper_duties=duties,
-                       vle_metrics=table, conditional_standard_errors=params,
-                       descent_parents=[row for row in parents if row["n_descents"]]))
+    output_path("packet_nonpz_blends.json").write_text(
+        json.dumps(dict(summary, schema_version=1, models=models, stripper_duties=duties,
+                        vle_metrics=table, conditional_standard_errors=params),
+                   allow_nan=False, separators=(",", ":")) + "\n"
+    )
 
 
 if __name__ == "__main__":
