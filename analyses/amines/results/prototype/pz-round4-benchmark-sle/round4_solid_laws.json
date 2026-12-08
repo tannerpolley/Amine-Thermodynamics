@@ -1,0 +1,75 @@
+{
+  "wheel_sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+  "engine_commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+  "liquid_endpoint_sha256": "17efab1cab1e8e5c1fa9dbaa9f2665eb2a539af88c2595235413f135ea64dc7f",
+  "fosbol_table_sha256": "fa77edaa897fa640ba6d069bf68c627278471485f930281812b4643ea520b41e",
+  "pressure_Pa": 100000.0,
+  "standard_state": "aqueous-mole-fraction-infinite-dilution-water-v1",
+  "law": "ln K = a + b_K / T; T in kelvin",
+  "lnK_reference_K": 313.15,
+  "law_abc": {
+    "ice": [
+      2.6463000310148845,
+      -722.8368538067836,
+      0.0
+    ],
+    "PZ\u00b76H2O": [
+      29.742642637930327,
+      -9049.252627452253,
+      0.0
+    ],
+    "PZ\u00b7\u00bdH2O": [
+      -10.840635186320322,
+      5141.877187760717,
+      0.0
+    ],
+    "PZ": [
+      -11.261915510322288,
+      5496.199576203223,
+      0.0
+    ]
+  },
+  "ice_basis": "IAPWS-06 ice Ih fusion approximation, pure-water 273.15 K anchor and constant 6010 J/mol fusion enthalpy",
+  "uncertainty_basis": "OLS residual variance in ln Q, conditional on the liquid endpoint and equal-weight independent rows",
+  "solids": {
+    "ice": {
+      "formula": {
+        "water": 1
+      },
+      "fit_rows": 0,
+      "conditional_standard_error": null
+    },
+    "PZ\u00b76H2O": {
+      "formula": {
+        "piperazine": 1,
+        "water": 6
+      },
+      "fit_rows": 24,
+      "conditional_standard_error": {
+        "a": 1.2099061074777553,
+        "b_K": 367.6535419427518
+      }
+    },
+    "PZ\u00b7\u00bdH2O": {
+      "formula": {
+        "piperazine": 1,
+        "water": 0.5
+      },
+      "fit_rows": 7,
+      "conditional_standard_error": {
+        "a": 1.0139693921275423,
+        "b_K": 320.19367653894767
+      }
+    },
+    "PZ": {
+      "formula": {
+        "piperazine": 1
+      },
+      "fit_rows": 5,
+      "conditional_standard_error": {
+        "a": 0.9720118351852107,
+        "b_K": 333.6644907263491
+      }
+    }
+  }
+}
