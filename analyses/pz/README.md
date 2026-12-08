@@ -23,7 +23,7 @@ PZ and HPZCOO to the low-permittivity proxy. Each arm has A12 and neutral
 starts. The conditional errors use the calibration Jacobian in physical
 coordinates with any active box bounds fixed.
 
-The December 2 initial fits and phase receipts were recovered from
+The December 2 initial fits and phase census results were recovered from
 `archive/454-pz-stage1`. The archived penalty campaigns each admitted two
 stability cuts at the Kamps row 68 stock, with pressure determined by the
 model. The pressure residuals in the objective came from Hilliard. The follow-up
@@ -150,7 +150,7 @@ that iterate the raw TPD/RT is −1.388 × 10⁻⁴ with an estimated TPD error
 of 1.92 × 10⁻⁸. The stationary and parent pressure residuals are
 below their requested tolerance. The remaining refusal is in the
 finite-split evidence, after stationarity.
-[Fit receipt](results/reported/grid-only-1/fit.json.gz) · [Trace-face probe](results/reported/grid-only-1/trace-repair.json.gz)
+[Independent fit results](results/reported/grid-only-1/fit.json.gz) · [Trace-face probe](results/reported/grid-only-1/trace-repair.json.gz)
 
 The loaded SLE diagnostic estimates an \(a+b/T\) hexahydrate law from
 24 unloaded Fosbøl et al. (2011) Table 1 rows for each liquid model.
