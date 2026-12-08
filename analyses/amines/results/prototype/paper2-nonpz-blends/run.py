@@ -378,7 +378,8 @@ def write_gzip_table(path, rows):
     raw = io.StringIO()
     rendered = [{k: json.dumps(v, allow_nan=False) if isinstance(v, (dict, list)) else v
                  for k, v in row.items()} for row in rows]
-    writer = csv.DictWriter(raw, fieldnames=list(rendered[0]), lineterminator="\n")
+    fieldnames = list(dict.fromkeys(k for row in rendered for k in row))
+    writer = csv.DictWriter(raw, fieldnames=fieldnames, lineterminator="\n")
     writer.writeheader()
     writer.writerows(rendered)
     path.write_bytes(gzip.compress(raw.getvalue().encode(), mtime=0))

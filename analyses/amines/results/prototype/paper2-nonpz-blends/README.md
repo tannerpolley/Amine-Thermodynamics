@@ -185,7 +185,8 @@ does not model equipment, hydraulic margins, or solid phases.
 ## Retained data and replay
 
 - [Wave 2 packet](packet_nonpz_blends.json) contains models, duties, VLE metrics,
-  conditional SEs, TPD counts and descent parents.
+  conditional SEs, and TPD counts (individual descent parents live in
+  [tpd_grid.csv.gz](tpd_grid.csv.gz) and [tpd_descents.csv](tpd_descents.csv)).
 - [Summary](summary.json) records the grid, exact counts, unavailable states,
   and input/output hashes.
 - [Duty rows](stripper_duties.csv), [TPD parent rows](tpd_grid.csv.gz),
