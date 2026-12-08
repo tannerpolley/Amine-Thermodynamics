@@ -8,7 +8,97 @@ from MEA.solvent_specification import jsonable
 
 from . import phase_pz
 from .pz import HPZCOO, RESULTS, calibration_replay, load, route_context, save
-from .run import interpolate, screened
+from .run import (
+    TRACE_MOLE_FRACTION,
+    TRACE_TPD_MATCH,
+    interpolate,
+    screened,
+    witness_cut,
+)
+
+
+def trace_repair(route, directory, result):
+    """Prove trace-face equivalence at admission and at the refused iterate."""
+    job = load(directory / "job.json.gz")
+    point = job["point"]
+    report = result["report"]
+    if len(report["optimizer"]) != len(point["coordinates"]):
+        return None
+    trial = deepcopy(point)
+    for q, v in zip(trial["coordinates"], report["optimizer"], strict=True):
+        q["origin"] += q["scale"] * v
+    checkpoint = interpolate(trial, point, 0.0)
+    admitted, refused = route.bind(point), route.bind(checkpoint)
+    n_data = len(admitted.inputs["observations"]["fitted"])
+    failed = {f["observation"] - n_data for f in report["failures"]}
+    active = job["active"]
+    if not failed or any(i < 0 or i >= len(active) for i in failed):
+        return None
+
+    def measure(spec, state, omitted=None):
+        item = witness_cut(route, spec, state, job["scale"], omitted)
+        return reg.predict(spec.model, item).stability
+
+    checks = []
+    for index in sorted(failed):
+        state = active[index]
+        original = [measure(spec, state) for spec in (admitted, refused)]
+        x = state["admitted_witness"]["composition"]
+        support = state["admitted_witness"]["support"]
+        for omitted in sorted(
+            (j for j in support if x[j] < TRACE_MOLE_FRACTION), key=x.__getitem__
+        ):
+            face = [measure(spec, state, omitted) for spec in (admitted, refused)]
+            matched = (
+                original[0].available
+                and not original[1].available
+                and all(
+                    a.raw_minimum is not None
+                    and b.available
+                    and abs(a.raw_minimum - b.raw_minimum) <= TRACE_TPD_MATCH
+                    for a, b in zip(original, face, strict=True)
+                )
+            )
+            checks.append(
+                dict(
+                    key=state["key"],
+                    omitted=admitted.parameters.component_ids[omitted],
+                    omitted_x=x[omitted],
+                    matched=matched,
+                    original=[
+                        dict(tpd=v.raw_minimum, available=v.available, cause=v.cause)
+                        for v in original
+                    ],
+                    unresolved=[
+                        dict(
+                            evidence=t.evidence,
+                            diagnostic_cause=t.diagnostic_cause,
+                            quantities=dict(t.quantities),
+                        )
+                        for t in original[1].report.trials
+                        if t.evidence == "indeterminate"
+                    ],
+                    face=[
+                        dict(tpd=v.raw_minimum, available=v.available, cause=v.cause)
+                        for v in face
+                    ],
+                )
+            )
+            if matched:
+                active[index]["verified_omit_trace"] = omitted
+                break
+    save(
+        directory / "trace-repair.json.gz",
+        jsonable(
+            dict(
+                checkpoint=checkpoint,
+                checks=checks,
+            )
+        ),
+    )
+    if all("verified_omit_trace" in active[i] for i in failed):
+        return active
+    return None
 
 
 def parent_detail(route, spec, row):
@@ -59,6 +149,33 @@ def parent_detail(route, spec, row):
         evidence["parent_bubble_pressure_Pa"] = (
             None if pressure is None else pressure.value
         )
+        vapor = [
+            t
+            for t in pred.stability.report.trials
+            if t.resolved_descent
+            and t.split_coordinates
+            and t.quantities.get("density_side") == 1
+        ]
+        if vapor:
+            deepest = min(vapor, key=lambda t: t.quantities["tpd_over_rt"])
+            ids = spec.parameters.component_ids
+            support = sorted(ids.index(s) for s in route.config["vapor_species"])
+            x = [v if i in support else 0.0 for i, v in enumerate(deepest.composition)]
+            total = sum(x)
+            witness = dict(
+                kind="Vapor",
+                support=support,
+                composition=[v / total for v in x],
+                packing=exp(deepest.split_coordinates[-1]),
+            )
+            # Evaluate the projected vapor directly at the solved liquid
+            # parent. This excludes trace HPZCOO from every vapor calculation.
+            bank = phase_pz.PreparedBank(spec, [witness])
+            item.problem.pressure = type(item.problem.pressure).fixed(solved.pressure)
+            evidence["liquid_only_vapor_witness"] = dict(
+                removed_mole_fraction=1.0 - total,
+                **bank.minimum(item, item.problem, solved, set(range(len(ids)))),
+            )
     return evidence
 
 
@@ -152,16 +269,26 @@ def diagnose(arm, label, *, anchor=False):
                 flush=True,
             )
         save(folder / f"anchor-probes-{label}.json.gz", dict(pilots=pilots))
-        # Screen a targeted anchor on the complete grid if its local tests clear.
+        # A full grid tells whether clearing the identified dense-liquid
+        # witnesses exposes a new one. Keep any remaining vapor descents.
         choices = [
             p
             for p in pilots
             if p["cost"] is not None
             and p["factor"]
-            and all(r["classification"] == "passed" for r in p["rows"])
+            and all(
+                r["classification"] != "unavailable" and r.get("liquid_descent") is None
+                for r in p["rows"]
+            )
         ]
         if choices:
-            best = min(choices, key=lambda p: p["cost"])
+            best = min(
+                choices,
+                key=lambda p: (
+                    sum(r["classification"] == "descent" for r in p["rows"]),
+                    p["cost"],
+                ),
+            )
             anchor_label = f"anchor-{label}"
             point_record = dict(
                 endpoint=best["point"], report=dict(data_cost=best["cost"])

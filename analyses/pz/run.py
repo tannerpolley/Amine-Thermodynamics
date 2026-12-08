@@ -28,6 +28,9 @@ from .pz import (
     validation,
 )
 
+TRACE_MOLE_FRACTION = 1e-8
+TRACE_TPD_MATCH = 1e-8
+
 
 def fit(arm, label):
     with route_context() as route:
@@ -131,17 +134,31 @@ def refresh_admissions(screen, active, fitted_problems):
     return list(cuts.values())
 
 
+def witness_cut(route, spec, state, scale, omitted=None):
+    """Declare the admitted liquid trial, optionally on a verified trace face."""
+    item, _ = stability_item(route, spec, state, scale)
+    (face,) = [
+        t for t in item.stability_options.trials if t.name == "admitted liquid descent"
+    ]
+    if omitted is not None:
+        x = list(face.composition_guess)
+        if x[omitted] >= TRACE_MOLE_FRACTION:
+            raise ValueError("A trace-species face removed a material mole fraction")
+        x[omitted] = 0.0
+        total = math.fsum(x)
+        face.name = "liquid trace-species face"
+        face.support = [j for j in face.support if j != omitted]
+        face.composition_guess = [v / total for v in x]
+    item.stability_options.trials = [face]
+    return item
+
+
 def penalty_cut(route, spec, state, scale):
     """Optimize the actual admitted liquid trial at the moving bubble pressure."""
     from epcsaft import regression as reg
 
-    item, _ = stability_item(route, spec, state, scale)
-    faces = [
-        t for t in item.stability_options.trials if t.name == "admitted liquid descent"
-    ]
-    if len(faces) != 1:
-        raise ValueError(f"No liquid witness for admitted state {state['key']}")
-    item.stability_options.trials = faces
+    item = witness_cut(route, spec, state, scale, state.get("verified_omit_trace"))
+    faces = item.stability_options.trials
     measure = reg.predict(spec.model, item).stability
     receipt = dict(
         key=state["key"],
@@ -150,6 +167,9 @@ def penalty_cut(route, spec, state, scale):
         cut_available=measure is not None and measure.available,
         cut_cause=None if measure is None else measure.cause,
     )
+    if "verified_omit_trace" in state:
+        receipt["omitted"] = spec.parameters.component_ids[state["verified_omit_trace"]]
+        return item, receipt
     if measure is None or measure.available or measure.raw_minimum is None:
         return item, receipt
 
@@ -168,8 +188,8 @@ def penalty_cut(route, spec, state, scale):
     deep = min(trials, key=lambda t: t.quantities["tpd_over_rt"])
     omitted = min(deep.phase.support, key=lambda j: deep.composition[j])
     if (
-        abs(deep.quantities["tpd_over_rt"] - measure.raw_minimum) > 1e-8
-        or deep.composition[omitted] >= 1e-8
+        abs(deep.quantities["tpd_over_rt"] - measure.raw_minimum) > TRACE_TPD_MATCH
+        or deep.composition[omitted] >= TRACE_MOLE_FRACTION
     ):
         return item, receipt
     face = type(faces[0])()
@@ -185,7 +205,7 @@ def penalty_cut(route, spec, state, scale):
         retry is not None
         and retry.available
         and retry.raw_minimum is not None
-        and abs(retry.raw_minimum - measure.raw_minimum) <= 1e-8
+        and abs(retry.raw_minimum - measure.raw_minimum) <= TRACE_TPD_MATCH
     )
     if not matched:
         item.stability_options.trials = faces
@@ -407,6 +427,18 @@ def extend_frontier(arm, through, *, from_unpenalized=False):
                 directory, current["endpoint"], active,
                 0.01 if index == 1 else 0.003 if index < 4 else 0.001,
             )
+            if "endpoint" not in result and from_unpenalized:
+                from .frontier import trace_repair
+
+                repaired = trace_repair(route, directory, result)
+                if repaired is not None:
+                    active = repaired
+                    location = path / f"search-{prefix}-{index}-trace.json.gz"
+                    cached = load(location) if location.exists() else {}
+                    result = guarded_penalty(
+                        path / f"{prefix}-{index}-trace", current["endpoint"], active,
+                        load(directory / "job.json.gz")["scale"],
+                    )
             if "endpoint" in result:
                 current = result
             stamp = fingerprint(current["endpoint"])

@@ -205,10 +205,21 @@ def exception_rows(label, screen):
 
 
 def start_rows(arm, folder):
+    reference = load(folder / "unpenalized.json.gz")["endpoint"]["coordinates"]
     for label in ("A12", "neutral", "continuation"):
         path = folder / f"{label}.json.gz"
         if path.is_file():
             r = load(path)
+            coordinates = r.get("endpoint", {}).get("coordinates", [])
+            change = None
+            if coordinates:
+                change = max(
+                    (
+                        abs(q["origin"] - base["origin"]) / base["scale"],
+                        base["name"],
+                    )
+                    for q, base in zip(coordinates, reference, strict=True)
+                )
             yield dict(
                 arm=arm,
                 start=label,
@@ -216,6 +227,10 @@ def start_rows(arm, folder):
                 initial_cost=r["report"]["initial_cost"],
                 final_cost=r["report"]["data_cost"],
                 endpoint_fingerprint=r.get("endpoint_fingerprint"),
+                largest_scaled_coordinate_difference=None
+                if change is None
+                else change[0],
+                most_changed_coordinate=None if change is None else change[1],
             )
 
 
@@ -231,6 +246,58 @@ def csv_table(path, rows):
             writer.writerows(rows)
 
 
+def historical_cross_seed(folder, original, corrected):
+    """Check any lost liquid witness under the corrected vapor declaration."""
+    from epcsaft import regression as reg
+
+    from . import phase_pz
+
+    prior = {r["key"]: r for r in original["rows"]}
+    checks = {}
+    with route_context(historical=True, vapor=VAPOR) as route:
+        point = route.historical_point()
+        phase_pz.init_worker(route, point, phase_pz.banks(route))
+        spec = route.bind(point)
+        for row in corrected["rows"]:
+            old = prior[row["key"]]
+            if row.get("liquid_descent") is None and old.get("deepest_liquid_witness"):
+                state = dict(
+                    row["state"], admitted_witness=old["deepest_liquid_witness"]
+                )
+                replay = phase_pz.evaluate((state, False))
+                item, support = phase_pz.stability_item(route, spec, state, 1.0)
+                solved = reg.predict(spec.model, item).solved
+                supplied = None
+                if solved is not None and solved.requested_tolerance_met:
+                    item.problem.pressure = type(item.problem.pressure).fixed(
+                        solved.pressure
+                    )
+                    bank = phase_pz.PreparedBank(spec, [state["admitted_witness"]])
+                    supplied = bank.minimum(item, item.problem, solved, support)
+                    depth = supplied["minimum"]
+                    if supplied["evaluated"] == 1 and depth is not None and depth < 0:
+                        # Supplied evaluation omits the density-side label
+                        # for this fixed packing. Its liquid identity is
+                        # recorded by the original stationary witness.
+                        replay["liquid_descent"] = depth
+                        replay["classification"] = "descent"
+                        replay["supplied"] = dict(supplied, liquid=depth)
+                checks[row["key"]] = dict(
+                    original=old,
+                    corrected_default=row,
+                    corrected_cross_seed=replay,
+                    original_witness_evaluated_at_corrected_parent=supplied,
+                )
+    save(folder / "cross-seeded-witnesses.json.gz", checks)
+    return dict(
+        corrected,
+        rows=[
+            checks[r["key"]]["corrected_cross_seed"] if r["key"] in checks else r
+            for r in corrected["rows"]
+        ],
+    )
+
+
 def compare():
     comparisons, exceptions, starts, exports = [], [], [], []
     historical = RESULTS / "historical-a12"
@@ -239,33 +306,52 @@ def compare():
         search_path = historical / f"{label}-search.json.gz"
         screen = load(search_path) if search_path.is_file() else None
         name = f"historical-a12/{label}"
-        comparisons.append(dict(arm=name, **metrics(replay, screen)))
+        row = dict(arm=name, **metrics(replay, screen))
+        original_census = historical / "as-archived-search.json.gz"
+        if label == "liquid-only" and screen is not None and original_census.is_file():
+            augmented = historical_cross_seed(historical, load(original_census), screen)
+            row["cross_seeded_census"] = stability_metrics(augmented)
+        comparisons.append(row)
         if screen is not None:
             exceptions.extend(exception_rows(name, screen))
     with route_context() as route:
         for arm in ARMS:
             folder = RESULTS / arm
             starts.extend(start_rows(arm, folder))
-            name, record, screen = min(candidates(folder), key=frontier_rank)
-            replay = replay_candidate(route, record)
-            path = folder / "stage1-replay.json.gz"
-            save(path, replay)
-            comparisons.append(
-                dict(
-                    arm=arm,
-                    census=name,
-                    endpoint_fingerprint=fingerprint(record["endpoint"]),
-                    heldout_conditions_used_in_fit=not untouched_fit(name),
-                    bitwise_prediction_repeat=replay["bitwise_repeat"],
-                    max_report_relative_prediction_delta=replay[
-                        "max_report_relative_prediction_delta"
-                    ],
-                    fit_cost_delta_relative=replay["relative_cost_delta"],
-                    **metrics(replay, screen),
-                )
+            available = list(candidates(folder))
+            fit = min(
+                (c for c in available if not c[0].startswith("anchor-")),
+                key=frontier_rank,
             )
-            exceptions.extend(exception_rows(arm, screen))
-            exports.append(((name, record, screen), arm))
+            for name, record, screen in [
+                fit,
+                *(c for c in available if c[0].startswith("anchor-")),
+            ]:
+                anchor = name.startswith("anchor-")
+                replay = replay_candidate(route, record)
+                path = folder / (
+                    f"stage1-replay-{name}.json.gz"
+                    if anchor
+                    else "stage1-replay.json.gz"
+                )
+                save(path, replay)
+                case = f"{arm}/{name}" if anchor else arm
+                comparisons.append(
+                    dict(
+                        arm=case,
+                        census=name,
+                        endpoint_fingerprint=fingerprint(record["endpoint"]),
+                        heldout_conditions_used_in_fit=not untouched_fit(name),
+                        bitwise_prediction_repeat=replay["bitwise_repeat"],
+                        max_report_relative_prediction_delta=replay[
+                            "max_report_relative_prediction_delta"
+                        ],
+                        fit_cost_delta_relative=replay["relative_cost_delta"],
+                        **metrics(replay, screen),
+                    )
+                )
+                exceptions.extend(exception_rows(case, screen))
+                exports.append(((name, record, screen), arm))
     (label, record, screen), arm = min(exports, key=lambda v: frontier_rank(v[0]))
     eligible = untouched_fit(label) and stability_metrics(screen)["counts"] == {
         "passed": 3893
@@ -282,6 +368,8 @@ def compare():
             endpoint_fingerprint=fingerprint(record["endpoint"]),
             heldout_conditions_used_in_fit=not untouched_fit(label),
             eligible_for_wave2=eligible,
+            stability=stability_metrics(screen),
+            calibration_cost=record["report"]["data_cost"],
             **record["endpoint"],
         ),
     )
@@ -297,3 +385,22 @@ def compare():
     )
     csv_table(RESULTS / "stage1-multistart.csv", starts)
     csv_table(RESULTS / "stage1-census-exceptions.csv", exceptions)
+    csv_table(
+        RESULTS / "stage1-conditional-se.csv",
+        [
+            dict(
+                endpoint=row["arm"],
+                coordinate=name,
+                conditional_SE=se,
+                active_bound=bound,
+            )
+            for row in comparisons
+            for name, se, bound in (
+                [
+                    (k, v, None)
+                    for k, v in (row["conditional_standard_error"] or {}).items()
+                ]
+                + [(k, None, v) for k, v in (row["active_bounds"] or {}).items()]
+            )
+        ],
+    )

@@ -2,9 +2,12 @@
 
 from collections import Counter
 
+from epcsaft import regression as reg
+
 from analyses.pz.phase_pz import banks, enumerate_states, stability_item
 from analyses.pz.pz import ARMS, DONOR, HPZCOO, SHARED, VAPOR, load, route_context
-from analyses.pz.run import refresh_admissions
+from analyses.pz.pz import RESULTS
+from analyses.pz.run import TRACE_TPD_MATCH, refresh_admissions, witness_cut
 
 
 def test_liquid_only_zwitterion_and_paper1_shared_parameters():
@@ -69,3 +72,27 @@ def test_refresh_admissions_preserves_exact_measured_parent_and_replaces_grid_cu
     assert [s["key"] for s in updated] == [key, "nmr"]
     assert [s["admitted_witness"]["packing"] for s in updated] == [0.47, 0.44]
     assert "compressed" not in updated[1]
+
+
+def test_trace_face_matches_signed_tpd_of_the_actual_cut():
+    job = load(RESULTS / "reported/grid-only-1/job.json.gz")
+    state = next(
+        s
+        for s in job["active"]
+        if s["T"] == 323.15
+        and s["a"] == 1.4
+        and s["c"] == 1.05
+        and s["stock"]["water"] == 10.94839712783691
+    )
+    with route_context() as route:
+        spec = route.bind(job["point"])
+        omit = spec.parameters.component_ids.index("hydroxide-anion")
+        original, face = [
+            reg.predict(
+                spec.model, witness_cut(route, spec, state, job["scale"], i)
+            ).stability
+            for i in (None, omit)
+        ]
+        assert original.available and face.available
+        assert original.raw_minimum < -0.05
+        assert abs(original.raw_minimum - face.raw_minimum) <= TRACE_TPD_MATCH
