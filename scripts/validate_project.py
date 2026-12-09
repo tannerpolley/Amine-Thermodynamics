@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
 
-from project_paths import ROOT, changed_files
+import check_analysis_authority
+from project_paths import ROOT, changed_files, git
 
 PY = sys.executable
 RUFF = str(Path(PY).with_name("ruff"))
@@ -66,11 +68,38 @@ def verify_tracked_file_size() -> int:
     return 0
 
 
+def main_merge_base() -> str | None:
+    branch = git("symbolic-ref", "--short", "-q", "HEAD", check=False).stdout.strip()
+    head = git("rev-parse", "HEAD", check=False).stdout
+    for ref in ("origin/main", "main"):
+        merge_base = git("merge-base", "HEAD", ref, check=False)
+        if merge_base.returncode == 0 and (branch != b"main" or merge_base.stdout != head):
+            return merge_base.stdout.decode().strip()
+    return None
+
+
+def verify_analysis_authority(staged: bool, base_ref: str | None) -> int:
+    report = check_analysis_authority.validate_repository(ROOT, staged=staged, base_ref=base_ref)
+    for finding in report["findings"]:
+        print(f"error: {finding['path']}: {finding['message']}")
+    if not report["ok"]:
+        return 1
+
+    state = "enrolled" if report["enrolled"] else "unenrolled"
+    freeze = ""
+    if report["has_legacy_roots"] and not report["legacy_freeze_checked"]:
+        freeze = " (legacy freeze unchecked; pass --base-ref or --staged)"
+    print(f"Analysis authority check passed ({state}, {report['mode']} tree){freeze}.")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate the Amine-Thermodynamics project layout and analysis artifacts.")
     parser.add_argument("mode", nargs="?", default="structure", choices=["structure", "quick"],
                         help="Check structure (default) or add lint and tests (quick).")
     parser.add_argument("--latex-root", type=Path, help="Also run display parity against this Publications directory.")
+    parser.add_argument("--staged", action="store_true", help="Check analysis authority against the Git index.")
+    parser.add_argument("--base-ref", help="Compare analysis authority against the merge base with this Git ref.")
     args = parser.parse_args()
 
     commands = list(STRUCTURAL_COMMANDS)
@@ -81,7 +110,22 @@ def main() -> int:
         ])
     if args.latex_root is not None:
         commands.append([PY, "-m", "analyses.amines.displays", "--check", "--latex-root", str(args.latex_root.resolve())])
-    status = verify_tracked_file_size()
+    diff_base = os.getenv("PROJECT_DIFF_BASE")
+    try:
+        if diff_base and git("rev-parse", "--verify", "--end-of-options", f"{diff_base}^{{commit}}",
+                             check=False).returncode:
+            # The size check also consumes this CI hint and requires an accessible commit.
+            del os.environ["PROJECT_DIFF_BASE"]
+        base_ref = args.base_ref
+        if base_ref is None and not args.staged:
+            base_ref = os.getenv("PROJECT_DIFF_BASE") or main_merge_base()
+        status = max(verify_analysis_authority(args.staged, base_ref), verify_tracked_file_size())
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"validate_project: {exc}", file=sys.stderr)
+        return 2
+    finally:
+        if diff_base is not None:
+            os.environ["PROJECT_DIFF_BASE"] = diff_base
     if status:
         return status
     for command in commands:
