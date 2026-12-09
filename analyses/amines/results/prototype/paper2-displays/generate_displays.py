@@ -80,7 +80,11 @@ INPUT_PATHS: dict[str, str] = {
     "nonpz_tpd_descents": "analyses/amines/results/prototype/paper2-nonpz-blends/tpd_descents.csv",
     "nonpz_ledger": "analyses/amines/results/prototype/paper2-nonpz-blends/calculation_ledger.json.gz",
     "single_duty": "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/stripper_duty.csv",
+    "reaction_windows": "analyses/amines/results/prototype/epcsaft-high-t-caloric-reaction-unlock/reaction_windows.json",
+    "literature_observations": "analyses/amines/results/prototype/paper2-displays/literature_observations.json",
 }
+
+INPUT_DIGESTS_PATH = HERE / "input_digests.json"
 
 
 def sha256_file(path: Path) -> str:
@@ -107,13 +111,27 @@ def read_csv(rel: str) -> list[dict[str, str]]:
 
 
 def verify_inputs() -> tuple[dict[str, str], dict[str, Any]]:
-    """Hash every consumed input and verify against the signed Paper 2 packet."""
+    """Hash every consumed input and verify against retained digests and the signed Paper 2 packet."""
+    if not INPUT_DIGESTS_PATH.is_file():
+        raise FileNotFoundError(f"Missing retained input digest receipt: {INPUT_DIGESTS_PATH.name}")
+    digest_doc = json.loads(INPUT_DIGESTS_PATH.read_text(encoding="utf-8"))
+    expected_digests: dict[str, str] = digest_doc.get("digests", {})
+    consumed_paths = set(INPUT_PATHS.values())
+    if set(expected_digests.keys()) != consumed_paths:
+        missing = sorted(consumed_paths - set(expected_digests.keys()))
+        extra = sorted(set(expected_digests.keys()) - consumed_paths)
+        raise ValueError(f"input_digests.json coverage mismatch (missing={missing}, extra={extra})")
+
     hashes: dict[str, str] = {}
-    for rel in sorted(set(INPUT_PATHS.values())):
+    for rel in sorted(consumed_paths):
         path = ROOT / rel
         if not path.is_file():
             raise FileNotFoundError(f"Missing required retained input: {rel}")
-        hashes[rel] = sha256_file(path)
+        actual = sha256_file(path)
+        expected = expected_digests[rel]
+        if actual != expected:
+            raise ValueError(f"Retained input digest mismatch for {rel}: {actual} != {expected}")
+        hashes[rel] = actual
 
     expected_pkt_hash = (ROOT / INPUT_PATHS["paper2_packet_sha256"]).read_text(encoding="utf-8").strip().split()[0]
     actual_pkt_hash = hashes[INPUT_PATHS["paper2_packet"]]
@@ -124,9 +142,38 @@ def verify_inputs() -> tuple[dict[str, str], dict[str, Any]]:
     signed_inputs: dict[str, str] = packet.get("inputs", {})
     for rel, actual in hashes.items():
         if rel in signed_inputs and signed_inputs[rel] != actual:
-            raise ValueError(f"Input hash mismatch for {rel}: {actual} != {signed_inputs[rel]}")
+            raise ValueError(f"Signed packet hash mismatch for {rel}: {actual} != {signed_inputs[rel]}")
 
     return hashes, packet
+
+
+def get_morlando_precipitation_threshold(data: dict[str, Any]) -> float:
+    """Return Morlando (2025) observed room-temperature CESAR1 precipitation loading."""
+    obs = data["literature_observations"]["observations"]["morlando_2025_cesar1_rich_precipitation"]
+    return float(obs["alpha_threshold_mol_co2_per_mol_total_amine"])
+
+
+def get_pz_reaction_upper_bound(data: dict[str, Any]) -> tuple[int, int]:
+    """Derive PZ organic reaction count and upper bound (K) from retained reaction windows."""
+    rw = data["reaction_windows"]
+    mdeapz_pz = {k: v for k, v in rw["MDEA+PZ"]["prior_K"].items() if k.startswith("pz-P")}
+    cesar1_pz = {k: v for k, v in rw["CESAR1"]["donor_K"].items() if k.startswith("pz-P")}
+    if not mdeapz_pz or mdeapz_pz != cesar1_pz:
+        raise ValueError("Missing or inconsistent PZ reaction bounds in reaction_windows.json")
+    uppers = {float(bounds[1]) for bounds in mdeapz_pz.values()}
+    if len(uppers) != 1:
+        raise ValueError(f"Non-uniform PZ reaction upper bounds: {sorted(uppers)}")
+    upper_k = next(iter(uppers))
+
+    # Cross-check against 403.15 K PZ duty extrapolation flag
+    pzd = data["pz_duty_json"]
+    top_duty = max(pzd["duty"], key=lambda r: float(r["T_strip_K"]))
+    extrap_rxns = [x for x in str(top_duty.get("lean_original_reaction_extrapolation", "")).split("|") if x]
+    if float(top_duty["T_strip_K"]) > upper_k and len(extrap_rxns) != len(mdeapz_pz):
+        raise ValueError(
+            f"PZ duty extrapolation reaction count mismatch: {len(extrap_rxns)} != {len(mdeapz_pz)}"
+        )
+    return len(mdeapz_pz), int(round(upper_k))
 
 
 def apply_pub_style() -> None:
@@ -741,7 +788,7 @@ def build_fig3(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         for x in c1["arms"]["C4-heat"]["loaded_SLE"]["all_onsets"]
         if x["status"] != "available"
     )
-    morlando_alpha_min = min(float(x["alpha"]) for x in c1["arms"]["C4-heat"]["loaded_SLE"]["near_25C_rich_side"])
+    morlando_alpha_min = get_morlando_precipitation_threshold(data)
     n_basis_solids = len(c1["solids_log_K_a_b_c"])
     floor_lbl = f"{floor_c:d}".replace("-", "−")
     ax_c.axhline(float(floor_c), color=SLATE, ls=":", lw=0.9)
@@ -1182,20 +1229,26 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             elif pfac_count[i, j] == 2:
                 ax_c.text(j, i, "2", ha="center", va="center", fontsize=6.0, color="white" if depth_mat[i, j] > 0.025 else CHARCOAL, fontweight="bold", zorder=4)
 
-    # Highlight complete clearing at top temperature dynamically from mm_grid
+    # Highlight top-temperature stability status dynamically from mm_grid
     t_top = temps_k[-1]
     top_rows = [r for r in mm_grid if abs(float(r["T_K"]) - t_top) < 1e-6]
     top_desc = sum(1 for r in top_rows if int(r["n_descents"]) > 0)
     top_total = len(top_rows)
-    ax_c.axhline(len(temps_k) - 1.5, color=GREEN, lw=1.4, ls="--", zorder=5)
+    if top_total > 0 and top_desc == 0:
+        top_color = GREEN
+        top_status_lbl = f"{t_top:.2f} K ({t_top - 273.15:.0f} °C): {top_desc}/{top_total} — complete clearing"
+    else:
+        top_color = VERMILION
+        top_status_lbl = f"{t_top:.2f} K ({t_top - 273.15:.0f} °C): {top_desc}/{top_total} descending"
+    ax_c.axhline(len(temps_k) - 1.5, color=top_color, lw=1.4, ls="--", zorder=5)
     ax_c.text(
         (len(alphas) - 1) / 2.0,
         len(temps_k) - 1,
-        f"{t_top:.2f} K ({t_top - 273.15:.0f} °C): {top_desc}/{top_total} — complete clearing",
+        top_status_lbl,
         ha="center",
         va="center",
         fontsize=6.8,
-        color=GREEN,
+        color=top_color,
         fontweight="bold",
         zorder=6,
     )
@@ -1249,11 +1302,13 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit"
         }
     )
+    dm_status = f"clear all {n_temps} T" if c_dm["descent_states"] == 0 else f"{c_dm['descent_states']} descents"
+    ma_status = f"clear all {n_temps} T" if c_ma["descent_states"] == 0 else f"{c_ma['descent_states']} descents"
     summary_txt = (
         f"Full census:  MEA+MDEA 3-pair = {c_mm['descent_states']}/{c_mm['total']} descents "
         f"(cell numbers: 1 or {n_pfac} of {n_pfac} pressure factors)   |   "
-        f"DEA+MDEA zero-fit = {c_dm['descent_states']}/{c_dm['total']} (clear all {n_temps} T)   |   "
-        f"MEA+AMP zero-fit = {c_ma['descent_states']}/{c_ma['total']} across {n_ma_stocks} stocks (clear all {n_temps} T)"
+        f"DEA+MDEA zero-fit = {c_dm['descent_states']}/{c_dm['total']} ({dm_status})   |   "
+        f"MEA+AMP zero-fit = {c_ma['descent_states']}/{c_ma['total']} across {n_ma_stocks} stocks ({ma_status})"
     )
     fig.text(0.50, -0.045, summary_txt, ha="center", fontsize=7.0, color=CHARCOAL)
     return save_fig(fig, out_dir, "fig5_nonpz_blends_and_tpd_map")
@@ -1549,12 +1604,13 @@ def build_fig6(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     )
     mm_duty_tc = round(float(mm_duty_row["T_K"]) - 273.15)
     mm_duty_depth = f"{float(mm_duty_row['min_descent_over_RT']):.6f}".replace("-", "−")
+    n_pz_rxns, pz_rxn_upper_k = get_pz_reaction_upper_bound(data)
     fig.text(
         0.50,
         -0.115,
         f"† MEA+MDEA 3-pair shares a {mm_duty_tc} °C rich absorber parent with a shallow TPD descent "
         f"({mm_duty_depth} RT; {mm_entry['wider_tpd_descents']}/{mm_entry['wider_tpd_total']} wider census). "
-        "130 °C values extrapolate donor organic reaction laws (e.g., PZ upper bound 395 K).",
+        f"130 °C values extrapolate donor organic reaction laws (e.g., PZ upper bound {pz_rxn_upper_k} K across all {n_pz_rxns} reactions).",
         ha="center",
         fontsize=6.8,
         color=CHARCOAL,
@@ -1963,7 +2019,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     c4_ld_all = c1["arms"]["C4-heat"]["loaded_SLE"]["all_onsets"]
     c4_ld = [x for x in c4_ld_all if x["status"] == "available"]
     c4_undersat_min = min(float(x["alpha"]) for x in c4_ld_all if x["status"] != "available")
-    c4_morlando_min = min(float(x["alpha"]) for x in c1["arms"]["C4-heat"]["loaded_SLE"]["near_25C_rich_side"])
+    c4_morlando_min = get_morlando_precipitation_threshold(data)
     c4_loaded_onsets = [r for r in data["cesar1_c4_onsets"] if r["cohort"] == "loaded"]
     c4_lo_k = int(round(min(float(r["search_lo_K"]) for r in c4_loaded_onsets)))
     c4_hi_k = int(round(max(float(r["search_hi_K"]) for r in c4_loaded_onsets)))
@@ -2135,20 +2191,21 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     t4_tex_rows.append("\\midrule")
     t4_tex_rows.append("\\multicolumn{6}{@{}l}{\\textit{Fitted comparison arms (not selected)}} \\\\")
     for e in comparisons:
-        duty_tpd_s = f"Clear {e['duty_tpd_descents']}/{e['duty_tpd_available']}"
+        comp_cond = e["duty_tpd_descents"] > 0
+        duty_tpd_s = f"{'Cond.' if comp_cond else 'Clear'} {e['duty_tpd_descents']}/{e['duty_tpd_available']}"
         wt_tex = f"{e['label'].replace(' + ', '+')} ({e['wt']})"
         t4_tex_rows.append(
-            f"{wt_tex} & {fmt_duty_cell(e['duties'][110], False, tex=True)} & "
-            f"{fmt_duty_cell(e['duties'][120], False, tex=True)} & "
-            f"{fmt_duty_cell(e['duties'][130], False, tex=True)} & "
+            f"{wt_tex} & {fmt_duty_cell(e['duties'][110], comp_cond, tex=True)} & "
+            f"{fmt_duty_cell(e['duties'][120], comp_cond, tex=True)} & "
+            f"{fmt_duty_cell(e['duties'][130], comp_cond, tex=True)} & "
             f"{duty_tpd_s} & {wider_tpd_str(e, tex=True)} \\\\"
         )
         t4_md_rows.append(
             (
                 f"{e['label']} ({e['wt']}) [comp.]",
-                fmt_duty_cell(e["duties"][110], False, tex=False),
-                fmt_duty_cell(e["duties"][120], False, tex=False),
-                fmt_duty_cell(e["duties"][130], False, tex=False),
+                fmt_duty_cell(e["duties"][110], comp_cond, tex=False),
+                fmt_duty_cell(e["duties"][120], comp_cond, tex=False),
+                fmt_duty_cell(e["duties"][130], comp_cond, tex=False),
                 duty_tpd_s,
                 wider_tpd_str(e, tex=False),
             )
@@ -2169,16 +2226,25 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and int(r["n_descents"]) > 0
         }
     )
-    mm_clear_top_k = max(
-        float(r["T_K"])
+    mm_grid_rows = [
+        r
         for r in data["nonpz_tpd_grid"]
         if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "grid"
+    ]
+    mm_clear_top_k = max(float(r["T_K"]) for r in mm_grid_rows)
+    mm_top_rows = [r for r in mm_grid_rows if abs(float(r["T_K"]) - mm_clear_top_k) < 1e-6]
+    mm_top_desc = sum(1 for r in mm_top_rows if int(r["n_descents"]) > 0)
+    mm_top_clause = (
+        f"and clears at {mm_clear_top_k:.2f} K"
+        if mm_top_rows and mm_top_desc == 0
+        else f"with {mm_top_desc}/{len(mm_top_rows)} descents at {mm_clear_top_k:.2f} K"
     )
     c_mm = next(
         c for c in nonpz_pkt["tpd_census"] if c["blend"] == "MEA+MDEA" and c["arm"] == "three_pair_fit" and "cohort" not in c
     )
     cesar_entry = next(e for e in selected if e["id"] == "cesar1-round4-c4-heat")
     cesar_unavail = cesar_entry["wider_tpd_total"] - cesar_entry["wider_tpd_available"]
+    n_pz_rxns, pz_rxn_upper_k = get_pz_reaction_upper_bound(data)
 
     tab4_tex = "\n".join(
         [
@@ -2197,9 +2263,9 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             "\\end{tabular}",
             "\\vspace{3pt}",
             "\\begin{minipage}{\\textwidth}\\footnotesize",
-            f"$^\\dagger$MEA+MDEA three-pair totals share a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} $RT$); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}--{max(mm_desc_ts):.2f} K and clears at {mm_clear_top_k:.2f} K. ",
+            f"$^\\dagger$MEA+MDEA three-pair totals share a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} $RT$); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}--{max(mm_desc_ts):.2f} K {mm_top_clause}. ",
             f"$^a$CESAR1 wider census evaluates {cesar_entry['wider_tpd_available']:,} available parents with {cesar_unavail} unavailable at Li {cesar_unavail_li_tc} °C conditions. ",
-            "$^b$130 °C (403.15 K) screening duties extrapolate donor organic reaction laws beyond their retained upper temperature bounds (e.g., 395 K for all five PZ organic reactions).",
+            f"$^b$130 °C (403.15 K) screening duties extrapolate donor organic reaction laws beyond their retained upper temperature bounds (e.g., {pz_rxn_upper_k} K for all {n_pz_rxns} PZ organic reactions).",
             "\\end{minipage}",
             "\\end{table*}",
             "",
@@ -2274,7 +2340,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         "|---|---:|---:|---:|---|---|",
         *[f"| {a} | {b} | {c} | {d} | {e} | {f} |" for a, b, c, d, e, f in t4_md_rows],
         "",
-        f"† MEA+MDEA three-pair shares a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} RT); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}–{max(mm_desc_ts):.2f} K and clears at {mm_clear_top_k:.2f} K. 130 °C values extrapolate donor organic reaction laws (e.g., 395 K upper bound for PZ).",
+        f"† MEA+MDEA three-pair shares a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} RT); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}–{max(mm_desc_ts):.2f} K {mm_top_clause}. 130 °C values extrapolate donor organic reaction laws (e.g., {pz_rxn_upper_k} K upper bound for all {n_pz_rxns} PZ organic reactions).",
         "",
     ]
     md_path = out_dir / "paper2_tables.md"
@@ -2299,7 +2365,7 @@ def write_readme(out_dir: Path, output_entries: dict[str, dict[str, Any]]) -> Pa
         ("fig2_pz_solids_and_freeman_sle", "Unloaded PZ–H₂O 4-solid phase diagram (Fosbøl T1 + held-out Hilliard DSC, invariants E1/peak/E2/P1) and loaded 8 m & 10 m Freeman Fig. 1 SLE"),
         ("fig3_cesar1_vle_heat_sle", "CESAR1 C4-heat vs. C0 vs. prior A12 C5-dicarb VLE/calorimetry benchmarks, unloaded Fosbøl T3 parity, and loaded hexahydrate boundary"),
         ("fig4_mdeapz_transfer_and_sle", "MDEA+PZ held-out Derks & Kamps/Bishnoi parity/AARD (M0 vs. M2 vs. prior A12 M0) and 45/5 vs. 35/15 crystallization saturation-index maps"),
-        ("fig5_nonpz_blends_and_tpd_map", "Non-PZ blend VLE parity/AARD (MEA+MDEA, DEA+MDEA, MEA+AMP) and full 8-temperature TPD stability domain map showing clearing at 403.15 K"),
+        ("fig5_nonpz_blends_and_tpd_map", "Non-PZ blend VLE parity/AARD (MEA+MDEA, DEA+MDEA, MEA+AMP) and full 8-temperature TPD stability domain map"),
         ("fig6_unified_11solvent_duties", "Master unified 11-solvent 120 °C duty breakdown and 110–130 °C trajectories with TPD status badges and 130 °C reaction-extrapolation window"),
     ]
     for stem, desc in fig_desc:
@@ -2364,6 +2430,8 @@ def generate(out_dir: Path) -> dict[str, Any]:
         "nonpz_tpd_grid": read_csv(INPUT_PATHS["nonpz_tpd_grid"]),
         "nonpz_ledger": read_json(INPUT_PATHS["nonpz_ledger"]),
         "single_duty": read_csv(INPUT_PATHS["single_duty"]),
+        "reaction_windows": read_json(INPUT_PATHS["reaction_windows"]),
+        "literature_observations": read_json(INPUT_PATHS["literature_observations"]),
     }
 
     fig_dir = out_dir / "figures"

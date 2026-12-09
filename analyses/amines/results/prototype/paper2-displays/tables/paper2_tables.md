@@ -109,4 +109,4 @@ Each duty cell lists `Q_des / Q_sens / Q_vap / Total` in GJ/t CO₂, ranked by 1
 | CESAR1 C5-dicarb (26.6/12.8) [comp.] | 1.862 / 0.435 / 0.449 / **2.746** | 1.898 / 0.394 / 0.353 / **2.645** | 1.899 / 0.371 / 0.282 / **2.551** | Clear 0/27 | 0/1,637 avail. (10 unavail. at 160 °C) |
 | MDEA + PZ M2 (45/5) [comp.] | 1.614 / 0.933 / 0.296 / **2.842** | 1.561 / 0.893 / 0.252 / **2.706** | 1.467 / 0.868 / 0.225 / **2.560** | Clear 0/7 | 26/523 |
 
-† MEA+MDEA three-pair shares a 40 °C rich absorber parent with a shallow resolved TPD descent (-0.000353 RT); the full census finds 114/301 descents across 313.15–390.29 K and clears at 403.15 K. 130 °C values extrapolate donor organic reaction laws (e.g., 395 K upper bound for PZ).
+† MEA+MDEA three-pair shares a 40 °C rich absorber parent with a shallow resolved TPD descent (-0.000353 RT); the full census finds 114/301 descents across 313.15–390.29 K and clears at 403.15 K. 130 °C values extrapolate donor organic reaction laws (e.g., 395 K upper bound for all 5 PZ organic reactions).

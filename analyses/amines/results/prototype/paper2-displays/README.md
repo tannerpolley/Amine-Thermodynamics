@@ -10,8 +10,8 @@ Deterministic, hash-verified publication figures (vector PDF + 300-DPI PNG) and 
 | `fig2_pz_solids_and_freeman_sle.{pdf,png}` | Unloaded PZ–H₂O 4-solid phase diagram (Fosbøl T1 + held-out Hilliard DSC, invariants E1/peak/E2/P1) and loaded 8 m & 10 m Freeman Fig. 1 SLE | 43.6 | 348.9 |
 | `fig3_cesar1_vle_heat_sle.{pdf,png}` | CESAR1 C4-heat vs. C0 vs. prior A12 C5-dicarb VLE/calorimetry benchmarks, unloaded Fosbøl T3 parity, and loaded hexahydrate boundary | 45.7 | 352.1 |
 | `fig4_mdeapz_transfer_and_sle.{pdf,png}` | MDEA+PZ held-out Derks & Kamps/Bishnoi parity/AARD (M0 vs. M2 vs. prior A12 M0) and 45/5 vs. 35/15 crystallization saturation-index maps | 58.6 | 458.5 |
-| `fig5_nonpz_blends_and_tpd_map.{pdf,png}` | Non-PZ blend VLE parity/AARD (MEA+MDEA, DEA+MDEA, MEA+AMP) and full 8-temperature TPD stability domain map showing clearing at 403.15 K | 55.0 | 471.9 |
-| `fig6_unified_11solvent_duties.{pdf,png}` | Master unified 11-solvent 120 °C duty breakdown and 110–130 °C trajectories with TPD status badges and 130 °C reaction-extrapolation window | 42.8 | 497.0 |
+| `fig5_nonpz_blends_and_tpd_map.{pdf,png}` | Non-PZ blend VLE parity/AARD (MEA+MDEA, DEA+MDEA, MEA+AMP) and full 8-temperature TPD stability domain map | 55.0 | 471.9 |
+| `fig6_unified_11solvent_duties.{pdf,png}` | Master unified 11-solvent 120 °C duty breakdown and 110–130 °C trajectories with TPD status badges and 130 °C reaction-extrapolation window | 42.8 | 504.4 |
 
 ## Tables
 
