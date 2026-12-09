@@ -11,12 +11,12 @@ from pathlib import Path
 
 import pytest
 
-schema = import_module("analyses.amines.results.prototype.paper2-packet-and-salting-out.packet_schema")
-PROTOTYPE = Path(schema.__file__).parent
+schema = import_module("analyses.paper2.packet-and-salting-out.packet_schema")
+PACKET = Path(schema.__file__).parent
 
 
 def test_frozen_duty_and_jou_coverage():
-    packet = schema.read_signed_json(PROTOTYPE / "single_amine_packet.json")
+    packet = schema.read_signed_json(PACKET / "single_amine_packet.json")
     schema.validate_packet(packet, files=True)
     tpd = {(row["metrics"]["tpd_available"], row["metrics"]["tpd_total"],
             row["metrics"]["tpd_descents"]) for row in packet["systems"]}
@@ -28,9 +28,9 @@ def test_frozen_duty_and_jou_coverage():
         cohort = result["cohorts"]
         assert cohort["All VLE within declared window"] == cohort["Original All VLE within declared window"]
         assert cohort["Jou 1995 canonical inventory"] == cohort["Original Jou 1995 canonical inventory"]
-    with gzip.open(PROTOTYPE / "jou_diagnostics.json.gz", "rt") as stream:
+    with gzip.open(PACKET / "jou_diagnostics.json.gz", "rt") as stream:
         cases = json.load(stream)["rows"]
-    with (PROTOTYPE / "jou_diagnostics.csv").open(newline="") as stream:
+    with (PACKET / "jou_diagnostics.csv").open(newline="") as stream:
         ledger = list(csv.DictReader(stream))
     assert len(cases) == len(ledger) == 9
     for case, row in zip(cases, ledger, strict=True):
@@ -44,7 +44,7 @@ def test_frozen_duty_and_jou_coverage():
 
 
 def test_merge_checks_signed_additions_and_is_order_independent(tmp_path):
-    single = schema.read_signed_json(PROTOTYPE / "single_amine_packet.json")
+    single = schema.read_signed_json(PACKET / "single_amine_packet.json")
     input_key = next(iter(single["inputs"]))
     inputs = {input_key: single["inputs"][input_key]}
     paths = [tmp_path / f"extra-{n}.json" for n in (1, 2)]
@@ -55,7 +55,7 @@ def test_merge_checks_signed_additions_and_is_order_independent(tmp_path):
         ))
 
     def assemble(output, sources, *, check=True):
-        args = [sys.executable, str(PROTOTYPE / "build_packet.py"), "--output", str(output)]
+        args = [sys.executable, str(PACKET / "build_packet.py"), "--output", str(output)]
         for source in sources:
             args.extend(("--add-packet", str(source)))
         return subprocess.run(args, cwd=schema.ROOT, env=dict(os.environ, PYTHONPATH=".:src"),
@@ -87,7 +87,7 @@ def test_merge_checks_signed_additions_and_is_order_independent(tmp_path):
 
 
 def test_stale_jou_continuation_history_is_rejected(monkeypatch):
-    monkeypatch.syspath_prepend(str(PROTOTYPE))
+    monkeypatch.syspath_prepend(str(PACKET))
     build = import_module("build_packet")
     evidence = build.Inputs()
     orig_read = evidence.read

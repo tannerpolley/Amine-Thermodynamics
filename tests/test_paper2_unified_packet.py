@@ -11,14 +11,15 @@ from pathlib import Path
 
 import pytest
 
-schema = import_module("analyses.amines.results.prototype.paper2-packet-and-salting-out.packet_schema")
-PROTOTYPES = Path(schema.__file__).parent.parent
-HERE = PROTOTYPES / "paper2-unified-packet"
-W3 = PROTOTYPES / "paper2-nonpz-blends"
-W4 = PROTOTYPES / "paper2-packet-and-salting-out"
-W5 = PROTOTYPES / "pz-round4-benchmark-sle"
-W6 = PROTOTYPES / "paper2-cesar1-round4"
-W7 = PROTOTYPES / "paper2-mdeapz-round4"
+schema = import_module("analyses.paper2.packet-and-salting-out.packet_schema")
+PAPER2 = Path(schema.__file__).parent.parent
+PROTOTYPES = schema.ROOT / "analyses/amines/results/prototype"
+HERE = PAPER2 / "unified-packet"
+W3 = PAPER2 / "nonpz-blends"
+W4 = PAPER2 / "packet-and-salting-out"
+W5 = PAPER2 / "pz-round4-benchmark-sle"
+W6 = PAPER2 / "cesar1-round4"
+W7 = PAPER2 / "mdeapz-round4"
 NONPZ = [
     ("mea-mdea-three-pair", "MEA+MDEA", "three_pair_fit", "15/35"),
     ("dea-mdea-zero-fit", "DEA+MDEA", "zero_fit", "15/35"),
@@ -193,7 +194,7 @@ def test_pz_replay_and_byte_identical_assembly(tmp_path, systems):
         assert not row["saturated"]
 
     subprocess.run(
-        ["agent-heavy", sys.executable, str(HERE / "assemble_paper2.py"), "--output", str(tmp_path)],
+        [sys.executable, str(HERE / "assemble_paper2.py"), "--output", str(tmp_path)],
         cwd=schema.ROOT, check=True,
         env=dict(os.environ, PYTHONPATH=".:src", OMP_NUM_THREADS="1",
                  OPENBLAS_NUM_THREADS="1", AGENT_HEAVY_CORES="3"),
