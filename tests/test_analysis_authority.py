@@ -230,6 +230,43 @@ def test_display_reads_require_reviewed_bytes(enrolled, monkeypatch):
         displays.read(RESULT)
 
 
+def test_display_reads_verify_declared_input_only_records(enrolled, monkeypatch):
+    from analyses.amines import displays
+    from scripts.check_analysis_authority import AuthorityError
+
+    input_path = "data/reference/MDEA/kuranov_fixture.csv"
+    write(enrolled, input_path, "source_row,p_pa\n1,100\n2,200\n")
+    git(enrolled, "add", input_path)
+    inventory = json.loads((enrolled / "analyses/authority.json").read_text())
+    inventory["studies"]["study"]["current"]["inputs"]["kuranov_only"] = input_path
+    write(enrolled, "analyses/authority.json", json.dumps(inventory, indent=2) + "\n")
+    git(enrolled, "add", "analyses/authority.json")
+    fingerprint = authority(enrolled, "fingerprint", "--study", "study", "--staged")
+    expect(fingerprint, 0)
+    inventory["studies"]["study"]["current"]["fingerprint"] = fingerprint.stdout.strip()
+    write(enrolled, "analyses/authority.json", json.dumps(inventory, indent=2) + "\n")
+    git(enrolled, "add", "analyses/authority.json")
+    git(enrolled, "commit", "-m", "Add input-only display record")
+
+    monkeypatch.setattr(displays, "ROOT", enrolled)
+    monkeypatch.setattr(displays, "record_paths", {})
+    monkeypatch.setattr(displays, "stage_records", {})
+    monkeypatch.setattr(displays, "sources", {})
+    catalog = {input_path: {"record": "fixture", "disposition": "current", "c_disposition": "retain-in-place"}}
+    displays.register_records(catalog)
+    assert len(displays.read(input_path)) == 2
+
+    write(enrolled, input_path, "source_row,p_pa\n1,100\n")
+    with pytest.raises(AuthorityError, match="working-tree bytes differ from committed blob"):
+        displays.read(input_path)
+
+    git(enrolled, "add", input_path)
+    git(enrolled, "commit", "-m", "Mutate input-only display record without re-review")
+    displays.register_records(catalog)
+    with pytest.raises(AuthorityError, match="current fingerprint is stale"):
+        displays.read(input_path)
+
+
 def test_deposit_recovers_only_regular_archive_inputs(repo):
     from scripts.stage_manuscript_deposit import archive_bytes
 

@@ -14,10 +14,10 @@ remaining reference/action limitations as typed results.
 ## Inspection boundary and snapshot identity
 
 The current application repository was inspected read-only at
-`/home/tnnrpolley21/Workspaces/Engineering/MEA-Thermodynamics`, HEAD
+`<workspace>/MEA-Thermodynamics`, HEAD
 `3b2071197e801401162f24ff7d0aa99518369c26` on `main`. The independent draft
 clone was inspected at
-`/home/tnnrpolley21/Workspaces/Engineering/ePC-SAFT-greenfield/downstream/MEA-Thermodynamics`.
+`<workspace>/ePC-SAFT-greenfield/downstream/MEA-Thermodynamics`.
 The draft clone contains older copied analysis inputs; it is not silently
 treated as the current application snapshot. This worktree now carries the
 bounded adapter and focused checks described below; the main local application
@@ -26,7 +26,7 @@ checkout remains untouched.
 The following table retains the migration-time evaluator and input identities.
 Current parameter and Engine identities belong to
 [the scientific context](../scientific/CONTEXT.md); the #191/#192
-[adoption comparison](../../analyses/mea_parameter_bundle/results/engine-21e761c3-adoption/README.md)
+[adoption comparison](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/engine-21e761c3-adoption/README.md)
 records the declaration-only versions of both parameter documents.
 
 | item | current path | SHA-256 or identity | role |
@@ -36,7 +36,7 @@ records the declaration-only versions of both parameter documents.
 | decompressed state packet | same archive, decompressed | `86f60041b28ec4493729b04c0238f44e86fba4becf33d6ddf47d86b7efb82448` | byte identity for a replay |
 | selected parameter record | `analyses/mea_parameter_bundle/results/selected-current-best-parameters.json` | `568f7a5f6379acebacea584d707d5a3222db1022a85a4092b52553248e48524d` | owner-adopted working input, `document_id=mea-co2-h2o-nine-species-estimation-candidate-v1`, version 2; predictive error remains a result |
 | source parameter snapshot | `analyses/mea_parameter_bundle/data/input/parameters.json` | `58793d354f393944ca0f5fd1640a11645417ddfe6331b955de728f86f0e0b195` | separate source/input record; not the evaluator's selected-parameter path |
-| Engine wheel | `/home/tnnrpolley21/Workspaces/Engineering/ePC-SAFT-greenfield/build/environment-wheel/epcsaft-0.2.0.dev0-cp313-cp313-linux_x86_64.whl` | `c87846663349640ab115cb09f9b880caea71be973dfe685dc9bd0f8bf7b11072` | final non-editable wheel pinned by this adapter |
+| Engine wheel | `<workspace>/ePC-SAFT-greenfield/build/environment-wheel/epcsaft-0.2.0.dev0-cp313-cp313-linux_x86_64.whl` | `c87846663349640ab115cb09f9b880caea71be973dfe685dc9bd0f8bf7b11072` | final non-editable wheel pinned by this adapter |
 | Engine runtime source | — | `3f5d9ac87a70aebbefbbecef47fcb8ba39f56e6c` | final runtime source; build fingerprint `78937d2876bd90feaebbd7c28ae5ad6a7d1c6323fda9d3dab3440338e84dc202` |
 | reaction source record | `data/reference/MEA/manifests/chemical_reaction_source_contract.json` | `39db0d7ef972dc7eb41328bdf2ec3f67f62c33fc2bf0fdc7bab471ade9aefb55` | source standard state, reaction rows and conversion metadata |
 | thermal reference | `data/reference/MEA/thermal/physical-ideal-gas-calorics.json` | `c94d504e68c6dc6e85d3d950cc51422499846729b1a06994b362040be991924a` | physical ideal-gas records: CO2, H2O and MEA consumed by the Engine's record-anchored calorics (ions reaction-completed by the Engine); N2 and O2 for the absorber gas phase only; unadopted |
@@ -680,7 +680,7 @@ runtime is the non-editable wheel with SHA-256
 `c87846663349640ab115cb09f9b880caea71be973dfe685dc9bd0f8bf7b11072`,
 runtime source `3f5d9ac87a70aebbefbbecef47fcb8ba39f56e6c` (build fingerprint
 `78937d2876bd90feaebbd7c28ae5ad6a7d1c6323fda9d3dab3440338e84dc202`). It is installed from
-`/home/tnnrpolley21/Workspaces/Engineering/ePC-SAFT-greenfield/build/environment-wheel/epcsaft-0.2.0.dev0-cp313-cp313-linux_x86_64.whl`.
+`<workspace>/ePC-SAFT-greenfield/build/environment-wheel/epcsaft-0.2.0.dev0-cp313-cp313-linux_x86_64.whl`.
 Its affected installed-wheel gate and full native equilibrium/boundary suites
 passed. All 444 native transport rows satisfy their existing criteria;
 100 neutral-ternary action values moved by small floating-point amounts during

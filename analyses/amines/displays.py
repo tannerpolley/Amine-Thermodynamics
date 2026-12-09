@@ -122,16 +122,23 @@ def authority_reader(root):
         authority._fail("not tracked in HEAD; the repository is not enrolled")
     _, _, _, tree = authority._snapshot(root, staged=False)
     declared = {}
+    input_studies = {}
+    first_current_key = {}
     for study_id, study in inventory["studies"].items():
-        inputs = authority._inputs(study).values()
+        if "current" in study:
+            first_current_key[study_id] = next(iter(study["current"]["artifacts"]))
+        for path in authority._inputs(study).values():
+            input_studies.setdefault(path, []).append(study_id)
         for tier, logical_key, path, _ in authority._artifacts(study):
             if path in declared:
                 authority._fail("duplicate artifact ownership", path)
-            declared[path] = (study_id, logical_key, tier, tier == "current" or path in inputs)
+            declared[path] = (study_id, logical_key, tier)
     checked = set()
 
     def read_record(key, path):
-        if key not in declared:
+        is_artifact = key in declared
+        consumers = input_studies.get(key, ())
+        if not is_artifact and not consumers:
             return path.read_bytes()
         if problem := authority._file_problem(tree, key):
             authority._fail(problem, key)
@@ -139,14 +146,19 @@ def authority_reader(root):
             authority._fail("working-tree file is missing or not a regular file", key)
 
         blob = tree[key][1]
-        study_id, logical_key, tier, needs_review = declared[key]
-        # Resolve the first read in each group. A fingerprint covers all current members of a study.
-        group = (study_id, needs_review)
-        if group not in checked:
-            resolved = authority.resolve_artifact(root, study_id, logical_key, tier=tier)
-            if resolved["path"] != key or resolved["blob"] != blob:
-                authority._fail("authority changed during display generation", key)
-            checked.add(group)
+        if is_artifact:
+            study_id, logical_key, tier = declared[key]
+            group = (study_id, tier == "current")
+            if group not in checked:
+                resolved = authority.resolve_artifact(root, study_id, logical_key, tier=tier)
+                if resolved["path"] != key or resolved["blob"] != blob:
+                    authority._fail("authority changed during display generation", key)
+                checked.add(group)
+        for study_id in consumers:
+            group = (study_id, True)
+            if group not in checked:
+                authority.resolve_artifact(root, study_id, first_current_key[study_id], tier="current")
+                checked.add(group)
 
         # Check the bytes being returned, including on repeated reads of the same path.
         raw = path.read_bytes()
