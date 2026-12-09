@@ -15,10 +15,10 @@ agent role: chemical engineer specializing in electrolyte thermodynamics and rea
   - **Active workflow & reported models:** `analyses/amines/` (`run.py`, `fit.py`, `phase.py`, `properties.py`, `displays.py`, `notebook.qmd`) owns the current four-amine calibrations and phase-stability searches under the `reported` directories under `analyses/amines/results/move/`, fitted on Engine wheel W (`epcsaft` commit `c8867574`, SHA-256 `48309bb7…`). `pyproject.toml` and `uv.lock` pin Engine `38fba6d4` (SHA-256 `9a87674e…`), which replays the fits without material change (`analyses/amines/results/shared/wheel-qualification-38fba6d4/README.md`). Verify manuscript displays with `displays --check --latex-root PATH` against the selected Publications checkout.
   - **Active post-submission tracks:**
     - `#451`: [Tangent-plane stability schematic](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics/figures/tangent-plane-stability.tex) for the FPE revision.
-    - `#450`: MEA rich-loading/stripper prototypes under `analyses/amines/results/prototype/` and `docs/scientific/research/mea-vle-reconciliation.md`; fitting stopped at `PAS′` after independent `pse:review` (`7ea696bfa`, Verdict: Approve), kept open pending `MEA-Absorption-Column` #114 film retest. Prototypes do not alter reported parameters or the manuscript.
-    - `#424`: transfer-claim control refits (`analyses/amines/results/move/shared/transfer-control/`; 9 arms, the 3 searches left open on `c8867574` closed on `38fba6d4`; transfer holds for DEA, fails for MDEA, and the AMP release is not admissible; awaits independent review).
+    - `#450`: MEA rich-loading/stripper prototypes under `analyses/amines/results/prototype/` and `docs/scientific/research/mea-vle-reconciliation.md`. Independent review approved the `PAS′` prototype at `7ea696bfa`. The [Paper 2 curation ledger](research/paper2-curation.md) records the handoff to `MEA-Absorption-Column` #120 and its standalone MEA scope.
+    - `#424`: supporting transfer-claim control refits (`analyses/amines/results/move/shared/transfer-control/`). The three searches left open on `c8867574` closed on `38fba6d4`. Transfer holds for DEA, fails for MDEA, and the AMP release is inadmissible. Independent review approved the completed study. Promotion to current authority is pending. [Issue #424 closeout](https://github.com/tannerpolley/Amine-Thermodynamics/issues/424#issuecomment-7358255989).
     - Future-paper scaffolding: `analyses/pz_scoping/` and `analyses/part-ii-route.md`.
-  - **Historical pre-rebuild records:** `analyses/mea_parameter_bundle/` (October 2026 A7 MEA adoption) and the 8 September 2026 audit (`REPOSITORY_AUDIT_2026-09-08.md`) are retained as historical provenance only and are superseded for active work by `analyses/amines/`.
+  - **Historical pre-rebuild records:** The [MEA parameter bundle archive](MEA_PARAMETER_BUNDLE_ARCHIVE.md) locates the October 2026 A7 MEA adoption and its diagnostics on the pre-retirement tag. The live bundle retains 79 files for runtime and evidence readers. The [September audit](REPOSITORY_AUDIT_2026-09-08.md) records earlier findings.
 
 This repository asks which declared explicit-ion ePC-SAFT model, chemistry, and parameter
 record can reproduce source-backed pressure, speciation, calorimetry, and density
@@ -64,7 +64,18 @@ fitting wrappers.
   transformations, locators, and hashes.
 - **Analyses:** each populated directory under `analyses/` owns one bounded
   reproduction, diagnostic, or retained evidence set.
-- **Active workflow & notebooks:** `analyses/amines/` owns the four-amine (MEA, DEA, MDEA, AMP) fits, phase-stability searches, display generation (`displays.py`), and `analyses/amines/notebook.qmd`. Historical pre-rebuild notebooks (including `analyses/mea_parameter_bundle/notebook.qmd`) remain archived historical records and do not supersede `analyses/amines/`.
+- **Active workflow & notebooks:** `analyses/amines/` owns the four-amine
+  fits, phase-stability searches, display generation and
+  [notebook](../../analyses/amines/notebook.qmd). The
+  [checked analysis inventory](../../analyses/authority.json) binds the
+  canonical Wheel W files under `analyses/amines/results/move/` to the
+  defining inputs. The sibling AMP, DEA, MDEA and MEA folders hold earlier
+  fits and replays on their original model and pressure bases. The inventory
+  names the supporting files still consumed by the notebook, display
+  generation, replay, and Publications. It also enrolls
+  [piperazine scoping](../../analyses/pz_scoping/) as supporting evidence and
+  freezes legacy output roots, including the prototype and historical bundle
+  folders.
 - **Manuscript & editorial rules:** [Publications/papers/amine-thermodynamics](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics) owns the journal source, supplement, submission metadata, editorial style, and slide decks.
 - **Bibliography:** Better BibTeX and Zotero Companion (`mea-thermodynamics`) supply authoritative citation metadata to the [manuscript bibliography](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics/references.bib).
 - **Zotero Companion:** registered project `mea-thermodynamics` (`pse-zotero wiki-context mea-thermodynamics`).
@@ -81,8 +92,8 @@ not mean the method, data search or fitting strategy is unstudied.
 | What transfers from MDEA to MEA? | Model lineage and parameter provenance distinguish shared methods, common species and MDEA-specific analog seeds. | [Component audit](../ePC-SAFT/full-component-parameter-source-audit.md); Uyan, Wangler, Cleeton and Bülow companions in [the reading shelf](../../literature/README.md) |
 | How can MEAH+ and MEACOO- be constrained? | A detailed staged identification plan already uses shared-cation analogs, restricted carbamate correction and coupled density/speciation. Its linked inventory keeps analog densities, bulk MEA densities and derived volumes separate. | [Volumetric evidence and frozen staged plan](../ePC-SAFT/meah-meacoo-volumetric-evidence.md); [exact objectives, active coordinates, scales and multistart settings](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/ionic_volumetric_fit_preregistration.json) |
 | Which measurement and reaction conventions are known? | Reaction direction, standard-state conversion, source conflicts, aggregate speciation, oxazolidone onset and pressure-pairing limitations have been audited. | [Primary-source audit](../ePC-SAFT/mea-reaction-and-sentinel-primary-source-audit.md); `data/reference/MEA/manifests/` |
-| Have neutral and electrostatic choices been studied? | Neutral-family comparisons, CO2–water induced association and Born/permittivity comparisons are retained. Their conclusions belong to the tested parameter/Engine identities. | [Historical parameter evidence](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/README.md); [later bundle studies](../../analyses/mea_parameter_bundle/README.md) |
-| Have coupled fits and predictive comparisons been attempted? | Issue 70 retains a supported-negative decision. Later work includes full retained-state dielectric comparison, Born studies, reaction-temperature fitting and holdout access. The May small fit is not the latest evidence. | [Issue 70 decision](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/results/issue_70/predictive_mea_parameter_decision.json); [working notebook](../../analyses/mea_parameter_bundle/notebook.qmd); [parameter history](../../analyses/mea_parameter_bundle/results/parameter-record-history.csv) |
+| Have neutral and electrostatic choices been studied? | Neutral-family comparisons, CO2–water induced association and Born/permittivity comparisons are retained. Their conclusions belong to the tested parameter/Engine identities. | [Historical parameter evidence](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/README.md); [later bundle studies](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/README.md) |
+| Have coupled fits and predictive comparisons been attempted? | Issue 70 retains a supported-negative decision. Later work includes full retained-state dielectric comparison, Born studies, reaction-temperature fitting and holdout access. The May small fit is not the latest evidence. | [Issue 70 decision](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/results/issue_70/predictive_mea_parameter_decision.json); [archive ledger](MEA_PARAMETER_BUNDLE_ARCHIVE.md), [archived parameter history](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/parameter-record-history.csv) |
 | Which paper, table and retained file sit behind a scored residual or reaction constant? | Jou 1995, Idris 2014 and Böttinger 2008 observations and R4/R5 constants are traced from printed locator to retained file hash and result, with transcription gaps listed; linked Zotero Companion records live in project view `mea-thermodynamics`. | [Evidence map](../../analyses/evidence-map.qmd) |
 | Is further F/S or ionic screening new work? | The September audit records completed diagnostics and evaluator v4 correction in another checkout; this checkout retains v3. | [Checkout and result discrepancies](REPOSITORY_AUDIT_2026-09-08.md); reconcile the reported owner-held results before repeating a screen |
 
@@ -94,7 +105,7 @@ not mean the method, data search or fitting strategy is unstudied.
 | Shared ion-size density/speciation fit, 28 July | Stable converged fitting did not establish publishable parameters: pressure errors worsened. Repeating density-only identification is not a new untested strategy. | `git show aaa6384:analyses/phase3/ionic_epcsaft_regression/results/scipy_regression_experiment/experiment_summary.json` |
 | Pressure-first screening, August | Parameter directions, conditioning, bounds and loading trends were screened; pressure-only movement did not resolve the fit. | Commit `327e34e`; [retained pressure-first evidence](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/pre-rebuild-3c85ad4fc/analyses/reactive_epcsaft_parameter_evidence/pressure_first/) |
 | Consolidated predictive comparison, August | Issue 70 returned a supported-negative decision rather than a transferable parameter export. | Commit `0ce3827`; decision linked above |
-| Reaction-temperature fitting, September | Retained comparisons improved pressure and heat agreement but barely changed speciation; source-sized reaction corrections did not explain all discrepancies. The later selected vector has separate replay/adoption limitations. | [Experiment account and cohort results](../../analyses/mea_parameter_bundle/results/reaction-temperature-fit/README.md); [September audit](REPOSITORY_AUDIT_2026-09-08.md) |
+| Reaction-temperature fitting, September | Retained comparisons improved pressure and heat agreement but barely changed speciation; source-sized reaction corrections did not explain all discrepancies. The later selected vector has separate replay/adoption limitations. | [Archived experiment account and cohort results](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/reaction-temperature-fit/README.md); [September audit](REPOSITORY_AUDIT_2026-09-08.md) |
 
 These are historical findings for their exact configurations, not permission
 to rerun retired implementations or substitute their vectors into the current model.
@@ -112,7 +123,7 @@ The remaining questions are narrower than “develop an estimation strategy”:
   results and other-checkout corrections by exact inputs and Engine identity.
   A historical unavailable capability is not proof that the current Engine
   lacks it; inspect the pinned capability and current owning work.
-- **Independent assessment:** [The holdout ledger](../../analyses/mea_parameter_bundle/results/holdout-evaluations.csv) records previously accessed
+- **Independent assessment:** [The archived holdout ledger](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/holdout-evaluations.csv) records previously accessed
   Xu and Kim data. A new untouched comparison cannot be assumed from an old
   “reserved” label. The scientific plan owns the partition rules.
 - **Publication/adoption:** the September audit records historical numerical freshness
@@ -177,6 +188,12 @@ existing repository owners.
   under standing approval.
 - 2026-10-06. Each analysis notebook shows the current work and results in
   place. Git and record-history files preserve superseded content.
+- 2026-12-08. Write exploratory runs to ignored scratch at
+  .pse-runs/&lt;study&gt;/&lt;run&gt;/. Keep a compact case table with outcome, residual,
+  valid partial values, and refusal cause. Before clearing scratch, retain
+  never-integrated case tables and unique diagnostics in approved storage
+  outside the repository. Retire integrated runs behind verified archive tags.
+  The checked inventory records the exact live files and their uses.
 - 2026-10-13. Re-estimate every calibration affected by corrected water
   parameters, source states, or compositions in its original stage before
   later fits consume its values.

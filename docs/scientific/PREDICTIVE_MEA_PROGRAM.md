@@ -26,8 +26,7 @@ model selection and replay it through one immutable installed Engine wheel.
 Only a candidate that meets preregistered numerical and independent-comparison
 criteria may support predictive manuscript claims or column-side transfer.
 
-The Engine source repository is `tannerpolley/epcsaft`
-(`/home/tnnrpolley21/Workspaces/Engineering/epcsaft`). MEA requests generic
+The Engine source repository is [tannerpolley/epcsaft](https://github.com/tannerpolley/epcsaft). MEA requests generic
 calculation methods through Engine issues, then may reproduce an accepted
 pinned method with an immutable packet and MEA-owned inputs. Engine Issue #80
 owns the current upstream bundle campaign; MEA Issues #83–#86 describe separate
@@ -81,7 +80,7 @@ These qualification steps are scientific requirements, not a declaration that
 the historical configuration is the current selected vector. The owner-adopted
 A7 record is `analyses/mea_parameter_bundle/results/selected-current-best-parameters.json`;
 its exact identity, formulation, retained comparisons and limits are in
-[the current scientific context](CONTEXT.md) and [working notebook](../../analyses/mea_parameter_bundle/notebook.qmd).
+[the current scientific context](CONTEXT.md), [MEA bundle archive ledger](MEA_PARAMETER_BUNDLE_ARCHIVE.md), and the [archived working notebook](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd).
 Engine Issue #80 describes a distinct source-tier campaign baseline. Preserve
 both identities; compare them only through a declared same-row calculation. A favorable historical
 ablation does not settle model choice for a changed parameter vector.

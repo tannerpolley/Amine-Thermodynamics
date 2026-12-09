@@ -13,8 +13,9 @@ defines the assessment sequence and GitHub owns task state.
   supplement, submission and archive metadata, editorial style, and slide decks.
   Read the [standing editorial decisions](https://github.com/tannerpolley/Publications/tree/main/papers/amine-thermodynamics/STYLE.md) before editing
   manuscript displays.
-- [Pre-rebuild bundle](../../analyses/mea_parameter_bundle/notebook.qmd) and
-  [September audit](REPOSITORY_AUDIT_2026-09-08.md) document earlier work.
+- [Pre-rebuild bundle archive](MEA_PARAMETER_BUNDLE_ARCHIVE.md)
+  ([archived notebook](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd))
+  and [September audit](REPOSITORY_AUDIT_2026-09-08.md) document earlier work.
 
 Use the installed PSE skill for the work stage. For literature, start with
 the registered Zotero Companion project `mea-thermodynamics`.

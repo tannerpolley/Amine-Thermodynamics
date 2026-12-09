@@ -3,8 +3,13 @@
 Start with the [four-amine notebook](amines/notebook.qmd) for the reported
 calibrations, stability evidence, and current commands. The `amines` workflow
 owns generated displays and exact result records for MEA, DEA, MDEA, and AMP.
-Its reported fit and phase records are under `amines/results/move/` in the
-corresponding amine's `reported` directory.
+The [checked analysis inventory](authority.json) records the canonical Wheel W
+revision under `amines/results/move/`, including its fit, phase, ablation,
+and salt-anchor records. The independently reviewed nine-arm #424 transfer
+control is supporting evidence pending promotion. The sibling amine folders hold
+earlier fits and pressure-basis replays plus supporting inputs that still feed
+displays, replay, and manuscript checks. The inventory names those files and
+their readers. It freezes legacy outputs, including the prototype folders.
 
 From the repository root:
 
@@ -23,8 +28,11 @@ With Poppler installed, use `displays --preview PDF` for scratch PNGs and
 
 - [Evidence map](evidence-map.qmd) links primary-source locators, reference
   rows, transformations, and retained results.
-- [Parameter bundle](mea_parameter_bundle/notebook.qmd) retains the pre-rebuild
-  MEA estimates, comparisons, and research history.
+- [MEA parameter bundle archive](../docs/scientific/MEA_PARAMETER_BUNDLE_ARCHIVE.md)
+  locates the pre-rebuild estimates, comparisons, and diagnostics on
+  [the archive tag](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle).
+  The live bundle retains 79 files for runtime and evidence readers.
+  [Archived historical overview](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd).
 - [Reaction-reference control](amines/results/shared/historical-reference-control/)
   retains the comparison against the earlier system-pressure convention.
 - [eNRTL evaluator comparison](mea_enrtl_evaluator/) records the corresponding
@@ -35,4 +43,7 @@ With Poppler installed, use `displays --preview PDF` for scratch PNGs and
 The [Quarto index](index.qmd) is the entry point to the analysis site. Install
 Quarto and run `bash analyses/render.sh` from the repository root to build
 its HTML from retained results. Keep disposable runs in ignored analysis
-output directories.
+scratch at .pse-runs/&lt;study&gt;/&lt;run&gt;/. Record each sweep in a compact case
+table with outcomes, residuals, partial values, and refusal causes. Before
+clearing scratch, preserve the compact case table and unique diagnostics
+from never-integrated runs in approved storage outside the repository.

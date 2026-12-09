@@ -4,9 +4,9 @@ import argparse
 from ast import literal_eval
 import collections
 import csv
-from functools import reduce
+from functools import cache, reduce
 import gzip
-from hashlib import sha256
+from hashlib import sha1, sha256
 from io import BytesIO
 import json
 import math
@@ -74,6 +74,7 @@ record_paths = {}
 
 
 def register_records(catalog):
+    authority_reader.cache_clear()
     for key, row in catalog.items():
         if "record" not in row or row["disposition"] in ("comparison-only", "orphan"):
             continue
@@ -109,12 +110,76 @@ def register_records(catalog):
     record_paths[STUDY + "results/MDEA/property-comparisons/A.json.gz"] = W_MDEA_PROPERTIES
 
 
+@cache
+def authority_reader(root):
+    if not (root / ".git").exists():  # A staged deposit contains the already checked files.
+        return None
+
+    from scripts import check_analysis_authority as authority
+
+    inventory = authority.load_authority(root)
+    if inventory is None:
+        authority._fail("not tracked in HEAD; the repository is not enrolled")
+    _, _, _, tree = authority._snapshot(root, staged=False)
+    declared = {}
+    input_studies = {}
+    first_current_key = {}
+    for study_id, study in inventory["studies"].items():
+        if "current" in study:
+            first_current_key[study_id] = next(iter(study["current"]["artifacts"]))
+        for path in authority._inputs(study).values():
+            input_studies.setdefault(path, []).append(study_id)
+        for tier, logical_key, path, _ in authority._artifacts(study):
+            if path in declared:
+                authority._fail("duplicate artifact ownership", path)
+            declared[path] = (study_id, logical_key, tier)
+    checked = set()
+
+    def read_record(key, path):
+        is_artifact = key in declared
+        consumers = input_studies.get(key, ())
+        if not is_artifact and not consumers:
+            return path.read_bytes()
+        if problem := authority._file_problem(tree, key):
+            authority._fail(problem, key)
+        if path.is_symlink() or not path.is_file():
+            authority._fail("working-tree file is missing or not a regular file", key)
+
+        blob = tree[key][1]
+        if is_artifact:
+            study_id, logical_key, tier = declared[key]
+            group = (study_id, tier == "current")
+            if group not in checked:
+                resolved = authority.resolve_artifact(root, study_id, logical_key, tier=tier)
+                if resolved["path"] != key or resolved["blob"] != blob:
+                    authority._fail("authority changed during display generation", key)
+                checked.add(group)
+        for study_id in consumers:
+            group = (study_id, True)
+            if group not in checked:
+                authority.resolve_artifact(root, study_id, first_current_key[study_id], tier="current")
+                checked.add(group)
+
+        # Check the bytes being returned, including on repeated reads of the same path.
+        raw = path.read_bytes()
+        header = f"blob {len(raw)}\0".encode("ascii")
+        digest = sha1(header, usedforsecurity=False) if len(blob) == 40 else sha256(header)
+        digest.update(raw)
+        if digest.hexdigest() != blob:
+            authority._fail("working-tree bytes differ from committed blob; restore or commit and re-review before use", key)
+        return raw
+
+    return read_record
+
+
 def read(name):
     path = Path(name)
     if not path.is_absolute():
         path = ROOT / path
     key = record_paths[normpath(path.relative_to(ROOT).as_posix())]
-    raw = stage_records[key].read_bytes()
+    reader = authority_reader(ROOT)
+    record = stage_records[key]
+    raw = reader(key, record) if reader else record.read_bytes()
     sources[key] = sha256(raw).hexdigest()
     data = gzip.decompress(raw) if path.suffix == ".gz" else raw
     if path.name.removesuffix(".gz").endswith(".json"):
@@ -4531,11 +4596,23 @@ def main():
                         help="manuscript source directory (default: AMINE_PUBLICATIONS_ROOT or sibling Publications/papers/amine-thermodynamics)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--export-manifest", action="store_true", help="Record display inputs at HEAD.")
+    mode.add_argument("--check-manifest", action="store_true", help="Verify the display export manifest.")
     mode.add_argument("--preview", type=Path, metavar="PDF")
     mode.add_argument("--compare", nargs="+", metavar="COMMIT_OR_PDF",
                       help="Compare with one Publications Git revision or render and compare two PDFs.")
     mode.add_argument("--bindings", nargs="?", const="", metavar="COMMIT")
     args = parser.parse_args()
+    if args.export_manifest or args.check_manifest:
+        from analyses.amines.export_manifest import MANIFEST, check_manifest, export_manifest
+
+        try:
+            count = export_manifest(ROOT) if args.export_manifest else check_manifest(ROOT)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{MANIFEST}: {error}\n")
+        action = "Wrote" if args.export_manifest else "Verified"
+        print(f"{action} {MANIFEST} ({count} artifacts)")
+        return
     if args.preview or (args.compare and len(args.compare) == 2):
         from analyses.amines.display_preview import preview
 

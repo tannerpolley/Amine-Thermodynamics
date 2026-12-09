@@ -130,7 +130,7 @@ the primary-paper reading copies and exact source identities are in
 The exploratory incumbent is
 `analyses/mea_parameter_bundle/results/selected-current-best-parameters.json`.
 Read its [parameter history](../../analyses/mea_parameter_bundle/results/parameter-record-history.csv)
-and [working notebook](../../analyses/mea_parameter_bundle/notebook.qmd) for the
+and [working notebook](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd) for the
 later calculations. It is not an accepted MEA parameter set.
 The scientific plan owns the parameter ladder and acceptance requirements;
 the [volumetric synthesis](meah-meacoo-volumetric-evidence.md) and its linked
@@ -197,7 +197,7 @@ another strategy review or treating an old implementation limit as current.
 Question: where does published MEA–CO2–H2O and reactive-amine modeling stop,
 and which retained results in this repository extend it? This section judges
 novelty only. It does not promote a parameter set, and it does not change the
-claim limits in the [working notebook](../../analyses/mea_parameter_bundle/notebook.qmd).
+claim limits in the [working notebook](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd).
 
 Manuscript direction (owner decision, 24 September 2026): a predictive paper
 for Fluid Phase Equilibria built on the R4-fixed refit of candidate A

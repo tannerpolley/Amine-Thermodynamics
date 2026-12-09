@@ -10,13 +10,13 @@ them. It is navigation, not a new result. At the dated historical check below,
 no accepted MEA parameter set was recorded. Every residual below is a calibration
 residual of that historical exploratory incumbent
 (`selected-current-best-parameters.json`, SHA-256 `868a5018…fcb7be`).
-Checked 2026-09-23 against commit
-[`0ace34c`](https://github.com/tannerpolley/Amine-Thermodynamics/tree/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21);
-file links below are pinned to it. Values were read from the files and Zotero
-PDFs; nothing was refitted or promoted. The historical [adoption receipt](mea_parameter_bundle/results/reaction-temperature-fit/adoption-receipt.json)
-identifies fit wheel `40fba7cf`; the separate [screen record](mea_parameter_bundle/results/reaction-temperature-fit/screen-record.json)
-identifies wheel `b66c7b96`. These are distinct producing identities.
-The later [A7 adoption](mea_parameter_bundle/notebook.qmd#working-record) is separate.
+The 2026-09-23 check read values from Zotero PDFs and the retained residuals at
+[`0ace34c`](https://github.com/tannerpolley/Amine-Thermodynamics/tree/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21).
+The historical adoption receipt identifies fit wheel `40fba7cf`. The screen
+record identifies wheel `b66c7b96`.
+[Adoption receipt](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/reaction-temperature-fit/adoption-receipt.json),
+[screen record](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/reaction-temperature-fit/screen-record.json).
+The later [A7 adoption](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/a7-paper-evidence/README.md) is separate.
 
 ## Where each kind of evidence lives
 
@@ -28,7 +28,7 @@ The later [A7 adoption](mea_parameter_bundle/notebook.qmd#working-record) is sep
 | Reaction constants, standard states, directions | This repository | [primary-source audit](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/docs/ePC-SAFT/mea-reaction-and-sentinel-primary-source-audit.md); [`chemical_reaction_source_contract.json`](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/data/reference/MEA/manifests/chemical_reaction_source_contract.json) |
 | Component parameters and MEAH⁺/MEACOO⁻ volumetric evidence | This repository | [component audit](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/docs/ePC-SAFT/full-component-parameter-source-audit.md); [volumetric evidence](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/docs/ePC-SAFT/meah-meacoo-volumetric-evidence.md) |
 | Observations, scoring roles, exclusions, file hashes | This repository | [`data/reference/MEA/README.md`](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/data/reference/MEA/README.md); hashes in `manifests/data_library_inventory.csv` |
-| Results and parameter decisions | This repository | [working notebook](mea_parameter_bundle/notebook.qmd); `results/parameter-record-history.csv`; `results/holdout-evaluations.csv`; [Issue 70 decision](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/analyses/reactive_epcsaft_parameter_evidence/results/issue_70/predictive_mea_parameter_decision.json) |
+| Results and parameter decisions | This repository | [archive ledger](../docs/scientific/MEA_PARAMETER_BUNDLE_ARCHIVE.md), [parameter history](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/parameter-record-history.csv), [holdout ledger](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/holdout-evaluations.csv), [Issue 70 decision](https://github.com/tannerpolley/Amine-Thermodynamics/blob/0ace34cc978b8d73efefdf0fe1d6cb37f163ef21/analyses/reactive_epcsaft_parameter_evidence/results/issue_70/predictive_mea_parameter_decision.json) |
 
 The corpus records point to repository files by path, commit and SHA-256; the
 repository points to corpus records by ID. Neither side copies the other's
@@ -48,7 +48,7 @@ to find the evidence behind a residual.
 | Unit and basis | kPa and mol CO₂/mol MEA kept unchanged; only the GC loading column is retained (BaCO₃ column dropped); `pco2_metrology_manifest.csv` converts total pressure to `state_pressure_pa` = 200000 Pa | Jou's Results section: pCO₂ = (P − P_R) × gas-analysis CO₂ fraction |
 | Retained files | `Jou_1995_VLE.csv` row 15 (`ed376aec…a213a`) → `Canonical_VLE_Observations.csv` `vle_obs_0186` (`a4f9e3c0…d5af1`) | `data/reference/MEA/observations/vapor_liquid_equilibrium/` |
 | Project use | 74 rows retained; 48 at 40–120 °C are `active_v1` calibration rows; 26 at 0, 25 and 150 °C are `qa_pending_domain_review` | `Canonical_VLE_Observations.csv` columns `lifecycle_status`, `disposition_reason` |
-| Result | n = 48, pCO₂ AARD 56.87 %, mean ln(pred/obs) +0.050, RMS ln 0.601 | notebook per-source pressure table; recomputed from `mea_parameter_bundle/results/current-best-fit-residuals.csv` |
+| Result | n = 48, pCO₂ AARD 56.87 %, mean ln(pred/obs) +0.050, RMS ln 0.601 | Archived notebook per-source pressure table, recomputed from the [retained residuals](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/current-best-fit-residuals.csv) |
 
 ### Böttinger 2008 NMR speciation (`dataset:bottinger-2008-mea-nmr-speciation-table3`)
 
