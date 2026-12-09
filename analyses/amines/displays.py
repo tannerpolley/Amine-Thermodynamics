@@ -4531,11 +4531,23 @@ def main():
                         help="manuscript source directory (default: AMINE_PUBLICATIONS_ROOT or sibling Publications/papers/amine-thermodynamics)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true")
+    mode.add_argument("--export-manifest", action="store_true", help="Record display inputs at HEAD.")
+    mode.add_argument("--check-manifest", action="store_true", help="Verify the display export manifest.")
     mode.add_argument("--preview", type=Path, metavar="PDF")
     mode.add_argument("--compare", nargs="+", metavar="COMMIT_OR_PDF",
                       help="Compare with one Publications Git revision or render and compare two PDFs.")
     mode.add_argument("--bindings", nargs="?", const="", metavar="COMMIT")
     args = parser.parse_args()
+    if args.export_manifest or args.check_manifest:
+        from analyses.amines.export_manifest import MANIFEST, check_manifest, export_manifest
+
+        try:
+            count = export_manifest(ROOT) if args.export_manifest else check_manifest(ROOT)
+        except (OSError, ValueError) as error:
+            parser.exit(1, f"{MANIFEST}: {error}\n")
+        action = "Wrote" if args.export_manifest else "Verified"
+        print(f"{action} {MANIFEST} ({count} artifacts)")
+        return
     if args.preview or (args.compare and len(args.compare) == 2):
         from analyses.amines.display_preview import preview
 
