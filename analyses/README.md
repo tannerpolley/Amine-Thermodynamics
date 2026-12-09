@@ -5,7 +5,8 @@ calibrations, stability evidence, and current commands. The `amines` workflow
 owns generated displays and exact result records for MEA, DEA, MDEA, and AMP.
 The [checked analysis inventory](authority.json) records the canonical Wheel W
 revision under `amines/results/move/`, including its fit, phase, ablation,
-transfer-control, and salt-anchor records. The sibling amine folders hold
+and salt-anchor records. The independently reviewed nine-arm #424 transfer
+control is supporting evidence pending promotion. The sibling amine folders hold
 earlier fits and pressure-basis replays plus supporting inputs that still feed
 displays, replay, and manuscript checks. The inventory names those files and
 their readers. It freezes legacy outputs, including the prototype folders.
@@ -30,8 +31,8 @@ With Poppler installed, use `displays --preview PDF` for scratch PNGs and
 - [MEA parameter bundle archive](../docs/scientific/MEA_PARAMETER_BUNDLE_ARCHIVE.md)
   locates the pre-rebuild estimates, comparisons, and diagnostics on
   [the archive tag](https://github.com/tannerpolley/Amine-Thermodynamics/tree/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle).
-  The [historical overview](mea_parameter_bundle/notebook.qmd) remains in the
-  checkout.
+  The live bundle retains 79 files for runtime and evidence readers.
+  [Archived historical overview](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd).
 - [Reaction-reference control](amines/results/shared/historical-reference-control/)
   retains the comparison against the earlier system-pressure convention.
 - [eNRTL evaluator comparison](mea_enrtl_evaluator/) records the corresponding
