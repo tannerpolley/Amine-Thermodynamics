@@ -23,6 +23,7 @@ DEFAULT_MANUSCRIPT = ROOT.parent / "Publications/papers/amine-thermodynamics"
 SUBMISSION = Path("submission_metadata.yml")
 PUBLISHED_LINE_HASH = "248491963d1ff382cd0ce4c72665e02d099d27b575caed9e9fe920c63e68d507"
 HISTORICAL_TAG = "fpe-submitted-2026-11-30"
+ARCHIVE_REF = "archive/mea_parameter_bundle/pre-480-retirement"
 
 
 def manuscript_revision(root):
@@ -71,6 +72,19 @@ def engine_wheels(manuscript_root):
     return wheels
 
 
+def archive_bytes(root, path):
+    name = path.as_posix()
+    entry = subprocess.check_output(
+        ["git", "--literal-pathspecs", "ls-tree", "--full-tree", "-z", ARCHIVE_REF, "--", name], cwd=root,
+    )
+    if not entry:
+        raise FileNotFoundError(path)
+    mode, kind, _ = entry.split(b"\t", 1)[0].split()
+    if kind != b"blob" or mode not in {b"100644", b"100755"}:
+        raise ValueError(f"Deposit archive input must be a regular file: {path}")
+    return subprocess.check_output(["git", "cat-file", "blob", f"{ARCHIVE_REF}:{name}"], cwd=root)
+
+
 def stage(destination, manuscript_root):
     from analyses.amines.records import catalog
 
@@ -117,9 +131,12 @@ def stage(destination, manuscript_root):
         source = manuscript_root / manuscript_path if manuscript_path is not None else ROOT / path
         if path.is_absolute() or ".." in path.parts or path_is_blocked(path.as_posix()) or source.is_symlink():
             raise ValueError("Deposit input violates the source path rules")
-        if not source.is_file():
+        if source.is_file():
+            value = source.read_bytes()
+        elif manuscript_path is None:
+            value = archive_bytes(ROOT, path)
+        else:
             raise FileNotFoundError(path)
-        value = source.read_bytes()
         if expected_input := wheels.get(path) or retained.get(path.as_posix(), {}).get("sha256"):
             if sha256(value).hexdigest() != expected_input:
                 raise ValueError(f"Changed deposit input: {path}")

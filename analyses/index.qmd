@@ -4,36 +4,34 @@ subtitle: "Root Quarto website for the repository's retained analysis records"
 order: 1
 ---
 
-This site traces the MEA–water–CO₂ thermodynamic model from retained source observations to parameter calibration and assessment. The [MEA parameter bundle](mea_parameter_bundle/notebook.qmd) is the main reading path for parameters, fitting plots and their limits.
+Start with the [four-amine notebook](amines/notebook.qmd) for the reported
+MEA, DEA, MDEA and AMP parameterizations, fitting plots and phase assessments.
+The [checked analysis inventory](authority.json) names the canonical Wheel W
+revision in `amines/results/move/` and the supporting records still read from
+the earlier amine folders.
 
-On 2026-10-20 the owner adopted [A7](mea_parameter_bundle/notebook.qmd#working-record) and approved manuscript use. Its overview owns the adopted values and conditions; [joint calibration](mea_parameter_bundle/joint-recalibration/index.qmd) records the detailed evidence. Earlier records remain in the [parameter history](mea_parameter_bundle/results/parameter-record-history.csv).
+The [MEA parameter bundle archive](../docs/scientific/MEA_PARAMETER_BUNDLE_ARCHIVE.md)
+records historical diagnoses and explains how to retrieve evidence from the
+[archived overview](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/notebook.qmd), including the
+[October 2026 A7 adoption](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/a7-paper-evidence/README.md).
 
-The historical [independent chemical temperature study](mea_parameter_bundle/results/temperature-reanchor-140/stage-2/comparison-scores.csv) retains its own cohort scores, input identities and limits. It is separate from A7 adoption.
+The independent chemical-temperature study retains its own inputs and limits.
+[Archived cohort scores](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/temperature-reanchor-140/stage-2/comparison-scores.csv).
 
 ## Published pages
 
 | Group | Pages |
 |:--|:--|
 | Amine study | [Fit, phase and property records](amines/notebook.qmd) |
-| MEA parameter bundle | [Overview](mea_parameter_bundle/notebook.qmd) |
-| MEA parameter studies | [A7 joint calibration](mea_parameter_bundle/joint-recalibration/index.qmd) · [High-temperature pressure](mea_parameter_bundle/high-temperature/index.qmd) · [Neutral CO₂](mea_parameter_bundle/neutral-co2/index.qmd) · [Loaded density and phase](mea_parameter_bundle/loaded-density/index.qmd) |
-| Parameter and Engine history | [Joint recalibration history](mea_parameter_bundle/joint-recalibration-history/index.qmd) · [Heat F1 predecessor](mea_parameter_bundle/heat-f1/index.qmd) · [Engine transfers](mea_parameter_bundle/engine-adoptions/index.qmd) |
-| Remaining questions | [Open work](mea_parameter_bundle/open-work/index.qmd) |
-| Historical formulation studies | [Neutral MEA–water fit](mea_parameter_bundle/neutral-mea-water/index.qmd) · [CO₂ dispersion and R4 calibration](mea_parameter_bundle/co2-r4-calibration/index.qmd) · [Born and permittivity study](mea_parameter_bundle/born-permittivity/index.qmd) · [Association topology analysis](mea_parameter_bundle/association-topology/index.qmd) |
-| Earlier coupled assessment | [Reaction-temperature fit](mea_parameter_bundle/reaction-temperature-fit/index.qmd) · [Calorimetry and thermal assessment](mea_parameter_bundle/calorimetry/index.qmd) · [Coupling and parameter identification](mea_parameter_bundle/coupling-and-identification/index.qmd) |
-| Historical background | [Historical ionic/speciation fit](mea_parameter_bundle/ionic-speciation-fit/index.qmd) · [Historical designs and discarded strategies](mea_parameter_bundle/historical-designs/index.qmd) |
 | MDEA extension | [Kuranov constant ion–water fit](mdea_kuranov_refit/notebook.qmd) |
 | Source tracing | [MEA evidence map](evidence-map.qmd) |
 
 ## Folder roles for parameter development
 
-The physical folders stay with the result or source owner that created them.
-The table below groups them by the role each record plays in reaching an
-accepted parameter suite:
-
 | Role | Folders and purpose |
 |:--|:--|
-| Parameter bundle | `mea_parameter_bundle/` — adopted parameter overview, formulation studies, coupled assessment, and historical bundle background. This is the only active parameter-development parent. |
+| Current parameter development | `amines/` owns the four-amine workflow and reported revision. Its earlier results and prototypes include supporting evidence under frozen legacy roots. |
+| Historical parameter bundle | `mea_parameter_bundle/` retains inputs and evidence needed by existing readers. The archive tag preserves the full pre-retirement tree. |
 | Retired exploration | `toybox/ionic_parameter_fit_playground/` — retained rejection record only; retain for traceability and exclude from promotion. |
 
 The remaining records are source-qualification, reference, or audit analyses without
@@ -46,6 +44,9 @@ a hosted report. The retired studies are in the [archive tag](https://github.com
 - Register a report with `python3 manuscript.py include . <report.qmd>
   --title <title> [--group <group>]`; an unregistered `.qmd` is not rendered.
 - Keep evidence, scripts, and results in the analysis directory that owns them.
+- Write exploratory runs to ignored scratch at .pse-runs/&lt;study&gt;/&lt;run&gt;/.
+  Retain compact case tables and unique diagnostics for never-integrated runs
+  in approved storage outside the repository before scratch cleanup.
 - Keep page front matter for content-specific metadata, shared presentation in
   `_quarto.yml`, and published-page and sidebar membership in
   `_cse-manuscript.json`.

@@ -124,7 +124,7 @@ A cations and both carbamates remain m=1 nonassociating spheres with same-sign d
 
 ### Stability in the objective and at which states
 
-Adopt the **method**, not MEA's acceptance percentages, from [#255](https://github.com/tannerpolley/Amine-Thermodynamics/issues/255) and [its retained design and results](../mea_parameter_bundle/results/stable-refit-255/README.md). That study moved an unstable wide-bound fit to an available/no-descent candidate with data cost 148.510546 versus 148.883260 on 307 rows, using 1903 enforced states and separate check grids. Its physical results and numerical availability band do not transfer to PZ.
+Adopt the **method**, not MEA's acceptance percentages, from [#255](https://github.com/tannerpolley/Amine-Thermodynamics/issues/255) and [its retained design and results](https://github.com/tannerpolley/Amine-Thermodynamics/blob/archive/mea_parameter_bundle/pre-480-retirement/analyses/mea_parameter_bundle/results/stable-refit-255/README.md). That study moved an unstable wide-bound fit to an available/no-descent candidate with data cost 148.510546 versus 148.883260 on 307 rows, using 1903 enforced states and separate check grids. Its physical results and numerical availability band do not transfer to PZ.
 
 Use the native parameter-fitting interface `reg.stability(parameters, liquid_parent, scale=s, pressure_reference=bubble_problem, pressure_ratio=c)` alongside the existing 294 data observations. It searches Full optimized trials with candidate-dependent bubble reference pressure. The objective is
 
