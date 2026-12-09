@@ -2,6 +2,7 @@ import json
 import shutil
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -129,6 +130,13 @@ def test_project_reports_invalid_explicit_base(repo):
     expect(project(repo, "structure", "--base-ref", "missing-commit"), 2, "--base-ref is not a commit")
 
 
+def test_project_requires_authority_in_the_staged_tree(enrolled):
+    inventory = "analyses/authority.json"
+    git(enrolled, "rm", "--cached", inventory)
+    assert (enrolled / inventory).is_file()
+    expect(project(enrolled, "structure", "--staged"), 1, inventory, "repository must be enrolled")
+
+
 @pytest.mark.parametrize("path", [
     ".pse-runs/test/result.csv",
     ".snakemake/log/output.log",
@@ -174,18 +182,71 @@ def test_resolve_checks_review_and_working_tree_for_current_members(enrolled, ti
     expect(authority(enrolled, *args), 1, "current fingerprint is stale")
 
 
-def test_project_cli_enforces_all_changed_file_size_caps(repo):
-    write(repo, "large.json", " " * 102401)
-    write(repo, "overlong.json", "{}\n" * 3001)
-    write(repo, "large.csv", "x" * 1048577)
-    write(repo, "large.bin", "\0" * 5242881)
-    git(repo, "add", "large.json", "overlong.json", "large.csv", "large.bin")
-    expect(
-        project(repo, "structure"),
-        1,
+def test_project_cli_enforces_all_changed_file_size_caps(enrolled):
+    files = {
+        "large.json": '"' + "x" * 102399 + '"',
+        "overlong.json": "[\n" + "\n" * 2999 + "]",
+        "large.csv": "x" * 1048577,
+        "large.bin": "\0" * 5242881,
+    }
+    for path, content in files.items():
+        write(enrolled, path, content)
+    git(enrolled, "add", *files)
+    messages = (
         "Oversized changed files:",
         "large.json: 102401 bytes > 102400",
         "overlong.json: 3001 lines > 3000",
         "large.csv: 1048577 bytes > 1048576",
         "large.bin: 5242881 bytes > 5242880",
     )
+    expect(project(enrolled, "structure"), 1, *messages)
+
+    (enrolled / "large.json").unlink()
+    for path in ("overlong.json", "large.csv", "large.bin"):
+        write(enrolled, path, "{}\n")
+    expect(project(enrolled, "structure", "--staged"), 1, *messages)
+
+
+def test_display_reads_require_reviewed_bytes(enrolled, monkeypatch):
+    from analyses.amines import displays
+    from scripts.check_analysis_authority import AuthorityError
+
+    monkeypatch.setattr(displays, "ROOT", enrolled)
+    monkeypatch.setattr(displays, "record_paths", {})
+    monkeypatch.setattr(displays, "stage_records", {})
+    monkeypatch.setattr(displays, "sources", {})
+    catalog = {RESULT: {"record": "fixture", "disposition": "current", "c_disposition": "retain-in-place"}}
+    displays.register_records(catalog)
+    assert displays.read(RESULT) == [{"pressure_kpa": "100"}]
+
+    write(enrolled, RESULT, "pressure_kpa\n101\n")
+    with pytest.raises(AuthorityError, match="working-tree bytes differ from committed blob"):
+        displays.read(RESULT)
+
+    git(enrolled, "add", RESULT)
+    git(enrolled, "commit", "-m", "Change a reviewed display input")
+    displays.register_records(catalog)
+    with pytest.raises(AuthorityError, match="current fingerprint is stale"):
+        displays.read(RESULT)
+
+
+def test_deposit_recovers_only_regular_archive_inputs(repo):
+    from scripts.stage_manuscript_deposit import archive_bytes
+
+    path = Path("analyses/mea_parameter_bundle/results/retired.json")
+    payload = b'{"retained": true}\r\n'
+    (repo / path).parent.mkdir(parents=True)
+    (repo / path).write_bytes(payload)
+    symlink = path.with_name("symlink.json")
+    (repo / symlink).symlink_to(path.name)
+    git(repo, "add", str(path), str(symlink))
+    git(repo, "commit", "-m", "Retain fixture bundle")
+    git(repo, "tag", "archive/mea_parameter_bundle/pre-480-retirement")
+    git(repo, "rm", str(path), str(symlink))
+    git(repo, "commit", "-m", "Retire fixture bundle")
+
+    assert sha256(archive_bytes(repo, path)).digest() == sha256(payload).digest()
+    with pytest.raises(FileNotFoundError, match="missing.json"):
+        archive_bytes(repo, path.with_name("missing.json"))
+    with pytest.raises(ValueError, match="regular file"):
+        archive_bytes(repo, symlink)

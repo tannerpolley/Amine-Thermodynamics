@@ -4,9 +4,9 @@ import argparse
 from ast import literal_eval
 import collections
 import csv
-from functools import reduce
+from functools import cache, reduce
 import gzip
-from hashlib import sha256
+from hashlib import sha1, sha256
 from io import BytesIO
 import json
 import math
@@ -74,6 +74,7 @@ record_paths = {}
 
 
 def register_records(catalog):
+    authority_reader.cache_clear()
     for key, row in catalog.items():
         if "record" not in row or row["disposition"] in ("comparison-only", "orphan"):
             continue
@@ -109,12 +110,64 @@ def register_records(catalog):
     record_paths[STUDY + "results/MDEA/property-comparisons/A.json.gz"] = W_MDEA_PROPERTIES
 
 
+@cache
+def authority_reader(root):
+    if not (root / ".git").exists():  # A staged deposit contains the already checked files.
+        return None
+
+    from scripts import check_analysis_authority as authority
+
+    inventory = authority.load_authority(root)
+    if inventory is None:
+        authority._fail("not tracked in HEAD; the repository is not enrolled")
+    _, _, _, tree = authority._snapshot(root, staged=False)
+    declared = {}
+    for study_id, study in inventory["studies"].items():
+        inputs = authority._inputs(study).values()
+        for tier, logical_key, path, _ in authority._artifacts(study):
+            if path in declared:
+                authority._fail("duplicate artifact ownership", path)
+            declared[path] = (study_id, logical_key, tier, tier == "current" or path in inputs)
+    checked = set()
+
+    def read_record(key, path):
+        if key not in declared:
+            return path.read_bytes()
+        if problem := authority._file_problem(tree, key):
+            authority._fail(problem, key)
+        if path.is_symlink() or not path.is_file():
+            authority._fail("working-tree file is missing or not a regular file", key)
+
+        blob = tree[key][1]
+        study_id, logical_key, tier, needs_review = declared[key]
+        # Resolve the first read in each group. A fingerprint covers all current members of a study.
+        group = (study_id, needs_review)
+        if group not in checked:
+            resolved = authority.resolve_artifact(root, study_id, logical_key, tier=tier)
+            if resolved["path"] != key or resolved["blob"] != blob:
+                authority._fail("authority changed during display generation", key)
+            checked.add(group)
+
+        # Check the bytes being returned, including on repeated reads of the same path.
+        raw = path.read_bytes()
+        header = f"blob {len(raw)}\0".encode("ascii")
+        digest = sha1(header, usedforsecurity=False) if len(blob) == 40 else sha256(header)
+        digest.update(raw)
+        if digest.hexdigest() != blob:
+            authority._fail("working-tree bytes differ from committed blob; restore or commit and re-review before use", key)
+        return raw
+
+    return read_record
+
+
 def read(name):
     path = Path(name)
     if not path.is_absolute():
         path = ROOT / path
     key = record_paths[normpath(path.relative_to(ROOT).as_posix())]
-    raw = stage_records[key].read_bytes()
+    reader = authority_reader(ROOT)
+    record = stage_records[key]
+    raw = reader(key, record) if reader else record.read_bytes()
     sources[key] = sha256(raw).hexdigest()
     data = gzip.decompress(raw) if path.suffix == ".gz" else raw
     if path.name.removesuffix(".gz").endswith(".json"):
