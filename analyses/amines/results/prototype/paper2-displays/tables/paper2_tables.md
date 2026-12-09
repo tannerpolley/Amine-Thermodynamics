@@ -63,9 +63,9 @@ Notes: Segment diameters tie Debye–Hückel/Born (1.0×) and packing (0.88×) d
 | CESAR1 C4-heat | Brúder P_CO₂ | Held out | 49/49 | 36.86 | +7.36 | C0: 74.32; A12 C5: 42.13 |
 | CESAR1 C4-heat | Tong P_tot | Held out | 99/99 | 36.69 | -35.95 | C0: 26.68; A12 C5: 36.91 |
 | CESAR1 C4-heat | Li P_CO₂ (in-range) | Held out | 58/58 | 36.36 | -15.15 | C0: 63.08; A12 C5: 54.71 |
-| MDEA+PZ M0 | Kamps P_tot | Zero-fit pred. | 10/10 | 39.11 | -32.18 | M2 (M2 fit): 41.23; A12 M0: 44.17 |
-| MDEA+PZ M0 | Bishnoi P_CO₂ | Zero-fit pred. | 13/13 | 77.78 | -77.78 | M2 (M2 fit): 24.52; A12 M0: 41.09 |
-| MDEA+PZ M0 | Derks P_CO₂ | Zero-fit pred. | 84/100 | 17.97 | +0.33 | M2 (Held out): 51.28; A12 M0: 77.90 |
+| MDEA+PZ M0 | Kamps P_tot | Zero-fit pred. | 10/10 | 39.11 | -32.18 | M2 (fit): 41.23; A12 M0: 44.17 |
+| MDEA+PZ M0 | Bishnoi P_CO₂ | Zero-fit pred. | 13/13 | 77.78 | -77.78 | M2 (fit): 24.52; A12 M0: 41.09 |
+| MDEA+PZ M0 | Derks P_CO₂ | Zero-fit pred. | 84/100 | 17.97 | +0.33 | M2 (held out): 51.28; A12 M0: 77.90 |
 | MEA+MDEA 3-pair | Austgen T.III P_CO₂ | Calibration | 16/16 | 24.15 | +8.40 | Transfer: 76.49 |
 | DEA+MDEA zero-fit | Austgen T.IV P_CO₂ | Zero-fit pred. | 16/16 | 17.96 | -17.11 | — |
 | MEA+AMP zero-fit | Choi T.3 9/21 wt% P_CO₂ | Zero-fit pred. | 22/22 | 27.47 | -21.60 | — |
@@ -73,12 +73,14 @@ Notes: Segment diameters tie Debye–Hückel/Born (1.0×) and packing (0.88×) d
 | MEA+AMP zero-fit | Choi T.3 21/9 wt% P_CO₂ (all) | Zero-fit pred. | 23/23 | 104.95 | +63.17 | — |
 | MEA+AMP zero-fit | Choi T.3 21/9 wt% (omit 0.025 kPa) | Sensitivity | 22/22 | 25.14 | -18.54 | — |
 
+ᵃ Kamps source row 8 reports a solid precipitate and is excluded from pressure scoring (94/95 scored); PZ Round 4 inherits 2 December stability cuts at the Kamps row 68 stock with 0 Kamps pressure residuals in the objective. Yi (2024) values are eNRTL correlation AARDs on fitted datasets; Derks MDEA+PZ has 84 measured rows among 100 listed states.
+
 ## Table 3 — Four-Solid Liquidus and Crystallization Summary
 
 | Benchmark / Condition | Role | Coverage | Round 4 Result |
 |---|---|---|---|
 | Fosbøl T1 · PZ–H₂O (ice) | Prediction (fixed law) | 12 rows | Assigned MAE 0.16 K (bias -0.16 K); 12/12 phase matches |
-| Fosbøl T1 · PZ–H₂O (3 PZ solids) | Solid-law refit | 48 total | Assigned MAE 1.35 K (PZ·6H₂O), 1.78 K (PZ·½H₂O), 2.16 K (PZ); E1 4.38 wt% / -1.55 °C, peak 44.35 wt% / 41.69 °C, E2 61.63 wt% / 35.91 °C, P1 77.72 wt% / 68.79 °C |
+| Fosbøl T1 · PZ–H₂O (3 PZ solids) | Solid-law refit | 36 rows | Assigned MAE 1.35 K (PZ·6H₂O), 1.78 K (PZ·½H₂O), 2.16 K (PZ); E1 4.38 wt% / -1.55 °C, peak 44.35 wt% / 41.69 °C, E2 61.63 wt% / 35.91 °C, P1 77.72 wt% / 68.79 °C |
 | Fosbøl T2 · AMP–H₂O (ice) | Prediction (AMP Fit A) | 14 rows | Ice-onset MAE 0.89 K (bias +0.03 K); 14/14 matches |
 | Fosbøl T3 · Unloaded CESAR1 | Coupled calibration | 24 rows | First-solid MAE 1.41 K (C4-heat, 16/24 matches) vs. 1.42 K (C5-dicarb) |
 | Hilliard App. I.1 · Unloaded PZ DSC | Held-out prediction | 45 rows | Liquidus MAE 3.95 K, bias -2.81 K, 37/45 phase matches (5 °C/min DSC ramp) |
@@ -97,7 +99,7 @@ Each duty cell lists `Q_des / Q_sens / Q_vap / Total` in GJ/t CO₂, ranked by 1
 | MEA + MDEA 3-pair (15/35) | 1.610 / 0.708 / 0.279 / **2.596**† | 1.607 / 0.622 / 0.257 / **2.487**† | 1.588 / 0.565 / 0.247 / **2.399**† | Cond. 1/13 | 114/301 |
 | DEA + MDEA zero-fit (15/35) | 1.588 / 0.800 / 0.299 / **2.686** | 1.585 / 0.751 / 0.250 / **2.586** | 1.552 / 0.720 / 0.218 / **2.490** | Clear 0/13 | 0/301 |
 | CESAR1 C4-heat (26.6/12.8) | 1.861 / 0.434 / 0.455 / **2.750** | 1.898 / 0.394 / 0.357 / **2.649** | 1.899 / 0.371 / 0.284 / **2.555** | Clear 0/27 | 0/1,637 avail. (10 unavail. at 160 °C) |
-| MEA + AMP zero-fit (15/15) | 1.659 / 0.750 / 0.357 / **2.766** | 1.683 / 0.656 / 0.306 / **2.646** | 1.690 / 0.592 / 0.271 / **2.553** | Clear 0/13 | 0/943 |
+| MEA + AMP zero-fit (15/15) | 1.659 / 0.750 / 0.357 / **2.766** | 1.683 / 0.656 / 0.306 / **2.646** | 1.690 / 0.592 / 0.271 / **2.553** | Clear 0/13 | 0/39 (3-stock duty); 0/943 census |
 | MEA PAS′ (30) | 1.850 / 0.649 / 0.294 / **2.793** | 1.865 / 0.538 / 0.253 / **2.656** | 1.864 / 0.469 / 0.224 / **2.557** | Clear 0/7 | Duty set only |
 | MEA P0 (30) | 1.804 / 0.675 / 0.345 / **2.823** | 1.824 / 0.551 / 0.301 / **2.677** | 1.830 / 0.475 / 0.270 / **2.574** | Clear 0/7 | Duty set only |
 | PZ Round 4 (30.1) | 1.823 / 0.553 / 0.499 / **2.876** | 1.905 / 0.469 / 0.406 / **2.779** | 1.964 / 0.418 / 0.332 / **2.714** | Clear 0/7 | 5/3,893 |

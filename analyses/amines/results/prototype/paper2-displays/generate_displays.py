@@ -60,7 +60,6 @@ INPUT_PATHS: dict[str, str] = {
     "pz_freeman_points_r4": "analyses/amines/results/prototype/pz-round4-benchmark-sle/freeman_points_round4.csv",
     "freeman_fig1": "analyses/amines/results/prototype/pz-heldout-benchmark/freeman_fig1.csv",
     "fosbol_sle": "analyses/amines/results/prototype/pz-fosbol-sle/fosbol_2011_sle.csv",
-    "fosbol_curves": "analyses/amines/results/prototype/pz-fosbol-sle/sle_curves.csv",
     "stage1_comparison": "analyses/pz/results/stage1-comparison.json",
     "stage1_se": "analyses/pz/results/stage1-conditional-se.csv",
     "cesar1_packet": "analyses/amines/results/prototype/paper2-cesar1-round4/packet_cesar1_round4.json",
@@ -377,17 +376,18 @@ def build_fig2(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     crossings = inv["crossings"]
     peak = inv["hexahydrate_peak"]
     fos_rows = [r for r in data["fosbol_sle"] if r["table"] == "1"]
-    hill_rows = [r for r in data["pz_unloaded_sle"] if r["source"] == "Hilliard I.1"]
-    curve_rows = [r for r in data["fosbol_curves"] if r["series"] == "unloaded liquidus"]
+    pz_unloaded_rows = [r for r in data["pz_unloaded_sle"] if float(r["w_AMP"]) == 0.0]
+    hill_rows = [r for r in pz_unloaded_rows if r["source"] == "Hilliard I.1"]
     freeman_obs = data["freeman_fig1"]
     f_r4 = data["pz_freeman_curves_r4"]
     f_a12 = data["pz_freeman_curves_a12"]
     loaded_scores = pz_pkt["loaded_sle"]
+    p_sle_kpa = int(round(float(data["pz_solid_laws"]["pressure_Pa"]) / 1000.0))
 
     fig = plt.figure(figsize=(8.0, 4.45))
     gs = fig.add_gridspec(2, 2, width_ratios=(1.22, 1.0), wspace=0.30, hspace=0.22)
 
-    # Panel (a): Unloaded PZ-H2O 4-solid phase diagram
+    # Panel (a): Unloaded PZ-H2O 4-solid phase diagram (strictly Round 4 liquidus records)
     ax_a = fig.add_subplot(gs[:, 0])
     solid_meta = [
         ("ice", "Ice (fixed law)", BLUE, "-"),
@@ -399,17 +399,25 @@ def build_fig2(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     e2 = (crossings["E2"]["w_PZ"] * 100.0, crossings["E2"]["T_K"] - 273.15)
     p1 = (crossings["P1"]["w_PZ"] * 100.0, crossings["P1"]["T_K"] - 273.15)
     pk = (peak["w_PZ"] * 100.0, peak["T_K"] - 273.15)
+    at20 = (inv["at_20C"]["w_PZ"] * 100.0, 20.0)
 
     branch_anchors = {
         "ice": ([], [e1]),
-        "PZ·6H2O": ([e1], [e2]),
+        "PZ·6H2O": ([e1, at20, pk], [e2]),
         "PZ·½H2O": ([e2], [p1]),
         "PZ": ([p1], []),
     }
     for s_key, s_lab, col, ls in solid_meta:
-        sub = [(float(r["w_PZ"]) * 100.0, float(r["T_K"]) - 273.15) for r in curve_rows if r["solid"] == s_key]
+        sub = [
+            (float(r["w_PZ"]) * 100.0, float(r["liquidus_K"]) - 273.15)
+            for r in pz_unloaded_rows
+            if r["phase_at_onset"] == s_key
+        ]
         left_a, right_a = branch_anchors[s_key]
-        pts = sorted(left_a + sub + right_a, key=lambda t: t[0])
+        dedup: dict[float, float] = {}
+        for wx, ty in left_a + sub + right_a:
+            dedup[round(wx, 6)] = ty
+        pts = sorted(dedup.items(), key=lambda t: t[0])
         ax_a.plot([p[0] for p in pts], [p[1] for p in pts], color=col, ls=ls, lw=1.8, label=s_lab, zorder=3)
 
     # Observations: Fosbol Table 1 (filled circles) & Hilliard App. I.1 DSC (open diamonds)
@@ -444,7 +452,7 @@ def build_fig2(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         (e1, f"E1 ({e1[0]:.1f}%, {e1[1]:.1f} °C)", (10, -14), "left"),
         (pk, f"Peak ({pk[0]:.1f}%, {pk[1]:.1f} °C)", (-26, 36), "center"),
         (e2, f"E2 ({e2[0]:.1f}%, {e2[1]:.1f} °C)", (10, -16), "left"),
-        (p1, f"P1 ({p1[0]:.1f}%, {p1[1]:.1f} °C)", (-46, 14), "center"),
+        (p1, f"P1 ({p1[0]:.1f}%, {p1[1]:.1f} °C)", (-10, 18), "right"),
     ]
     for (wx, ty), txt, offset, ha in inv_annots:
         ax_a.plot(wx, ty, marker="o", color=CHARCOAL, mfc="white", ms=4.5, mew=1.1, zorder=6)
@@ -460,13 +468,13 @@ def build_fig2(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             zorder=7,
         )
 
-    ax_a.set_xlim(-2, 102)
-    ax_a.set_ylim(-14, 122)
+    ax_a.set_xlim(-2, 95)
+    ax_a.set_ylim(-14, 108)
     ax_a.xaxis.set_major_locator(MultipleLocator(20))
     ax_a.yaxis.set_major_locator(MultipleLocator(20))
     ax_a.set_xlabel("Piperazine mass fraction (wt%)")
     ax_a.set_ylabel("Liquidus temperature (°C)")
-    ax_a.set_title("(a)  Unloaded PZ–H$_2$O four-solid phase diagram", loc="left")
+    ax_a.set_title("(a)  Unloaded PZ–H$_2$O phase diagram (Round 4)", loc="left")
     ax_a.grid(True, alpha=0.25)
 
     # Clean internal legend for panel (a)
@@ -555,17 +563,18 @@ def build_fig2(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         ax.xaxis.set_major_locator(MultipleLocator(0.10))
         ax.yaxis.set_major_locator(MultipleLocator(10))
         ax.set_ylabel("Temperature (°C)")
-        ax.set_title(f"({panel_tag})  Loaded {m_val} mol PZ/kg water (100 kPa)", loc="left")
+        ax.set_title(f"({panel_tag})  Loaded {m_val} mol PZ/kg water ({p_sle_kpa} kPa)", loc="left")
         ax.grid(True, alpha=0.25)
 
     ax_b.tick_params(labelbottom=False)
     ax_c.set_xlabel("CO$_2$ loading (mol CO$_2$/mol alkalinity)")
 
+    n_rich_limits = int(loaded_scores["round4"]["rich_limits"])
     leg_bc = [
         Line2D([], [], color=BLUE, ls="-", lw=1.7, label="Round 4 (monotonic descent)"),
         Line2D([], [], color=SLATE, ls="--", lw=1.7, label="A12 liquid-only"),
         Line2D([], [], color=CHARCOAL, marker="o", mfc=CHARCOAL, ls="none", ms=4.8, label="Freeman lean transition"),
-        Line2D([], [], color=VERMILION, marker="^", mfc="white", ls="none", ms=5.2, mew=1.0, label="Freeman rich liquid limit (4 pts)"),
+        Line2D([], [], color=VERMILION, marker="^", mfc="white", ls="none", ms=5.2, mew=1.0, label=f"Freeman rich liquid limit ({n_rich_limits} pts)"),
     ]
     fig.legend(
         handles=leg_bc,
@@ -725,20 +734,48 @@ def build_fig3(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             label=lbl,
             zorder=4,
         )
-    ax_c.axhline(-10.0, color=SLATE, ls=":", lw=0.9)
-    ax_c.text(0.01, -8.4, "Floor (−10 °C): undersat. $\\alpha \\geq 0.40$", fontsize=6.3, color=SLATE)
-    ax_c.axvspan(0.60, 0.82, color=TINT_WARN, alpha=0.95, zorder=0)
-    ax_c.axvline(0.60, color=VERMILION, ls="--", lw=0.85, alpha=0.8)
+    c4_loaded_rows = [r for r in c4_onsets if r["cohort"] == "loaded"]
+    floor_c = round(min(float(r["search_lo_K"]) for r in c4_loaded_rows) - 273.15)
+    alpha_undersat_min = min(
+        float(x["alpha"])
+        for x in c1["arms"]["C4-heat"]["loaded_SLE"]["all_onsets"]
+        if x["status"] != "available"
+    )
+    morlando_alpha_min = min(float(x["alpha"]) for x in c1["arms"]["C4-heat"]["loaded_SLE"]["near_25C_rich_side"])
+    n_basis_solids = len(c1["solids_log_K_a_b_c"])
+    floor_lbl = f"{floor_c:d}".replace("-", "−")
+    ax_c.axhline(float(floor_c), color=SLATE, ls=":", lw=0.9)
     ax_c.text(
-        0.71,
-        15.0,
-        "Omitted rich\nH$^+$PZCOO$^-$·H$_2$O\n(Morlando\n$\\alpha > 0.60$)",
-        fontsize=6.4,
+        0.01,
+        floor_c + 1.5,
+        f"Floor ({floor_lbl} °C): undersat. $\\alpha \\geq {alpha_undersat_min:.2f}$",
+        fontsize=6.2,
+        color=SLATE,
+    )
+    ax_c.axvspan(morlando_alpha_min, 0.96, color=TINT_WARN, alpha=0.95, zorder=0)
+    ax_c.axvline(morlando_alpha_min, color=VERMILION, ls="--", lw=0.85, alpha=0.8)
+    ax_c.text(
+        0.78,
+        24.5,
+        f"Observed precipitation\n(Morlando $\\alpha > {morlando_alpha_min:.2f}$,\nsampling prevented)",
+        fontsize=5.5,
         color=VERMILION,
         ha="center",
         va="center",
+        zorder=5,
     )
-    ax_c.set_xlim(-0.02, 0.82)
+    ax_c.text(
+        0.785,
+        7.0,
+        f"Candidate H$^+$PZCOO$^-$·H$_2$O\nomitted from {n_basis_solids}-solid basis",
+        fontsize=4.9,
+        color=CHARCOAL,
+        ha="center",
+        va="center",
+        bbox={"boxstyle": "round,pad=0.18", "facecolor": "white", "edgecolor": "#D5C4B4", "alpha": 0.94},
+        zorder=5,
+    )
+    ax_c.set_xlim(-0.02, 0.96)
     ax_c.set_ylim(-12, 35)
     ax_c.xaxis.set_major_locator(MultipleLocator(0.2))
     ax_c.yaxis.set_major_locator(MultipleLocator(10))
@@ -746,7 +783,7 @@ def build_fig3(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     ax_c.set_ylabel("PZ$\\cdot$6H$_2$O onset (°C)")
     ax_c.set_title("(c)  Loaded CESAR1 hexahydrate boundary", loc="left")
     ax_c.grid(True, alpha=0.25)
-    ax_c.legend(loc="upper center", bbox_to_anchor=(0.45, 0.99), fontsize=6.8, ncol=1, handlelength=1.8)
+    ax_c.legend(loc="upper center", bbox_to_anchor=(0.35, 0.99), fontsize=6.6, ncol=1, handlelength=1.7)
 
     leg_fig = [
         Line2D([], [], color=col, marker=mkr, mfc=mfc, ls="none", ms=5.2, mew=1.0, label=lab)
@@ -785,13 +822,16 @@ def build_fig4(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     ax_a.plot(gp, gp * 2.0, color=SLATE, lw=0.7, ls=":", zorder=1)
     ax_a.plot(gp, gp * 0.5, color=SLATE, lw=0.7, ls=":", zorder=1)
 
+    n_derks = int(mp["vle_metrics"]["M0"]["Derks"]["scored"])
+    n_kamps = int(mp["vle_metrics"]["M0"]["Kamps"]["scored"])
+    n_bishnoi = int(mp["vle_metrics"]["M0"]["Bishnoi"]["scored"])
     parity_series = [
-        ("M0", "Derks", "M0 Derks (held out, 84)", BLUE, "o", BLUE, 20),
-        ("M2", "Derks", "M2 Derks (held out, 84)", VERMILION, "^", "none", 22),
-        ("M0", "Kamps", "M0 Kamps ($P_{\\mathrm{tot}}$, 10)", GREEN, "s", GREEN, 22),
-        ("M2", "Kamps", "M2 Kamps (fitted, 10)", GREEN, "s", "none", 24),
-        ("M0", "Bishnoi", "M0 Bishnoi (13)", PLUM, "D", PLUM, 18),
-        ("M2", "Bishnoi", "M2 Bishnoi (fitted, 13)", PLUM, "D", "none", 20),
+        ("M0", "Derks", f"M0 Derks (held out, {n_derks})", BLUE, "o", BLUE, 20),
+        ("M2", "Derks", f"M2 Derks (held out, {n_derks})", VERMILION, "^", "none", 22),
+        ("M0", "Kamps", f"M0 Kamps ($P_{{\\mathrm{{tot}}}}$, {n_kamps})", GREEN, "s", GREEN, 22),
+        ("M2", "Kamps", f"M2 Kamps (fitted, {n_kamps})", GREEN, "s", "none", 24),
+        ("M0", "Bishnoi", f"M0 Bishnoi ({n_bishnoi})", PLUM, "D", PLUM, 18),
+        ("M2", "Bishnoi", f"M2 Bishnoi (fitted, {n_bishnoi})", PLUM, "D", "none", 20),
     ]
     for arm, camp, lbl, col, mkr, mfc, sz in parity_series:
         pts = [
@@ -824,9 +864,9 @@ def build_fig4(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     # Panel (b): Campaign AARD comparison (Round-4 M0 vs M2 vs A12 M0)
     ax_b = fig.add_subplot(gs[0, 1])
     camps = [
-        ("Derks", "Derks $P_{\\mathrm{CO_2}}$\n(held out, 84)", False),
-        ("Kamps", "Kamps $P_{\\mathrm{tot}}$\n(M2 fit, 10)", True),
-        ("Bishnoi", "Bishnoi $P_{\\mathrm{CO_2}}$\n(M2 fit, 13)", True),
+        ("Derks", f"Derks $P_{{\\mathrm{{CO_2}}}}$\n(held out, {n_derks})", False),
+        ("Kamps", f"Kamps $P_{{\\mathrm{{tot}}}}$\n(M2 fit, {n_kamps})", True),
+        ("Bishnoi", f"Bishnoi $P_{{\\mathrm{{CO_2}}}}$\n(M2 fit, {n_bishnoi})", True),
     ]
     r4_m0 = mp["vle_metrics"]["M0"]
     r4_m2 = mp["vle_metrics"]["M2"]
@@ -882,6 +922,7 @@ def build_fig4(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     norm = mcolors.TwoSlopeNorm(vmin=-4.0, vcenter=0.0, vmax=3.0)
     cmap = plt.get_cmap("RdBu_r")
 
+    mp_margins = {(m["arm"], m["stock"], m["loading"]): m for m in mp["solids"]["margins"]}
     last_mesh = None
     for ax, stock, tag in ((ax_c, "45/5", "c"), (ax_d, "35/15", "d")):
         mat = np.full((len(temps_c), len(alphas)), np.nan)
@@ -912,8 +953,8 @@ def build_fig4(out_dir: Path, data: dict[str, Any]) -> list[Path]:
                 label="PZ$\\cdot$6H$_2$O boundary (SI = 0)",
                 zorder=5,
             )
-            t_unl = b_pts[0][1]
-            t_lod = b_pts[1][1] if len(b_pts) > 1 else t_unl
+            t_unl = float(mp_margins[("M0", stock, "unloaded")]["highest_crossing"]["T_K"]) - 273.15
+            t_lod = float(mp_margins[("M0", stock, "loaded")]["highest_crossing"]["T_K"]) - 273.15
             ax.text(
                 0.97,
                 0.96,
@@ -938,9 +979,18 @@ def build_fig4(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             zorder=5,
         )
         if stock == "45/5":
+            si_40_m0 = next(
+                float(r["SI_PZ·6H2O_decades"])
+                for r in sle_grid
+                if r["arm"] == "M0"
+                and r["stock"] == "45/5"
+                and abs(float(r["T_K"]) - 313.15) < 0.01
+                and abs(float(r["alpha"]) - 0.25) < 0.001
+            )
+            si_40_lbl = f"SI = {si_40_m0:.2f}".replace("-", "−")
             ax.plot(0.25, 40.0, marker="o", color=CHARCOAL, mfc="white", ms=4.8, mew=1.05, zorder=6)
             ax.annotate(
-                "SI = −3.65",
+                si_40_lbl,
                 xy=(0.25, 40.0),
                 xytext=(0.22, 53.0),
                 fontsize=6.5,
@@ -1018,9 +1068,11 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             label=lbl,
             zorder=4 if arm == "three_pair_fit" else 3,
         )
+    metric_lookup = {(r["blend"], r["arm"], r["composition"], r["subset"]): float(r["aard_pct"]) for r in vle_metrics}
+    omit_val = metric_lookup[("MEA+AMP", "zero_fit", "21/9 wt%", "omit 0.025 kPa")]
     if outlier_pt is not None:
         ax_a.annotate(
-            "0.025 kPa pt\n(omit: 25.1%)",
+            f"{outlier_pt[0]:.3f} kPa pt\n(omit: {omit_val:.1f}%)",
             xy=outlier_pt,
             xytext=(3.2, 0.032),
             fontsize=6.3,
@@ -1041,7 +1093,6 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
 
     # Panel (b): Non-PZ VLE AARD summary
     ax_b = fig.add_subplot(gs[1, 0])
-    metric_lookup = {(r["blend"], r["arm"], r["composition"], r["subset"]): float(r["aard_pct"]) for r in vle_metrics}
     aard_rows = [
         ("MEA+MDEA 3-pair [Cal.]", ("MEA+MDEA", "three_pair_fit", "2 M + 2 M", "all rows"), BLUE, "o", True),
         ("MEA+MDEA transfer", ("MEA+MDEA", "transfer", "2 M + 2 M", "all rows"), SLATE, "s", False),
@@ -1050,7 +1101,6 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         ("MEA+AMP 15/15 zero-fit", ("MEA+AMP", "zero_fit", "15/15 wt%", "all rows"), AMBER, "v", False),
         ("MEA+AMP 21/9 (all / −1 pt)", ("MEA+AMP", "zero_fit", "21/9 wt%", "all rows"), PLUM, "x", False),
     ]
-    omit_val = metric_lookup[("MEA+AMP", "zero_fit", "21/9 wt%", "omit 0.025 kPa")]
     for y, (_lbl, key, col, mkr, is_cal) in enumerate(aard_rows):
         if is_cal:
             ax_b.axhspan(y - 0.44, y + 0.44, color=TINT_CAL, zorder=-2)
@@ -1132,12 +1182,16 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             elif pfac_count[i, j] == 2:
                 ax_c.text(j, i, "2", ha="center", va="center", fontsize=6.0, color="white" if depth_mat[i, j] > 0.025 else CHARCOAL, fontweight="bold", zorder=4)
 
-    # Highlight complete clearing at 403.15 K (top row, index 7)
+    # Highlight complete clearing at top temperature dynamically from mm_grid
+    t_top = temps_k[-1]
+    top_rows = [r for r in mm_grid if abs(float(r["T_K"]) - t_top) < 1e-6]
+    top_desc = sum(1 for r in top_rows if int(r["n_descents"]) > 0)
+    top_total = len(top_rows)
     ax_c.axhline(len(temps_k) - 1.5, color=GREEN, lw=1.4, ls="--", zorder=5)
     ax_c.text(
         (len(alphas) - 1) / 2.0,
         len(temps_k) - 1,
-        "403.15 K (130 °C): 0/32 — complete clearing",
+        f"{t_top:.2f} K ({t_top - 273.15:.0f} °C): {top_desc}/{top_total} — complete clearing",
         ha="center",
         va="center",
         fontsize=6.8,
@@ -1146,7 +1200,7 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         zorder=6,
     )
 
-    # Mark 40 C rich absorber duty parent (alpha = 0.3458, T = 313.15 K)
+    # Mark 40 C rich absorber duty parent dynamically from tpd_grid
     mm_duty = [
         r for r in tpd_grid
         if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "duty" and int(r["n_descents"]) > 0
@@ -1172,7 +1226,7 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     ax_c.set_yticks(range(len(temps_k)), [f"{t - 273.15:.0f} °C ({t:.0f} K)" for t in temps_k])
     ax_c.set_xlabel("CO$_2$ loading, $\\alpha$ (mol CO$_2$/mol total amine)")
     ax_c.set_ylabel("Temperature")
-    ax_c.set_title("(c)  MEA+MDEA 3-pair TPD map (15/35 wt%, 256 grid states)", loc="left")
+    ax_c.set_title(f"(c)  MEA+MDEA 3-pair TPD map (15/35 wt%, {len(mm_grid)} grid states)", loc="left")
 
     cbar = fig.colorbar(im, ax=ax_c, pad=0.025, fraction=0.042, aspect=24)
     cbar.set_label("Deepest dense-liquid descent, $-\\min(\\mathrm{TPD}/RT)$", fontsize=7.4)
@@ -1186,11 +1240,20 @@ def build_fig5(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     c_mm = full_census[("MEA+MDEA", "three_pair_fit")]
     c_dm = full_census[("DEA+MDEA", "zero_fit")]
     c_ma = full_census[("MEA+AMP", "zero_fit")]
+    n_pfac = len({r["pressure_factor"] for r in mm_grid})
+    n_temps = len(temps_k)
+    n_ma_stocks = len(
+        {
+            (round(float(r["wt1_pct"]), 1), round(float(r["wt2_pct"]), 1))
+            for r in tpd_grid
+            if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit"
+        }
+    )
     summary_txt = (
         f"Full census:  MEA+MDEA 3-pair = {c_mm['descent_states']}/{c_mm['total']} descents "
-        f"(cell numbers: 1 or 2 of 2 pressure factors)   |   "
-        f"DEA+MDEA zero-fit = {c_dm['descent_states']}/{c_dm['total']} (clear all 8 T)   |   "
-        f"MEA+AMP zero-fit = {c_ma['descent_states']}/{c_ma['total']} across 3 stocks (clear all 8 T)"
+        f"(cell numbers: 1 or {n_pfac} of {n_pfac} pressure factors)   |   "
+        f"DEA+MDEA zero-fit = {c_dm['descent_states']}/{c_dm['total']} (clear all {n_temps} T)   |   "
+        f"MEA+AMP zero-fit = {c_ma['descent_states']}/{c_ma['total']} across {n_ma_stocks} stocks (clear all {n_temps} T)"
     )
     fig.text(0.50, -0.045, summary_txt, ha="center", fontsize=7.0, color=CHARCOAL)
     return save_fig(fig, out_dir, "fig5_nonpz_blends_and_tpd_map")
@@ -1228,25 +1291,50 @@ def collect_unified_duties(data: dict[str, Any]) -> tuple[list[dict[str, Any]], 
         return out
 
     # Duty-parent TPD counts from exact source records
-    def duty_tpd_count(sys_id: str) -> tuple[int, int]:
+    def duty_tpd_count(sys_id: str) -> tuple[int, int, tuple[int, int] | None]:
         sys_rec = p2_by_id[sys_id]
+        if sys_id == "mea-amp-zero-fit":
+            rows_15 = [
+                r for r in nonpz_tpd
+                if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit" and r["cohort"] == "duty" and int(round(float(r["wt1_pct"]))) == 15
+            ]
+            rows_all = [
+                r for r in nonpz_tpd
+                if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit" and r["cohort"] == "duty"
+            ]
+            d15 = sum(1 for r in rows_15 if int(r["n_descents"]) > 0)
+            t15 = len(rows_15)
+            all_desc = sum(1 for r in rows_all if int(r["n_descents"]) > 0)
+            all_tot = len(rows_all)
+            # Cross-check 15/15 stock duty TPD against signed paper2_packet.json
+            if "Duty endpoint TPD" in sys_rec["cohorts"]:
+                c = sys_rec["cohorts"]["Duty endpoint TPD"]
+                if (d15, t15) != (int(c["tpd_descents"]), int(c["tpd_available"])):
+                    raise ValueError(
+                        f"MEA+AMP 15/15 duty TPD mismatch: {(d15, t15)} != {(c['tpd_descents'], c['tpd_available'])}"
+                    )
+            # Cross-check three-stock duty TPD count against packet_nonpz_blends.json
+            pkt_ma_duty = next(
+                c for c in data["nonpz_packet"]["tpd_census"]
+                if c["blend"] == "MEA+AMP" and c["arm"] == "zero_fit" and c.get("cohort") == "duty"
+            )
+            if (all_desc, all_tot) != (int(pkt_ma_duty["descent_states"]), int(pkt_ma_duty["total"])):
+                raise ValueError(
+                    f"MEA+AMP 3-stock duty TPD mismatch: {(all_desc, all_tot)} != "
+                    f"{(pkt_ma_duty['descent_states'], pkt_ma_duty['total'])}"
+                )
+            return d15, t15, (all_desc, all_tot)
         if "Duty endpoint TPD" in sys_rec["cohorts"]:
             c = sys_rec["cohorts"]["Duty endpoint TPD"]
-            return int(c["tpd_descents"]), int(c["tpd_available"])
+            return int(c["tpd_descents"]), int(c["tpd_available"]), None
         if sys_id == "mea-mdea-three-pair":
             rows = [r for r in nonpz_tpd if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "duty"]
-            return sum(1 for r in rows if int(r["n_descents"]) > 0), len(rows)
+            return sum(1 for r in rows if int(r["n_descents"]) > 0), len(rows), None
         if sys_id == "dea-mdea-zero-fit":
             rows = [r for r in nonpz_tpd if r["blend"] == "DEA+MDEA" and r["arm"] == "zero_fit" and r["cohort"] == "duty"]
-            return sum(1 for r in rows if int(r["n_descents"]) > 0), len(rows)
-        if sys_id == "mea-amp-zero-fit":
-            rows = [
-                r for r in nonpz_tpd
-                if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit" and r["cohort"] == "duty" and int(r["wt1_pct"]) == 15
-            ]
-            return sum(1 for r in rows if int(r["n_descents"]) > 0), len(rows)
+            return sum(1 for r in rows if int(r["n_descents"]) > 0), len(rows), None
         m = sys_rec["metrics"]
-        return int(m["tpd_descents"]), int(m["tpd_available"])
+        return int(m["tpd_descents"]), int(m["tpd_available"]), None
 
     selected_specs = [
         ("amp-fit-a", "AMP Fit A", "30", single_rows, "AMP", "single"),
@@ -1276,7 +1364,7 @@ def collect_unified_duties(data: dict[str, Any]) -> tuple[list[dict[str, Any]], 
             for t_c, key in ((110, "duty_110_gj_t"), (120, "duty_120_gj_t"), (130, "duty_130_gj_t")):
                 if abs(by_t[t_c]["Q_tot"] - float(m[key])) > 1e-6:
                     raise ValueError(f"Duty mismatch for {sys_id} at {t_c} C: {by_t[t_c]['Q_tot']} vs {m[key]}")
-            d_desc, d_avail = duty_tpd_count(sys_id)
+            d_desc, d_avail, three_stock_duty = duty_tpd_count(sys_id)
             entries.append(
                 {
                     "id": sys_id,
@@ -1286,6 +1374,7 @@ def collect_unified_duties(data: dict[str, Any]) -> tuple[list[dict[str, Any]], 
                     "duties": by_t,
                     "duty_tpd_descents": d_desc,
                     "duty_tpd_available": d_avail,
+                    "three_stock_duty_tpd": three_stock_duty,
                     "wider_tpd_descents": int(m["tpd_descents"]),
                     "wider_tpd_available": int(m["tpd_available"]),
                     "wider_tpd_total": int(m["tpd_total"]),
@@ -1452,10 +1541,19 @@ def build_fig6(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     ]
     ax_b.legend(handles=leg_b, loc="lower center", bbox_to_anchor=(0.45, -0.22), ncol=3, fontsize=6.6, handlelength=1.6, columnspacing=0.7)
 
+    mm_entry = next(e for e in selected if e["id"] == "mea-mdea-three-pair")
+    mm_duty_row = next(
+        r
+        for r in data["nonpz_tpd_grid"]
+        if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "duty" and int(r["n_descents"]) > 0
+    )
+    mm_duty_tc = round(float(mm_duty_row["T_K"]) - 273.15)
+    mm_duty_depth = f"{float(mm_duty_row['min_descent_over_RT']):.6f}".replace("-", "−")
     fig.text(
         0.50,
         -0.115,
-        "† MEA+MDEA 3-pair shares a 40 °C rich absorber parent with a shallow TPD descent (−0.000353 RT; 114/301 wider census). "
+        f"† MEA+MDEA 3-pair shares a {mm_duty_tc} °C rich absorber parent with a shallow TPD descent "
+        f"({mm_duty_depth} RT; {mm_entry['wider_tpd_descents']}/{mm_entry['wider_tpd_total']} wider census). "
         "130 °C values extrapolate donor organic reaction laws (e.g., PZ upper bound 395 K).",
         ha="center",
         fontsize=6.8,
@@ -1540,10 +1638,14 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     t1_md_rows: list[tuple[str, str, str, str, str, str]] = []
 
     def add_t1_section(title_tex: str, title_md: str) -> None:
-        t1_tex_rows.append(f"\\multicolumn{{6}}{{l}}{{\\textit{{{title_tex}}}}} \\\\")
+        t1_tex_rows.append(f"\\multicolumn{{6}}{{@{{}}l}}{{\\textit{{{title_tex}}}}} \\\\")
         t1_md_rows.append((f"**{title_md}**", "", "", "", "", ""))
 
-    add_t1_section("Stage 1 PZ Round 4 liquid model (11 fitted coordinates; Kamps-stock cut lineage$^b$)", "Stage 1 PZ Round 4 liquid model (11 coordinates)")
+    n_pz_coords = len(pz_pkt["round4"]["coordinates"])
+    add_t1_section(
+        f"Stage 1 PZ Round 4 liquid model ({n_pz_coords} fitted coordinates; Kamps-stock cut lineage$^b$)",
+        f"Stage 1 PZ Round 4 liquid model ({n_pz_coords} coordinates)",
+    )
     for coord in pz_pkt["round4"]["coordinates"]:
         tex_lbl, unit, is_sig, is_lg = pz_name_map[coord["name"]]
         val_s = fmt_param(float(coord["value"]), is_sigma=is_sig, is_large=is_lg)
@@ -1552,13 +1654,18 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         t1_tex_rows.append(f"PZ Round 4 & {tex_lbl} & {unit} & {bnd_s} & \\textbf{{{val_s}}} & {se_s} \\\\")
         t1_md_rows.append(("PZ Round 4", coord["name"], unit, bnd_s, f"**{val_s}**", se_s))
 
+    p_sle_kpa = int(round(float(solid_laws["pressure_Pa"]) / 1000.0))
+    n_fitted_solids = sum(1 for v in solid_laws["solids"].values() if int(v["fit_rows"]) > 0)
     t1_tex_rows.append("\\addlinespace[3pt]")
-    add_t1_section("Stage 1 PZ Round 4 four-solid laws ($\\ln K = a + b/T$, 100 kPa; ice fixed, 3 PZ solids refitted)", "Stage 1 PZ Round 4 four-solid laws (ln K = a + b/T)")
+    add_t1_section(
+        f"Stage 1 PZ Round 4 four-solid laws ($\\ln K = a + b/T$, {p_sle_kpa} kPa; ice fixed, {n_fitted_solids} PZ solids refitted)",
+        "Stage 1 PZ Round 4 four-solid laws (ln K = a + b/T)",
+    )
     solid_tex_map = {
         "ice": ("Ice (fixed IAPWS-06)", False),
-        "PZ·6H2O": ("PZ$\\cdot$6H$_2$O (24 rows)", True),
-        "PZ·½H2O": ("PZ$\\cdot\\tfrac{1}{2}$H$_2$O (7 rows)", True),
-        "PZ": ("Anhydrous PZ (5 rows)", True),
+        "PZ·6H2O": (f"PZ$\\cdot$6H$_2$O ({solid_laws['solids']['PZ·6H2O']['fit_rows']} rows)", True),
+        "PZ·½H2O": (f"PZ$\\cdot\\tfrac{{1}}{{2}}$H$_2$O ({solid_laws['solids']['PZ·½H2O']['fit_rows']} rows)", True),
+        "PZ": (f"Anhydrous PZ ({solid_laws['solids']['PZ']['fit_rows']} rows)", True),
     }
     for s_key, (s_tex, is_fitted) in solid_tex_map.items():
         a_val, b_val, _ = solid_laws["law_abc"][s_key]
@@ -1574,10 +1681,14 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             t1_tex_rows.append(f"PZ solids & {s_tex}, $a$ / $b$ & — / K & Fixed & {a_s} / {b_s} & Fixed \\\\")
             t1_md_rows.append(("PZ solids", f"{s_key} (a / b)", "— / K", "Fixed", f"{a_s} / {b_s}", "Fixed"))
 
-    t1_tex_rows.append("\\addlinespace[3pt]")
-    add_t1_section("CESAR1 C4-heat selected blend (5 fitted cross-interaction coordinates)", "CESAR1 C4-heat selected blend (5 coordinates)")
     c4_fit = c1["arms"]["C4-heat"]["fit"]
     c4_se = c1["arms"]["C4-heat"]["conditional_uncertainty"]["conditional_se"]
+    n_c4_coords = len(c4_fit["keys"])
+    t1_tex_rows.append("\\addlinespace[3pt]")
+    add_t1_section(
+        f"CESAR1 C4-heat selected blend ({n_c4_coords} fitted cross-interaction coordinates)",
+        f"CESAR1 C4-heat selected blend ({n_c4_coords} coordinates)",
+    )
     for key, val, lo, hi in zip(c4_fit["keys"], c4_fit["x"], c4_fit["lower"], c4_fit["upper"], strict=True):
         tex_lbl, unit, is_lg = c4_name_map[key]
         val_s = fmt_param(float(val), is_large=is_lg)
@@ -1586,10 +1697,14 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         t1_tex_rows.append(f"CESAR1 C4-heat & {tex_lbl} & {unit} & {bnd_s} & \\textbf{{{val_s}}} & {se_s} \\\\")
         t1_md_rows.append(("CESAR1 C4-heat", key, unit, bnd_s, f"**{val_s}**", se_s))
 
-    t1_tex_rows.append("\\addlinespace[3pt]")
-    add_t1_section("MDEA+PZ M2 fitted comparison (4 coordinates; zero-fit M0 is selected)", "MDEA+PZ M2 fitted comparison (4 coordinates; M0 selected)")
     m2_mod = mp["models"]["M2"]
     m2_se = m2_mod["exact"]["standard_errors"]
+    n_m2_coords = len(m2_mod["keys"])
+    t1_tex_rows.append("\\addlinespace[3pt]")
+    add_t1_section(
+        f"MDEA+PZ M2 fitted comparison ({n_m2_coords} coordinates; zero-fit M0 is selected)",
+        f"MDEA+PZ M2 fitted comparison ({n_m2_coords} coordinates; M0 selected)",
+    )
     for key, val, lo, hi in zip(m2_mod["keys"], m2_mod["x"], m2_mod["lower"], m2_mod["upper"], strict=True):
         tex_lbl, unit = m2_name_map[key]
         val_s = fmt_param(float(val))
@@ -1598,9 +1713,14 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         t1_tex_rows.append(f"MDEA+PZ M2 & {tex_lbl} & {unit} & {bnd_s} & \\textbf{{{val_s}}} & {se_s} \\\\")
         t1_md_rows.append(("MDEA+PZ M2", key, unit, bnd_s, f"**{val_s}**", se_s))
 
+    mm_params = p2_by_id["mea-mdea-three-pair"]["parameters"]
+    n_mm_coords = len(mm_params)
     t1_tex_rows.append("\\addlinespace[3pt]")
-    add_t1_section("MEA+MDEA three-pair blend (3 fitted coordinates; Austgen Table III)", "MEA+MDEA three-pair blend (3 coordinates)")
-    for param in p2_by_id["mea-mdea-three-pair"]["parameters"]:
+    add_t1_section(
+        f"MEA+MDEA three-pair blend ({n_mm_coords} fitted coordinates; Austgen Table III)",
+        f"MEA+MDEA three-pair blend ({n_mm_coords} coordinates)",
+    )
+    for param in mm_params:
         tex_lbl, unit = mm_name_map[param["id"]]
         val_s = fmt_param(float(param["value"]))
         se_s = fmt_se(float(param["conditional_se"]), None)
@@ -1608,6 +1728,9 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         t1_tex_rows.append(f"MEA+MDEA 3-pair & {tex_lbl} & {unit} & {bnd_s} & \\textbf{{{val_s}}} & {se_s} \\\\")
         t1_md_rows.append(("MEA+MDEA 3-pair", param["id"], unit, bnd_s, f"**{val_s}**", se_s))
 
+    sigma_targets = pz_pkt["round4"]["coordinates"][0]["targets"]
+    dh_scale = next(float(t[2]) for t in sigma_targets if t[0] == "debye_huckel_diameter")
+    pack_scale = next(float(t[2]) for t in sigma_targets if t[0] == "packing_diameter")
     lineage = pz_pkt["december_kamps_stock_lineage"]
     tab1_tex = "\n".join(
         [
@@ -1615,8 +1738,9 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             "\\centering",
             "\\caption{Fitted ePC-SAFT parameters, optimizer bounds, and conditional standard errors for Stage 1 PZ Round 4, four-solid laws, and amine blends. Fitted values are shown in bold; fixed values appear in normal weight.}",
             "\\label{tab:paper2-parameters}",
-            "\\small",
-            "\\begin{tabular}{llllrr}",
+            "\\footnotesize",
+            "\\setlength{\\tabcolsep}{4.5pt}",
+            "\\begin{tabular}{@{}llllrr@{}}",
             "\\toprule",
             "System / Arm & Parameter & Unit & Bounds & Value & Cond. SE \\\\",
             "\\midrule",
@@ -1625,7 +1749,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             "\\end{tabular}",
             "\\vspace{3pt}",
             "\\begin{minipage}{\\textwidth}\\footnotesize",
-            "$^a$Segment diameters are tied to Debye--H\\\"uckel and Born diameters (1.0$\\times$) and packing diameter (0.88$\\times$). ",
+            f"$^a$Segment diameters are tied to Debye--H\\\"uckel and Born diameters ({dh_scale:.1f}$\\times$) and packing diameter ({pack_scale:.2f}$\\times$). ",
             f"$^b$PZ Round 4 inherits {lineage['number_of_cuts']} December stability cuts at the Kamps source row {lineage['source_row']} stock with model-determined cut pressures and {lineage['pressure_residuals_in_objective']} Kamps pressure residuals in the objective. ",
             "Conditional SEs are evaluated at the reported solution conditional on model structure, weights, and active bounds.",
             "\\end{minipage}",
@@ -1659,7 +1783,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         t2_md_rows.append((sys_s, camp_s, role_s, n_s, f"{aard:.2f}", b_tex, comp_s))
 
     # PZ Round 4 block
-    t2_tex_rows.append("\\multicolumn{7}{l}{\\textit{Piperazine (PZ) Stage 1 Round 4 (comparators: A12 liquid-only; Yi 2024 eNRTL fitted)}} \\\\")
+    t2_tex_rows.append("\\multicolumn{7}{@{}l}{\\textit{Piperazine (PZ) Stage 1 Round 4 (comparators: A12 liquid-only; Yi 2024 eNRTL fitted)}} \\\\")
     pz_d5 = p2_by_id["pz-round4"]["cohorts"]["Hilliard D.5 P_CO2 (calibration)"]
     a12_d5 = s1_by_arm["historical-a12/liquid-only"]["Hilliard_D5_CO2_AARD_percent"]
     add_t2(
@@ -1705,7 +1829,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
 
     # CESAR1 block
     t2_tex_rows.append("\\addlinespace[3pt]")
-    t2_tex_rows.append("\\multicolumn{7}{l}{\\textit{CESAR1 (AMP+PZ) Round-4 C4-heat (comparators: Round-4 C0 zero-fit; prior A12 C5-dicarb)}} \\\\")
+    t2_tex_rows.append("\\multicolumn{7}{@{}l}{\\textit{CESAR1 (AMP+PZ) Round-4 C4-heat (comparators: Round-4 C0 zero-fit; prior A12 C5-dicarb)}} \\\\")
     c4_p = c1["arms"]["C4-heat"]["properties"]
     c0_p = c1["arms"]["C0"]["properties"]
     a12_c5_p = c1["comparisons"]["A12"]["C5-dicarb"]["properties"]
@@ -1735,11 +1859,11 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
 
     # MDEA+PZ block
     t2_tex_rows.append("\\addlinespace[3pt]")
-    t2_tex_rows.append("\\multicolumn{7}{l}{\\textit{MDEA+PZ Round-4 M0 (selected zero-fit) vs. M2 (fitted comparison) and prior A12 M0}} \\\\")
+    t2_tex_rows.append("\\multicolumn{7}{@{}l}{\\textit{MDEA+PZ Round-4 M0 (selected zero-fit) vs. M2 (fitted comparison) and prior A12 M0}} \\\\")
     for camp, clab, m2_role in (
-        ("Kamps", "Kamps $P_{\\mathrm{tot}}$", "M2 fit"),
-        ("Bishnoi", "Bishnoi $P_{\\mathrm{CO_2}}$", "M2 fit"),
-        ("Derks", "Derks $P_{\\mathrm{CO_2}}$", "Held out"),
+        ("Kamps", "Kamps $P_{\\mathrm{tot}}$", "fit"),
+        ("Bishnoi", "Bishnoi $P_{\\mathrm{CO_2}}$", "fit"),
+        ("Derks", "Derks $P_{\\mathrm{CO_2}}$", "held out"),
     ):
         r0 = mp["vle_metrics"]["M0"][camp]
         r2 = mp["vle_metrics"]["M2"][camp]
@@ -1756,16 +1880,21 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
 
     # Non-PZ blends block
     t2_tex_rows.append("\\addlinespace[3pt]")
-    t2_tex_rows.append("\\multicolumn{7}{l}{\\textit{Non-PZ amine blends (Austgen 1991; Choi 2020)}} \\\\")
+    t2_tex_rows.append("\\multicolumn{7}{@{}l}{\\textit{Non-PZ amine blends (Austgen 1991; Choi 2020)}} \\\\")
     nonpz_lookup = {(r["blend"], r["arm"], r["composition"], r["subset"]): r for r in data["nonpz_vle_metrics"]}
     tr_mm = float(nonpz_lookup[("MEA+MDEA", "transfer", "2 M + 2 M", "all rows")]["aard_pct"])
+    ma_21_9_min_kpa = min(
+        float(r["observed_kPa"])
+        for r in data["nonpz_ledger"]["vle_points"]
+        if r["blend"] == "MEA+AMP" and r["arm"] == "zero_fit" and r["composition"] == "21/9 wt%"
+    )
     nonpz_order = [
         ("MEA+MDEA 3-pair", "Austgen T.III $P_{\\mathrm{CO_2}}$", "Calibration", ("MEA+MDEA", "three_pair_fit", "2 M + 2 M", "all rows"), f"Transfer: {tr_mm:.2f}"),
         ("DEA+MDEA zero-fit", "Austgen T.IV $P_{\\mathrm{CO_2}}$", "Zero-fit pred.", ("DEA+MDEA", "zero_fit", "2 M + 2 M", "all rows"), "—"),
         ("MEA+AMP zero-fit", "Choi T.3 9/21 wt\\% $P_{\\mathrm{CO_2}}$", "Zero-fit pred.", ("MEA+AMP", "zero_fit", "9/21 wt%", "all rows"), "—"),
         ("MEA+AMP zero-fit", "Choi T.3 15/15 wt\\% $P_{\\mathrm{CO_2}}$", "Zero-fit pred.", ("MEA+AMP", "zero_fit", "15/15 wt%", "all rows"), "—"),
         ("MEA+AMP zero-fit", "Choi T.3 21/9 wt\\% $P_{\\mathrm{CO_2}}$ (all)", "Zero-fit pred.", ("MEA+AMP", "zero_fit", "21/9 wt%", "all rows"), "—"),
-        ("MEA+AMP zero-fit", "Choi T.3 21/9 wt\\% (omit 0.025 kPa)", "Sensitivity", ("MEA+AMP", "zero_fit", "21/9 wt%", "omit 0.025 kPa"), "—"),
+        ("MEA+AMP zero-fit", f"Choi T.3 21/9 wt\\% (omit {ma_21_9_min_kpa:.3f} kPa)", "Sensitivity", ("MEA+AMP", "zero_fit", "21/9 wt%", "omit 0.025 kPa"), "—"),
     ]
     for sys_s, clab, role, key, comp_str in nonpz_order:
         rec = nonpz_lookup[key]
@@ -1779,6 +1908,24 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             comp_str,
         )
 
+    kamps_excl_row = next(
+        r["source_row"]
+        for r in data["pz_vle_round4"]
+        if r["dataset"] == "Kamps 2003" and r["status"] == "source_precipitation"
+    )
+    kamps_score = pz_press_r4["Kamps 2003"]["P_tot"]
+    derks_mp_score = mp["vle_metrics"]["M0"]["Derks"]
+    t2_note_kamps = (
+        f"Kamps source row {kamps_excl_row} reports a solid precipitate and is excluded from pressure scoring "
+        f"({kamps_score['scored']}/{kamps_score['rows']} scored); PZ Round 4 inherits {lineage['number_of_cuts']} "
+        f"December stability cuts at the Kamps row {lineage['source_row']} stock with "
+        f"{lineage['pressure_residuals_in_objective']} Kamps pressure residuals in the objective."
+    )
+    t2_note_comp = (
+        "Yi (2024) values are eNRTL correlation AARDs on fitted datasets; "
+        f"Derks MDEA+PZ has {derks_mp_score['scored']} measured rows among {derks_mp_score['rows']} listed states."
+    )
+
     tab2_tex = "\n".join(
         [
             "\\begin{table*}[t]",
@@ -1786,17 +1933,18 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             "\\caption{Calibration versus strictly held-out VLE and calorimetry benchmarks across Stage 1 PZ Round 4, CESAR1, MDEA+PZ, and non-PZ amine blends. AARD and signed bias are reported in \\%.}",
             "\\label{tab:paper2-vle-benchmarks}",
             "\\scriptsize",
-            "\\begin{tabular}{lllrrrl}",
+            "\\setlength{\\tabcolsep}{2.8pt}",
+            "\\begin{tabular}{@{}lllrrrl@{}}",
             "\\toprule",
-            "System / Arm & Campaign \\& observable & Role & Scored/Req. & AARD (\\%) & Bias (\\%) & Comparator AARD (\\%) \\\\",
+            "System / Arm & Campaign \\& observable & Role & \\shortstack[r]{Scored/\\\\Req.} & \\shortstack[r]{AARD\\\\(\\%)} & \\shortstack[r]{Bias\\\\(\\%)} & Comparator AARD (\\%) \\\\",
             "\\midrule",
             *t2_tex_rows,
             "\\bottomrule",
             "\\end{tabular}",
             "\\vspace{3pt}",
             "\\begin{minipage}{\\textwidth}\\footnotesize",
-            "$^a$Kamps source row 8 reports a solid precipitate and is excluded from pressure scoring (94/95 scored); PZ Round 4 inherits two December stability cuts at the Kamps row 68 stock with zero Kamps pressure residuals in the objective. ",
-            "Yi (2024) values are eNRTL correlation AARDs on fitted datasets; Derks MDEA+PZ has 84 measured rows among 100 listed states.",
+            f"$^a${t2_note_kamps} ",
+            t2_note_comp,
             "\\end{minipage}",
             "\\end{table*}",
             "",
@@ -1812,13 +1960,35 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
     ld_a12 = pz_pkt["loaded_sle"]["a12-liquid-only"]["lean"]
     c4_sle_u = c1["arms"]["C4-heat"]["unloaded_SLE_K"]
     c5_sle_u = c1["arms"]["C5-dicarb"]["unloaded_SLE_K"]
-    c4_ld = [x for x in c1["arms"]["C4-heat"]["loaded_SLE"]["all_onsets"] if x["status"] == "available"]
+    c4_ld_all = c1["arms"]["C4-heat"]["loaded_SLE"]["all_onsets"]
+    c4_ld = [x for x in c4_ld_all if x["status"] == "available"]
+    c4_undersat_min = min(float(x["alpha"]) for x in c4_ld_all if x["status"] != "available")
+    c4_morlando_min = min(float(x["alpha"]) for x in c1["arms"]["C4-heat"]["loaded_SLE"]["near_25C_rich_side"])
+    c4_loaded_onsets = [r for r in data["cesar1_c4_onsets"] if r["cohort"] == "loaded"]
+    c4_lo_k = int(round(min(float(r["search_lo_K"]) for r in c4_loaded_onsets)))
+    c4_hi_k = int(round(max(float(r["search_hi_K"]) for r in c4_loaded_onsets)))
+    c4_w_amp = c1["unloaded_mass_fractions"]["aminomethylpropanol"] * 100.0
+    c4_w_pz = c1["unloaded_mass_fractions"]["piperazine"] * 100.0
     pz_sol_sat = pzd["solid_saturation"]
     pz_rich_si = max(pz_sol_sat, key=lambda x: x["max_SI_decades"])
     pz_hex_closest = max(pz_sol_sat, key=lambda x: x["SI_decades"]["PZ·6H2O"])
+    pz_screen_tc = round(float(pz_rich_si["T_K"]) - 273.15)
+    pz_screen_kpa = int(round(float(pz_rich_si["P_Pa"]) / 1000.0))
+    pz_hex_strip_tc = round(float(pz_hex_closest["T_strip_K"]) - 273.15)
+
+    # Three PZ solid-law calibration rows (excluding the 12 fixed-ice rows reported above)
+    pz_solid_fit_rows = sum(int(u_r4["Fosbol T1"][s]["rows"]) for s in ("PZ·6H2O", "PZ·½H2O", "PZ"))
+    pz_solid_law_rows = sum(int(solid_laws["solids"][s]["fit_rows"]) for s in ("PZ·6H2O", "PZ·½H2O", "PZ"))
+    if pz_solid_fit_rows != pz_solid_law_rows:
+        raise ValueError(f"Fosbol T1 PZ-solid row count mismatch: {pz_solid_fit_rows} != {pz_solid_law_rows}")
+    freeman_n_lean = sum(int(ld_r4[k]["rows"]) for k in ("8", "10"))
+    freeman_n_rich = int(pz_pkt["loaded_sle"]["round4"]["rich_limits"])
+    n_declared_solids = len(solid_laws["law_abc"])
 
     # MDEA+PZ SLE lookup
     mp_margins = {(m["arm"], m["stock"], m["loading"]): m for m in mp["solids"]["margins"]}
+    mp_n_stocks = len({m["stock"] for m in mp["solids"]["margins"]})
+    mp_n_arms = len({m["arm"] for m in mp["solids"]["margins"]})
     mp_si_40 = {}
     for r in data["mdeapz_sle_grid"]:
         if r["stock"] == "45/5" and abs(float(r["T_K"]) - 313.15) < 0.01 and abs(float(r["alpha"]) - 0.25) < 0.001:
@@ -1834,7 +2004,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         (
             "Fosbøl T1 · PZ–H$_2$O (3 PZ solids)",
             "Solid-law refit",
-            f"{u_r4['Fosbol T1']['all']['rows']} total",
+            f"{pz_solid_fit_rows} rows",
             f"Assigned MAE {u_r4['Fosbol T1']['PZ·6H2O']['assigned']['mae_K']:.2f} K (PZ$\\cdot$6H$_2$O), {u_r4['Fosbol T1']['PZ·½H2O']['assigned']['mae_K']:.2f} K (PZ$\\cdot\\tfrac{{1}}{{2}}$H$_2$O), {u_r4['Fosbol T1']['PZ']['assigned']['mae_K']:.2f} K (PZ); E1 {inv_r4['crossings']['E1']['w_PZ']*100:.2f} wt\\% / {inv_r4['crossings']['E1']['T_K']-273.15:.2f} °C, peak {inv_r4['hexahydrate_peak']['w_PZ']*100:.2f} wt\\% / {inv_r4['hexahydrate_peak']['T_K']-273.15:.2f} °C, E2 {inv_r4['crossings']['E2']['w_PZ']*100:.2f} wt\\% / {inv_r4['crossings']['E2']['T_K']-273.15:.2f} °C, P1 {inv_r4['crossings']['P1']['w_PZ']*100:.2f} wt\\% / {inv_r4['crossings']['P1']['T_K']-273.15:.2f} °C",
         ),
         (
@@ -1858,30 +2028,31 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         (
             "Freeman Fig. 1 · Loaded 8 m & 10 m PZ",
             "Held-out prediction",
-            "16 lean + 4 rich",
-            f"Lean MAE: 8 m {ld_a12['8']['mae_K']:.2f} $\\to$ {ld_r4['8']['mae_K']:.2f} K (end err {ld_r4['8']['last_lean_error_K']:+.2f} K); 10 m {ld_a12['10']['mae_K']:.2f} $\\to$ {ld_r4['10']['mae_K']:.2f} K (end err {ld_r4['10']['last_lean_error_K']:+.2f} K); 10 m descends monotonically; 4 rich limits undeclared (H$^+$PZCOO$^-$·H$_2$O)",
+            f"{freeman_n_lean} lean + {freeman_n_rich} rich",
+            f"Lean MAE: 8 m {ld_a12['8']['mae_K']:.2f} $\\to$ {ld_r4['8']['mae_K']:.2f} K (end err {ld_r4['8']['last_lean_error_K']:+.2f} K); 10 m {ld_a12['10']['mae_K']:.2f} $\\to$ {ld_r4['10']['mae_K']:.2f} K (end err {ld_r4['10']['last_lean_error_K']:+.2f} K); 10 m descends monotonically; {freeman_n_rich} rich limits undeclared (H$^+$PZCOO$^-$·H$_2$O)",
         ),
         (
-            "5 m PZ duty stock · 40 °C, 100 kPa",
+            f"5 m PZ duty stock · {pz_screen_tc} °C, {pz_screen_kpa} kPa",
             "Absorber/lean screen",
-            "4 endpoints",
-            f"All 4 declared solids undersaturated; max $\\log_{{10}}(Q/K) = {pz_rich_si['max_SI_decades']:.3f}$ ({pz_rich_si['limiting_solid']}, rich); closest PZ$\\cdot$6H$_2$O = {pz_hex_closest['SI_decades']['PZ·6H2O']:.3f} (lean from 130 °C)",
+            f"{len(pz_sol_sat)} endpoints",
+            f"All {n_declared_solids} declared solids undersaturated; max $\\log_{{10}}(Q/K) = {pz_rich_si['max_SI_decades']:.3f}$ ({pz_rich_si['limiting_solid']}, {pz_rich_si['endpoint']}); closest PZ$\\cdot$6H$_2$O = {pz_hex_closest['SI_decades']['PZ·6H2O']:.3f} ({pz_hex_closest['endpoint']} from {pz_hex_strip_tc} °C)",
         ),
         (
-            "CESAR1 C4-heat · Loaded 26.6/12.8 wt\\%",
-            "100 kPa boundary",
-            "17 loadings",
-            f"PZ$\\cdot$6H$_2$O onset falls from {c4_ld[0]['T_K']:.2f} K ($\\alpha=0$) to {c4_ld[-1]['T_K']:.2f} K ($\\alpha={c4_ld[-1]['alpha']:.2f}$); undersaturated in 263--333 K for $\\alpha \\geq 0.40$; misses Morlando rich precipitation ($\\alpha > 0.60$)",
+            f"CESAR1 C4-heat · Loaded {c4_w_amp:.1f}/{c4_w_pz:.1f} wt\\%",
+            f"{p_sle_kpa} kPa boundary",
+            f"{len(c4_ld_all)} loadings",
+            f"PZ$\\cdot$6H$_2$O onset falls from {c4_ld[0]['T_K']:.2f} K ($\\alpha=0$) to {c4_ld[-1]['T_K']:.2f} K ($\\alpha={c4_ld[-1]['alpha']:.2f}$); undersaturated in {c4_lo_k}--{c4_hi_k} K for $\\alpha \\geq {c4_undersat_min:.2f}$; misses Morlando rich precipitation ($\\alpha > {c4_morlando_min:.2f}$)",
         ),
         (
-            "MDEA+PZ · 45/5 & 35/15 wt\\%, 100 kPa",
+            f"MDEA+PZ · 45/5 & 35/15 wt\\%, {p_sle_kpa} kPa",
             "Crystallization margin",
-            "2 stocks × 2 arms",
+            f"{mp_n_stocks} stocks × {mp_n_arms} arms",
             f"M0 max crossings: 45/5 {mp_margins[('M0','45/5','unloaded')]['highest_crossing']['T_K']-273.15:.2f}/{mp_margins[('M0','45/5','loaded')]['highest_crossing']['T_K']-273.15:.2f} °C; 35/15 {mp_margins[('M0','35/15','unloaded')]['highest_crossing']['T_K']-273.15:.2f}/{mp_margins[('M0','35/15','loaded')]['highest_crossing']['T_K']-273.15:.2f} °C. At 40 °C, $\\alpha=0.25$ (45/5): SI = {mp_si_40['M0']:.2f} (M0) vs. {mp_si_40['M2']:.2f} (M2); at 20 °C unloaded: {mp_margins[('M0','45/5','unloaded')]['max_hex_SI_at_293_15K']:+.3f} (M0) vs. {mp_margins[('M2','45/5','unloaded')]['max_hex_SI_at_293_15K']:+.3f} (M2)",
         ),
     ]
     t3_tex_body = [
-        f"{b} & {r} & {s} & {res} \\\\" for b, r, s, res in t3_rows
+        f"\\raggedright {b.replace('&', '\\&')} & \\raggedright {r.replace('&', '\\&')} & \\raggedright {s.replace('&', '\\&')} & {res.replace('&', '\\&')} \\\\"
+        for b, r, s, res in t3_rows
     ]
     tab3_tex = "\n".join(
         [
@@ -1890,7 +2061,8 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             "\\caption{Summary of four-solid liquidus and crystallization benchmarks across unloaded PZ--H$_2$O, AMP--H$_2$O, CESAR1, loaded PZ, and MDEA+PZ. Solid basis: ice, PZ$\\cdot$6H$_2$O, PZ$\\cdot\\tfrac{1}{2}$H$_2$O, and anhydrous PZ (rich-side H$^+$PZCOO$^-$\\textperiodcentered H$_2$O is omitted).}",
             "\\label{tab:paper2-sle-summary}",
             "\\scriptsize",
-            "\\begin{tabular}{p{3.4cm}p{2.3cm}p{1.7cm}p{8.8cm}}",
+            "\\setlength{\\tabcolsep}{4.0pt}",
+            "\\begin{tabular}{@{}p{3.2cm}p{2.2cm}p{1.8cm}p{9.3cm}@{}}",
             "\\toprule",
             "Benchmark / Condition & Role & Coverage & Round 4 Result \\\\",
             "\\midrule",
@@ -1911,25 +2083,43 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
 
     def fmt_duty_cell(d: dict[str, float], cond: bool, *, tex: bool) -> str:
         dag = "$^\\dagger$" if (cond and tex) else ("†" if cond else "")
-        tot = f"\\textbf{{{d['Q_tot']:.3f}}}{dag}" if tex else f"**{d['Q_tot']:.3f}**{dag}"
-        return f"{d['Q_des']:.3f} / {d['Q_sens']:.3f} / {d['Q_vap']:.3f} / {tot}"
+        if tex:
+            return f"{d['Q_des']:.3f}/{d['Q_sens']:.3f}/{d['Q_vap']:.3f}/\\textbf{{{d['Q_tot']:.3f}}}{dag}"
+        return f"{d['Q_des']:.3f} / {d['Q_sens']:.3f} / {d['Q_vap']:.3f} / **{d['Q_tot']:.3f}**{dag}"
 
-    def wider_tpd_str(e: dict[str, Any]) -> str:
+    cesar_unavail_li_tc = round(
+        max(
+            float(r["T_K"])
+            for r in data["cesar1_c4_props"]
+            if "Li" in r["metric"] and r["status"] != "available"
+        )
+        - 273.15
+    )
+
+    def wider_tpd_str(e: dict[str, Any], *, tex: bool) -> str:
+        if e["three_stock_duty_tpd"] is not None:
+            d3, t3 = e["three_stock_duty_tpd"]
+            if tex:
+                return f"\\begin{{tabular}}[t]{{@{{}}l@{{}}}}{d3}/{t3} (3-stk duty)\\\\{e['wider_tpd_descents']}/{e['wider_tpd_total']:,} census\\end{{tabular}}"
+            return f"{d3}/{t3} (3-stock duty); {e['wider_tpd_descents']}/{e['wider_tpd_total']:,} census"
         if e["wider_tpd_total"] == e["duty_tpd_available"]:
             return "Duty set only"
         if e["wider_tpd_available"] < e["wider_tpd_total"]:
-            return f"{e['wider_tpd_descents']}/{e['wider_tpd_available']:,} avail.$^a$"
+            unavail = e["wider_tpd_total"] - e["wider_tpd_available"]
+            if tex:
+                return f"{e['wider_tpd_descents']}/{e['wider_tpd_available']:,} avail.$^a$"
+            return f"{e['wider_tpd_descents']}/{e['wider_tpd_available']:,} avail. ({unavail} unavail. at {cesar_unavail_li_tc} °C)"
         return f"{e['wider_tpd_descents']}/{e['wider_tpd_total']:,}"
 
     for e in selected:
         duty_tpd_s = f"{'Cond.' if e['conditional'] else 'Clear'} {e['duty_tpd_descents']}/{e['duty_tpd_available']}"
-        wt_tex = f"{e['label'].replace('′', '$^\\prime$')} ({e['wt']})"
+        wt_tex = f"{e['label'].replace(' + ', '+').replace('′', '$^\\prime$')} ({e['wt']})"
         wt_md = f"{e['label']} ({e['wt']})"
         t4_tex_rows.append(
             f"{wt_tex} & {fmt_duty_cell(e['duties'][110], e['conditional'], tex=True)} & "
             f"{fmt_duty_cell(e['duties'][120], e['conditional'], tex=True)} & "
             f"{fmt_duty_cell(e['duties'][130], e['conditional'], tex=True)} & "
-            f"{duty_tpd_s} & {wider_tpd_str(e)} \\\\"
+            f"{duty_tpd_s} & {wider_tpd_str(e, tex=True)} \\\\"
         )
         t4_md_rows.append(
             (
@@ -1938,20 +2128,20 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
                 fmt_duty_cell(e["duties"][120], e["conditional"], tex=False),
                 fmt_duty_cell(e["duties"][130], e["conditional"], tex=False),
                 duty_tpd_s,
-                wider_tpd_str(e).replace("$^a$", " (10 unavail. at 160 °C)"),
+                wider_tpd_str(e, tex=False),
             )
         )
 
     t4_tex_rows.append("\\midrule")
-    t4_tex_rows.append("\\multicolumn{6}{l}{\\textit{Fitted comparison arms (not selected)}} \\\\")
+    t4_tex_rows.append("\\multicolumn{6}{@{}l}{\\textit{Fitted comparison arms (not selected)}} \\\\")
     for e in comparisons:
         duty_tpd_s = f"Clear {e['duty_tpd_descents']}/{e['duty_tpd_available']}"
-        wt_tex = f"{e['label']} ({e['wt']})"
+        wt_tex = f"{e['label'].replace(' + ', '+')} ({e['wt']})"
         t4_tex_rows.append(
             f"{wt_tex} & {fmt_duty_cell(e['duties'][110], False, tex=True)} & "
             f"{fmt_duty_cell(e['duties'][120], False, tex=True)} & "
             f"{fmt_duty_cell(e['duties'][130], False, tex=True)} & "
-            f"{duty_tpd_s} & {wider_tpd_str(e)} \\\\"
+            f"{duty_tpd_s} & {wider_tpd_str(e, tex=True)} \\\\"
         )
         t4_md_rows.append(
             (
@@ -1960,36 +2150,55 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
                 fmt_duty_cell(e["duties"][120], False, tex=False),
                 fmt_duty_cell(e["duties"][130], False, tex=False),
                 duty_tpd_s,
-                wider_tpd_str(e).replace("$^a$", " (10 unavail. at 160 °C)"),
+                wider_tpd_str(e, tex=False),
             )
         )
 
-    # Pull exact shallow descent depth for MEA+MDEA footnote from tpd_grid
-    mm_duty_d = [
-        float(r["min_descent_over_RT"])
+    # Pull exact shallow descent depth & temperature span for MEA+MDEA footnote from tpd_grid
+    mm_duty_row = next(
+        r
         for r in data["nonpz_tpd_grid"]
         if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "duty" and int(r["n_descents"]) > 0
-    ][0]
-    c_mm = next(c for c in nonpz_pkt["tpd_census"] if c["blend"] == "MEA+MDEA" and c["arm"] == "three_pair_fit")
+    )
+    mm_duty_d = float(mm_duty_row["min_descent_over_RT"])
+    mm_duty_tc = round(float(mm_duty_row["T_K"]) - 273.15)
+    mm_desc_ts = sorted(
+        {
+            float(r["T_K"])
+            for r in data["nonpz_tpd_grid"]
+            if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and int(r["n_descents"]) > 0
+        }
+    )
+    mm_clear_top_k = max(
+        float(r["T_K"])
+        for r in data["nonpz_tpd_grid"]
+        if r["blend"] == "MEA+MDEA" and r["arm"] == "three_pair_fit" and r["cohort"] == "grid"
+    )
+    c_mm = next(
+        c for c in nonpz_pkt["tpd_census"] if c["blend"] == "MEA+MDEA" and c["arm"] == "three_pair_fit" and "cohort" not in c
+    )
+    cesar_entry = next(e for e in selected if e["id"] == "cesar1-round4-c4-heat")
+    cesar_unavail = cesar_entry["wider_tpd_total"] - cesar_entry["wider_tpd_available"]
 
     tab4_tex = "\n".join(
         [
             "\\begin{table*}[t]",
             "\\centering",
-            "\\caption{Unified 11-solvent equilibrium stripper duty ranking at 110, 120, and 130 °C (40 °C absorber at 5 kPa CO$_2$, stripper lean exit at 10 kPa CO$_2$, 10 K cross-exchanger approach). Each cell lists $Q_{\\mathrm{des}}$ / $Q_{\\mathrm{sens}}$ / $Q_{\\mathrm{vap}}$ / \\textbf{Total} in GJ/t CO$_2$, ranked by 110 °C total.}",
+            "\\caption{Unified 11-solvent equilibrium stripper duty ranking at 110, 120, and 130 °C (40 °C absorber at 5 kPa CO$_2$, stripper lean exit at 10 kPa CO$_2$, 10 K cross-exchanger approach). Each cell lists $Q_{\\mathrm{des}}$/$Q_{\\mathrm{sens}}$/$Q_{\\mathrm{vap}}$/\\textbf{Total} in GJ/t CO$_2$, ranked by 110 °C total.}",
             "\\label{tab:paper2-stripper-duties}",
             "\\scriptsize",
-            "\\begin{tabular}{lccccl}",
+            "\\setlength{\\tabcolsep}{2.0pt}",
+            "\\begin{tabular}{@{}lccccl@{}}",
             "\\toprule",
-            "Solvent arm (unloaded wt\\%) & 110 °C & 120 °C & 130 °C$^b$ & Duty TPD & Wider TPD \\\\",
+            "Solvent arm (wt\\%) & 110 °C & 120 °C & 130 °C$^b$ & \\shortstack{Duty TPD\\\\(stock)} & \\shortstack[l]{Wider TPD\\\\(census)} \\\\",
             "\\midrule",
             *t4_tex_rows,
             "\\bottomrule",
             "\\end{tabular}",
             "\\vspace{3pt}",
             "\\begin{minipage}{\\textwidth}\\footnotesize",
-            f"$^\\dagger$MEA+MDEA three-pair totals share a 40 °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} $RT$); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across 313.15--390.29 K and clears at 403.15 K. ",
-            "$^a$CESAR1 wider census evaluates 1,637 available parents with 10 unavailable at Li 160 °C conditions. ",
+            f"$^\\dagger$MEA+MDEA three-pair totals share a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} $RT$); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}--{max(mm_desc_ts):.2f} K and clears at {mm_clear_top_k:.2f} K. ",
+            f"$^a$CESAR1 wider census evaluates {cesar_entry['wider_tpd_available']:,} available parents with {cesar_unavail} unavailable at Li {cesar_unavail_li_tc} °C conditions. ",
             "$^b$130 °C (403.15 K) screening duties extrapolate donor organic reaction laws beyond their retained upper temperature bounds (e.g., 395 K for all five PZ organic reactions).",
             "\\end{minipage}",
             "\\end{table*}",
@@ -2035,7 +2244,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         "|---|---|---|---|---:|---:|",
         *[f"| {a} | {b} | {c} | {d} | {e} | {f} |" for a, b, c, d, e, f in t1_md_rows],
         "",
-        f"Notes: Segment diameters tie Debye–Hückel/Born (1.0×) and packing (0.88×) diameters. PZ Round 4 inherits {lineage['number_of_cuts']} December stability cuts at the Kamps row {lineage['source_row']} stock with model-determined cut pressures and {lineage['pressure_residuals_in_objective']} Kamps pressure residuals in the objective.",
+        f"Notes: Segment diameters tie Debye–Hückel/Born ({dh_scale:.1f}×) and packing ({pack_scale:.2f}×) diameters. PZ Round 4 inherits {lineage['number_of_cuts']} December stability cuts at the Kamps row {lineage['source_row']} stock with model-determined cut pressures and {lineage['pressure_residuals_in_objective']} Kamps pressure residuals in the objective.",
         "",
         "## Table 2 — Calibration vs. Strictly Held-Out VLE & Calorimetry Benchmarks",
         "",
@@ -2045,6 +2254,8 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
             f"| {a} | {b.replace('$', '').replace('\\mathrm{CO_2}', 'CO₂').replace('P_{CO₂}', 'P_CO₂').replace('\\mathrm{tot}', 'tot').replace('P_{tot}', 'P_tot').replace('\\mathrm{PZ}', 'PZ').replace('P_{PZ}', 'P_PZ').replace('\\Delta H_{\\mathrm{abs}}', 'ΔH_abs').replace('\\&', '&').replace('\\%', '%').replace(chr(92) + chr(39) + 'u', 'ú').replace('^a', 'ᵃ')} | {c} | {d} | {e} | {f} | {g} |"
             for a, b, c, d, e, f, g in t2_md_rows
         ],
+        "",
+        f"ᵃ {t2_note_kamps} {t2_note_comp}",
         "",
         "## Table 3 — Four-Solid Liquidus and Crystallization Summary",
         "",
@@ -2063,7 +2274,7 @@ def build_tables(out_dir: Path, data: dict[str, Any]) -> list[Path]:
         "|---|---:|---:|---:|---|---|",
         *[f"| {a} | {b} | {c} | {d} | {e} | {f} |" for a, b, c, d, e, f in t4_md_rows],
         "",
-        f"† MEA+MDEA three-pair shares a 40 °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} RT); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across 313.15–390.29 K and clears at 403.15 K. 130 °C values extrapolate donor organic reaction laws (e.g., 395 K upper bound for PZ).",
+        f"† MEA+MDEA three-pair shares a {mm_duty_tc} °C rich absorber parent with a shallow resolved TPD descent ({mm_duty_d:.6f} RT); the full census finds {c_mm['descent_states']}/{c_mm['total']} descents across {min(mm_desc_ts):.2f}–{max(mm_desc_ts):.2f} K and clears at {mm_clear_top_k:.2f} K. 130 °C values extrapolate donor organic reaction laws (e.g., 395 K upper bound for PZ).",
         "",
     ]
     md_path = out_dir / "paper2_tables.md"
@@ -2135,7 +2346,6 @@ def generate(out_dir: Path) -> dict[str, Any]:
         "pz_freeman_curves_a12": read_csv(INPUT_PATHS["pz_freeman_curves_a12"]),
         "freeman_fig1": read_csv(INPUT_PATHS["freeman_fig1"]),
         "fosbol_sle": read_csv(INPUT_PATHS["fosbol_sle"]),
-        "fosbol_curves": read_csv(INPUT_PATHS["fosbol_curves"]),
         "stage1_comparison": read_json(INPUT_PATHS["stage1_comparison"]),
         "cesar1_packet": read_json(INPUT_PATHS["cesar1_packet"]),
         "cesar1_c4_props": read_csv(INPUT_PATHS["cesar1_c4_props"]),
