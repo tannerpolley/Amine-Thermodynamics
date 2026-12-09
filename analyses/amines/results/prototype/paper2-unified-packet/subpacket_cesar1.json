@@ -1,0 +1,386 @@
+{
+  "inputs": {
+    "analyses/amines/results/move/amp/reported/fit/A.json.gz": "3cdbac1d2d36bee0651e564788b162cd1d35be38c9f575cf4a4166d7404e7ad6",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C4-heat_duty.csv": "dc947efa8e393894e6d762a6880efa358792eba7ca32686b3c89e28f03ae6d1f",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C4-heat_onsets.csv": "3a85523868f084d8424025885f89ba00812553ad7b5a737dd349bf5d61078f08",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C4-heat_properties.csv": "0142f11aba6e6f589ace54ecb8377decab498d44b867a6fac6b9ca7396ae1135",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C4-heat_tpd_parents.csv": "59cb33f730459da56b3e6a5d07ea0f7c2922583c1207b353852f955519dd44b0",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C5-dicarb_duty.csv": "827eca3f3c7218bb08f3b135fc3c31cb84c5b7ccbdb2a9511decdd0c799bb52d",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C5-dicarb_onsets.csv": "5da16b96f19a855df2e23a94768b5c9aebbe397f5ae775bd4da0b127ad0b0df8",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C5-dicarb_properties.csv": "927c98f34163c2065946cdb47ba881ce3dd489cd9c7354bd57df5ac3e28bb126",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/C5-dicarb_tpd_parents.csv": "fd35031e9e257d4c10e2b0e880f16a01c10f43b643a98dcdf86afc80243433e5",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/packet_cesar1_round4.json": "55d91bb7eec086c384582250d8ffa45d7cb6def9be50239d05596e56ee77477e",
+    "analyses/amines/results/prototype/paper2-cesar1-round4/solid_laws.json": "65dffb78a1d921c1651ca52ff0d7f4a6483ed64b87af00d6f3ddc6aaf0cc7978",
+    "analyses/amines/results/prototype/paper2-unified-packet/reviewed_inputs.json": "049e1820edfdad74f9513b3934a638e117017bcd173baeb8705c084f2730b868",
+    "analyses/pz/results/reported/extension-4/fit.json.gz": "17efab1cab1e8e5c1fa9dbaa9f2665eb2a539af88c2595235413f135ea64dc7f"
+  },
+  "schema_version": 1,
+  "systems": [
+    {
+      "cohorts": {
+        "Brúder CO₂ partial (held out)": {
+          "aard_pct": 36.86492303393844,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.19606012557235056,
+          "n_available": 49,
+          "n_total": 49,
+          "n_unavailable": 0,
+          "signed_bias_pct": 7.357045777934816,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Duty endpoint TPD": {
+          "aard_pct": null,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": null,
+          "n_available": 0,
+          "n_total": 0,
+          "n_unavailable": 0,
+          "signed_bias_pct": null,
+          "tpd_available": 27,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": 0.0,
+          "tpd_total": 27
+        },
+        "Hartono 2013 unloaded total (calibration)": {
+          "aard_pct": 1.1367286421446903,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.0061948364461089905,
+          "n_available": 36,
+          "n_total": 36,
+          "n_unavailable": 0,
+          "signed_bias_pct": -0.3418337168080765,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Hartono 2021 total (calibration campaign)": {
+          "aard_pct": 24.548137749477473,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.23029665311600192,
+          "n_available": 79,
+          "n_total": 79,
+          "n_unavailable": 0,
+          "signed_bias_pct": -23.035076312698546,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Li CO₂ partial (held out, in-range cohort)": {
+          "aard_pct": 36.363088403148666,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.45313455277834713,
+          "n_available": 58,
+          "n_total": 58,
+          "n_unavailable": 0,
+          "signed_bias_pct": -15.147271608994048,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Morlando total (held out, in-range cohort)": {
+          "aard_pct": 16.6630810079769,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.16400614846858888,
+          "n_available": 236,
+          "n_total": 236,
+          "n_unavailable": 0,
+          "signed_bias_pct": -15.383264028252666,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Tong total (held out)": {
+          "aard_pct": 36.690105166443345,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.2938436575034623,
+          "n_available": 99,
+          "n_total": 99,
+          "n_unavailable": 0,
+          "signed_bias_pct": -35.94542126091718,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        }
+      },
+      "id": "cesar1-round4-c4-heat",
+      "metrics": {
+        "aard_pct": 23.530180629689518,
+        "duty_110_gj_t": 2.750237132191073,
+        "duty_120_gj_t": 2.649031501118508,
+        "duty_130_gj_t": 2.554768599185719,
+        "log10_rmse": 0.1319910127219126,
+        "n_available": 43,
+        "n_total": 43,
+        "n_unavailable": 0,
+        "signed_bias_pct": 8.503164996644927,
+        "tpd_available": 1637,
+        "tpd_descents": 0,
+        "tpd_max_depth_rt": 0.0,
+        "tpd_total": 1647
+      },
+      "model": "C4-heat",
+      "model_provenance": "W6; AMP Fit A and PZ Round 4; 26.6/12.8 wt%",
+      "notes": [
+        "Promoted joint heat arm.",
+        "Ten experimental trial parents unavailable at 160 °C; no descents in available parents."
+      ],
+      "parameters": [
+        {
+          "conditional_se": 0.010203406854698364,
+          "id": "A-P",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.18818508392158917
+        },
+        {
+          "conditional_se": 0.021729946001178967,
+          "id": "AH-HPC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.21544511879202582
+        },
+        {
+          "conditional_se": 0.034764590482096076,
+          "id": "A-PC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": 0.18652836967233702
+        },
+        {
+          "conditional_se": 0.009017411670350195,
+          "id": "A-HPC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.020718695974277918
+        },
+        {
+          "conditional_se": 53.788204037351946,
+          "id": "AH-HPC:s",
+          "lower": -300.0,
+          "unit": "kelvin",
+          "upper": 300.0,
+          "value": 168.41497378166508
+        }
+      ],
+      "pressure_cohort": "Hartono 2021 CO₂ partial (calibration)",
+      "system": "CESAR1",
+      "tpd_cohort": "W6 grid, experiment and duty parents"
+    },
+    {
+      "cohorts": {
+        "Brúder CO₂ partial (held out)": {
+          "aard_pct": 36.83104776155338,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.19522805114929162,
+          "n_available": 49,
+          "n_total": 49,
+          "n_unavailable": 0,
+          "signed_bias_pct": 7.422625697542222,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Duty endpoint TPD": {
+          "aard_pct": null,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": null,
+          "n_available": 0,
+          "n_total": 0,
+          "n_unavailable": 0,
+          "signed_bias_pct": null,
+          "tpd_available": 27,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": 0.0,
+          "tpd_total": 27
+        },
+        "Hartono 2013 unloaded total (calibration)": {
+          "aard_pct": 1.136889671933654,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.006198131296670918,
+          "n_available": 36,
+          "n_total": 36,
+          "n_unavailable": 0,
+          "signed_bias_pct": -0.34617356705586977,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Hartono 2021 total (calibration campaign)": {
+          "aard_pct": 24.345544750868104,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.2263997486134131,
+          "n_available": 79,
+          "n_total": 79,
+          "n_unavailable": 0,
+          "signed_bias_pct": -22.85012912154426,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Li CO₂ partial (held out, in-range cohort)": {
+          "aard_pct": 36.3228807887319,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.45224668319211236,
+          "n_available": 58,
+          "n_total": 58,
+          "n_unavailable": 0,
+          "signed_bias_pct": -15.16289454726679,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Morlando total (held out, in-range cohort)": {
+          "aard_pct": 16.550733625378477,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.1614883016789104,
+          "n_available": 236,
+          "n_total": 236,
+          "n_unavailable": 0,
+          "signed_bias_pct": -15.308906500398233,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Tong total (held out)": {
+          "aard_pct": 36.573952031217786,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.2912772619494238,
+          "n_available": 99,
+          "n_total": 99,
+          "n_unavailable": 0,
+          "signed_bias_pct": -35.82971626816013,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        }
+      },
+      "id": "cesar1-round4-c5-dicarb",
+      "metrics": {
+        "aard_pct": 23.67379316992224,
+        "duty_110_gj_t": 2.745559399497231,
+        "duty_120_gj_t": 2.645046904563677,
+        "duty_130_gj_t": 2.551339022283268,
+        "log10_rmse": 0.1319749238676776,
+        "n_available": 43,
+        "n_total": 43,
+        "n_unavailable": 0,
+        "signed_bias_pct": 8.53759175455763,
+        "tpd_available": 1637,
+        "tpd_descents": 0,
+        "tpd_max_depth_rt": 0.0,
+        "tpd_total": 1647
+      },
+      "model": "C5-dicarb",
+      "model_provenance": "W6; AMP Fit A and PZ Round 4; 26.6/12.8 wt%",
+      "notes": [
+        "Comparison arm with an extra dicarbamate cross pair.",
+        "Ten experimental trial parents unavailable at 160 °C; no descents in available parents."
+      ],
+      "parameters": [
+        {
+          "conditional_se": 0.01031959203857607,
+          "id": "A-P",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.1877260872663181
+        },
+        {
+          "conditional_se": 0.028024166536316026,
+          "id": "AH-HPC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.21097017844998858
+        },
+        {
+          "conditional_se": 0.033378263591509076,
+          "id": "A-PC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": 0.18807341983706907
+        },
+        {
+          "conditional_se": 0.015945257503951652,
+          "id": "A-HPC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": -0.023408317285627228
+        },
+        {
+          "conditional_se": 54.81793565230059,
+          "id": "AH-HPC:s",
+          "lower": -300.0,
+          "unit": "kelvin",
+          "upper": 300.0,
+          "value": 164.83582441096215
+        },
+        {
+          "conditional_se": 0.11367574934681757,
+          "id": "A-PDC",
+          "lower": -1.0,
+          "unit": "dimensionless",
+          "upper": 1.0,
+          "value": 0.02217586283237335
+        }
+      ],
+      "pressure_cohort": "Hartono 2021 CO₂ partial (calibration)",
+      "system": "CESAR1",
+      "tpd_cohort": "W6 grid, experiment and duty parents"
+    }
+  ],
+  "wheel": {
+    "commit": "38fba6d496b64f932c3235359f86fc4ffa7393cf",
+    "package": "epcsaft",
+    "sha256": "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+    "version": "0.1.2"
+  }
+}
