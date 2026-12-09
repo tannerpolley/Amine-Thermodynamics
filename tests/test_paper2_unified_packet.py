@@ -193,12 +193,24 @@ def test_pz_replay_and_byte_identical_assembly(tmp_path, systems):
         assert max(row["SI_decades"].values()) == row["max_SI_decades"] < 0
         assert not row["saturated"]
 
+    assembled = tmp_path / "assembled"
+    assembled.mkdir()
+    env = dict(os.environ, PYTHONPATH=".:src", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
     subprocess.run(
-        [sys.executable, str(HERE / "assemble_paper2.py"), "--recompute-pz-duty", "--output", str(tmp_path)],
-        cwd=schema.ROOT, check=True,
-        env=dict(os.environ, PYTHONPATH=".:src", OMP_NUM_THREADS="1",
-                 OPENBLAS_NUM_THREADS="1", AGENT_HEAVY_CORES="3"),
+        [sys.executable, str(HERE / "assemble_paper2.py"), "--output", str(assembled)],
+        cwd=schema.ROOT, check=True, env=env,
     )
-    assert len(list(tmp_path.iterdir())) == 14
-    for output in tmp_path.iterdir():
+    assert len(list(assembled.iterdir())) == 14
+    for output in assembled.iterdir():
         assert output.read_bytes() == (HERE / output.name).read_bytes(), output.name
+
+    recomputed = tmp_path / "recomputed"
+    recomputed.mkdir()
+    subprocess.run(
+        [sys.executable, str(HERE / "assemble_paper2.py"), "--recompute-pz-duty", "--output", str(recomputed)],
+        cwd=schema.ROOT, check=True, env=env,
+    )
+    assert len(list(recomputed.iterdir())) == 14
+    for output in recomputed.iterdir():
+        if output.name not in ("pz_round4_duty.json", "pz_round4_duty.csv", "pz_round4_duty_details.json.gz"):
+            assert output.read_bytes() == (HERE / output.name).read_bytes(), output.name

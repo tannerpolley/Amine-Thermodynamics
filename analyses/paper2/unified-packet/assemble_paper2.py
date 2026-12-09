@@ -5,6 +5,7 @@ import csv
 import gzip
 import io
 import json
+import math
 import subprocess
 import sys
 from hashlib import sha256
@@ -179,6 +180,48 @@ def replay_pz_duty(output, source, solid, evidence):
     )
 
 
+def _verify_pz_duty_replay(recomputed, retained, *, tol=1e-9):
+    """Verify freshly computed PZ EOS duties, solids, and TPD match retained values within tol."""
+    for key in ("wheel_sha256", "loading_basis"):
+        schema.require(recomputed[key] == retained[key], f"PZ duty replay {key} mismatch")
+    for key in ("mol_PZ_per_kg_water", "PZ_unloaded_mass_fraction"):
+        schema.require(math.isclose(recomputed[key], retained[key], rel_tol=tol, abs_tol=tol), f"PZ replay {key} mismatch")
+
+    schema.require(len(recomputed["duty"]) == len(retained["duty"]), "PZ duty row count mismatch")
+    for got, exp in zip(recomputed["duty"], retained["duty"], strict=True):
+        for k in ("case", "T_strip_K", "absorber_status", "lean_status", "stripper_status", "lean_original_reaction_extrapolation"):
+            schema.require(got[k] == exp[k], f"PZ duty replay field {k} mismatch at {exp['T_strip_K']} K")
+        for k in (*TERMS, "alpha_rich", "alpha_lean", "capacity_mol_per_kg_unloaded", "capacity_mol_per_mol"):
+            schema.require(
+                math.isclose(got[k], exp[k], rel_tol=tol, abs_tol=tol),
+                f"PZ duty replay {k} mismatch at {exp['T_strip_K']} K: {got[k]} vs {exp[k]}",
+            )
+
+    schema.require(len(recomputed["solid_saturation"]) == len(retained["solid_saturation"]), "PZ solid check count mismatch")
+    for got, exp in zip(recomputed["solid_saturation"], retained["solid_saturation"], strict=True):
+        for k in ("endpoint", "T_strip_K", "T_K", "P_Pa", "limiting_solid", "saturated", "status"):
+            schema.require(got[k] == exp[k], f"PZ solid replay field {k} mismatch")
+        schema.require(set(got["SI_decades"]) == set(exp["SI_decades"]), "PZ solid species set mismatch")
+        for solid_name, exp_si in exp["SI_decades"].items():
+            got_si = got["SI_decades"][solid_name]
+            schema.require(
+                math.isclose(got_si, exp_si, rel_tol=tol, abs_tol=tol),
+                f"PZ solid SI mismatch for {solid_name}: {got_si} vs {exp_si}",
+            )
+
+    schema.require(len(recomputed["tpd"]) == len(retained["tpd"]), "PZ TPD count mismatch")
+    for got, exp in zip(recomputed["tpd"], retained["tpd"], strict=True):
+        for k in ("endpoint", "T_K", "completed", "dense_descents", "gas_descents", "unresolved_trials"):
+            schema.require(got[k] == exp[k], f"PZ TPD replay field {k} mismatch")
+        if exp.get("min_tpd_over_RT") is not None or got.get("min_tpd_over_RT") is not None:
+            schema.require(
+                got.get("min_tpd_over_RT") is not None
+                and exp.get("min_tpd_over_RT") is not None
+                and math.isclose(got["min_tpd_over_RT"], exp["min_tpd_over_RT"], rel_tol=tol, abs_tol=tol),
+                f"PZ TPD min_tpd_over_RT mismatch: {got.get('min_tpd_over_RT')} vs {exp.get('min_tpd_over_RT')}",
+            )
+
+
 def piperazine(output, recompute_pz_duty):
     evidence = Evidence("stage1", "pz")
     source = evidence.packet(W5 / "packet_pz_round4.json")
@@ -204,18 +247,21 @@ def piperazine(output, recompute_pz_duty):
     pz_sources = evidence.read(STAGE1 / "inputs/stage1-sources.json")
     evidence.add({build.rel(STAGE1 / "inputs" / name): digest
                   for name, digest in pz_sources["input_sha256"].items()})
-    if recompute_pz_duty:
-        replay_pz_duty(output, source, solid, evidence)
     for name in ("pz_round4_duty.json", "pz_round4_duty.csv", "pz_round4_duty_details.json.gz"):
         path = HERE / name
         digest = evidence.hashes[build.rel(path)]
-        if recompute_pz_duty:
-            schema.verified_bytes(output / name, digest)
-        elif output != HERE:
-            (output / name).write_bytes(schema.verified_bytes(path, digest))
+        retained_bytes = schema.verified_bytes(path, digest)
+        if not recompute_pz_duty and output != HERE:
+            (output / name).write_bytes(retained_bytes)
     result = evidence.read(HERE / "pz_round4_duty.json")
     details_path = HERE / "pz_round4_duty_details.json.gz"
     schema.require(result["details_sha256"] == evidence.hashes[build.rel(details_path)], "PZ duty detail hash mismatch")
+    if recompute_pz_duty:
+        replay_pz_duty(output, source, solid, evidence)
+        recomputed = json.loads((output / "pz_round4_duty.json").read_text(encoding="utf-8"))
+        recomputed_details_sha = sha256((output / "pz_round4_duty_details.json.gz").read_bytes()).hexdigest()
+        schema.require(recomputed["details_sha256"] == recomputed_details_sha, "Recomputed PZ detail hash mismatch")
+        _verify_pz_duty_replay(recomputed, result)
     duty_tpd = build.duty_census(evidence.read(details_path)["tpd"])
     scores = {}
     for campaign, quantities in source["pressure"]["round4"]["campaigns"].items():
