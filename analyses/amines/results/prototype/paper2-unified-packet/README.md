@@ -1,6 +1,6 @@
 # Paper 2 unified parameter packet
 
-The signed schema-v1 packet collects **11 selected solvent arms**, two fitted comparisons, and two Jou diagnostic systems on ePC-SAFT 0.1.2 (Engine commit `38fba6d4`). The frozen Paper 1 fits and PAS′ come from the single-amine assembler. The PZ-containing blends use the selected 11-coordinate PZ Round 4 foundation. The as-built integration, including the standalone PZ duty, is ready for independent review. [Signed packet](paper2_packet.json) · [SHA-256](paper2_packet.json.sha256) · [Comparison CSV](paper2_packet.csv) · [Reviewed inputs](reviewed_inputs.json)
+The signed version 1 JSON packet collects **11 selected solvent arms**, two fitted comparisons, and two Jou diagnostic systems on ePC-SAFT 0.1.2 (Engine commit `38fba6d4`). The frozen Paper 1 fits and PAS′ come from the single-amine assembler. The PZ-containing blends use the selected 11-coordinate PZ Round 4 foundation. The as-built integration, including the standalone PZ duty, is ready for independent review. [Signed packet](paper2_packet.json) · [SHA-256](paper2_packet.json.sha256) · [Comparison CSV](paper2_packet.csv) · [Reviewed inputs](reviewed_inputs.json)
 
 ## Stripper duty
 
@@ -109,7 +109,7 @@ The cold boundary calculations use constrained single liquids and extrapolated a
 
 ## Reproduction and scope
 
-The assembler checks byte hashes against the reviewed source revisions, follows their source receipts, replays the PZ duty, signs four schema-v1 additions and merges them with the existing W4 assembler. The full endpoint, reaction, uncertainty, solid-law and source-role records remain in the hashed source files. The staged work covers [Paper 2 #454](https://github.com/tannerpolley/Amine-Thermodynamics/issues/454). [Sour gas #453](https://github.com/tannerpolley/Amine-Thermodynamics/issues/453) stays paused. [Curation and placement ledger](../../../../../docs/scientific/research/paper2-curation.md)
+The assembler checks byte hashes against the reviewed source revisions, follows their source receipts, replays the PZ duty, signs four additions containing model parameters, pressure metrics, TPD counts and duty totals, and merges them with the existing W4 assembler. The full endpoint, reaction, uncertainty, solid-law and source-role records remain in the hashed source files. The staged work covers [Paper 2 #454](https://github.com/tannerpolley/Amine-Thermodynamics/issues/454). [Sour gas #453](https://github.com/tannerpolley/Amine-Thermodynamics/issues/453) stays paused. [Curation and placement ledger](../../../../../docs/scientific/research/paper2-curation.md)
 
 ```sh
 study=analyses/amines/results/prototype/paper2-unified-packet
