@@ -83,6 +83,24 @@ INPUT_PATHS: dict[str, str] = {
     "literature_observations": "analyses/paper2/displays/literature_observations.json",
 }
 
+# Inputs verified against input_digests.json that intentionally sit outside paper2_packet.json["inputs"]
+# (the signed packet itself, its sidecar/CSV companions, the Zotero literature receipt, and plotting-only ledgers).
+DISPLAY_ONLY_INPUT_KEYS: frozenset[str] = frozenset(
+    {
+        "paper2_packet",
+        "paper2_packet_sha256",
+        "paper2_packet_csv",
+        "literature_observations",
+        "cesar1_c0_onsets",
+        "pz_unloaded_sle",
+        "pz_freeman_curves_r4",
+        "pz_freeman_curves_a12",
+        "pz_freeman_points_r4",
+        "pz_vle_a12",
+        "pz_vle_anchor",
+    }
+)
+
 INPUT_DIGESTS_PATH = HERE / "input_digests.json"
 
 
@@ -109,7 +127,7 @@ def read_csv(rel: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def verify_inputs() -> tuple[dict[str, str], dict[str, Any]]:
+def verify_inputs() -> tuple[dict[str, str], dict[str, Any], dict[str, int]]:
     """Hash every consumed input and verify against retained digests and the signed Paper 2 packet."""
     if not INPUT_DIGESTS_PATH.is_file():
         raise FileNotFoundError(f"Missing retained input digest receipt: {INPUT_DIGESTS_PATH.name}")
@@ -139,11 +157,28 @@ def verify_inputs() -> tuple[dict[str, str], dict[str, Any]]:
 
     packet = read_json(INPUT_PATHS["paper2_packet"])
     signed_inputs: dict[str, str] = packet.get("inputs", {})
-    for rel, actual in hashes.items():
-        if rel in signed_inputs and signed_inputs[rel] != actual:
+    display_only_paths = {INPUT_PATHS[k] for k in DISPLAY_ONLY_INPUT_KEYS}
+    packet_backed_paths = consumed_paths - display_only_paths
+
+    missing_from_packet = sorted(p for p in packet_backed_paths if p not in signed_inputs)
+    if missing_from_packet:
+        raise ValueError(f"Packet-backed inputs missing from paper2_packet.json['inputs']: {missing_from_packet}")
+    unexpected_in_packet = sorted(p for p in display_only_paths if p in signed_inputs)
+    if unexpected_in_packet:
+        raise ValueError(f"Display-only inputs unexpectedly listed in paper2_packet.json['inputs']: {unexpected_in_packet}")
+
+    for rel in sorted(packet_backed_paths):
+        actual = hashes[rel]
+        if signed_inputs[rel] != actual:
             raise ValueError(f"Signed packet hash mismatch for {rel}: {actual} != {signed_inputs[rel]}")
 
-    return hashes, packet
+    verification_summary = {
+        "total_inputs": len(consumed_paths),
+        "display_digest_verified": len(hashes),
+        "packet_input_map_verified": len(packet_backed_paths),
+        "display_only_inputs": len(display_only_paths),
+    }
+    return hashes, packet, verification_summary
 
 
 def get_morlando_precipitation_threshold(data: dict[str, Any]) -> float:
@@ -2397,7 +2432,7 @@ def write_readme(out_dir: Path, output_entries: dict[str, dict[str, Any]]) -> Pa
 
 
 def generate(out_dir: Path) -> dict[str, Any]:
-    input_hashes, paper2_packet = verify_inputs()
+    input_hashes, paper2_packet, verification_summary = verify_inputs()
 
     data: dict[str, Any] = {
         "paper2_packet": paper2_packet,
@@ -2472,6 +2507,7 @@ def generate(out_dir: Path) -> dict[str, Any]:
             "png_dpi": 300,
             "pdf_fonttype": 42,
         },
+        "input_verification": verification_summary,
         "inputs": dict(sorted(input_hashes.items())),
         "outputs": dict(sorted(output_entries.items())),
     }

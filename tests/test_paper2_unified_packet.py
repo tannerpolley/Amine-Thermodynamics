@@ -194,7 +194,7 @@ def test_pz_replay_and_byte_identical_assembly(tmp_path, systems):
         assert not row["saturated"]
 
     subprocess.run(
-        [sys.executable, str(HERE / "assemble_paper2.py"), "--output", str(tmp_path)],
+        [sys.executable, str(HERE / "assemble_paper2.py"), "--recompute-pz-duty", "--output", str(tmp_path)],
         cwd=schema.ROOT, check=True,
         env=dict(os.environ, PYTHONPATH=".:src", OMP_NUM_THREADS="1",
                  OPENBLAS_NUM_THREADS="1", AGENT_HEAVY_CORES="3"),
