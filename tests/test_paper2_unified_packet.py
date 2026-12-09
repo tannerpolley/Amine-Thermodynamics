@@ -114,6 +114,11 @@ def test_frozen_and_nonpz_pressure_metrics(packet, systems):
             n, available = int(row["total"]), int(row["available"])
             assert score_tuple(scores[key]) == (n, available, n-available, float(row["aard_pct"]),
                                                 float(row["bias_pct"]), float(row["rmse_log10_P"]))
+    mea_amp = systems["mea-amp-zero-fit"]
+    assert mea_amp["pressure_cohort"] == "Choi 2020 T3, 15/15 wt%, all rows (prediction)"
+    assert "Choi 2020 T3, 21/9 wt%, omit 0.025 kPa (prediction)" in mea_amp["cohorts"]
+    amp_duty = mea_amp["cohorts"]["Duty endpoint TPD"]
+    assert (amp_duty["tpd_descents"], amp_duty["tpd_available"], amp_duty["tpd_total"]) == (0, 13, 13)
 
 
 def test_pz_pressure_metrics(systems):

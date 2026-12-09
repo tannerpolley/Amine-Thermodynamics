@@ -1,7 +1,9 @@
 """Replay PZ duty and assemble the reviewed Paper 2 systems on schema v1."""
 
 import argparse
+import csv
 import gzip
+import io
 import json
 import subprocess
 import sys
@@ -113,11 +115,14 @@ def nonpz():
     source = evidence.packet(W3 / "packet_nonpz_blends.json")
     evidence.add({build.rel(W3 / name): digest for name, digest in source["outputs"].items()})
     duty_rows = evidence.read(W3 / "stripper_duties.csv")
+    tpd_grid_rows = list(csv.DictReader(io.StringIO(gzip.decompress(
+        schema.verified_bytes(W3 / "tpd_grid.csv.gz", source["outputs"]["tpd_grid.csv.gz"])
+    ).decode())))
     results = []
     for blend, arm, stock, density_role in (
         ("MEA+MDEA", "three_pair_fit", "15/35", "Shallow absorber-rich descent: conditional duty totals."),
         ("DEA+MDEA", "zero_fit", "15/35", "Zero-fit transfer from frozen single amines."),
-        ("MEA+AMP", "zero_fit", "15/15", "Choi sensitivity omits the 0.025 kPa row; duty stock is 15/15 wt%."),
+        ("MEA+AMP", "zero_fit", "15/15", "Matched 15/15 wt% duty (0/13 TPD; 0/39 across three stocks); 21/9 omit-0.025 kPa kept as sensitivity."),
     ):
         (model,) = selected(source["models"], blend=blend, arm=arm)
         uncertainty = selected(source["conditional_standard_errors"], blend=blend, arm=arm)
@@ -132,13 +137,22 @@ def nonpz():
             label = f"{score['source']} T{score['table']}, {score['composition']}, {score['subset']} ({score['role']})"
             scores[label] = pressure_score(score["total"], score["available"], score["aard_pct"],
                                            score["bias_pct"], score["rmse_log10_P"])
-        primary = next(key for key in scores if "omit 0.025" in key) if blend == "MEA+AMP" else next(iter(scores))
+        primary = (next(key for key in scores if f"{stock} wt%, all rows" in key)
+                   if blend == "MEA+AMP" else next(iter(scores)))
+        duty_tpd = censuses["duty"]
+        if blend == "MEA+AMP":
+            w1, w2 = stock.split("/")
+            stock_duty = [r for r in tpd_grid_rows if r["blend"] == blend and r["arm"] == arm
+                          and r["cohort"] == "duty" and r["wt1_pct"] == w1 and r["wt2_pct"] == w2]
+            desc = [float(r["min_descent_over_RT"]) for r in stock_duty if int(r["n_descents"]) > 0]
+            duty_tpd = tpd_score(len(stock_duty), sum(r["available"] == "True" for r in stock_duty),
+                                 len(desc), min(desc) if desc else None)
         duties = selected(duty_rows, case=f"{blend} {arm} {stock} wt%")
         results.append(row(
             f"{blend.lower().replace('+', '-')}-{'three-pair' if params else 'zero-fit'}", blend,
             "Three-pair fit" if params else "Zero fit", f"W3 {arm}; {stock} wt%; frozen Paper 1 donors",
             params, scores, primary, censuses["all"], "Grid, experiment and duty parents in W3",
-            duties, [density_role], censuses["duty"],
+            duties, [density_role], duty_tpd,
         ))
     return evidence, results
 

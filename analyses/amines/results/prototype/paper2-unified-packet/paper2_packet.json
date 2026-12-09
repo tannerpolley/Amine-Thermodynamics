@@ -1,7 +1,7 @@
 {
   "added_packet_sha256": [
+    "2f8b7aa49c990ca336d76f44ae143a46f21d0b808fde95568d5272bcb6bf4b9e",
     "39d0502b34c8957109eccec190455cb3e816c422416d8e2543474c2b8cedc513",
-    "a12f0695fe27f7943bf9a86af384ca2c394693078bc04eb3e8f1fec80abc7d8a",
     "f31caff00c6107687d473bdd50337a4bde3fe781eceb3b0b7a8cf38ce51e4e21",
     "ffac0b97da41230901f7b85a05e79115d295788d0508096690eaeac3487f9d7d"
   ],
@@ -1737,21 +1737,6 @@
     },
     {
       "cohorts": {
-        "Choi 2020 T3, 15/15 wt%, all rows (prediction)": {
-          "aard_pct": 41.2505226956073,
-          "duty_110_gj_t": null,
-          "duty_120_gj_t": null,
-          "duty_130_gj_t": null,
-          "log10_rmse": 0.4696024761956859,
-          "n_available": 23,
-          "n_total": 23,
-          "n_unavailable": 0,
-          "signed_bias_pct": -1.0917147400704819,
-          "tpd_available": 0,
-          "tpd_descents": 0,
-          "tpd_max_depth_rt": null,
-          "tpd_total": 0
-        },
         "Choi 2020 T3, 21/9 wt%, all rows (prediction)": {
           "aard_pct": 104.95039440651277,
           "duty_110_gj_t": null,
@@ -1762,6 +1747,21 @@
           "n_total": 23,
           "n_unavailable": 0,
           "signed_bias_pct": 63.167398051016775,
+          "tpd_available": 0,
+          "tpd_descents": 0,
+          "tpd_max_depth_rt": null,
+          "tpd_total": 0
+        },
+        "Choi 2020 T3, 21/9 wt%, omit 0.025 kPa (prediction)": {
+          "aard_pct": 25.142971872064074,
+          "duty_110_gj_t": null,
+          "duty_120_gj_t": null,
+          "duty_130_gj_t": null,
+          "log10_rmse": 0.48565933399253375,
+          "n_available": 22,
+          "n_total": 22,
+          "n_unavailable": 0,
+          "signed_bias_pct": -18.539251590499926,
           "tpd_available": 0,
           "tpd_descents": 0,
           "tpd_max_depth_rt": null,
@@ -1792,23 +1792,23 @@
           "n_total": 0,
           "n_unavailable": 0,
           "signed_bias_pct": null,
-          "tpd_available": 39,
+          "tpd_available": 13,
           "tpd_descents": 0,
           "tpd_max_depth_rt": 0.0,
-          "tpd_total": 39
+          "tpd_total": 13
         }
       },
       "id": "mea-amp-zero-fit",
       "metrics": {
-        "aard_pct": 25.142971872064074,
+        "aard_pct": 41.2505226956073,
         "duty_110_gj_t": 2.7660925339445366,
         "duty_120_gj_t": 2.6460715413168336,
         "duty_130_gj_t": 2.5530396530636024,
-        "log10_rmse": 0.48565933399253375,
-        "n_available": 22,
-        "n_total": 22,
+        "log10_rmse": 0.4696024761956859,
+        "n_available": 23,
+        "n_total": 23,
         "n_unavailable": 0,
-        "signed_bias_pct": -18.539251590499926,
+        "signed_bias_pct": -1.0917147400704819,
         "tpd_available": 943,
         "tpd_descents": 0,
         "tpd_max_depth_rt": 0.0,
@@ -1817,10 +1817,10 @@
       "model": "Zero fit",
       "model_provenance": "W3 zero_fit; 15/15 wt%; frozen Paper 1 donors",
       "notes": [
-        "Choi sensitivity omits the 0.025 kPa row; duty stock is 15/15 wt%."
+        "Matched 15/15 wt% duty (0/13 TPD; 0/39 across three stocks); 21/9 omit-0.025 kPa kept as sensitivity."
       ],
       "parameters": [],
-      "pressure_cohort": "Choi 2020 T3, 21/9 wt%, omit 0.025 kPa (prediction)",
+      "pressure_cohort": "Choi 2020 T3, 15/15 wt%, all rows (prediction)",
       "system": "MEA+AMP",
       "tpd_cohort": "Grid, experiment and duty parents in W3"
     },
