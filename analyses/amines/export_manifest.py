@@ -31,8 +31,12 @@ def git(root: Path, *args: str) -> bytes:
     return result.stdout
 
 
+def tracked_artifact_digest(root: Path, commit: str, path: str) -> str:
+    return sha256(git(root, "cat-file", "blob", f"{commit}:{path}")).hexdigest()
+
+
 def artifact_digest(root: Path, head: str, path: str) -> str:
-    digest = sha256(git(root, "cat-file", "blob", f"{head}:{path}")).hexdigest()
+    digest = tracked_artifact_digest(root, head, path)
     if sha256((root / path).read_bytes()).hexdigest() != digest:
         raise ValueError(f"working tree SHA-256 mismatch: {path}")
     return digest
@@ -96,4 +100,6 @@ def check_manifest(root: Path) -> int:
             raise ValueError(f"artifact {name!r} requires a lowercase SHA-256")
         if artifact_digest(root, head, path) != digest:
             raise ValueError(f"artifact {name!r} SHA-256 mismatch: {path}")
+        if commit != head and tracked_artifact_digest(root, commit, path) != digest:
+            raise ValueError(f"artifact {name!r} SHA-256 mismatch at generating commit {commit}: {path}")
     return len(artifacts)
