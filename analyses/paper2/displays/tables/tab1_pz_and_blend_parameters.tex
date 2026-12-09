@@ -1,0 +1,55 @@
+\begin{table*}[t]
+\centering
+\caption{Fitted ePC-SAFT parameters, optimizer bounds, and conditional standard errors for Stage 1 PZ Round 4, four-solid laws, and amine blends. Fitted values are shown in bold; fixed values appear in normal weight.}
+\label{tab:paper2-parameters}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+System / Arm & Parameter & Unit & Bounds & Value & Cond. SE \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Stage 1 PZ Round 4 liquid model (11 fitted coordinates; Kamps-stock cut lineage$^b$)}} \\
+PZ Round 4 & $\sigma_{\mathrm{PZH}^+}$ (tied to $\mathrm{PZH}_2^{2+}$)$^a$ & \AA & [2, 9] & \textbf{3.5256} & 0.7681 \\
+PZ Round 4 & $(u/k_{\mathrm{B}})_{\mathrm{PZH}^+}$ (tied to $\mathrm{PZH}_2^{2+}$) & K & [50, 1000] & \textbf{98.48} & 31.35 \\
+PZ Round 4 & $k_{\mathrm{PZH}^+,\mathrm{H_2O}}$ (tied to $\mathrm{PZH}_2^{2+}$) & --- & [-1, 0.50] & \textbf{-1.0000} & Lower bound \\
+PZ Round 4 & $\sigma_{\mathrm{PZCOO}^-}$ (tied to $\mathrm{PZ(COO)}_2^{2-}$)$^a$ & \AA & [2, 9] & \textbf{7.3423} & 0.3683 \\
+PZ Round 4 & $(u/k_{\mathrm{B}})_{\mathrm{PZCOO}^-}$ (tied to $\mathrm{PZ(COO)}_2^{2-}$) & K & [50, 1000] & \textbf{331.38} & 34.00 \\
+PZ Round 4 & $k_{\mathrm{PZCOO}^-,\mathrm{H_2O}}$ (tied to $\mathrm{PZ(COO)}_2^{2-}$) & --- & [-0.50, 0.50] & \textbf{-0.0360} & 0.0451 \\
+PZ Round 4 & $\sigma_{\mathrm{H^+PZCOO^-}}$$^a$ & \AA & [2, 6] & \textbf{5.0105} & 0.2609 \\
+PZ Round 4 & $(u/k_{\mathrm{B}})_{\mathrm{H^+PZCOO^-}}$ & K & [50, 1000] & \textbf{675.27} & 10.20 \\
+PZ Round 4 & $\Delta \ln K_{\mathrm{P3}}$ (PZ carbamate) & --- & [5.63, 11.63] & \textbf{8.7858} & 0.1154 \\
+PZ Round 4 & $\Delta \ln K_{\mathrm{P4}}$ (PZ dicarbamate) & --- & [-13.03, -7.03] & \textbf{-10.0978} & 0.1223 \\
+PZ Round 4 & $\Delta \ln K_{\mathrm{P5}}$ (zwitterion) & --- & [0.65, 6.65] & \textbf{3.3559} & 0.0534 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{Stage 1 PZ Round 4 four-solid laws ($\ln K = a + b/T$, 100 kPa; ice fixed, 3 PZ solids refitted)}} \\
+PZ solids & Ice (fixed IAPWS-06), $a$ / $b$ & --- / K & Fixed & 2.6463 / -722.84 & Fixed \\
+PZ solids & PZ$\cdot$6H$_2$O (24 rows), $a$ / $b$ & --- / K & Unbounded & \textbf{29.7426} / \textbf{-9049.25} & 1.2099 / 367.65 \\
+PZ solids & PZ$\cdot\tfrac{1}{2}$H$_2$O (7 rows), $a$ / $b$ & --- / K & Unbounded & \textbf{-10.8406} / \textbf{5141.88} & 1.0140 / 320.19 \\
+PZ solids & Anhydrous PZ (5 rows), $a$ / $b$ & --- / K & Unbounded & \textbf{-11.2619} / \textbf{5496.20} & 0.9720 / 333.66 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{CESAR1 C4-heat selected blend (5 fitted cross-interaction coordinates)}} \\
+CESAR1 C4-heat & $k_{\mathrm{AMP,PZ}}$ & --- & [-1, 1] & \textbf{-0.1882} & 0.0102 \\
+CESAR1 C4-heat & $k_{\mathrm{AMPH^+,H^+PZCOO^-}}$ & --- & [-1, 1] & \textbf{-0.2154} & 0.0217 \\
+CESAR1 C4-heat & $k_{\mathrm{AMP,PZCOO^-}}$ & --- & [-1, 1] & \textbf{0.1865} & 0.0348 \\
+CESAR1 C4-heat & $k_{\mathrm{AMP,H^+PZCOO^-}}$ & --- & [-1, 1] & \textbf{-0.0207} & 0.0090 \\
+CESAR1 C4-heat & $k_{T,\mathrm{AMPH^+,H^+PZCOO^-}}$ & K & [-300, 300] & \textbf{168.41} & 53.79 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{MDEA+PZ M2 fitted comparison (4 coordinates; zero-fit M0 is selected)}} \\
+MDEA+PZ M2 & $k_{\mathrm{MDEA,PZ}}$ & --- & [-1, 1] & \textbf{-0.2393} & 0.0257 \\
+MDEA+PZ M2 & $k_{\mathrm{MDEA,PZCOO^-}}$ & --- & [-1, 1] & \textbf{0.2902} & 0.1555 \\
+MDEA+PZ M2 & $k_{\mathrm{MDEA,PZ(COO)}_2^{2-}}$ & --- & [-1, 1] & \textbf{0.2939} & 0.3211 \\
+MDEA+PZ M2 & $k_{\mathrm{MDEAH^+,H^+PZCOO^-}}$ & --- & [-1, 1] & \textbf{0.2387} & 0.0954 \\
+\addlinespace[3pt]
+\multicolumn{6}{@{}l}{\textit{MEA+MDEA three-pair blend (3 fitted coordinates; Austgen Table III)}} \\
+MEA+MDEA 3-pair & $k_{\mathrm{MEACOO^-,MDEAH^+}}$ & --- & [-1, 1] & \textbf{-0.6483} & 0.0594 \\
+MEA+MDEA 3-pair & $k_{\mathrm{HCO_3^-,MDEAH^+}}$ & --- & [-1, 1] & \textbf{-0.7631} & 0.1303 \\
+MEA+MDEA 3-pair & $k_{\mathrm{MEA,MDEA}}$ & --- & [-1, 1] & \textbf{-0.0248} & 0.0175 \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\begin{minipage}{\textwidth}\footnotesize
+$^a$Segment diameters are tied to Debye--H\"uckel and Born diameters (1.0$\times$) and packing diameter (0.88$\times$). 
+$^b$PZ Round 4 inherits 2 December stability cuts at the Kamps source row 68 stock with model-determined cut pressures and 0 Kamps pressure residuals in the objective. 
+Conditional SEs are evaluated at the reported solution conditional on model structure, weights, and active bounds.
+\end{minipage}
+\end{table*}

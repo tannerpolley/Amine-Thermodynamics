@@ -1,0 +1,193 @@
+{
+  "retired_input_origin": "a27a0cfe01ee0b5b38661ab2c6a1d9d5e453115a:analyses/pz/inputs",
+  "verification": "Retired VLE CSVs checked cell by cell against numeric columns extracted independently from matching Zotero PDFs by page and table. Hilliard D.2 adds printed Celsius temperatures, kPa, solution identifiers and flags. Kamps original pressure/molality pairs checked against Table 3 and corrected temperature/molality/reprint pressure against Ermatchkov Table 6.",
+  "yi_2024": {
+    "zotero_parent": "SDKLQTBQ",
+    "zotero_attachment": "3YP4GUWT",
+    "pdf_sha256": "c9e3c9231d3b55676a9099853d43a9b9ee4d2e8443b89e892da49ee3c32f5f50",
+    "locator": "Table 3, PDF p. 2, doi:10.1016/j.seppur.2024.127924"
+  },
+  "datasets": {
+    "Ermatchkov 2006": {
+      "file": "ermatchkov2006.csv",
+      "csv_sha256": "94783cc543b9102fa461cf7af1a1068ef97e9da725ef58e9bea3cf53c6480620",
+      "source": {
+        "zotero_parent": "62PA5LDF",
+        "zotero_attachment": "R3UZX4UN",
+        "pdf_sha256": "f953f73f5115dec6566ffb69bc4cf5d23bd1a4be9fbb32821f07f8b02898418e",
+        "locator": "Tables 1–3, PDF p. 2 (printed p. 1789); method and uncertainties pp. 1788–1789"
+      },
+      "rows": 52,
+      "basis": "K; stoichiometric PZ and CO2 mol per kg H2O; CO2 partial pressure and separate uncertainty fields in kPa",
+      "comparisons": {
+        "P_CO2": {
+          "rows": 52,
+          "aard_pct": 7.8
+        }
+      },
+      "notes": [
+        "Compute mol CO2/mol PZ from the printed molalities. Columns for total pressure uncertainty and repeatability both refer to CO2 partial pressure."
+      ]
+    },
+    "Derks 2005": {
+      "file": "derks_2005.csv",
+      "csv_sha256": "e2e9a2195e4fd0d6ecdad63c7fc3e9d5619bf0879743ab5b3f9832f7cf914d03",
+      "source": {
+        "zotero_parent": "7BYDJFRT",
+        "zotero_attachment": "MTKZ5MEF",
+        "pdf_sha256": "831ffd5663a9ff5e45cd4d1c6804dc41150f282306fe67f21ebda4de0aad8359",
+        "locator": "Tables 8–9, PDF p. 8 (printed p. 2318); methods pp. 2312–2313"
+      },
+      "rows": 58,
+      "basis": "°C; nominal PZ mol/L solution; mol CO2/mol PZ; CO2 partial pressure in kPa",
+      "comparisons": {
+        "P_CO2": {
+          "rows": 58,
+          "aard_pct": 27.9
+        }
+      },
+      "notes": [
+        "Retain all 58 printed rows, independently of the seven unidentified points screened by Derks for their fit. Convert nominal stock molarity at 1.00 kg/L solution density, matching the previous Stage 1 comparison."
+      ]
+    },
+    "Xu & Rochelle 2011": {
+      "file": "xu_2011.csv",
+      "csv_sha256": "22b00a954a955a20c1b5955fa590c585ceec053028dba75123ed93181fc68dfe",
+      "source": {
+        "zotero_parent": "8J4YS46U",
+        "zotero_attachment": "HSYX9FUA",
+        "pdf_sha256": "413e4ec6cefcf2c739f4eadcf390be878793a1b010bd93b285e630c07fac3f1d",
+        "locator": "PZ block of Table 1, PDF pp. 3–4 (printed pp. 119–120); §3, PDF p. 3 (printed p. 119), Eq. 1"
+      },
+      "rows": 159,
+      "basis": "°C; mol PZ per kg H2O; mol CO2 per mol alkalinity (2 mol alkalinity/mol PZ); measured total pressure and model-derived CO2 partial pressure in kPa",
+      "comparisons": {
+        "P_CO2": {
+          "rows": 159,
+          "aard_pct": 22.3
+        },
+        "P_tot": null
+      },
+      "notes": [
+        "Retain the two pairs of exactly repeated printed conditions/observations. P_tot is the primary experimental score. P_CO2 is a secondary comparison on the derived pressures used by Yi."
+      ]
+    },
+    "Kamps 2003": {
+      "file": "kamps2003-table3.csv",
+      "csv_sha256": "e47efe3b85df7886ce63a64e842bbe533b0224ac32acfbdaa8bb72204e1b10d6",
+      "source": {
+        "zotero_parent": "H7EYIXSK",
+        "zotero_attachment": "VSVC3FEB",
+        "pdf_sha256": "a6538ac98dd5b5442a9620389ce16f6e9ed40a1e74f7a71c999671f69d0a3c8d",
+        "locator": "Table 3, PDF p. 5 (printed p. 2666); synthetic bubble point pp. 2664–2665"
+      },
+      "rows": 95,
+      "basis": "K; stoichiometric PZ and CO2 mol per kg H2O; total bubble pressure in MPa",
+      "comparisons": {
+        "P_tot": {
+          "rows": 92,
+          "aard_pct": null,
+          "decision": "rejected"
+        }
+      },
+      "notes": [
+        "Original Table 3 supplies pressure, including 5.063 MPa versus 5.062 MPa in the reprint. Corrected temperature from Ermatchkov Table 6. Only row 8 is excluded (observed precipitate). Two unloaded rows retained. Yi rejected 92 and gives no AARD; its membership was not recovered."
+      ],
+      "temperature_correction": {
+        "zotero_parent": "62PA5LDF",
+        "zotero_attachment": "R3UZX4UN",
+        "pdf_sha256": "f953f73f5115dec6566ffb69bc4cf5d23bd1a4be9fbb32821f07f8b02898418e",
+        "locator": "Appendix Table 6, PDF p. 7 (printed p. 1794); text p. 1792"
+      }
+    },
+    "Hartono 2021": {
+      "file": "hartono_2021_pz.csv",
+      "csv_sha256": "6172c020565e399b8b91ddda6312aac627e079760d5ea8305c5994e2a92a2589",
+      "source": {
+        "zotero_parent": "NVDXQ5NY",
+        "zotero_attachment": "L5BIJ5I8",
+        "pdf_sha256": "f5dfa9d7f82bf98ae6f4ee7f9b556eb89782543a0d02c84b7b18ec88cd3e0d74",
+        "locator": "Tables 4–5, PDF/printed p. 5, FPE 538, 112992; §3.1 and §4.1–4.2 on p. 4"
+      },
+      "rows": 42,
+      "basis": "K; mass percent PZ in unloaded solvent; mol CO2/mol PZ; partial and total pressures in kPa",
+      "comparisons": {
+        "P_CO2": {
+          "rows": 28,
+          "aard_pct": 7.8
+        },
+        "P_tot": {
+          "rows": 14,
+          "aard_pct": 20.4
+        }
+      },
+      "notes": []
+    },
+    "Hilliard 2008 D.2": {
+      "file": "hilliard-d2.csv",
+      "csv_sha256": "839362afda87c958fabdfe35db417b80a9a6b28248a48524b06b3ab41abd4486",
+      "source": {
+        "zotero_parent": "DNQUPRMT",
+        "zotero_attachment": "LB7LUETY",
+        "pdf_sha256": "728f506faaca36a0f5b3ec4162c1aa6f8ffc49af98871bb2da2fe573fc39df61",
+        "locator": "Appendix D.2, PDF pp. 968–969 (printed pp. 911–912)"
+      },
+      "rows": 46,
+      "basis": "°C and K; mol PZ/kg H2O; measured PZ and H2O partial pressures in kPa and Pa",
+      "comparisons": {
+        "P_PZ": null
+      },
+      "notes": [
+        "Two PZ values below 1 Pa retained and flagged; ten rows flagged as unloaded samples from the D.5 campaign. The legacy uncertainty field documents the source audit and the PZ volatility is scored here without weighting. Yi Table 3 refers to D.5 loaded CO2, and its SI screened D.2 out."
+      ]
+    },
+    "Freeman 2010 Fig. 1": {
+      "file": "freeman_fig1.csv",
+      "csv_sha256": "285c20980ccc630c2b6d2cba8cb60df12f0b289ffd2e533f8c471004380f920d",
+      "source": {
+        "zotero_parent": "W6G2BPXW",
+        "zotero_attachment": "EXYPAS6E",
+        "pdf_sha256": "4a25be65bcbdbb5032987e989ee80221afeebd3520d589a41fe87fc855e035ee",
+        "locator": "Fig. 1, PDF p. 3 (printed p. 121); §2.2, printed pp. 119–120, and §3.1, printed p. 120"
+      },
+      "rows": 20,
+      "basis": "°C; 8 and 10 mol PZ/kg H2O; mol CO2/mol alkalinity (2 mol alkalinity/mol PZ); source-image pixels",
+      "comparisons": {},
+      "notes": [
+        "16 lean branch coordinates total, counting the shared zero-loading graphical anchor once per curve. One additional partly overlapping marker pair is indicated. Four rich-side liquid limits, no solid law for the monohydrate."
+      ],
+      "digitization": {
+        "axis": {
+          "x1_pixel": [
+            62.8,
+            293.5
+          ],
+          "x2_pixel": [
+            477.8,
+            293.5
+          ],
+          "y1_pixel": [
+            62.8,
+            293.5
+          ],
+          "y2_pixel": [
+            62.8,
+            13.6
+          ],
+          "x1_value": 0,
+          "x2_value": 0.5,
+          "y1_value": 0,
+          "y2_value": 50
+        },
+        "embedded_jpeg_sha256": "2cfaf2a1925e16fd9f2be3217968eeff078576515ee1fe3cd7984cea7c40bd55",
+        "method": "pdfimages -f 3 -l 3 -j; first raster (PDF object 33 0), source coordinates at 496 × 358 px (200 ppi), no crop or resampling for calibration. Manually localized square marker centers; PSE digitize_xy_plot.AxisTransform; linear axes; 3× QA overlay.",
+        "axis_scale_per_pixel": {
+          "alpha": 0.0012048192771084338,
+          "T_C": 0.17863522686673813
+        },
+        "qa_overlay": "qa_freeman_fig1_overlay.png",
+        "qa": "Source overlay manually checked. Crosses mark centers (teal 8 m, magenta 10 m); orange circles mark tick calibration. Marker ambiguity ~1 px ordinarily and higher at overlaps; retained decimals permit replay."
+      }
+    }
+  }
+}

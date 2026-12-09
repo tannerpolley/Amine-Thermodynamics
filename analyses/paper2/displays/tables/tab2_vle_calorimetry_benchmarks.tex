@@ -1,0 +1,52 @@
+\begin{table*}[t]
+\centering
+\caption{Calibration versus strictly held-out VLE and calorimetry benchmarks across Stage 1 PZ Round 4, CESAR1, MDEA+PZ, and non-PZ amine blends. AARD and signed bias are reported in \%.}
+\label{tab:paper2-vle-benchmarks}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lllrrrl@{}}
+\toprule
+System / Arm & Campaign \& observable & Role & \shortstack[r]{Scored/\\Req.} & \shortstack[r]{AARD\\(\%)} & \shortstack[r]{Bias\\(\%)} & Comparator AARD (\%) \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{Piperazine (PZ) Stage 1 Round 4 (comparators: A12 liquid-only; Yi 2024 eNRTL fitted)}} \\
+PZ Round 4 & Hilliard D.5 $P_{\mathrm{CO_2}}$ & Calibration & 62/62 & 20.72 & -3.89 & A12: 19.16 \\
+PZ Round 4 & Ermatchkov $P_{\mathrm{CO_2}}$ & Held out & 52/52 & 15.61 & -6.88 & A12: 21.94; Yi: 7.8 \\
+PZ Round 4 & Derks $P_{\mathrm{CO_2}}$ & Held out & 58/58 & 30.29 & +12.90 & A12: 30.28; Yi: 27.9 \\
+PZ Round 4 & Xu \& Rochelle $P_{\mathrm{tot}}$ & Held out (hot) & 159/159 & 24.29 & -0.55 & A12: 37.40 \\
+PZ Round 4 & Xu \& Rochelle $P_{\mathrm{CO_2}}$ (der.) & Held out (hot) & 159/159 & 44.31 & +12.86 & A12: 70.27; Yi: 22.3 \\
+PZ Round 4 & Hartono $P_{\mathrm{CO_2}}$ & Held out & 28/28 & 13.04 & -3.59 & A12: 10.17; Yi: 7.8 \\
+PZ Round 4 & Hartono $P_{\mathrm{tot}}$ & Held out & 14/14 & 13.05 & +8.66 & A12: 33.32; Yi: 20.4 \\
+PZ Round 4 & Kamps $P_{\mathrm{tot}}$$^a$ & Stab. exposure & 94/95 & 50.21 & -48.99 & A12: 42.52; Yi: rej. \\
+PZ Round 4 & Hilliard D.2 $P_{\mathrm{PZ}}$ & Part. cal. camp. & 46/46 & 78.35 & -78.35 & A12: 78.32 \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{CESAR1 (AMP+PZ) Round-4 C4-heat (comparators: Round-4 C0 zero-fit; prior A12 C5-dicarb)}} \\
+CESAR1 C4-heat & Hartono 2013 unloaded $P$ & Calibration & 36/36 & 1.14 & -0.34 & C0: 2.12; A12 C5: 1.15 \\
+CESAR1 C4-heat & Hartono 2021 $P_{\mathrm{CO_2}}$ & Calibration & 43/43 & 23.53 & +8.50 & C0: 109.78; A12 C5: 25.04 \\
+CESAR1 C4-heat & Hartono 2021 $\Delta H_{\mathrm{abs}}$ & Calibration & 44/44 & 13.99 & -2.73 & C0: 18.46; A12 C5: 17.04 \\
+CESAR1 C4-heat & Hartono 2021 $P_{\mathrm{tot}}$ & Cal. campaign & 79/79 & 24.55 & -23.04 & C0: 14.83; A12 C5: 29.80 \\
+CESAR1 C4-heat & Morlando $P_{\mathrm{tot}}$ (in-range) & Held out & 236/236 & 16.66 & -15.38 & C0: 12.89; A12 C5: 19.69 \\
+CESAR1 C4-heat & Morlando $\Delta H_{\mathrm{abs}}$ & Held out & 128/128 & 18.58 & -14.15 & C0: 28.13; A12 C5: 21.26 \\
+CESAR1 C4-heat & Br\'uder $P_{\mathrm{CO_2}}$ & Held out & 49/49 & 36.86 & +7.36 & C0: 74.32; A12 C5: 42.13 \\
+CESAR1 C4-heat & Tong $P_{\mathrm{tot}}$ & Held out & 99/99 & 36.69 & -35.95 & C0: 26.68; A12 C5: 36.91 \\
+CESAR1 C4-heat & Li $P_{\mathrm{CO_2}}$ (in-range) & Held out & 58/58 & 36.36 & -15.15 & C0: 63.08; A12 C5: 54.71 \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{MDEA+PZ Round-4 M0 (selected zero-fit) vs. M2 (fitted comparison) and prior A12 M0}} \\
+MDEA+PZ M0 & Kamps $P_{\mathrm{tot}}$ & Zero-fit pred. & 10/10 & 39.11 & -32.18 & M2 (fit): 41.23; A12 M0: 44.17 \\
+MDEA+PZ M0 & Bishnoi $P_{\mathrm{CO_2}}$ & Zero-fit pred. & 13/13 & 77.78 & -77.78 & M2 (fit): 24.52; A12 M0: 41.09 \\
+MDEA+PZ M0 & Derks $P_{\mathrm{CO_2}}$ & Zero-fit pred. & 84/100 & 17.97 & +0.33 & M2 (held out): 51.28; A12 M0: 77.90 \\
+\addlinespace[3pt]
+\multicolumn{7}{@{}l}{\textit{Non-PZ amine blends (Austgen 1991; Choi 2020)}} \\
+MEA+MDEA 3-pair & Austgen T.III $P_{\mathrm{CO_2}}$ & Calibration & 16/16 & 24.15 & +8.40 & Transfer: 76.49 \\
+DEA+MDEA zero-fit & Austgen T.IV $P_{\mathrm{CO_2}}$ & Zero-fit pred. & 16/16 & 17.96 & -17.11 & --- \\
+MEA+AMP zero-fit & Choi T.3 9/21 wt\% $P_{\mathrm{CO_2}}$ & Zero-fit pred. & 22/22 & 27.47 & -21.60 & --- \\
+MEA+AMP zero-fit & Choi T.3 15/15 wt\% $P_{\mathrm{CO_2}}$ & Zero-fit pred. & 23/23 & 41.25 & -1.09 & --- \\
+MEA+AMP zero-fit & Choi T.3 21/9 wt\% $P_{\mathrm{CO_2}}$ (all) & Zero-fit pred. & 23/23 & 104.95 & +63.17 & --- \\
+MEA+AMP zero-fit & Choi T.3 21/9 wt\% (omit 0.025 kPa) & Sensitivity & 22/22 & 25.14 & -18.54 & --- \\
+\bottomrule
+\end{tabular}
+\vspace{3pt}
+\begin{minipage}{\textwidth}\footnotesize
+$^a$Kamps source row 8 reports a solid precipitate and is excluded from pressure scoring (94/95 scored); PZ Round 4 inherits 2 December stability cuts at the Kamps row 68 stock with 0 Kamps pressure residuals in the objective. 
+Yi (2024) values are eNRTL correlation AARDs on fitted datasets; Derks MDEA+PZ has 84 measured rows among 100 listed states.
+\end{minipage}
+\end{table*}
