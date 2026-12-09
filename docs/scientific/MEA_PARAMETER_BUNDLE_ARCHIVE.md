@@ -16,7 +16,7 @@ analyses/mea_parameter_bundle/ to retrieve the profile campaign notebook.
 The live tree keeps 95 files in place for existing readers and documentation
 links. The [checked inventory](../../analyses/authority.json) freezes the
 bundle as a legacy output root. The [four-amine notebook](../../analyses/amines/notebook.qmd)
-owns the current model and reporting context.
+documents the current models, results, and limits.
 
 ## Retained failures and diagnoses
 

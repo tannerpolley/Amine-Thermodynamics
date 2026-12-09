@@ -191,8 +191,8 @@ existing repository owners.
 - 2026-12-08. Write exploratory runs to ignored scratch at
   .pse-runs/&lt;study&gt;/&lt;run&gt;/. Keep a compact case table with outcome, residual,
   valid partial values, and refusal cause. Before clearing scratch, retain
-  never-integrated case tables and unique diagnostics in an approved external
-  artifact store. Retire integrated runs behind verified archive tags.
+  never-integrated case tables and unique diagnostics in approved storage
+  outside the repository. Retire integrated runs behind verified archive tags.
   The checked inventory records the exact live files and their uses.
 - 2026-10-13. Re-estimate every calibration affected by corrected water
   parameters, source states, or compositions in its original stage before

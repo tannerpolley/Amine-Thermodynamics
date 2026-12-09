@@ -45,4 +45,4 @@ its HTML from retained results. Keep disposable runs in ignored analysis
 scratch at .pse-runs/&lt;study&gt;/&lt;run&gt;/. Record each sweep in a compact case
 table with outcomes, residuals, partial values, and refusal causes. Before
 clearing scratch, preserve the compact case table and unique diagnostics
-from never-integrated runs in an approved external artifact store.
+from never-integrated runs in approved storage outside the repository.
