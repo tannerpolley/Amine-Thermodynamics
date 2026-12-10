@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from importlib import import_module
+import shutil
 
 import numpy as np
 import pytest
@@ -183,3 +184,18 @@ def test_verify_selected_accepts_retained_arms_and_rejects_stale_endpoints(tmp_p
     ablation.fit.save(tmp_path / "assessment.json.gz", dict(endpoint_fingerprint="stale"))
     with pytest.raises(ValueError, match="assessment.json.gz"):
         ablation.verify_selected("S2-T-carb", tmp_path, good_fit, good_runs)
+
+
+def test_comparison_rejects_unselected_arm_before_writing_outputs(tmp_path, monkeypatch):
+    for arm in (ablation.BASE, *ablation.ARMS):
+        shutil.copytree(ablation.RESULTS / arm, tmp_path / arm)
+    runs_path = tmp_path / "S2-T-carb" / "multistart.json.gz"
+    runs = ablation.fit.read(runs_path)
+    runs["selected"] = None
+    runs["tied"] = []
+    ablation.fit.save(runs_path, runs)
+    monkeypatch.setattr(ablation, "RESULTS", tmp_path)
+    with pytest.raises(ValueError, match="no selected start"):
+        ablation.comparison()
+    for name in ("comparison.json", "comparison.csv", "active-bounds.csv", "strict-dominance.json"):
+        assert not (tmp_path / name).exists()
