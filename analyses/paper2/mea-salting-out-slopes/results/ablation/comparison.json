@@ -1,0 +1,1546 @@
+{
+  "engine": {
+    "version": "0.2.2",
+    "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+    "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+  },
+  "baseline_endpoint_fingerprint": "7337316e789ca3d5ba1c7fdbdaceda0bf5eb2e952f399afc1feb0f3727cd1bd0",
+  "arms": {
+    "PAS-prime-SO": {
+      "engine": {
+        "version": "0.2.2",
+        "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+        "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+      },
+      "endpoint_fingerprint": "7337316e789ca3d5ba1c7fdbdaceda0bf5eb2e952f399afc1feb0f3727cd1bd0",
+      "objective": {
+        "cost": 201.03429882773412,
+        "native_cost": 199.3746528315633,
+        "physical_cost": 1.659645996170792
+      },
+      "effective_kij": [
+        {
+          "identity": "pair/carbamate-anion/water/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            -0.12940537884058778,
+            -0.12940537884058778
+          ],
+          "interval": [
+            -0.5,
+            0.5
+          ],
+          "passed": true
+        },
+        {
+          "identity": "pair/carbon-dioxide/protonated-monoethanolamine/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            0.5951411736421159,
+            0.5951411736421159
+          ],
+          "interval": [
+            0.0,
+            1.0
+          ],
+          "passed": true
+        }
+      ],
+      "cohorts": {
+        "Hilliard": {
+          "n": 30,
+          "aard_pct": 18.38747862203063,
+          "signed_bias_pct": 16.845546373948732,
+          "rmse": 1067.7363977062187,
+          "mae": 402.4661336002204,
+          "max_abs_rel_pct": 48.64074160884868,
+          "requested": 30,
+          "status_counts": {
+            "Available": 30
+          },
+          "log10_rmse": 0.08779849382341633,
+          "aard_display": 18.4,
+          "bias_display": 16.8
+        },
+        "Jou": {
+          "n": 17,
+          "aard_pct": 29.341741560080347,
+          "signed_bias_pct": 27.38039666729878,
+          "rmse": 7670.439230718466,
+          "mae": 4360.192700902062,
+          "max_abs_rel_pct": 106.8173307923911,
+          "requested": 17,
+          "status_counts": {
+            "Available": 17
+          },
+          "log10_rmse": 0.13192335959084628,
+          "aard_display": 29.3,
+          "bias_display": 27.4
+        },
+        "absorber": {
+          "n": 23,
+          "aard_pct": 21.1806886860273,
+          "signed_bias_pct": -14.407996335889617,
+          "rmse": 1202.889119054877,
+          "mae": 532.0145051025937,
+          "max_abs_rel_pct": 48.23368235730157,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.14438153571254417,
+          "aard_display": 21.2,
+          "bias_display": -14.4
+        },
+        "Dugas": {
+          "n": 12,
+          "aard_pct": 24.34864721713082,
+          "signed_bias_pct": -2.5257565721732003,
+          "rmse": 2143.3497619863683,
+          "mae": 1099.2159104935033,
+          "max_abs_rel_pct": 55.80498712674466,
+          "requested": 12,
+          "status_counts": {
+            "Available": 12
+          },
+          "log10_rmse": 0.15142417559050353,
+          "aard_display": 24.3,
+          "bias_display": -2.5
+        },
+        "stripper": {
+          "n": 87,
+          "aard_pct": 19.318097415823996,
+          "signed_bias_pct": -1.958937608367676,
+          "rmse": 1030575.213150925,
+          "mae": 274575.2915481151,
+          "max_abs_rel_pct": 93.64195216026015,
+          "requested": 87,
+          "status_counts": {
+            "Available": 87
+          },
+          "log10_rmse": 0.10761040592713354,
+          "aard_display": 19.3,
+          "bias_display": -2.0
+        },
+        "Dugas 40 C": {
+          "n": 1,
+          "aard_pct": 55.80498712674466,
+          "signed_bias_pct": -55.80498712674466,
+          "rmse": 2352.738257263555,
+          "mae": 2352.738257263555,
+          "max_abs_rel_pct": 55.80498712674466,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.35462673526231453,
+          "aard_display": 55.8,
+          "bias_display": -55.8,
+          "observed_pa": 4216.0,
+          "predicted_pa": 1863.2617427364446
+        },
+        "Dugas 60 C": {
+          "n": 1,
+          "aard_pct": 41.135799848145936,
+          "signed_bias_pct": -41.135799848145936,
+          "rmse": 6646.311181464938,
+          "mae": 6646.311181464938,
+          "max_abs_rel_pct": 41.135799848145936,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.2301487528090548,
+          "aard_display": 41.1,
+          "bias_display": -41.1,
+          "observed_pa": 16157.0,
+          "predicted_pa": 9510.688818535062
+        },
+        "historical common": {
+          "n": 363,
+          "aard_pct": 29.758818830858253,
+          "signed_bias_pct": 9.598005524019834,
+          "rmse": 644916.0014243415,
+          "mae": 137763.26739859994,
+          "max_abs_rel_pct": 185.06506888641266,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16150694667745538,
+          "aard_display": 29.8,
+          "bias_display": 9.6
+        },
+        "canonical matched": {
+          "n": 363,
+          "aard_pct": 29.758818830858253,
+          "signed_bias_pct": 9.598005524019834,
+          "rmse": 644916.0014243415,
+          "mae": 137763.26739859994,
+          "max_abs_rel_pct": 185.06506888641266,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16150694667745538,
+          "aard_display": 29.8,
+          "bias_display": 9.6
+        },
+        "Jou canonical": {
+          "n": 88,
+          "aard_pct": 31.18180938443568,
+          "signed_bias_pct": 25.572457091003255,
+          "rmse": 1309270.2866042166,
+          "mae": 548879.0158702956,
+          "max_abs_rel_pct": 185.06506888641266,
+          "requested": 88,
+          "status_counts": {
+            "Available": 88
+          },
+          "log10_rmse": 0.1417462649411232,
+          "aard_display": 31.2,
+          "bias_display": 25.6
+        },
+        "Aronu": {
+          "n": 106,
+          "aard_pct": 37.233658765321806,
+          "signed_bias_pct": 11.266945971321311,
+          "rmse": 1507.9685967218816,
+          "mae": 582.8095042024065,
+          "max_abs_rel_pct": 173.80222419255543,
+          "requested": 106,
+          "status_counts": {
+            "Available": 106
+          },
+          "log10_rmse": 0.19669837586957958,
+          "aard_display": 37.2,
+          "bias_display": 11.3
+        },
+        "Wong Hc": {
+          "n": 29,
+          "aard_pct": 6.351100232429686,
+          "signed_bias_pct": 4.983337004990922,
+          "rmse": 315.2223267713345,
+          "mae": 270.7373693563534,
+          "max_abs_rel_pct": 11.119155972852246,
+          "requested": 29,
+          "status_counts": {
+            "Available": 29
+          },
+          "log10_rmse": 0.030413022759269433,
+          "aard_display": 6.4,
+          "bias_display": 5.0
+        },
+        "N2O Hc": {
+          "n": 23,
+          "aard_pct": 7.398527638882362,
+          "signed_bias_pct": 0.841677171454378,
+          "rmse": 455.7295574976552,
+          "mae": 353.00194339128615,
+          "max_abs_rel_pct": 16.232609593643343,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.03582660533884017,
+          "aard_display": 7.4,
+          "bias_display": 0.8
+        },
+        "MEAHCl": {
+          "n": 105,
+          "aard_pct": 6.230739126677434,
+          "signed_bias_pct": -5.749489167947238,
+          "rmse": 0.4342150124439458,
+          "mae": 0.35245507012463845,
+          "max_abs_rel_pct": 23.410372740026997,
+          "requested": 105,
+          "status_counts": {
+            "Available": 105
+          },
+          "log10_rmse": 0.038632379458151955,
+          "aard_display": 6.2,
+          "bias_display": -5.7
+        }
+      },
+      "canonical_inventory_central": {
+        "n": 363,
+        "aard_pct": 29.758818830858253,
+        "signed_bias_pct": 9.598005524019834,
+        "rmse": 644916.0014243415,
+        "mae": 137763.26739859994,
+        "max_abs_rel_pct": 185.06506888641266,
+        "requested": 441,
+        "status_counts": {
+          "Available": 363,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 6
+        },
+        "log10_rmse": 0.16150694667745538,
+        "aard_display": 29.8,
+        "bias_display": 9.6
+      },
+      "canonical_inventory": {
+        "n": 363,
+        "aard_pct": 29.758818830858253,
+        "signed_bias_pct": 9.598005524019834,
+        "rmse": 644916.0014243415,
+        "mae": 137763.26739859994,
+        "max_abs_rel_pct": 185.06506888641266,
+        "requested": 441,
+        "status_counts": {
+          "Available": 363,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 6
+        },
+        "log10_rmse": 0.16150694667745538,
+        "aard_display": 29.8,
+        "bias_display": 9.6
+      },
+      "canonical_loss": [],
+      "canonical_new": [],
+      "canonical_new_rejected": [],
+      "canonical_new_pending": [],
+      "measured_wong_secants": {
+        "303.15": 47.115235410840874,
+        "313.15": 470.1115896286613,
+        "323.15": 1421.5584264635186
+      },
+      "fixed_pressure_wong_secants": {
+        "303.15": -154.96008753448274,
+        "313.15": -234.86875310674046,
+        "323.15": -339.7485522535347
+      },
+      "wong_concentration": {
+        "n": 29,
+        "aard_pct": 44.02168584186628,
+        "signed_bias_pct": -37.27075220591178,
+        "rmse": 0.12231602889513517,
+        "mae": 0.09924478614306569,
+        "max_abs_rel_pct": 97.4247875981741,
+        "requested": 29,
+        "status_counts": {
+          "Available": 29
+        },
+        "log10_rmse": 0.5608424756126917,
+        "aard_display": 44.0,
+        "bias_display": -37.3
+      },
+      "n2o_hx": {
+        "n": 23,
+        "aard_pct": 7.354231522751787,
+        "signed_bias_pct": 0.6045588255831815,
+        "rmse": 19556588.950586874,
+        "mae": 15294265.052403796,
+        "max_abs_rel_pct": 16.187383859195027,
+        "requested": 23,
+        "status_counts": {
+          "Available": 23
+        },
+        "log10_rmse": 0.035504284467817795,
+        "aard_display": 7.4,
+        "bias_display": 0.6
+      },
+      "pure_water_salt_control": {
+        "n": 5,
+        "aard_pct": 0.1304666741162097,
+        "signed_bias_pct": 0.06770797655597294,
+        "rmse": 0.021781334622990804,
+        "mae": 0.015202806179253603,
+        "max_abs_rel_pct": 0.2064390121259363,
+        "requested": 5,
+        "status_counts": {
+          "Available": 5
+        },
+        "log10_rmse": 0.0006535588612508957,
+        "aard_display": 0.1,
+        "bias_display": 0.1
+      },
+      "native_residual_summaries": {
+        "speciation": {
+          "requested": 132,
+          "available": 132,
+          "weighted_rmse": 1.1436949856284584,
+          "half_squared_norm": 86.33052253001084,
+          "max_weighted_absolute_residual": 6.400858113079893
+        },
+        "density": {
+          "requested": 52,
+          "available": 52,
+          "weighted_rmse": 0.7524254246377132,
+          "half_squared_norm": 14.719744510672319,
+          "max_weighted_absolute_residual": 4.148748876105371
+        },
+        "Cp": {
+          "requested": 4,
+          "available": 4,
+          "weighted_rmse": 2.009498731707988,
+          "half_squared_norm": 8.076170305472026,
+          "max_weighted_absolute_residual": 3.207659599927376
+        }
+      }
+    },
+    "S2-T-carb": {
+      "engine": {
+        "version": "0.2.2",
+        "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+        "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+      },
+      "endpoint_fingerprint": "230282f8a7956583286667f9647031d1b740dc285c7a7bbe1e765b5b7a92fbf8",
+      "objective": {
+        "cost": 196.10808383950234,
+        "native_cost": 194.70938989932387,
+        "physical_cost": 1.3986939401784961
+      },
+      "effective_kij": [
+        {
+          "identity": "pair/carbamate-anion/water/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            -0.18510213787296664,
+            -0.12755028736573554
+          ],
+          "interval": [
+            -0.5,
+            0.5
+          ],
+          "passed": true
+        },
+        {
+          "identity": "pair/carbon-dioxide/protonated-monoethanolamine/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            0.5692497859513818,
+            0.5692497859513818
+          ],
+          "interval": [
+            0.0,
+            1.0
+          ],
+          "passed": true
+        }
+      ],
+      "cohorts": {
+        "Hilliard": {
+          "n": 30,
+          "aard_pct": 16.181895991527643,
+          "signed_bias_pct": 14.122980654398296,
+          "rmse": 1013.5993968875033,
+          "mae": 358.6590092794338,
+          "max_abs_rel_pct": 47.081783356193576,
+          "requested": 30,
+          "status_counts": {
+            "Available": 30
+          },
+          "log10_rmse": 0.07891735257712361,
+          "aard_display": 16.2,
+          "bias_display": 14.1
+        },
+        "Jou": {
+          "n": 17,
+          "aard_pct": 25.48344910895011,
+          "signed_bias_pct": 22.131810899546124,
+          "rmse": 6537.859922167477,
+          "mae": 3304.0242679541752,
+          "max_abs_rel_pct": 102.4316782730419,
+          "requested": 17,
+          "status_counts": {
+            "Available": 17
+          },
+          "log10_rmse": 0.12035768016025705,
+          "aard_display": 25.5,
+          "bias_display": 22.1
+        },
+        "absorber": {
+          "n": 23,
+          "aard_pct": 22.433627985111002,
+          "signed_bias_pct": -17.09064449476892,
+          "rmse": 1218.8222503275435,
+          "mae": 555.2725441887112,
+          "max_abs_rel_pct": 51.570829072697435,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.15792276802069044,
+          "aard_display": 22.4,
+          "bias_display": -17.1
+        },
+        "Dugas": {
+          "n": 12,
+          "aard_pct": 24.45290487304454,
+          "signed_bias_pct": -4.076899360162558,
+          "rmse": 2146.061246031432,
+          "mae": 1105.144955003094,
+          "max_abs_rel_pct": 58.751776485180315,
+          "requested": 12,
+          "status_counts": {
+            "Available": 12
+          },
+          "log10_rmse": 0.15788434837357343,
+          "aard_display": 24.5,
+          "bias_display": -4.1
+        },
+        "stripper": {
+          "n": 87,
+          "aard_pct": 20.730964542532018,
+          "signed_bias_pct": 1.07565220811858,
+          "rmse": 738094.825670223,
+          "mae": 207526.31629713814,
+          "max_abs_rel_pct": 117.20581019114032,
+          "requested": 87,
+          "status_counts": {
+            "Available": 87
+          },
+          "log10_rmse": 0.11036932824705062,
+          "aard_display": 20.7,
+          "bias_display": 1.1
+        },
+        "Dugas 40 C": {
+          "n": 1,
+          "aard_pct": 58.751776485180315,
+          "signed_bias_pct": -58.751776485180315,
+          "rmse": 2476.974896615202,
+          "mae": 2476.974896615202,
+          "max_abs_rel_pct": 58.751776485180315,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.3845947509764726,
+          "aard_display": 58.8,
+          "bias_display": -58.8,
+          "observed_pa": 4216.0,
+          "predicted_pa": 1739.0251033847978
+        },
+        "Dugas 60 C": {
+          "n": 1,
+          "aard_pct": 40.938033403482066,
+          "signed_bias_pct": -40.938033403482066,
+          "rmse": 6614.358057000598,
+          "mae": 6614.358057000598,
+          "max_abs_rel_pct": 40.938033403482066,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.228692096351698,
+          "aard_display": 40.9,
+          "bias_display": -40.9,
+          "observed_pa": 16157.0,
+          "predicted_pa": 9542.641942999402
+        },
+        "historical common": {
+          "n": 363,
+          "aard_pct": 28.96714339584782,
+          "signed_bias_pct": 7.907755989935292,
+          "rmse": 753925.7321445079,
+          "mae": 153237.51654826137,
+          "max_abs_rel_pct": 174.2678356938093,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16330733959745838,
+          "aard_display": 29.0,
+          "bias_display": 7.9
+        },
+        "canonical matched": {
+          "n": 363,
+          "aard_pct": 28.96714339584782,
+          "signed_bias_pct": 7.907755989935292,
+          "rmse": 753925.7321445079,
+          "mae": 153237.51654826137,
+          "max_abs_rel_pct": 174.2678356938093,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16330733959745838,
+          "aard_display": 29.0,
+          "bias_display": 7.9
+        },
+        "Jou canonical": {
+          "n": 88,
+          "aard_pct": 28.881988408351916,
+          "signed_bias_pct": 23.034138078199714,
+          "rmse": 1530908.8831318936,
+          "mae": 613774.1103658633,
+          "max_abs_rel_pct": 117.20581019114032,
+          "requested": 88,
+          "status_counts": {
+            "Available": 88
+          },
+          "log10_rmse": 0.13080243243819176,
+          "aard_display": 28.9,
+          "bias_display": 23.0
+        },
+        "Aronu": {
+          "n": 106,
+          "aard_pct": 37.43905512819104,
+          "signed_bias_pct": 10.251307303111718,
+          "rmse": 1583.8478794845755,
+          "mae": 608.3401372140148,
+          "max_abs_rel_pct": 174.2678356938093,
+          "requested": 106,
+          "status_counts": {
+            "Available": 106
+          },
+          "log10_rmse": 0.2024127680209037,
+          "aard_display": 37.4,
+          "bias_display": 10.3
+        },
+        "Wong Hc": {
+          "n": 29,
+          "aard_pct": 4.601824284748012,
+          "signed_bias_pct": 1.5755940529809218,
+          "rmse": 247.75717040020538,
+          "mae": 194.01798833753895,
+          "max_abs_rel_pct": 12.384766503889534,
+          "requested": 29,
+          "status_counts": {
+            "Available": 29
+          },
+          "log10_rmse": 0.024862598829970637,
+          "aard_display": 4.6,
+          "bias_display": 1.6
+        },
+        "N2O Hc": {
+          "n": 23,
+          "aard_pct": 7.395759220734873,
+          "signed_bias_pct": 0.8428274172261135,
+          "rmse": 456.4457102227242,
+          "mae": 353.0802058023558,
+          "max_abs_rel_pct": 16.27742903872056,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.03584962008253315,
+          "aard_display": 7.4,
+          "bias_display": 0.8
+        },
+        "MEAHCl": {
+          "n": 105,
+          "aard_pct": 4.860600288578697,
+          "signed_bias_pct": -4.297084374878174,
+          "rmse": 0.33510890407498756,
+          "mae": 0.2691315109590779,
+          "max_abs_rel_pct": 20.47752474502118,
+          "requested": 105,
+          "status_counts": {
+            "Available": 105
+          },
+          "log10_rmse": 0.03103898610323384,
+          "aard_display": 4.9,
+          "bias_display": -4.3
+        }
+      },
+      "canonical_inventory_central": {
+        "n": 363,
+        "aard_pct": 28.96714339584782,
+        "signed_bias_pct": 7.907755989935292,
+        "rmse": 753925.7321445079,
+        "mae": 153237.51654826137,
+        "max_abs_rel_pct": 174.2678356938093,
+        "requested": 441,
+        "status_counts": {
+          "Available": 363,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 6
+        },
+        "log10_rmse": 0.16330733959745838,
+        "aard_display": 29.0,
+        "bias_display": 7.9
+      },
+      "canonical_inventory": {
+        "n": 363,
+        "aard_pct": 28.96714339584782,
+        "signed_bias_pct": 7.907755989935292,
+        "rmse": 753925.7321445079,
+        "mae": 153237.51654826137,
+        "max_abs_rel_pct": 174.2678356938093,
+        "requested": 441,
+        "status_counts": {
+          "Available": 363,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 6
+        },
+        "log10_rmse": 0.16330733959745838,
+        "aard_display": 29.0,
+        "bias_display": 7.9
+      },
+      "canonical_loss": [],
+      "canonical_new": [],
+      "canonical_new_rejected": [],
+      "canonical_new_pending": [],
+      "measured_wong_secants": {
+        "303.15": 617.8699942994763,
+        "313.15": 1292.9779364910573,
+        "323.15": 2434.7989898391925
+      },
+      "fixed_pressure_wong_secants": {
+        "303.15": -46.458533267942684,
+        "313.15": -73.84315581327832,
+        "323.15": -141.3581993535657
+      },
+      "wong_concentration": {
+        "n": 29,
+        "aard_pct": 45.953715682302054,
+        "signed_bias_pct": -42.48369615542188,
+        "rmse": 0.12952388559072003,
+        "mae": 0.10343042658387507,
+        "max_abs_rel_pct": 97.264417032897,
+        "requested": 29,
+        "status_counts": {
+          "Available": 29
+        },
+        "log10_rmse": 0.5802302231512869,
+        "aard_display": 46.0,
+        "bias_display": -42.5
+      },
+      "n2o_hx": {
+        "n": 23,
+        "aard_pct": 7.351518221714305,
+        "signed_bias_pct": 0.604407050279874,
+        "rmse": 19586977.232099183,
+        "mae": 15298022.305282846,
+        "max_abs_rel_pct": 16.234235461273492,
+        "requested": 23,
+        "status_counts": {
+          "Available": 23
+        },
+        "log10_rmse": 0.035525500698081615,
+        "aard_display": 7.4,
+        "bias_display": 0.6
+      },
+      "pure_water_salt_control": {
+        "n": 5,
+        "aard_pct": 0.1304666741162097,
+        "signed_bias_pct": 0.06770797655597294,
+        "rmse": 0.021781334622990804,
+        "mae": 0.015202806179253603,
+        "max_abs_rel_pct": 0.2064390121259363,
+        "requested": 5,
+        "status_counts": {
+          "Available": 5
+        },
+        "log10_rmse": 0.0006535588612508957,
+        "aard_display": 0.1,
+        "bias_display": 0.1
+      },
+      "native_residual_summaries": {
+        "speciation": {
+          "requested": 132,
+          "available": 132,
+          "weighted_rmse": 1.1319905889542086,
+          "half_squared_norm": 84.57257776973913,
+          "max_weighted_absolute_residual": 6.4882962450971355
+        },
+        "density": {
+          "requested": 52,
+          "available": 52,
+          "weighted_rmse": 0.722166484705117,
+          "half_squared_norm": 13.559635222414997,
+          "max_weighted_absolute_residual": 3.844247613239681
+        },
+        "Cp": {
+          "requested": 4,
+          "available": 4,
+          "weighted_rmse": 1.8290932211641444,
+          "half_squared_norm": 6.691164023417251,
+          "max_weighted_absolute_residual": 2.8003162245496065
+        }
+      }
+    },
+    "S2-T-co2ion": {
+      "engine": {
+        "version": "0.2.2",
+        "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+        "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+      },
+      "endpoint_fingerprint": "35b9e7e6321716159ab4c807c4cc4aca4f0372b0ac0c088cfd46f617b18f5c8c",
+      "objective": {
+        "cost": 198.9770393747411,
+        "native_cost": 196.99738965275725,
+        "physical_cost": 1.979649721983854
+      },
+      "effective_kij": [
+        {
+          "identity": "pair/carbamate-anion/water/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            -0.13197096183538054,
+            -0.13197096183538054
+          ],
+          "interval": [
+            -0.5,
+            0.5
+          ],
+          "passed": true
+        },
+        {
+          "identity": "pair/carbon-dioxide/protonated-monoethanolamine/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            0.4682469889813891,
+            0.6634714979638032
+          ],
+          "interval": [
+            0.0,
+            1.0
+          ],
+          "passed": true
+        }
+      ],
+      "cohorts": {
+        "Hilliard": {
+          "n": 30,
+          "aard_pct": 18.12693335448097,
+          "signed_bias_pct": 16.942789614868897,
+          "rmse": 584.3183247531808,
+          "mae": 227.5197006045857,
+          "max_abs_rel_pct": 48.959746179493834,
+          "requested": 30,
+          "status_counts": {
+            "Available": 30
+          },
+          "log10_rmse": 0.08853879157455939,
+          "aard_display": 18.1,
+          "bias_display": 16.9
+        },
+        "Jou": {
+          "n": 17,
+          "aard_pct": 28.456372280277773,
+          "signed_bias_pct": 23.78790343197167,
+          "rmse": 9789.311348032255,
+          "mae": 5038.652648791705,
+          "max_abs_rel_pct": 106.3832959731918,
+          "requested": 17,
+          "status_counts": {
+            "Available": 17
+          },
+          "log10_rmse": 0.12808879771502538,
+          "aard_display": 28.5,
+          "bias_display": 23.8
+        },
+        "absorber": {
+          "n": 23,
+          "aard_pct": 20.871908338610844,
+          "signed_bias_pct": -14.059523333105846,
+          "rmse": 1193.856459461501,
+          "mae": 525.9837074618592,
+          "max_abs_rel_pct": 47.65752117373757,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.14185218352461854,
+          "aard_display": 20.9,
+          "bias_display": -14.1
+        },
+        "Dugas": {
+          "n": 12,
+          "aard_pct": 24.227687842253157,
+          "signed_bias_pct": -2.598960890796581,
+          "rmse": 2124.1548689885076,
+          "mae": 1082.294094903732,
+          "max_abs_rel_pct": 55.33661534859655,
+          "requested": 12,
+          "status_counts": {
+            "Available": 12
+          },
+          "log10_rmse": 0.1502227686938479,
+          "aard_display": 24.2,
+          "bias_display": -2.6
+        },
+        "stripper": {
+          "n": 87,
+          "aard_pct": 18.545133293390315,
+          "signed_bias_pct": -1.1177077694142277,
+          "rmse": 491233.30450244725,
+          "mae": 139344.9060481925,
+          "max_abs_rel_pct": 91.07990241103595,
+          "requested": 87,
+          "status_counts": {
+            "Available": 87
+          },
+          "log10_rmse": 0.10438689851323094,
+          "aard_display": 18.5,
+          "bias_display": -1.1
+        },
+        "Dugas 40 C": {
+          "n": 1,
+          "aard_pct": 55.33661534859655,
+          "signed_bias_pct": -55.33661534859655,
+          "rmse": 2332.991703096831,
+          "mae": 2332.991703096831,
+          "max_abs_rel_pct": 55.33661534859655,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.35004836859710586,
+          "aard_display": 55.3,
+          "bias_display": -55.3,
+          "observed_pa": 4216.0,
+          "predicted_pa": 1883.0082969031691
+        },
+        "Dugas 60 C": {
+          "n": 1,
+          "aard_pct": 40.96547048584485,
+          "signed_bias_pct": -40.96547048584485,
+          "rmse": 6618.791066397951,
+          "mae": 6618.791066397951,
+          "max_abs_rel_pct": 40.96547048584485,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.22889389359507945,
+          "aard_display": 41.0,
+          "bias_display": -41.0,
+          "observed_pa": 16157.0,
+          "predicted_pa": 9538.208933602049
+        },
+        "historical common": {
+          "n": 363,
+          "aard_pct": 27.739986382384394,
+          "signed_bias_pct": 7.28194152873598,
+          "rmse": 441582.3045819916,
+          "mae": 95339.88583985016,
+          "max_abs_rel_pct": 175.69142239133896,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.1559996934874285,
+          "aard_display": 27.7,
+          "bias_display": 7.3
+        },
+        "canonical matched": {
+          "n": 363,
+          "aard_pct": 27.739986382384394,
+          "signed_bias_pct": 7.28194152873598,
+          "rmse": 441582.3045819916,
+          "mae": 95339.88583985016,
+          "max_abs_rel_pct": 175.69142239133896,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.1559996934874285,
+          "aard_display": 27.7,
+          "bias_display": 7.3
+        },
+        "Jou canonical": {
+          "n": 88,
+          "aard_pct": 23.698830663971908,
+          "signed_bias_pct": 18.120165455507102,
+          "rmse": 896522.5990438635,
+          "mae": 376946.85353960656,
+          "max_abs_rel_pct": 106.3832959731918,
+          "requested": 88,
+          "status_counts": {
+            "Available": 88
+          },
+          "log10_rmse": 0.11323994182703986,
+          "aard_display": 23.7,
+          "bias_display": 18.1
+        },
+        "Aronu": {
+          "n": 106,
+          "aard_pct": 37.37041986300459,
+          "signed_bias_pct": 11.647689769735207,
+          "rmse": 1518.7007453351787,
+          "mae": 584.0050508405288,
+          "max_abs_rel_pct": 175.69142239133896,
+          "requested": 106,
+          "status_counts": {
+            "Available": 106
+          },
+          "log10_rmse": 0.1965572027970684,
+          "aard_display": 37.4,
+          "bias_display": 11.6
+        },
+        "Wong Hc": {
+          "n": 29,
+          "aard_pct": 7.730194563713396,
+          "signed_bias_pct": 2.0850716511210323,
+          "rmse": 356.5459064365208,
+          "mae": 323.2382451133897,
+          "max_abs_rel_pct": 14.715060216496179,
+          "requested": 29,
+          "status_counts": {
+            "Available": 29
+          },
+          "log10_rmse": 0.0360105236663695,
+          "aard_display": 7.7,
+          "bias_display": 2.1
+        },
+        "N2O Hc": {
+          "n": 23,
+          "aard_pct": 7.403535839371068,
+          "signed_bias_pct": 0.8093120442048141,
+          "rmse": 457.2893805525015,
+          "mae": 353.53355632109447,
+          "max_abs_rel_pct": 16.348842880249393,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.03587620030550191,
+          "aard_display": 7.4,
+          "bias_display": 0.8
+        },
+        "MEAHCl": {
+          "n": 105,
+          "aard_pct": 8.289502280281525,
+          "signed_bias_pct": -7.857418469081491,
+          "rmse": 0.620813063546677,
+          "mae": 0.49172174463761986,
+          "max_abs_rel_pct": 27.624883563814993,
+          "requested": 105,
+          "status_counts": {
+            "Available": 105
+          },
+          "log10_rmse": 0.05040618012403202,
+          "aard_display": 8.3,
+          "bias_display": -7.9
+        }
+      },
+      "canonical_inventory_central": {
+        "n": 366,
+        "aard_pct": 27.877290480833537,
+        "signed_bias_pct": 6.8575724474088,
+        "rmse": 697283.7511532516,
+        "mae": 138946.4446652196,
+        "max_abs_rel_pct": 175.69142239133896,
+        "requested": 441,
+        "status_counts": {
+          "Available": 366,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 3
+        },
+        "log10_rmse": 0.1574977386672288,
+        "aard_display": 27.9,
+        "bias_display": 6.9
+      },
+      "canonical_inventory": {
+        "n": 363,
+        "aard_pct": 27.739986382384394,
+        "signed_bias_pct": 7.28194152873598,
+        "rmse": 441582.3045819916,
+        "mae": 95339.88583985016,
+        "max_abs_rel_pct": 175.69142239133896,
+        "requested": 441,
+        "status_counts": {
+          "Available": 363,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 3,
+          "PendingPhaseDiagnosis": 3
+        },
+        "log10_rmse": 0.1559996934874285,
+        "aard_display": 27.7,
+        "bias_display": 7.3
+      },
+      "canonical_loss": [],
+      "canonical_new": [],
+      "canonical_new_rejected": [],
+      "canonical_new_pending": [
+        "Jou1995:additional-csv-row-12-pco2",
+        "Jou1995:additional-csv-row-13-pco2",
+        "Jou1995:additional-csv-row-22-pco2"
+      ],
+      "measured_wong_secants": {
+        "303.15": 190.09308362483318,
+        "313.15": 750.5109373468634,
+        "323.15": 1894.8876411629656
+      },
+      "fixed_pressure_wong_secants": {
+        "303.15": -294.4366050333929,
+        "313.15": -203.78885872491082,
+        "323.15": -112.57563240788133
+      },
+      "wong_concentration": {
+        "n": 29,
+        "aard_pct": 48.149198956869505,
+        "signed_bias_pct": -47.60945555457571,
+        "rmse": 0.1573436239921309,
+        "mae": 0.11850690832069248,
+        "max_abs_rel_pct": 97.3940208622729,
+        "requested": 29,
+        "status_counts": {
+          "Available": 29
+        },
+        "log10_rmse": 0.5855615908527378,
+        "aard_display": 48.1,
+        "bias_display": -47.6
+      },
+      "n2o_hx": {
+        "n": 23,
+        "aard_pct": 7.359261163717333,
+        "signed_bias_pct": 0.5750843160097981,
+        "rmse": 19631620.114859164,
+        "mae": 15321051.574896688,
+        "max_abs_rel_pct": 16.302753490822653,
+        "requested": 23,
+        "status_counts": {
+          "Available": 23
+        },
+        "log10_rmse": 0.035559905353118176,
+        "aard_display": 7.4,
+        "bias_display": 0.6
+      },
+      "pure_water_salt_control": {
+        "n": 5,
+        "aard_pct": 0.1304666741162097,
+        "signed_bias_pct": 0.06770797655597294,
+        "rmse": 0.021781334622990804,
+        "mae": 0.015202806179253603,
+        "max_abs_rel_pct": 0.2064390121259363,
+        "requested": 5,
+        "status_counts": {
+          "Available": 5
+        },
+        "log10_rmse": 0.0006535588612508957,
+        "aard_display": 0.1,
+        "bias_display": 0.1
+      },
+      "native_residual_summaries": {
+        "speciation": {
+          "requested": 132,
+          "available": 132,
+          "weighted_rmse": 1.1472295030589441,
+          "half_squared_norm": 86.86494515746554,
+          "max_weighted_absolute_residual": 6.42966623250521
+        },
+        "density": {
+          "requested": 52,
+          "available": 52,
+          "weighted_rmse": 0.7416518718052175,
+          "half_squared_norm": 14.301234972756754,
+          "max_weighted_absolute_residual": 4.058872422438767
+        },
+        "Cp": {
+          "requested": 4,
+          "available": 4,
+          "weighted_rmse": 2.0308956551920847,
+          "half_squared_norm": 8.249074324556174,
+          "max_weighted_absolute_residual": 3.2007771475202538
+        }
+      }
+    },
+    "S2-T-both": {
+      "engine": {
+        "version": "0.2.2",
+        "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+        "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+      },
+      "endpoint_fingerprint": "f81182e0d60260187d0de6885d0aed6db1dc2306862b6ed228e0c543eaab65ff",
+      "objective": {
+        "cost": 195.86732473048488,
+        "native_cost": 194.24793578839137,
+        "physical_cost": 1.6193889420935152
+      },
+      "effective_kij": [
+        {
+          "identity": "pair/carbamate-anion/water/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            -0.20147951599840355,
+            -0.14811775521696802
+          ],
+          "interval": [
+            -0.5,
+            0.5
+          ],
+          "passed": true
+        },
+        {
+          "identity": "pair/carbon-dioxide/protonated-monoethanolamine/k_ij",
+          "temperatures_K": [
+            293.15,
+            393.15
+          ],
+          "kij": [
+            0.5412512069767177,
+            0.6366092520862838
+          ],
+          "interval": [
+            0.0,
+            1.0
+          ],
+          "passed": true
+        }
+      ],
+      "cohorts": {
+        "Hilliard": {
+          "n": 30,
+          "aard_pct": 16.527248879960016,
+          "signed_bias_pct": 14.53836626999401,
+          "rmse": 914.535995793243,
+          "mae": 345.0003103242878,
+          "max_abs_rel_pct": 47.799238169005505,
+          "requested": 30,
+          "status_counts": {
+            "Available": 30
+          },
+          "log10_rmse": 0.08064475036240774,
+          "aard_display": 16.5,
+          "bias_display": 14.5
+        },
+        "Jou": {
+          "n": 17,
+          "aard_pct": 26.30280612188674,
+          "signed_bias_pct": 21.492712580662545,
+          "rmse": 8447.155489365898,
+          "mae": 4511.832157451071,
+          "max_abs_rel_pct": 102.74314402431469,
+          "requested": 17,
+          "status_counts": {
+            "Available": 17
+          },
+          "log10_rmse": 0.12164920292154442,
+          "aard_display": 26.3,
+          "bias_display": 21.5
+        },
+        "absorber": {
+          "n": 23,
+          "aard_pct": 22.015734694274336,
+          "signed_bias_pct": -16.563655281434325,
+          "rmse": 1206.8265094838093,
+          "mae": 547.024769317054,
+          "max_abs_rel_pct": 50.65945490723421,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.15396024159655328,
+          "aard_display": 22.0,
+          "bias_display": -16.6
+        },
+        "Dugas": {
+          "n": 12,
+          "aard_pct": 24.281899934493918,
+          "signed_bias_pct": -3.9534487126411584,
+          "rmse": 2128.0643396973423,
+          "mae": 1092.8282888950778,
+          "max_abs_rel_pct": 57.96628548638155,
+          "requested": 12,
+          "status_counts": {
+            "Available": 12
+          },
+          "log10_rmse": 0.15566290474841052,
+          "aard_display": 24.3,
+          "bias_display": -4.0
+        },
+        "stripper": {
+          "n": 87,
+          "aard_pct": 20.231051291517254,
+          "signed_bias_pct": 1.0302935791653105,
+          "rmse": 539400.4779519452,
+          "mae": 156534.79865973233,
+          "max_abs_rel_pct": 112.35549355947279,
+          "requested": 87,
+          "status_counts": {
+            "Available": 87
+          },
+          "log10_rmse": 0.10885623209956871,
+          "aard_display": 20.2,
+          "bias_display": 1.0
+        },
+        "Dugas 40 C": {
+          "n": 1,
+          "aard_pct": 57.96628548638155,
+          "signed_bias_pct": -57.96628548638155,
+          "rmse": 2443.858596105846,
+          "mae": 2443.858596105846,
+          "max_abs_rel_pct": 57.96628548638155,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.3764022297545788,
+          "aard_display": 58.0,
+          "bias_display": -58.0,
+          "observed_pa": 4216.0,
+          "predicted_pa": 1772.1414038941537
+        },
+        "Dugas 60 C": {
+          "n": 1,
+          "aard_pct": 40.70545535508966,
+          "signed_bias_pct": -40.70545535508966,
+          "rmse": 6576.780421721836,
+          "mae": 6576.780421721836,
+          "max_abs_rel_pct": 40.70545535508966,
+          "requested": 1,
+          "status_counts": {
+            "Available": 1
+          },
+          "log10_rmse": 0.2269852617723084,
+          "aard_display": 40.7,
+          "bias_display": -40.7,
+          "observed_pa": 16157.0,
+          "predicted_pa": 9580.219578278164
+        },
+        "historical common": {
+          "n": 363,
+          "aard_pct": 28.549028488509713,
+          "signed_bias_pct": 7.277682246527139,
+          "rmse": 738591.9461346772,
+          "mae": 143723.4281607945,
+          "max_abs_rel_pct": 176.5462681825638,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16093249642108348,
+          "aard_display": 28.5,
+          "bias_display": 7.3
+        },
+        "canonical matched": {
+          "n": 363,
+          "aard_pct": 28.549028488509713,
+          "signed_bias_pct": 7.277682246527139,
+          "rmse": 738591.9461346772,
+          "mae": 143723.4281607945,
+          "max_abs_rel_pct": 176.5462681825638,
+          "requested": 363,
+          "status_counts": {
+            "Available": 363
+          },
+          "log10_rmse": 0.16093249642108348,
+          "aard_display": 28.5,
+          "bias_display": 7.3
+        },
+        "Jou canonical": {
+          "n": 88,
+          "aard_pct": 26.8329503240656,
+          "signed_bias_pct": 20.754972094794514,
+          "rmse": 1499816.6266965673,
+          "mae": 574556.2732497299,
+          "max_abs_rel_pct": 112.35549355947279,
+          "requested": 88,
+          "status_counts": {
+            "Available": 88
+          },
+          "log10_rmse": 0.12213046322175028,
+          "aard_display": 26.8,
+          "bias_display": 20.8
+        },
+        "Aronu": {
+          "n": 106,
+          "aard_pct": 37.44373046582448,
+          "signed_bias_pct": 10.538306451205884,
+          "rmse": 1574.1813936240253,
+          "mae": 604.048759141008,
+          "max_abs_rel_pct": 176.5462681825638,
+          "requested": 106,
+          "status_counts": {
+            "Available": 106
+          },
+          "log10_rmse": 0.20102015180279437,
+          "aard_display": 37.4,
+          "bias_display": 10.5
+        },
+        "Wong Hc": {
+          "n": 29,
+          "aard_pct": 5.444861815030621,
+          "signed_bias_pct": 0.5866175341035393,
+          "rmse": 286.93722250743616,
+          "mae": 226.97385851807675,
+          "max_abs_rel_pct": 15.291816286585224,
+          "requested": 29,
+          "status_counts": {
+            "Available": 29
+          },
+          "log10_rmse": 0.02960858932375431,
+          "aard_display": 5.4,
+          "bias_display": 0.6
+        },
+        "N2O Hc": {
+          "n": 23,
+          "aard_pct": 7.395248286881853,
+          "signed_bias_pct": 0.8398101476107016,
+          "rmse": 456.4043829344667,
+          "mae": 353.06069370087954,
+          "max_abs_rel_pct": 16.274511774203447,
+          "requested": 23,
+          "status_counts": {
+            "Available": 23
+          },
+          "log10_rmse": 0.03584691914339339,
+          "aard_display": 7.4,
+          "bias_display": 0.8
+        },
+        "MEAHCl": {
+          "n": 105,
+          "aard_pct": 4.704298844960299,
+          "signed_bias_pct": -4.131641132784562,
+          "rmse": 0.3189886532227692,
+          "mae": 0.25704869428747956,
+          "max_abs_rel_pct": 20.245322194058033,
+          "requested": 105,
+          "status_counts": {
+            "Available": 105
+          },
+          "log10_rmse": 0.030323265268140838,
+          "aard_display": 4.7,
+          "bias_display": -4.1
+        }
+      },
+      "canonical_inventory_central": {
+        "n": 365,
+        "aard_pct": 28.493939128092357,
+        "signed_bias_pct": 7.136460863190867,
+        "rmse": 758736.6026237712,
+        "mae": 153042.66824701917,
+        "max_abs_rel_pct": 176.5462681825638,
+        "requested": 441,
+        "status_counts": {
+          "Available": 365,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 4
+        },
+        "log10_rmse": 0.16078625050881445,
+        "aard_display": 28.5,
+        "bias_display": 7.1
+      },
+      "canonical_inventory": {
+        "n": 364,
+        "aard_pct": 28.47658169047736,
+        "signed_bias_pct": 7.251704015067629,
+        "rmse": 737664.5226743273,
+        "mae": 143925.18824368232,
+        "max_abs_rel_pct": 176.5462681825638,
+        "requested": 441,
+        "status_counts": {
+          "Available": 364,
+          "OutsideDeclaredDomain": 72,
+          "CentralSolveUnavailable": 4,
+          "PhaseDiagnosisRefused": 1
+        },
+        "log10_rmse": 0.16071206526947715,
+        "aard_display": 28.5,
+        "bias_display": 7.3
+      },
+      "canonical_loss": [],
+      "canonical_new": [
+        "Jou1995:additional-csv-row-22-pco2"
+      ],
+      "canonical_new_rejected": [
+        "Jou1995:additional-csv-row-13-pco2"
+      ],
+      "canonical_new_pending": [],
+      "measured_wong_secants": {
+        "303.15": 671.2912402886902,
+        "313.15": 1426.4774698848025,
+        "323.15": 2670.964735888234
+      },
+      "fixed_pressure_wong_secants": {
+        "303.15": -99.21477240700925,
+        "313.15": -51.999203231840106,
+        "323.15": -38.097313055909076
+      },
+      "wong_concentration": {
+        "n": 29,
+        "aard_pct": 47.46214391527761,
+        "signed_bias_pct": -46.019661367322236,
+        "rmse": 0.14371859580824575,
+        "mae": 0.11072307332202017,
+        "max_abs_rel_pct": 97.23227272375198,
+        "requested": 29,
+        "status_counts": {
+          "Available": 29
+        },
+        "log10_rmse": 0.5860105023883473,
+        "aard_display": 47.5,
+        "bias_display": -46.0
+      },
+      "n2o_hx": {
+        "n": 23,
+        "aard_pct": 7.351010017235157,
+        "signed_bias_pct": 0.6010584375296151,
+        "rmse": 19584766.183793798,
+        "mae": 15296748.32406032,
+        "max_abs_rel_pct": 16.23154308038194,
+        "requested": 23,
+        "status_counts": {
+          "Available": 23
+        },
+        "log10_rmse": 0.03552307610786908,
+        "aard_display": 7.4,
+        "bias_display": 0.6
+      },
+      "pure_water_salt_control": {
+        "n": 5,
+        "aard_pct": 0.1304666741162097,
+        "signed_bias_pct": 0.06770797655597294,
+        "rmse": 0.021781334622990804,
+        "mae": 0.015202806179253603,
+        "max_abs_rel_pct": 0.2064390121259363,
+        "requested": 5,
+        "status_counts": {
+          "Available": 5
+        },
+        "log10_rmse": 0.0006535588612508957,
+        "aard_display": 0.1,
+        "bias_display": 0.1
+      },
+      "native_residual_summaries": {
+        "speciation": {
+          "requested": 132,
+          "available": 132,
+          "weighted_rmse": 1.1350283112008162,
+          "half_squared_norm": 85.02709163700686,
+          "max_weighted_absolute_residual": 6.492035234673654
+        },
+        "density": {
+          "requested": 52,
+          "available": 52,
+          "weighted_rmse": 0.7233198605188605,
+          "half_squared_norm": 13.602982136146624,
+          "max_weighted_absolute_residual": 3.8416370072062516
+        },
+        "Cp": {
+          "requested": 4,
+          "available": 4,
+          "weighted_rmse": 1.8376292610047429,
+          "half_squared_norm": 6.753762601801674,
+          "max_weighted_absolute_residual": 2.8222308717884363
+        }
+      }
+    }
+  },
+  "inputs_sha256": {
+    "analyses/amines/results/prototype/epcsaft-salting-out-co2-ion/S2-B-point.json.gz": "51209d174d2b823d25ce7a81e9161a2106c1e979a1c988089a280de58638cedd",
+    "analyses/amines/results/prototype/epcsaft-salting-out-co2-ion/S2-B-fit.json": "e95533cbea6d4ceb0417cbe27b90e7346b53bacbeda4941841e6f67773485565",
+    "analyses/amines/results/prototype/mea-loading-error/objective-residuals.csv": "2d91e2f746f6fcdf63b591aa5626d22a4401bcba95662523523ab94d9fee865b",
+    "analyses/amines/results/prototype/mea-loading-error/pressure-scales.csv": "8f98514a9704291b6a9aeb424349369c6a056ca90749c24f6f572659c76f71fa",
+    "analyses/amines/results/prototype/mea-loading-error/pressure.csv": "1315bfdfbfc63469c07f8d7bbf5a61d911981dd7729e13b4ef4c324460ed1ee5",
+    "data/reference/MEA/observations/liquid_speciation/Wong_2016_physical_CO2_solubility_30wt.csv": "08bde214ec9d36bb3ebe72271c4171b97fa4d8af9fb6cd8f46ea68311332b93e",
+    "data/reference/MEA/physical_solubility/CO2_physical_from_N2O.csv": "711813f70cad20fb571e63e90e1d740f7d8ea3099ef3f84ee475020851697422",
+    "data/reference/MEA/observations/ionic_activity/lee_lee_1998_mea_hcl_vapor_pressure.csv": "4b7779e1137aa880d70a9609381f89a1fc519b9ac323c8df6ef3c466918ce57e"
+  }
+}

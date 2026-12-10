@@ -7,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from analyses.amines import fit
-from analyses.amines.wheel import engine_commit, verify
+from analyses.amines.wheel import evaluates
 
 from packet_schema import (
     DEFINITIONS, METRIC_FIELDS, ROOT, SCHEMA_VERSION, WHEEL, decode_data, metrics,
@@ -285,7 +285,7 @@ def salting_diagnostics(evidence):
 
 
 def assemble(add_paths=()):
-    require(verify() == WHEEL["sha256"] and engine_commit() == WHEEL["commit"], "Locked Engine mismatch")
+    require(evaluates(WHEEL["sha256"]), "Locked Engine mismatch")
     evidence = Inputs()
     packet = dict(schema_version=SCHEMA_VERSION, wheel=WHEEL, metric_definitions=DEFINITIONS,
                   systems=list(frozen_systems(evidence)), diagnostics=salting_diagnostics(evidence),

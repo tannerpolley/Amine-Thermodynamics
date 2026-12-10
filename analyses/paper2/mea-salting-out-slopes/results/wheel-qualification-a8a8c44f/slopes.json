@@ -1,0 +1,2218 @@
+{
+  "wheel": {
+    "version": "0.2.2",
+    "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+    "sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+  },
+  "endpoint_sha256": "51209d174d2b823d25ce7a81e9161a2106c1e979a1c988089a280de58638cedd",
+  "endpoint_fingerprint": "7337316e789ca3d5ba1c7fdbdaceda0bf5eb2e952f399afc1feb0f3727cd1bd0",
+  "inputs_sha256": {
+    "engine-reactions.json": "a478f8671bd04b887895927fa3e9a841c83c104a02336ad1828b04890a6874f5",
+    "ideal-gas-thermochemistry.json": "d371e5102e6368a51e7db0def4010ac67fa26875b31ee358077ebb904de41efb"
+  },
+  "probe_conditions": {
+    "pivot_K": 313.15,
+    "unloaded_MEA_mass_fraction": 0.3,
+    "CO2_loading_mol_per_mol_MEA": 0.25,
+    "analytical_MEA_mol": 1.0,
+    "phase_step_K": 0.001,
+    "liquid_step_K": 0.01
+  },
+  "tolerances": {
+    "2a": 1e-11,
+    "2b": 1e-07,
+    "2c.1": 1e-09,
+    "2c.2_H": 1e-09,
+    "2c.2_Cp": 1e-06
+  },
+  "cases": [
+    {
+      "pair": [
+        "carbamate-anion",
+        "water"
+      ],
+      "slope_K": -225.0,
+      "states": [
+        {
+          "T_K": 313.15,
+          "effective_kij": -0.12940537884058778,
+          "bubble_residual": 8.526512829121202e-14,
+          "2b": {
+            "actual": -58342.22877780473,
+            "expected": -58342.22877565633,
+            "abs_error": 2.148401108570397e-06,
+            "rel_error": 3.682411785863812e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 6599.205567389864,
+              "expected": 6599.205567389864,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 10.162553656305528,
+              "expected": 10.162553656305528,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -4.173982823773292,
+              "expected": -4.173982823773292,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.11497677764777592,
+              "expected": 0.11497677764777592,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -103.09141976226705,
+              "expected": -103.09141976226705,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -83.77264618299498,
+              "expected": -83.77264618299498,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -156.2263495035051,
+              "expected": -156.2263495035051,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -689.1461401855037,
+              "expected": -689.1461401855037,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -411.49233469216915,
+              "expected": -411.49233469216915,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -165.11269388662305,
+              "expected": -165.11269388662305,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 6599.205572425461,
+              "expected": 6599.205572425461,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 21.04484908405243,
+              "expected": 21.04484908405243,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911063261549907,
+              "expected": 8.911063261549907,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 43637.64627969725,
+              "expected": 43637.64627969725,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 1.096543314233925e-06,
+              "expected": 1.096543314233925e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5068805196504385,
+              "expected": 0.5068805196504385,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.904118408551581,
+              "expected": 7.904118408551581,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2500611065397057,
+              "expected": 0.2500611065397057,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.24305837380985573,
+              "expected": 0.24305837380985573,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.006881553036094332,
+              "expected": 0.006881553036094332,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 5.8976610735627455e-05,
+              "expected": 5.8976610735627455e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 1.6794942122993553e-10,
+              "expected": 1.6794942122993553e-10,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 3.22664023372592e-06,
+              "expected": 3.22664023372592e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2429009.329536681,
+          "static_system_enthalpy_J_per_mol_MEA": -2434394.207016793,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 6929.165851046734,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 81.58290460877797,
+          "fixed_P_residuals": [
+            2.452210774984482e-14,
+            2.795232185358448e-14,
+            2.452210835426314e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 747.3860607228179,
+            "expected": 747.3860609112307,
+            "abs_error": 1.8841285509552108e-07,
+            "rel_error": 2.5209575739986866e-10,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2429009.329536681,
+            "expected": -2429009.3294245563,
+            "abs_error": 0.0001121247187256813,
+            "rel_error": 4.616067849860592e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              -0.09048886785691934,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": -12547.784333249458,
+            "reference_enthalpy_delta_J_per_mol_MEA": 17932.661868386807,
+            "total_enthalpy_delta_J_per_mol_MEA": 5384.87753513735
+          },
+          "2c.1": {
+            "actual": 5384.877480112016,
+            "expected": 5384.87753513735,
+            "abs_error": 5.502533349499572e-05,
+            "rel_error": 2.2603296268284352e-11,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 353.15,
+          "effective_kij": -0.04802290583566271,
+          "bubble_residual": 3.258982504740552e-13,
+          "2b": {
+            "actual": -56355.292288502125,
+            "expected": -56355.29228743881,
+            "abs_error": 1.06331572169438e-06,
+            "rel_error": 1.8868072163852224e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 42966.22551411917,
+              "expected": 42966.22551411917,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 8.707275937381597,
+              "expected": 8.707275937381597,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -3.505693028674009,
+              "expected": -3.505693028674009,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.10493102932078102,
+              "expected": 0.10493102932078102,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -92.80323844395154,
+              "expected": -92.80323844395154,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -73.11222759643898,
+              "expected": -73.11222759643898,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -138.12149848315389,
+              "expected": -138.12149848315389,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -609.5855941814916,
+              "expected": -609.5855941814916,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -364.43564005488537,
+              "expected": -364.43564005488537,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -146.45087080853165,
+              "expected": -146.45087080853165,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        },
+        {
+          "T_K": 373.15,
+          "effective_kij": -0.013874545362002944,
+          "bubble_residual": 1.1368683772161603e-13,
+          "2b": {
+            "actual": -55400.268309504405,
+            "expected": -55400.26831396346,
+            "abs_error": 4.459056071937084e-06,
+            "rel_error": 8.04879869293556e-11,
+            "passed": true
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 92727.94086452584,
+              "expected": 92727.94086452584,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 1669.2526263145537,
+              "expected": 1669.2526263145537,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911112293340995,
+              "expected": 8.911112293340995,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 41907.34665387594,
+              "expected": 41907.34665387594,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 5.012833440361158e-05,
+              "expected": 5.012833440361158e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.50808658764974,
+              "expected": 0.50808658764974,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.90306652483451,
+              "expected": 7.90306652483451,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.24995657403363625,
+              "expected": 0.24995657403363625,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.2419568383166236,
+              "expected": 0.2419568383166236,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.007988928520242872,
+              "expected": 0.007988928520242872,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 4.104828729852248e-06,
+              "expected": 4.104828729852248e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 4.641899591024751e-09,
+              "expected": 4.641899591024751e-09,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 2.602181209556775e-06,
+              "expected": 2.602181209556775e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2384585.265912902,
+          "static_system_enthalpy_J_per_mol_MEA": -2388975.51475932,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 97364.33790775214,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 80.6417445185054,
+          "fixed_P_residuals": [
+            2.4518845205988043e-14,
+            4.903768800746597e-14,
+            1.1102230246251565e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 738.7640346286078,
+            "expected": 738.7640346772969,
+            "abs_error": 4.8689116738387384e-08,
+            "rel_error": 6.590618174808079e-11,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2384585.265912902,
+            "expected": -2384585.265831535,
+            "abs_error": 8.136685937643051e-05,
+            "rel_error": 3.4122017166811965e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              -0.05138154158359498,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": -10002.578209324045,
+            "reference_enthalpy_delta_J_per_mol_MEA": 14392.827090332521,
+            "total_enthalpy_delta_J_per_mol_MEA": 4390.248881008476
+          },
+          "2c.1": {
+            "actual": 4390.248846417759,
+            "expected": 4390.248881008476,
+            "abs_error": 3.4590717405080795e-05,
+            "rel_error": 1.4479310144191945e-11,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 393.15,
+          "effective_kij": 0.016799481094242674,
+          "bubble_residual": 1.7053025658242404e-13,
+          "2b": {
+            "actual": -54457.06443460606,
+            "expected": -54457.06443493554,
+            "abs_error": 3.2948446460068226e-07,
+            "rel_error": 6.050353026177994e-12,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 184399.93585196193,
+              "expected": 184399.93585196193,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 7.47700270377527,
+              "expected": 7.47700270377527,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -3.045509111052561,
+              "expected": -3.045509111052561,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.0725304681458887,
+              "expected": 0.0725304681458887,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -84.36061687558004,
+              "expected": -84.36061687558004,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -65.08216467257951,
+              "expected": -65.08216467257951,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -123.73575484283387,
+              "expected": -123.73575484283387,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -546.073066618319,
+              "expected": -546.073066618319,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -326.8487902846687,
+              "expected": -326.8487902846687,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -131.5335786006549,
+              "expected": -131.5335786006549,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pair": [
+        "carbamate-anion",
+        "water"
+      ],
+      "slope_K": 225.0,
+      "states": [
+        {
+          "T_K": 313.15,
+          "effective_kij": -0.12940537884058778,
+          "bubble_residual": 8.526512829121202e-14,
+          "2b": {
+            "actual": -55526.00270804006,
+            "expected": -55526.002705352206,
+            "abs_error": 2.6878551580011845e-06,
+            "rel_error": 4.8407143086892864e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 6599.205567389864,
+              "expected": 6599.205567389864,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 10.162553656305528,
+              "expected": 10.162553656305528,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -4.173982823773292,
+              "expected": -4.173982823773292,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.11497677764777592,
+              "expected": 0.11497677764777592,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -103.09141976226705,
+              "expected": -103.09141976226705,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -83.77264618299498,
+              "expected": -83.77264618299498,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -156.2263495035051,
+              "expected": -156.2263495035051,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -689.1461401855037,
+              "expected": -689.1461401855037,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -411.49233469216915,
+              "expected": -411.49233469216915,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -165.11269388662305,
+              "expected": -165.11269388662305,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 6599.205572425461,
+              "expected": 6599.205572425461,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 21.04484908405243,
+              "expected": 21.04484908405243,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911063261549907,
+              "expected": 8.911063261549907,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 43637.64627969725,
+              "expected": 43637.64627969725,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 1.096543314233925e-06,
+              "expected": 1.096543314233925e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5068805196504385,
+              "expected": 0.5068805196504385,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.904118408551581,
+              "expected": 7.904118408551581,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2500611065397057,
+              "expected": 0.2500611065397057,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.24305837380985573,
+              "expected": 0.24305837380985573,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.006881553036094332,
+              "expected": 0.006881553036094332,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 5.8976610735627455e-05,
+              "expected": 5.8976610735627455e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 1.6794942122993553e-10,
+              "expected": 1.6794942122993553e-10,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 3.22664023372592e-06,
+              "expected": 3.22664023372592e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2439779.0844969056,
+          "static_system_enthalpy_J_per_mol_MEA": -2434394.207016793,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 6929.165851046734,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 91.1318788360723,
+          "fixed_P_residuals": [
+            1.2323821228713816e-14,
+            2.795232185358448e-14,
+            3.779297075172246e-15
+          ],
+          "2c.2_Cp": {
+            "actual": 834.8648072311072,
+            "expected": 834.8648073384538,
+            "abs_error": 1.0734663646871923e-07,
+            "rel_error": 1.2857966406673667e-10,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2439779.0844969056,
+            "expected": -2439779.084493845,
+            "abs_error": 3.06079164147377e-06,
+            "rel_error": 1.254536388530751e-12,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.09048886785194554,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": 12547.784333249587,
+            "reference_enthalpy_delta_J_per_mol_MEA": -17932.661867400664,
+            "total_enthalpy_delta_J_per_mol_MEA": -5384.877534151077
+          },
+          "2c.1": {
+            "actual": -5384.877480112482,
+            "expected": -5384.877534151077,
+            "abs_error": 5.403859540820122e-05,
+            "rel_error": 2.2148970680000824e-11,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 353.15,
+          "effective_kij": -0.21078785184551285,
+          "bubble_residual": 4.947385350954479e-13,
+          "2b": {
+            "actual": -55042.07820395868,
+            "expected": -55042.07820388911,
+            "abs_error": 6.956543074920774e-08,
+            "rel_error": 1.2638590877968057e-12,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 42931.3299614888,
+              "expected": 42931.3299614888,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 8.874914430311868,
+              "expected": 8.874914430311868,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -3.2459761445110518,
+              "expected": -3.2459761445110518,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.0727253900776228,
+              "expected": 0.0727253900776228,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -92.52964473763288,
+              "expected": -92.52964473763288,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -76.74268653423928,
+              "expected": -76.74268653423928,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -138.08385615404623,
+              "expected": -138.08385615404623,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -609.6777341100825,
+              "expected": -609.6777341100825,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -364.4219619554192,
+              "expected": -364.4219619554192,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -146.50797975045413,
+              "expected": -146.50797975045413,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        },
+        {
+          "T_K": 373.15,
+          "effective_kij": -0.24493621231917262,
+          "bubble_residual": 1.1368683772161603e-13,
+          "2b": {
+            "actual": -54938.62801737376,
+            "expected": -54938.62801923997,
+            "abs_error": 1.866210368461907e-06,
+            "rel_error": 3.3969002061870647e-11,
+            "passed": true
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 98102.09563172527,
+              "expected": 98102.09563172527,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 11008.996270076454,
+              "expected": 11008.996270076454,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911328447043415,
+              "expected": 8.911328447043415,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 42230.955367356815,
+              "expected": 42230.955367356815,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 0.0002662820368199164,
+              "expected": 0.0002662820368199164,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5509862788957905,
+              "expected": 0.5509862788957905,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.860569936085983,
+              "expected": 7.860569936085983,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2497693780173754,
+              "expected": 0.2497693780173754,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.1992443430868339,
+              "expected": 0.1992443430868339,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.0504565601868277,
+              "expected": 0.0504565601868277,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 3.281468951842163e-05,
+              "expected": 3.281468951842163e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 4.3397940296983135e-09,
+              "expected": 4.3397940296983135e-09,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 2.8497044708111902e-06,
+              "expected": 2.8497044708111902e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2389861.1190782376,
+          "static_system_enthalpy_J_per_mol_MEA": -2386240.756778003,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 103007.20041331154,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 90.37431053480309,
+          "fixed_P_residuals": [
+            2.542860136290847e-14,
+            1.354472090042691e-14,
+            2.4386966831729012e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 827.9246769289415,
+            "expected": 827.9246769612655,
+            "abs_error": 3.232401013519848e-08,
+            "rel_error": 3.904221124781229e-11,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2389861.1190782376,
+            "expected": -2389861.1190494047,
+            "abs_error": 2.88328155875206e-05,
+            "rel_error": 1.2064640642795674e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.05176294567306172,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": 8319.685309777205,
+            "reference_enthalpy_delta_J_per_mol_MEA": -11940.047638629267,
+            "total_enthalpy_delta_J_per_mol_MEA": -3620.362328852061
+          },
+          "2c.1": {
+            "actual": -3620.362300234381,
+            "expected": -3620.362328852061,
+            "abs_error": 2.8617680072784424e-05,
+            "rel_error": 1.1974620551934908e-11,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 393.15,
+          "effective_kij": -0.27561023877541824,
+          "bubble_residual": 1.4210854715202004e-13,
+          "2b": {
+            "actual": -54805.12196792511,
+            "expected": -54805.12196776783,
+            "abs_error": 1.5727709978818893e-07,
+            "rel_error": 2.8697518432800362e-12,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 221541.0642504539,
+              "expected": 221541.0642504539,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 7.53986338714373,
+              "expected": 7.53986338714373,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -2.8834805787055684,
+              "expected": -2.8834805787055684,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": -0.15505980545804832,
+              "expected": -0.15505980545804832,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -84.1166503894944,
+              "expected": -84.1166503894944,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -71.06557952105076,
+              "expected": -71.06557952105076,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -123.8975520254272,
+              "expected": -123.8975520254272,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -546.4981800017705,
+              "expected": -546.4981800017705,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -327.089394234038,
+              "expected": -327.089394234038,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -131.8598565132027,
+              "expected": -131.8598565132027,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pair": [
+        "carbon-dioxide",
+        "protonated-monoethanolamine"
+      ],
+      "slope_K": -225.0,
+      "states": [
+        {
+          "T_K": 313.15,
+          "effective_kij": 0.5951411736421159,
+          "bubble_residual": 8.526512829121202e-14,
+          "2b": {
+            "actual": -56934.115900176235,
+            "expected": -56934.11589656243,
+            "abs_error": 3.6138080758973956e-06,
+            "rel_error": 6.347350826458676e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 6599.205567389864,
+              "expected": 6599.205567389864,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 10.162553656305528,
+              "expected": 10.162553656305528,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -4.173982823773292,
+              "expected": -4.173982823773292,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.11497677764777592,
+              "expected": 0.11497677764777592,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -103.09141976226705,
+              "expected": -103.09141976226705,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -83.77264618299498,
+              "expected": -83.77264618299498,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -156.2263495035051,
+              "expected": -156.2263495035051,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -689.1461401855037,
+              "expected": -689.1461401855037,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -411.49233469216915,
+              "expected": -411.49233469216915,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -165.11269388662305,
+              "expected": -165.11269388662305,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 6599.205572425461,
+              "expected": 6599.205572425461,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 21.04484908405243,
+              "expected": 21.04484908405243,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911063261549907,
+              "expected": 8.911063261549907,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 43637.64627969725,
+              "expected": 43637.64627969725,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 1.096543314233925e-06,
+              "expected": 1.096543314233925e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5068805196504385,
+              "expected": 0.5068805196504385,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.904118408551581,
+              "expected": 7.904118408551581,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2500611065397057,
+              "expected": 0.2500611065397057,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.24305837380985573,
+              "expected": 0.24305837380985573,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.006881553036094332,
+              "expected": 0.006881553036094332,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 5.8976610735627455e-05,
+              "expected": 5.8976610735627455e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 1.6794942122993553e-10,
+              "expected": 1.6794942122993553e-10,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 3.22664023372592e-06,
+              "expected": 3.22664023372592e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2434394.2084180918,
+          "static_system_enthalpy_J_per_mol_MEA": -2434394.207016793,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 6929.165851046734,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 85.93399096815564,
+          "fixed_P_residuals": [
+            2.4522113160405415e-14,
+            2.795232185358448e-14,
+            4.904420588655032e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 787.246633346389,
+            "expected": 787.246633390896,
+            "abs_error": 4.4507032725960016e-08,
+            "rel_error": 5.653505628122602e-11,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2434394.2084180918,
+            "expected": -2434394.2083609924,
+            "abs_error": 5.709938704967499e-05,
+            "rel_error": 2.3455275589124228e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": -0.0014012988386192036,
+            "reference_enthalpy_delta_J_per_mol_MEA": 1.592077923488755e-10,
+            "total_enthalpy_delta_J_per_mol_MEA": -0.0014012986794114113
+          },
+          "2c.1": {
+            "actual": -0.0014012986794114113,
+            "expected": -0.0014012986794114113,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 353.15,
+          "effective_kij": 0.676523646647041,
+          "bubble_residual": 3.8383738615900024e-13,
+          "2b": {
+            "actual": -55555.37555393462,
+            "expected": -55555.3755544385,
+            "abs_error": 5.038818926550448e-07,
+            "rel_error": 9.069903454460368e-12,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 42684.82363661421,
+              "expected": 42684.82363661421,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 8.84772851363894,
+              "expected": 8.84772851363894,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -3.3607375063509073,
+              "expected": -3.3607375063509073,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.09387739662014472,
+              "expected": 0.09387739662014472,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -92.66428518684543,
+              "expected": -92.66428518684543,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -74.89509908273887,
+              "expected": -74.89509908273887,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -138.0890783622051,
+              "expected": -138.0890783622051,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -609.6107869197205,
+              "expected": -609.6107869197205,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -364.410778961277,
+              "expected": -364.410778961277,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -146.46348127555459,
+              "expected": -146.46348127555459,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        },
+        {
+          "T_K": 373.15,
+          "effective_kij": 0.7106720071207008,
+          "bubble_residual": 7.105427357601002e-14,
+          "2b": {
+            "actual": -54899.25244172152,
+            "expected": -54899.252434997165,
+            "abs_error": 6.724352715536952e-06,
+            "rel_error": 1.2248532388485335e-10,
+            "passed": true
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 93486.80403345713,
+              "expected": 93486.80403345713,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 4595.606473984555,
+              "expected": 4595.606473984555,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.91117758456749,
+              "expected": 8.91117758456749,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 42051.36231585399,
+              "expected": 42051.36231585399,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 0.00011541956089624209,
+              "expected": 0.00011541956089624209,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5216273807725893,
+              "expected": 0.5216273807725893,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.889647872274851,
+              "expected": 7.889647872274851,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.24989962823380524,
+              "expected": 0.24989962823380524,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.22847299099360538,
+              "expected": 0.22847299099360538,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.021399236300995633,
+              "expected": 0.021399236300995633,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 1.2353144502713254e-05,
+              "expected": 1.2353144502713254e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 4.318023414680172e-09,
+              "expected": 4.318023414680172e-09,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 2.698968222120485e-06,
+              "expected": 2.698968222120485e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2387679.0630613817,
+          "static_system_enthalpy_J_per_mol_MEA": -2387678.9442833522,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 98161.14423512999,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 84.53403918514209,
+          "fixed_P_residuals": [
+            2.4477222111716255e-14,
+            2.4800926498569836e-14,
+            2.447720294567762e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 774.4215880341901,
+            "expected": 774.4215881684795,
+            "abs_error": 1.3428939382720273e-07,
+            "rel_error": 1.734060566994258e-10,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2387679.0630613817,
+            "expected": -2387679.063010463,
+            "abs_error": 5.0918664783239365e-05,
+            "rel_error": 2.13255900141954e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": -0.11877802967863112,
+            "reference_enthalpy_delta_J_per_mol_MEA": 2.218964595401829e-10,
+            "total_enthalpy_delta_J_per_mol_MEA": -0.11877802945673466
+          },
+          "2c.1": {
+            "actual": -0.11877802945673466,
+            "expected": -0.11877802945673466,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 393.15,
+          "effective_kij": 0.7413460335769464,
+          "bubble_residual": 1.2789769243681803e-13,
+          "2b": {
+            "actual": -54243.16995400487,
+            "expected": -54243.169950201634,
+            "abs_error": 3.803237632382661e-06,
+            "rel_error": 7.011459020323209e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 193428.42494088854,
+              "expected": 193428.42494088854,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 7.641740019143633,
+              "expected": 7.641740019143633,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -2.8830492146921527,
+              "expected": -2.8830492146921527,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": -0.0020145883114564,
+              "expected": -0.0020145883114564,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -84.19760259858528,
+              "expected": -84.19760259858528,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -67.9402847908145,
+              "expected": -67.9402847908145,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -123.74603901393505,
+              "expected": -123.74603901393505,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -546.1974163465222,
+              "expected": -546.1974163465222,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -326.8859862438866,
+              "expected": -326.8859862438866,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -131.62447726124958,
+              "expected": -131.62447726124958,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pair": [
+        "carbon-dioxide",
+        "protonated-monoethanolamine"
+      ],
+      "slope_K": 225.0,
+      "states": [
+        {
+          "T_K": 313.15,
+          "effective_kij": 0.5951411736421159,
+          "bubble_residual": 8.526512829121202e-14,
+          "2b": {
+            "actual": -56934.11558566856,
+            "expected": -56934.11558372193,
+            "abs_error": 1.9466315279714763e-06,
+            "rel_error": 3.419095050504375e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 6599.205567389864,
+              "expected": 6599.205567389864,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 10.162553656305528,
+              "expected": 10.162553656305528,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -4.173982823773292,
+              "expected": -4.173982823773292,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.11497677764777592,
+              "expected": 0.11497677764777592,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -103.09141976226705,
+              "expected": -103.09141976226705,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -83.77264618299498,
+              "expected": -83.77264618299498,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -156.2263495035051,
+              "expected": -156.2263495035051,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -689.1461401855037,
+              "expected": -689.1461401855037,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -411.49233469216915,
+              "expected": -411.49233469216915,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -165.11269388662305,
+              "expected": -165.11269388662305,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 6599.205572425461,
+              "expected": 6599.205572425461,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 21.04484908405243,
+              "expected": 21.04484908405243,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911063261549907,
+              "expected": 8.911063261549907,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 43637.64627969725,
+              "expected": 43637.64627969725,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 1.096543314233925e-06,
+              "expected": 1.096543314233925e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5068805196504385,
+              "expected": 0.5068805196504385,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.904118408551581,
+              "expected": 7.904118408551581,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2500611065397057,
+              "expected": 0.2500611065397057,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.24305837380985573,
+              "expected": 0.24305837380985573,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.006881553036094332,
+              "expected": 0.006881553036094332,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 5.8976610735627455e-05,
+              "expected": 5.8976610735627455e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 1.6794942122993553e-10,
+              "expected": 1.6794942122993553e-10,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 3.22664023372592e-06,
+              "expected": 3.22664023372592e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2434394.205615494,
+          "static_system_enthalpy_J_per_mol_MEA": -2434394.207016793,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 6929.165851046734,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 85.9340428783132,
+          "fixed_P_residuals": [
+            7.296083140224487e-15,
+            2.795232185358448e-14,
+            6.125747331398079e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 787.2471088985695,
+            "expected": 787.2471089474857,
+            "abs_error": 4.891614935331745e-08,
+            "rel_error": 6.213569894047139e-11,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2434394.205615494,
+            "expected": -2434394.2055583945,
+            "abs_error": 5.709938704967499e-05,
+            "rel_error": 2.345527561612713e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": 0.0014012989682922407,
+            "reference_enthalpy_delta_J_per_mol_MEA": 1.767804578937937e-10,
+            "total_enthalpy_delta_J_per_mol_MEA": 0.0014012991450726986
+          },
+          "2c.1": {
+            "actual": 0.0014012991450726986,
+            "expected": 0.0014012991450726986,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 353.15,
+          "effective_kij": 0.5137587006371909,
+          "bubble_residual": 3.843248871104e-13,
+          "2b": {
+            "actual": -55555.21889038552,
+            "expected": -55555.21888558667,
+            "abs_error": 4.798850568477064e-06,
+            "rel_error": 8.637983369951379e-11,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 42684.77948945293,
+              "expected": 42684.77948945293,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 8.751442638242985,
+              "expected": 8.751442638242985,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -3.360736830528748,
+              "expected": -3.360736830528748,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 0.0938786648925154,
+              "expected": 0.0938786648925154,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -92.66428906832601,
+              "expected": -92.66428906832601,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -74.89509988665355,
+              "expected": -74.89509988665355,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -138.08907773209862,
+              "expected": -138.08907773209862,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -609.6107813805111,
+              "expected": -609.6107813805111,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -364.41079075601994,
+              "expected": -364.41079075601994,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -146.46348202237874,
+              "expected": -146.46348202237874,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        },
+        {
+          "T_K": 373.15,
+          "effective_kij": 0.4796103401635311,
+          "bubble_residual": 1.7053025658242404e-13,
+          "2b": {
+            "actual": -54898.35057997636,
+            "expected": -54898.35058082298,
+            "abs_error": 8.466231520287693e-07,
+            "rel_error": 1.542165006910992e-11,
+            "passed": true
+          },
+          "2a_bubble": {
+            "bubble_Pa": {
+              "actual": 93485.59527134437,
+              "expected": 93485.59527134437,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "pCO2_Pa": {
+              "actual": 4594.382593285204,
+              "expected": 4594.382593285204,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "N_liquid_mol": {
+              "actual": 8.911193241418092,
+              "expected": 8.911193241418092,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "rho_liquid_mol_m3": {
+              "actual": 42051.33296069951,
+              "expected": 42051.33296069951,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 0.00013107641149652242,
+              "expected": 0.00013107641149652242,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": 0.5216562188989311,
+              "expected": 0.5216562188989311,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": 7.889650347026322,
+              "expected": 7.889650347026322,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": 0.2498839717887508,
+              "expected": 0.2498839717887508,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": 0.22845980931231835,
+              "expected": 0.22845980931231835,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": 0.02139676114464768,
+              "expected": 0.02139676114464768,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": 1.235313153746049e-05,
+              "expected": 1.235313153746049e-05,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": 4.317689029093936e-09,
+              "expected": 4.317689029093936e-09,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": 2.6993863986805392e-06,
+              "expected": 2.6993863986805392e-06,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          },
+          "system_enthalpy_J_per_mol_MEA": -2387677.5951664886,
+          "static_system_enthalpy_J_per_mol_MEA": -2387677.7308075163,
+          "system_enthalpy_ulp_J_per_mol_MEA": 4.656612873077393e-10,
+          "fixed_P_Pa": 98159.87503491159,
+          "N_feed_per_mol_MEA": 9.161062165006594,
+          "Cp_J_mol_feed_K": 84.54684036446135,
+          "fixed_P_residuals": [
+            1.2212453270876722e-14,
+            2.447722020654775e-14,
+            2.447721063040308e-14
+          ],
+          "2c.2_Cp": {
+            "actual": 774.5388604337192,
+            "expected": 774.5388605399057,
+            "abs_error": 1.0618657597660786e-07,
+            "rel_error": 1.3709651172645962e-10,
+            "passed": true
+          },
+          "2c.2_H": {
+            "actual": -2387677.5951664886,
+            "expected": -2387677.595115573,
+            "abs_error": 5.091540515422821e-05,
+            "rel_error": 2.1324237936639724e-11,
+            "passed": true
+          },
+          "reaction_reference_diagnostic": {
+            "contraction_slope_delta_per_K": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "residual_enthalpy_delta_J_per_mol_MEA": 0.13564102779153722,
+            "reference_enthalpy_delta_J_per_mol_MEA": -8.39306679711882e-11,
+            "total_enthalpy_delta_J_per_mol_MEA": 0.13564102770760655
+          },
+          "2c.1": {
+            "actual": 0.13564102770760655,
+            "expected": 0.13564102770760655,
+            "abs_error": 0.0,
+            "rel_error": 0.0,
+            "passed": true
+          }
+        },
+        {
+          "T_K": 393.15,
+          "effective_kij": 0.4489363137072855,
+          "bubble_residual": 9.947598300641403e-14,
+          "2b": {
+            "actual": -54238.960975501046,
+            "expected": -54238.96098223423,
+            "abs_error": 6.733185728080571e-06,
+            "rel_error": 1.2413928301993102e-10,
+            "passed": true
+          },
+          "2a_state": {
+            "pressure_Pa": {
+              "actual": 193404.40862066884,
+              "expected": 193404.40862066884,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbon-dioxide": {
+              "actual": 7.491340916112348,
+              "expected": 7.491340916112348,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "monoethanolamine": {
+              "actual": -2.8829457157104788,
+              "expected": -2.8829457157104788,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "water": {
+              "actual": -0.0018827270303276578,
+              "expected": -0.0018827270303276578,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "protonated-monoethanolamine": {
+              "actual": -84.19764384675452,
+              "expected": -84.19764384675452,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbamate-anion": {
+              "actual": -67.94020459222045,
+              "expected": -67.94020459222045,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "bicarbonate-anion": {
+              "actual": -123.74592357105342,
+              "expected": -123.74592357105342,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "carbonate-anion": {
+              "actual": -546.1971366246769,
+              "expected": -546.1971366246769,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydronium-cation": {
+              "actual": -326.8861454619269,
+              "expected": -326.8861454619269,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            },
+            "hydroxide-anion": {
+              "actual": -131.62436723176555,
+              "expected": -131.62436723176555,
+              "abs_error": 0.0,
+              "rel_error": 0.0,
+              "passed": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

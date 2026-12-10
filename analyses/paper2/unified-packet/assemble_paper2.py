@@ -12,6 +12,7 @@ from hashlib import sha256
 from importlib import import_module
 from pathlib import Path
 
+from analyses.amines import wheel
 from analyses.pz import pz
 
 HERE = Path(__file__).resolve().parent
@@ -65,12 +66,17 @@ class Evidence:
 
     def packet(self, path):
         packet = self.read(path)
-        self.add(packet.get("input_sha256", {}))
         engine = packet.get("engine", packet)
         schema.require(
             engine.get("commit", engine.get("engine_commit")) == schema.WHEEL["commit"]
             and engine["wheel_sha256"] == schema.WHEEL["sha256"], f"Wheel mismatch in {path.name}",
         )
+        hashes = dict(packet.get("input_sha256", {}))
+        if "uv.lock" in hashes:
+            # The non-PZ receipt names the producer's lock at the time of the calculation.
+            archived_lock = f"build/engine-wheels/main-{schema.WHEEL['commit']}/uv.lock"
+            self.add({archived_lock: hashes.pop("uv.lock")})
+        self.add(hashes)
         return packet
 
 
@@ -182,8 +188,11 @@ def replay_pz_duty(output, source, solid, evidence):
 
 def _verify_pz_duty_replay(recomputed, retained, *, tol=1e-9):
     """Verify freshly computed PZ EOS duties, solids, and TPD match retained values within tol."""
-    for key in ("wheel_sha256", "loading_basis"):
-        schema.require(recomputed[key] == retained[key], f"PZ duty replay {key} mismatch")
+    schema.require(
+        retained["wheel_sha256"] == schema.WHEEL["sha256"] and wheel.evaluates(retained["wheel_sha256"])
+        and recomputed["wheel_sha256"] == wheel.verify(), "PZ duty replay wheel mismatch",
+    )
+    schema.require(recomputed["loading_basis"] == retained["loading_basis"], "PZ duty replay loading_basis mismatch")
     for key in ("mol_PZ_per_kg_water", "PZ_unloaded_mass_fraction"):
         schema.require(math.isclose(recomputed[key], retained[key], rel_tol=tol, abs_tol=tol), f"PZ replay {key} mismatch")
 

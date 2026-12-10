@@ -15,7 +15,7 @@ def test_liquid_only_zwitterion_and_paper1_shared_parameters():
     components = [
         c for c in frozen["parameters"]["components"] if c["component_id"] in SHARED
     ]
-    with route_context() as route:
+    with route_context(retained_evaluation=True) as route:
         for arm, dimension in zip(ARMS, (11, 12, 11), strict=True):
             point = route.start(arm)
             assert len(point["coordinates"]) == dimension
@@ -84,7 +84,7 @@ def test_trace_face_matches_signed_tpd_of_the_actual_cut():
         and s["c"] == 1.05
         and s["stock"]["water"] == 10.94839712783691
     )
-    with route_context() as route:
+    with route_context(retained_evaluation=True) as route:
         spec = route.bind(job["point"])
         omit = spec.parameters.component_ids.index("hydroxide-anion")
         original, face = [

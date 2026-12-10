@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from analyses.amines.wheel import verify
+
 schema = import_module("analyses.paper2.packet-and-salting-out.packet_schema")
 PAPER2 = Path(schema.__file__).parent.parent
 PROTOTYPES = schema.ROOT / "analyses/amines/results/prototype"
@@ -211,6 +213,8 @@ def test_pz_replay_and_byte_identical_assembly(tmp_path, systems):
         cwd=schema.ROOT, check=True, env=env,
     )
     assert len(list(recomputed.iterdir())) == 14
+    assert read(recomputed / "pz_round4_duty.json")["wheel_sha256"] == verify()
+    assert retained["wheel_sha256"] == schema.WHEEL["sha256"]
     for output in recomputed.iterdir():
         if output.name not in ("pz_round4_duty.json", "pz_round4_duty.csv", "pz_round4_duty_details.json.gz"):
             assert output.read_bytes() == (HERE / output.name).read_bytes(), output.name
