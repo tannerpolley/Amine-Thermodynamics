@@ -13,6 +13,7 @@ from project_paths import ROOT, changed_files, git, names
 PY = sys.executable
 RUFF = str(Path(PY).with_name("ruff"))
 MAX_TRACKED_JSON_BYTES = 100 * 1024
+MAX_AUTHORITY_INVENTORY_BYTES = 128 * 1024
 MAX_TRACKED_JSON_LINES = 3_000
 MAX_TRACKED_TEXT_BYTES = 1024 * 1024
 MAX_TRACKED_FILE_BYTES = 5 * 1024 * 1024
@@ -33,9 +34,15 @@ def run(command: list[str]) -> int:
 
 def tracked_size_problem(path: Path, *, blob: str | None = None) -> str | None:
     byte_count = path.stat().st_size if blob is None else int(git("cat-file", "-s", blob).stdout)
-    if path.suffix == ".json" and byte_count > MAX_TRACKED_JSON_BYTES:
-        return f"{byte_count} bytes > {MAX_TRACKED_JSON_BYTES}"
     if path.suffix == ".json":
+        # File-level evidence registration grows the repository-wide inventory.
+        byte_limit = (
+            MAX_AUTHORITY_INVENTORY_BYTES
+            if path == ROOT / check_analysis_authority.INVENTORY
+            else MAX_TRACKED_JSON_BYTES
+        )
+        if byte_count > byte_limit:
+            return f"{byte_count} bytes > {byte_limit}"
         with (path.open("rb") if blob is None else BytesIO(git("cat-file", "blob", blob).stdout)) as stream:
             line_count = sum(1 for _ in stream)
         if line_count > MAX_TRACKED_JSON_LINES:
