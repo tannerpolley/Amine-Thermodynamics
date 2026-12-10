@@ -243,7 +243,13 @@ def test_wheel_evaluates_binds_replayed_wheels_to_qualified_evaluator(monkeypatc
     from analyses.amines import transfer_control, wheel
 
     fit_w = "48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c"
+    historical = "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1"
+    candidate = "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+    monkeypatch.setattr(wheel, "verify", lambda: candidate)
     assert wheel.evaluates(fit_w)
+    assert wheel.evaluates(historical)
+    assert wheel.evaluates(candidate)
+    assert not wheel.evaluates("f" * 64)
     monkeypatch.setattr(wheel, "verify", lambda: "0" * 64)
     assert not wheel.evaluates(fit_w)
     assert wheel.evaluates("0" * 64)

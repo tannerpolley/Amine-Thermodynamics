@@ -746,6 +746,19 @@
     "mea/historical-spec/endpoint": {"path": "analyses/mea_parameter_bundle/results/engine-3e83e19c-refit-chain/restricted-2/attempt-3/run/fit/usable-budget-endpoint.json","reader": "Historical MEA.toml","allow_large": true}
       }
     },
+    "mea-salting-out-slopes": {
+      "root": "analyses/paper2/mea-salting-out-slopes",
+      "supporting": {
+        "wheel-qualification": {
+          "path": "analyses/paper2/mea-salting-out-slopes/results/wheel-qualification-a8a8c44f/qualification.json",
+          "reader": "GitHub issue #482 Slice 0 replay review"
+        },
+        "slope-verification": {
+          "path": "analyses/paper2/mea-salting-out-slopes/results/wheel-qualification-a8a8c44f/slopes.json",
+          "reader": "GitHub issue #482 caloric verification review"
+        }
+      }
+    },
     "pz_scoping": {
       "root": "analyses/pz_scoping",
       "supporting": {

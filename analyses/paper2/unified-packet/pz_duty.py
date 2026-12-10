@@ -4,6 +4,7 @@ import math
 from importlib import import_module
 
 from analyses.amines import fit, mdea
+from analyses.amines.wheel import verify
 from analyses.pz import pz
 
 PROTOTYPES = "analyses.amines.results.prototype"
@@ -18,7 +19,7 @@ def evaluate(packet, solid_laws, water):
     declaration = mdea.FIT_SETS["reported"]
     donor, _ = fit.retained_endpoint(declaration)
     donor_spec = fit.route_for(declaration).bind(donor)
-    with pz.route_context() as route:
+    with pz.route_context(retained_evaluation=True) as route:
         spec = route.bind(point)
         template = benchmark.template_for(spec, False)
         liquid = fosbol.from_spec(spec, point)
@@ -65,7 +66,7 @@ def evaluate(packet, solid_laws, water):
                 status="available" if result.requested_tolerance_met else result.message,
             ))
     return dict(
-        wheel_sha256=pz.WHEEL, mol_PZ_per_kg_water=5.0, PZ_unloaded_mass_fraction=weight,
+        wheel_sha256=verify(), mol_PZ_per_kg_water=5.0, PZ_unloaded_mass_fraction=weight,
         loading_basis="mol CO2/mol PZ",
         duty=duties, solid_saturation=saturation, tpd=tpd, bubbles=bubbles, calorics=calorics,
     )

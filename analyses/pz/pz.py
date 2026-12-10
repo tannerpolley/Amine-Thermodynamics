@@ -22,7 +22,7 @@ from analyses.amines.model import (
     target_identity,
     with_parameter_values,
 )
-from analyses.amines.wheel import ROOT, verify
+from analyses.amines.wheel import ROOT, evaluates, verify
 
 HERE = Path(__file__).resolve().parent
 INPUTS = HERE / "inputs"
@@ -71,10 +71,10 @@ def checked(path, expected):
 
 
 @contextmanager
-def route_context(*, historical=False, vapor=VAPOR):
+def route_context(*, historical=False, vapor=VAPOR, retained_evaluation=False):
     for name, digest in load(INPUTS / "stage1-sources.json")["input_sha256"].items():
         checked(INPUTS / name, digest)
-    if verify() != WHEEL:
+    if not (evaluates(WHEEL) if retained_evaluation else verify() == WHEEL):
         raise ValueError("Stage 1 requires the qualified 0.1.2 wheel")
     with TemporaryDirectory(prefix="pz-stage1-") as tmp:
         with ZipFile(

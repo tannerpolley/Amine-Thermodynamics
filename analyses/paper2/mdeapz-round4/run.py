@@ -31,6 +31,7 @@ UNRESOLVED = {"unresolved", "indeterminate", "negative_plane_without_positive_do
 DUTY_TERMS = ("Q_des_GJ_t", "Q_sens_GJ_t", "Q_vap_GJ_t", "Q_total_GJ_t")
 FRACTIONS = solids.STOCKS["45/5"]
 HEX_SI = f"SI_{solids.FOSBOL.HEX}_decades"
+PACKET = "packet_mdeapz_round4.json"
 cal.bind_protocol()
 
 # Reuse the native finite two-support TPD procedure used in Paper 2 non-PZ.
@@ -383,6 +384,8 @@ def build_packet(predictions, parents, duties, solid_laws, solid_fit, solid_grid
 
 
 def run():
+    if PRIOR.wheel.verify() != cal.pz.WHEEL:
+        raise ValueError("MDEA + PZ regeneration requires the historical producer wheel")
     laws, solid_fit = solids.laws()
     table("solid_fit.csv", solid_fit)
     print("Round-4 Fosbøl solid laws refitted", flush=True)
@@ -420,7 +423,7 @@ def run():
     table("stripper_bubbles.csv", duty_bubbles)
     table("stripper_calorics.csv", calorics)
     PRIOR.dump("stripper_protocol_tpd.json.gz", protocol_tpd)
-    export_packet()
+    write_packet(assemble_packet())
 
 
 def read_table(name, *, floats=(), objects=()):
@@ -434,7 +437,29 @@ def read_table(name, *, floats=(), objects=()):
     return rows
 
 
-def export_packet():
+def export_packet(*, retained_producer=False):
+    current = PRIOR.wheel.verify()
+    retained = json.loads((HERE / PACKET).read_text())
+    producer = retained["wheel_sha256"]
+    if retained_producer:
+        if producer != cal.pz.WHEEL or not PRIOR.wheel.evaluates(producer):
+            raise ValueError("The locked wheel is not qualified for the retained MDEA + PZ producer")
+        packet = dict(retained, input_sha256=source_hashes())
+    else:
+        if current != producer or current != cal.pz.WHEEL:
+            raise ValueError("Historical MDEA + PZ packet requires its producer wheel or --retained-producer")
+        packet = assemble_packet()
+    write_packet(packet)
+
+
+def write_packet(packet):
+    data = (json.dumps(packet, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n").encode()
+    if len(data) > 100 * 1024:
+        raise ValueError("MDEA + PZ packet exceeds 100 KiB")
+    (HERE / PACKET).write_bytes(data)
+
+
+def assemble_packet():
     predictions = read_table(
         "pressure_predictions.csv",
         floats=("observed_kPa", "predicted_kPa", "max_row_residual", "source_mdea", "source_pz"),
@@ -455,18 +480,20 @@ def export_packet():
     grid = read_table("sle_grid.csv.gz",
                       floats=("alpha", "T_K", "max_row_residual", "max_SI_decades", HEX_SI))
     boundaries = read_table("sle_boundaries.csv", floats=("alpha",), objects=("crossings",))
-    packet = build_packet(predictions, parents, duties, laws, solid_fit, grid, boundaries)
-    path = HERE / "packet_mdeapz_round4.json"
-    path.write_text(json.dumps(packet, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n")
-    assert path.stat().st_size <= 100 * 1024
+    return build_packet(predictions, parents, duties, laws, solid_fit, grid, boundaries)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packet-only", action="store_true", help="Assemble from retained ledgers")
+    parser.add_argument("--retained-producer", action="store_true", help="Refresh only retained input digests")
     args = parser.parse_args()
-    PRIOR.wheel.verify()
-    (export_packet if args.packet_only else run)()
+    if args.retained_producer and not args.packet_only:
+        parser.error("--retained-producer requires --packet-only")
+    if args.packet_only:
+        export_packet(retained_producer=args.retained_producer)
+    else:
+        run()
 
 
 if __name__ == "__main__":

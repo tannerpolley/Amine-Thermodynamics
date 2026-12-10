@@ -16,6 +16,13 @@ REPLAYED = {
     "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1": frozenset(
         {"48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c"}
     ),
+    # Issue #482 records the direct replays at the unchanged historical endpoints.
+    "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08": frozenset(
+        {
+            "48309bb7e9ccbab1f436c4e294a873e745c368bbe57e8cf14f113ad75cbb574c",
+            "9a87674e7e384c9320a3a021fee9c92f5593311d6382e9fbf96fa248c570def1",
+        }
+    ),
 }
 
 
