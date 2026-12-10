@@ -4,6 +4,7 @@ from copy import deepcopy
 from importlib import import_module
 
 import numpy as np
+import pytest
 
 ablation = import_module("analyses.paper2.mea-salting-out-slopes.ablation")
 
@@ -142,3 +143,43 @@ def test_new_canonical_pressures_need_physical_admission():
     assert all(r["status"] == "Available" for r in rows)
     assert coverage == dict(canonical_new=["vapor"], canonical_new_rejected=["unstable"],
                             canonical_new_pending=["unprobed"])
+
+
+def test_select_preserves_failed_starts_and_raises_when_none_qualify(tmp_path, monkeypatch):
+    results_dir = tmp_path / "results"
+    scratch_dir = tmp_path / "scratch"
+    (scratch_dir / "S2-T-carb" / "0").mkdir(parents=True)
+    ablation.fit.save(scratch_dir / "S2-T-carb" / "0" / "failure.json", dict(cause="boom"))
+    monkeypatch.setattr(ablation, "RESULTS", results_dir)
+    monkeypatch.setattr(ablation, "SCRATCH", scratch_dir)
+    monkeypatch.setattr(ablation, "engine", lambda: dict(version="0.2.2", commit="test", wheel_sha256="0" * 64))
+    with pytest.raises(RuntimeError, match="No qualifying start"):
+        ablation.select("S2-T-carb")
+    saved = ablation.fit.read(results_dir / "S2-T-carb" / "multistart.json.gz")
+    assert saved["selected"] is None
+    assert saved["runs"][0]["failure"] == {"cause": "boom"}
+    assert saved["runs"][1]["failure"] == "No completed fit receipt"
+
+
+def test_verify_selected_accepts_retained_arms_and_rejects_stale_endpoints(tmp_path):
+    for arm in ablation.ARMS:
+        folder = ablation.RESULTS / arm
+        ablation.verify_selected(arm, folder, ablation.fit.read(folder / "fit.json"),
+                                 ablation.fit.read(folder / "multistart.json.gz"))
+    point = dict(coordinates=[], parameters={})
+    fp = ablation.fit.fingerprint(point)
+    ablation.fit.save(tmp_path / "point.json.gz", point)
+    ablation.fit.save(tmp_path / "assessment.json.gz", dict(endpoint_fingerprint=fp))
+    good_run = dict(start=1, replay_passed=True, endpoint_fingerprint=fp)
+    good_runs = dict(selected=1, runs=[good_run])
+    good_fit = dict(start=1, endpoint_fingerprint=fp)
+    ablation.verify_selected("S2-T-carb", tmp_path, good_fit, good_runs)
+    with pytest.raises(ValueError, match="no selected start"):
+        ablation.verify_selected("S2-T-carb", tmp_path, good_fit, dict(selected=None, runs=[good_run]))
+    with pytest.raises(ValueError, match="fit.json"):
+        ablation.verify_selected("S2-T-carb", tmp_path, dict(start=0, endpoint_fingerprint=fp), good_runs)
+    with pytest.raises(ValueError, match="fit.json"):
+        ablation.verify_selected("S2-T-carb", tmp_path, dict(start=1, endpoint_fingerprint="stale"), good_runs)
+    ablation.fit.save(tmp_path / "assessment.json.gz", dict(endpoint_fingerprint="stale"))
+    with pytest.raises(ValueError, match="assessment.json.gz"):
+        ablation.verify_selected("S2-T-carb", tmp_path, good_fit, good_runs)

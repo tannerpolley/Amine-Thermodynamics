@@ -333,10 +333,13 @@ def select(arm):
     fit.save(folder / "multistart.json.gz", dict(engine=engine(), runs=runs,
              selected=selected["start"] if selected else None, tied=[r["start"] for r in tied],
              tied_coordinate_spread=spread))
-    if selected:
-        source = SCRATCH / arm / str(selected["start"])
-        for name in ("point.json.gz", "fit-replay.json.gz", "fit.json"):
-            fit.save(folder / name, fit.read(source / name))
+    if not selected:
+        raise RuntimeError(
+            f"No qualifying start for {arm}; failed-start evidence retained in {folder / 'multistart.json.gz'}"
+        )
+    source = SCRATCH / arm / str(selected["start"])
+    for name in ("point.json.gz", "fit-replay.json.gz", "fit.json"):
+        fit.save(folder / name, fit.read(source / name))
 
 
 PRESSURE_GATES = ("Hilliard", "Jou", "absorber", "Dugas", "stripper")
@@ -617,6 +620,22 @@ def displayed_metrics(record):
             for name, r in record["cohorts"].items()}
 
 
+def verify_selected(arm, folder, receipt, runs):
+    selected = runs.get("selected")
+    if selected is None:
+        raise ValueError(f"{arm}: multistart.json.gz has no selected start")
+    matched = [r for r in runs.get("runs", ()) if r.get("start") == selected]
+    if len(matched) != 1 or not matched[0].get("replay_passed"):
+        raise ValueError(f"{arm}: selected start {selected} missing or failed replay in multistart.json.gz")
+    expected_fp = matched[0].get("endpoint_fingerprint")
+    if receipt.get("start") != selected or receipt.get("endpoint_fingerprint") != expected_fp:
+        raise ValueError(f"{arm}: fit.json does not match selected start {selected} ({expected_fp})")
+    if fit.fingerprint(fit.read(folder / "point.json.gz")) != expected_fp:
+        raise ValueError(f"{arm}: point.json.gz fingerprint does not match selected start {selected}")
+    if fit.read(folder / "assessment.json.gz").get("endpoint_fingerprint") != expected_fp:
+        raise ValueError(f"{arm}: assessment.json.gz fingerprint does not match selected start {selected}")
+
+
 def comparison():
     reference_records = fit.read(RESULTS / BASE / "assessment.json.gz")
     reference = metrics(RESULTS / BASE, reference_records)
@@ -628,13 +647,15 @@ def comparison():
     for arm in (BASE, *ARMS):
         folder = RESULTS / arm
         receipt = fit.read(folder / "fit.json")
+        runs = fit.read(folder / "multistart.json.gz") if arm in ARMS else None
+        if arm in ARMS:
+            verify_selected(arm, folder, receipt, runs)
         arm_metrics = metrics(folder, reference_records)
         tpd = summary_tpd(fit.read(folder / "screen-tpd.json.gz"))
         decision = dominance(receipt, arm_metrics, reference, baseline_cost)
         decision["criteria"]["screening_tpd"] = tpd["states"] == tpd["no_descent"] == 126
         disagreement = []
         if arm in ARMS:
-            runs = fit.read(folder / "multistart.json.gz")
             for idx in runs["tied"]:
                 if idx == runs["selected"]:
                     continue
