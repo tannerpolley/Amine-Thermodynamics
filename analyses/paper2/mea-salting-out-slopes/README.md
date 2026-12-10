@@ -4,7 +4,7 @@
 column tests and asks whether adding reciprocal-temperature dispersion
 interactions improves on that endpoint.
 
-- **Engine qualification.** The [wheel replay receipt](results/wheel-qualification-a8a8c44f/qualification.json)
+- **Engine qualification.** The [wheel comparison and replay results](results/wheel-qualification-a8a8c44f/qualification.json)
   qualifies the locked ePC-SAFT 0.2.2 wheel from merged Engine commit `a8a8c44f`.
   Across 60 single-amine duty terms, the largest absolute difference was
   3.67 × 10⁻¹³ GJ/t. All 15 cases agree at 0.001 GJ/t and all 35 TPD
@@ -18,7 +18,7 @@ interactions improves on that endpoint.
   results across 3,327 protocol requests at 3,020 distinct physical conditions.
   The [four-file bundle](results/PAS-prime-SO/column-inputs/) binds parameters,
   reactions, ideal-gas thermochemistry and provenance. Its
-  [verification receipt](results/PAS-prime-SO/verification.json) binds the
+  [verification results](results/PAS-prime-SO/verification.json) bind the
   qualification and the column readback.
 - **Slope ablation.** Three arms added a slope on MEACOO⁻–H₂O, CO₂–MEAH⁺, or both,
   with each slope bounded to ±225 K about the 313.15 K reference. All three
