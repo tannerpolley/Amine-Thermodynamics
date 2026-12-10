@@ -1,0 +1,247 @@
+{
+  "cost": 201.03429882769836,
+  "differentiated": {
+    "cost": 201.03429882773412,
+    "native_cost": 199.3746528315633,
+    "physical_cost": 1.659645996170792
+  },
+  "fixed": true,
+  "reference_fits": {
+    "A": {
+      "cost": 201.03429883942442,
+      "evaluations": 58,
+      "optimality": 0.0012343152088289116,
+      "status": 2
+    },
+    "B": {
+      "cost": 201.03429882769836,
+      "evaluations": 17,
+      "optimality": 0.0006393032085291855,
+      "status": 2
+    }
+  },
+  "gradient": [
+    8.869603331206066e-07,
+    -4.401355956007089e-06,
+    0.027385999144856312,
+    -1.3523353378296988e-06,
+    8.063682218254322e-06,
+    1.4581056820318905e-05,
+    1.5414893243055584e-05,
+    -3.190631870874371e-08,
+    5.020510415443963e-06,
+    1.3376583784165813e-06,
+    7.517559316120182e-08,
+    -1.5767766146144004e-06,
+    -9.197960732648669e-06,
+    0.5110543139196304
+  ],
+  "projected_gradient": [
+    8.869603331206066e-07,
+    -4.401355956007089e-06,
+    0.0,
+    -1.3523353378296988e-06,
+    8.063682218254322e-06,
+    1.4581056820318905e-05,
+    1.5414893243055584e-05,
+    -3.190631870874371e-08,
+    5.020510415443963e-06,
+    1.3376583784165813e-06,
+    7.517559316120182e-08,
+    -1.5767766146144004e-06,
+    -9.197960732648669e-06,
+    0.0
+  ],
+  "reflective_gradient_inf": 0.0006354341018126485,
+  "projected_gradient_inf": 1.5414893243055584e-05,
+  "optimizer_jacobian_singular_values": [
+    19.862327707482983,
+    8.935263187039615,
+    7.7154590017701885,
+    6.210936128876343,
+    4.575907173922992,
+    3.958993098301974,
+    2.8677811591112263,
+    0.9937234038027719,
+    0.6868995393932983,
+    0.5195641197737729,
+    0.15989687562143345,
+    0.07481270255884155,
+    0.03917694463511518,
+    0.001958862077810718
+  ],
+  "engine": {
+    "version": "0.2.2",
+    "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+    "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+  },
+  "start": 0,
+  "starting_values": [
+    -0.12940537884058778,
+    -0.23169539059982974,
+    -0.9999999999999993,
+    147.85077228008714,
+    4.735790118054343,
+    5.470136276619431,
+    -0.08777910959655079,
+    -4.436918120609026,
+    217.08635802376511,
+    204.66362537231743,
+    -0.08388607727546948,
+    0.08415614981936852,
+    0.5951411736421159,
+    1.1606880670247976e-15
+  ],
+  "duration_s": 9.942612424998515,
+  "bounds": [
+    {
+      "identity": "pair/carbamate-anion/water/k_ij",
+      "value": -0.12940537884058778,
+      "lower": -0.5,
+      "upper": 0.5,
+      "lower_distance": 0.3705946211594122,
+      "upper_distance": 0.6294053788405878,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/protonated-monoethanolamine/water/k_ij",
+      "value": -0.23169539059982974,
+      "lower": -0.5,
+      "upper": 0.5,
+      "lower_distance": 0.26830460940017026,
+      "upper_distance": 0.7316953905998298,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/carbamate-anion/protonated-monoethanolamine/k_ij",
+      "value": -0.9999999999999993,
+      "lower": -1.0,
+      "upper": 1.0,
+      "lower_distance": 6.661338147750939e-16,
+      "upper_distance": 1.9999999999999993,
+      "active_mask": -1,
+      "pin": -1
+    },
+    {
+      "identity": "pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope",
+      "value": 147.85077228008714,
+      "lower": -1000.0,
+      "upper": 1000.0,
+      "lower_distance": 1147.850772280087,
+      "upper_distance": 852.1492277199129,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "component/protonated-monoethanolamine/segment_diameter",
+      "value": 4.735790118054343,
+      "lower": 2.0,
+      "upper": 5.8,
+      "lower_distance": 2.735790118054343,
+      "upper_distance": 1.064209881945657,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "component/carbamate-anion/segment_diameter",
+      "value": 5.470136276619431,
+      "lower": 2.0,
+      "upper": 5.8,
+      "lower_distance": 3.4701362766194306,
+      "upper_distance": 0.32986372338056924,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/monoethanolamine/water/k_ij",
+      "value": -0.08777910959655079,
+      "lower": -0.5,
+      "upper": 0.5,
+      "lower_distance": 0.4122208904034492,
+      "upper_distance": 0.5877791095965508,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope",
+      "value": -4.436918120609026,
+      "lower": -1000.0,
+      "upper": 1000.0,
+      "lower_distance": 995.563081879391,
+      "upper_distance": 1004.436918120609,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "component/protonated-monoethanolamine/dispersion_energy_over_k",
+      "value": 217.08635802376511,
+      "lower": 50.0,
+      "upper": 950.0,
+      "lower_distance": 167.08635802376511,
+      "upper_distance": 732.9136419762349,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "component/carbamate-anion/dispersion_energy_over_k",
+      "value": 204.66362537231743,
+      "lower": 50.0,
+      "upper": 1000.0,
+      "lower_distance": 154.66362537231743,
+      "upper_distance": 795.3363746276825,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/bicarbonate-anion/protonated-monoethanolamine/k_ij",
+      "value": -0.08388607727546948,
+      "lower": -1.0,
+      "upper": 1.0,
+      "lower_distance": 0.9161139227245305,
+      "upper_distance": 1.0838860772754695,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/carbon-dioxide/monoethanolamine/k_ij",
+      "value": 0.08415614981936852,
+      "lower": 0.0,
+      "upper": 1.0,
+      "lower_distance": 0.08415614981936852,
+      "upper_distance": 0.9158438501806315,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/carbon-dioxide/protonated-monoethanolamine/k_ij",
+      "value": 0.5951411736421159,
+      "lower": 0.0,
+      "upper": 1.0,
+      "lower_distance": 0.5951411736421159,
+      "upper_distance": 0.40485882635788406,
+      "active_mask": 0,
+      "pin": 0
+    },
+    {
+      "identity": "pair/carbamate-anion/carbon-dioxide/k_ij",
+      "value": 1.1606880670247976e-15,
+      "lower": 0.0,
+      "upper": 1.0,
+      "lower_distance": 1.1606880670247976e-15,
+      "upper_distance": 0.9999999999999989,
+      "active_mask": -1,
+      "pin": -1
+    }
+  ],
+  "endpoint_fingerprint": "7337316e789ca3d5ba1c7fdbdaceda0bf5eb2e952f399afc1feb0f3727cd1bd0",
+  "replay": {
+    "cost": 201.03429882773412,
+    "native_cost": 199.3746528315633,
+    "physical_cost": 1.659645996170792
+  },
+  "replay_relative_error": 1.7785772854495008e-13,
+  "replay_passed": true,
+  "replay_max_abs_weighted_residual_delta": 4.884981308350689e-15
+}
