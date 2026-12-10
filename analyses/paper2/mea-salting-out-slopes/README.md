@@ -38,7 +38,7 @@ conclusion applies to the declared fits, bounds and comparison gates.
 
 From the repository root on the locked Linux x86-64 wheel, install the
 environment, rerun the Slice 0 probes into scratch, and verify the retained
-bundle. The [qualification instructions](results/PAS-prime-SO/README.md#pas-so-qualification)
+bundle. The [qualification instructions](results/PAS-prime-SO/README.md)
 give the full envelope, TPD, Jou and column export commands.
 
 ```bash
@@ -46,10 +46,11 @@ uv sync --locked --group dev
 study=analyses/paper2/mea-salting-out-slopes
 out=.pse-runs/mea-salting-out-slopes/wheel-replay
 mkdir -p "$out"
-uv run --locked python "$study/verify_slopes.py" --output "$out/slopes.json"
-uv run --locked python analyses/paper2/packet-and-salting-out/replay_duties.py \
+uv run --locked python -m analyses.paper2.mea-salting-out-slopes.verify_slopes --output "$out/slopes.json"
+uv run --locked python -m analyses.paper2.packet-and-salting-out.replay_duties \
     --output "$out/duty_replay.json" --max-abs-tol 1e-12
-uv run --locked python "$study/handoff.py" verify --results "$study/results/PAS-prime-SO"
+uv run --locked python -m analyses.paper2.mea-salting-out-slopes.handoff verify \
+    --results "$study/results/PAS-prime-SO"
 ```
 
 Run the ablation in a disposable checkout because selection and comparison
