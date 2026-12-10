@@ -1,0 +1,189 @@
+{
+  "engine": {
+    "version": "0.2.2",
+    "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+    "wheel_filename": "epcsaft-0.2.2-cp313-cp313-manylinux_2_39_x86_64.whl",
+    "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+  },
+  "producer": {
+    "maximum_residual": 1.7053025658242404e-13,
+    "physical_checks_pass": true,
+    "comparisons": {
+      "bubble_Pa": {
+        "retained": 93486.22225593134,
+        "actual": 93486.22225593134,
+        "delta": 0.0,
+        "relative_delta": 0.0
+      },
+      "pCO2_Pa": {
+        "retained": 4595.01933640232,
+        "actual": 4595.01933640232,
+        "delta": 0.0,
+        "relative_delta": 0.0
+      },
+      "system_enthalpy_J_per_mol_MEA": {
+        "retained": -2387678.356628928,
+        "actual": -2387678.356628928,
+        "delta": 0.0,
+        "relative_delta": 0.0
+      }
+    },
+    "liquid_density_mol_m3": 42051.348085344755,
+    "vapor_density_mol_m3": 30.315897008068294,
+    "pressure_density_derivatives": [
+      84351.66592707175,
+      3064.9511437356396
+    ],
+    "feed_mol": {
+      "carbon-dioxide": 0.25,
+      "monoethanolamine": 1.0,
+      "water": 7.911062165006594
+    },
+    "temperature_K": 373.15,
+    "reciprocal_temperature_slopes": [
+      {
+        "identity": "pair/carbon-dioxide/water/k_ij/reciprocal_temperature_slope",
+        "value": {
+          "magnitude": -35.66505220645838,
+          "unit": "kelvin"
+        },
+        "reference_temperature": {
+          "magnitude": 313.15,
+          "unit": "kelvin"
+        }
+      },
+      {
+        "identity": "pair/monoethanolamine/water/k_ij/reciprocal_temperature_slope",
+        "value": {
+          "magnitude": -4.436918120609026,
+          "unit": "kelvin"
+        },
+        "reference_temperature": {
+          "magnitude": 313.15,
+          "unit": "kelvin"
+        }
+      },
+      {
+        "identity": "pair/protonated-monoethanolamine/water/k_ij/reciprocal_temperature_slope",
+        "value": {
+          "magnitude": 147.85077228008714,
+          "unit": "kelvin"
+        },
+        "reference_temperature": {
+          "magnitude": 313.15,
+          "unit": "kelvin"
+        }
+      }
+    ]
+  },
+  "consumer": {
+    "commit": "bec1ca88f7af87866e7a500a88a73a6af1ddc12f",
+    "loader": "src/mea_absorption_column/Thermodynamics/reactive_bundle.py",
+    "loader_sha256": "50c3ec64c1e741785244bb5bcb9d4b0f3996e20271011167b792a10863498ae3",
+    "consumer_lock_sha256": "b8c5284dd4877f9d1e11b0fd6d50be082c383da14b549b277ad39a9253e35d26",
+    "scratch_evaluator": {
+      "version": "0.2.2",
+      "commit": "a8a8c44fad7e0aa2cd385244a88186dd06c194d1",
+      "wheel_filename": "epcsaft-0.2.2-cp313-cp313-manylinux_2_39_x86_64.whl",
+      "wheel_sha256": "9be64841c8587d7e7625a1941670afa978057e04bf1eea4c2ba33aad32afea08"
+    },
+    "casadi_version": "3.7.2",
+    "load_errors": 0,
+    "ordered_species": [
+      "carbon-dioxide",
+      "monoethanolamine",
+      "water",
+      "protonated-monoethanolamine",
+      "carbamate-anion",
+      "bicarbonate-anion",
+      "carbonate-anion",
+      "hydronium-cation",
+      "hydroxide-anion"
+    ],
+    "liquid_support": [
+      "carbon-dioxide",
+      "monoethanolamine",
+      "water",
+      "protonated-monoethanolamine",
+      "carbamate-anion",
+      "bicarbonate-anion",
+      "carbonate-anion",
+      "hydronium-cation",
+      "hydroxide-anion"
+    ],
+    "incipient_vapor_support": [
+      "carbon-dioxide",
+      "monoethanolamine",
+      "water"
+    ],
+    "reactions": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ],
+    "neutral_reference_verified": true,
+    "calorics_verified": true,
+    "bubble": {
+      "maximum_residual": 1.7053025658242404e-13,
+      "physical_checks_pass": true,
+      "comparisons": {
+        "bubble_Pa": {
+          "retained": 93486.22225593134,
+          "actual": 93486.22225593134,
+          "delta": 0.0,
+          "relative_delta": 0.0
+        },
+        "pCO2_Pa": {
+          "retained": 4595.01933640232,
+          "actual": 4595.01933640232,
+          "delta": 0.0,
+          "relative_delta": 0.0
+        },
+        "system_enthalpy_J_per_mol_MEA": {
+          "retained": -2387678.356628928,
+          "actual": -2387678.356628928,
+          "delta": 0.0,
+          "relative_delta": 0.0
+        }
+      },
+      "liquid_density_mol_m3": 42051.348085344755,
+      "vapor_density_mol_m3": 30.315897008068294,
+      "pressure_density_derivatives": [
+        84351.66592707175,
+        3064.9511437356396
+      ],
+      "feed_mol": {
+        "carbon-dioxide": 0.25,
+        "monoethanolamine": 1.0,
+        "water": 7.911062165006594
+      },
+      "temperature_K": 373.15
+    },
+    "ceiling": {
+      "T_K": 393.15,
+      "P_Pa": 180000.0,
+      "formula_mass_feed_mol": [
+        0.25,
+        1.0,
+        7.911703210287723
+      ],
+      "normalized_apparent_feed_mol": [
+        0.027287502581318478,
+        0.10915001032527391,
+        0.8635624870934077
+      ],
+      "enthalpy_J_per_mol_apparent_feed": -258939.71531745172,
+      "density_mol_m3": 41431.13732883617,
+      "residual": 1.7053025658242404e-13,
+      "refusal_temperature_K": 393.150001,
+      "refusal": "R2 temperature 393.150001 K is outside [293.15, 393.15] K"
+    }
+  },
+  "domain_warnings": [
+    "joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: temperature=373.15 above 313.15 kelvin; joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: pressure=93486.2 below 100000 pascal; joint-recalibration-170-stage5-smaller-dV/mea-working-313-15-to-353-15-k: temperature=373.15 above 353.15 kelvin",
+    "joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: temperature=373.15 above 313.15 kelvin; joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: pressure=93486.2 below 100000 pascal; joint-recalibration-170-stage5-smaller-dV/mea-working-313-15-to-353-15-k: temperature=373.15 above 353.15 kelvin; joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: temperature=373.15 above 313.15 kelvin; joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: pressure=93486.2 below 100000 pascal; joint-recalibration-170-stage5-smaller-dV/mea-working-313-15-to-353-15-k: temperature=373.15 above 353.15 kelvin",
+    "joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: temperature=393.15 above 313.15 kelvin; joint-recalibration-170-stage5-smaller-dV/mea-provider-source-qualified-313-15-k: pressure=180000 above 100000 pascal; joint-recalibration-170-stage5-smaller-dV/mea-working-313-15-to-353-15-k: temperature=393.15 above 353.15 kelvin"
+  ]
+}
