@@ -227,6 +227,9 @@ class Chart:
             if abs(v - b) <= 1e-6 * self.scale[j]
         }
 
+    def row_weight_hash(self):
+        return fit.fingerprint(self.rows)
+
     def census(self):
         coords = [dict(q, unit=unit(q)) for q in self.coords]
         if self.name in ("dea", "amp"):
@@ -237,7 +240,7 @@ class Chart:
             active=self.active(self.x),
             donor=self.donor,
             controls=self.controls,
-            row_weight_hash=fit.fingerprint(self.rows),
+            row_weight_hash=self.row_weight_hash(),
             terms=len(self.rows),
             expected=self.expected,
             rows=self.rows,

@@ -102,6 +102,10 @@ class Solid(Chart):
         )
         self.expected = float(np.linalg.norm(self.A @ self.x - self.y) ** 2 / 2)
 
+    def row_weight_hash(self):
+        # lnQ is computed by the liquid EOS and can differ by a ULP across CPUs.
+        return fit.fingerprint([{k: v for k, v in r.items() if k != "observed"} for r in self.rows])
+
     def evaluate(self, x, w, free, fixed, status):
         from scipy.optimize import brentq
 

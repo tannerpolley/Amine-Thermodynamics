@@ -232,6 +232,16 @@ def test_cesar_packet_precision(owners):
     }
 
 
+def test_solid_hash_tracks_tabulated_inputs_across_lnq_roundoff(owners, monkeypatch):
+    obj = owners["PZ·6H2O"]
+    row = obj.rows[0]
+    original = obj.row_weight_hash()
+    monkeypatch.setitem(row, "observed", np.nextafter(row["observed"], np.inf))
+    assert obj.row_weight_hash() == original
+    monkeypatch.setitem(row, "T_K", row["T_K"] + 1)
+    assert obj.row_weight_hash() != original
+
+
 def test_retained_wave2_coverage_and_profile_replay(owners):
     def read(k):
         return uq.fit.read(uq.RETAIN / f"{k}.json")
@@ -246,7 +256,14 @@ def test_retained_wave2_coverage_and_profile_replay(owners):
         "Hartono_CESAR_P/bias_pct", "Bruder_CO2/AARD_pct"
     }
     for name, obj in owners.items():
-        assert census[name]["row_weight_hash"] == uq.fit.fingerprint(obj.rows)
+        assert census[name]["row_weight_hash"] == obj.row_weight_hash()
+        if name in uq.SOLIDS:
+            np.testing.assert_allclose(
+                [r["observed"] for r in census[name]["rows"]],
+                [r["observed"] for r in obj.rows],
+                rtol=1e-12,
+                atol=1e-12,
+            )
         center = centers[name]["continued"]
         assert abs(center["cost"] - centers[name]["unit"]["cost"]) <= 1e-6 * max(1, center["cost"])
         assert [r["identity"] for r in coords[name]] == obj.ids
