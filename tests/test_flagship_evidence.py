@@ -140,6 +140,7 @@ def test_caloric_basis_and_qualification():
 def test_census_and_raw_directional_reconciliation(tmp_path, monkeypatch):
     for filename in (
         "mea-caloric-ledger.csv",
+        "dea-459-arcis.csv",
         "dea-459-summary.json",
         "dea-459-kennard-meisen.csv",
     ):
@@ -152,6 +153,27 @@ def test_census_and_raw_directional_reconciliation(tmp_path, monkeypatch):
         "LoadingFold": 3,
     }
     rows = census["rows"]
+    d0 = {r["cohort"]: r for r in rows if r["basis"] == "#459 D0 comparison"}
+    assert d0["Arcis"]["n"] == 265
+    assert d0["Arcis"]["reason"] == "D0 assessment"
+    assert d0["KM"]["error_model"] == "relative pressure error"
+    screens = [r for r in rows if r["basis"] == "#459 overlapping D1/D2 screens"]
+    heats = {r["disposition"]: r for r in screens if r["cohort"] == "Arcis"}
+    assert {k: (r["n"], r["temperature"], r["loading"]) for k, r in heats.items()} == {
+        "admitted": (21, "372.9 K", "0.096–0.238"),
+        "high_loading": (105, "372.9 K", "0.258–0.699"),
+        "lower_temperature": (139, "322.5 K", "0.071–0.763"),
+    }
+    reason = heats["admitted"]["reason"]
+    assert "alpha <= 0.25" in reason and "liquid outlets in D0/D1/D2" in reason
+    assert "injected and absorbed CO2" in reason
+    assert "alpha > 0.25" in heats["high_loading"]["reason"]
+    assert "expanded uncertainty, equal row weights" in heats["admitted"]["error_model"]
+    km = {r["disposition"]: r for r in screens if r["cohort"] == "KM"}
+    assert km["admitted"]["n"] == 52
+    assert "log-pressure ratio, scale 0.12" in km["admitted"]["error_model"]
+    for key in ("cool_dilute", "screened_hot", "subtraction_flag"):
+        assert km[key]["error_model"] == "relative pressure error"
     fields = (
         "source_table",
         "apparatus",

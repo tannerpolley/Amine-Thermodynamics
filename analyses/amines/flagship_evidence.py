@@ -1659,6 +1659,39 @@ def census():
             if group.startswith("Arcis")
             else "relative pressure error",
         )
+    arcis = read(OUT / "dea-459-arcis.csv")
+    for (temperature, fitted), block in groups(
+        (r for r in arcis if r["arm"] == "D0"),
+        lambda r: (float(r["T_K"]), r["extension_fit"] == "True"),
+    ).items():
+        disposition, reason = {
+            (372.9, True): (
+                "admitted",
+                "alpha <= 0.25: liquid outlets in D0/D1/D2 make injected and absorbed CO2 loadings identical",
+            ),
+            (372.9, False): (
+                "high_loading",
+                "alpha > 0.25: injected versus absorbed CO2 basis unresolved outside the liquid-outlet cut",
+            ),
+            (322.5, False): ("lower_temperature", "lower-temperature holdout outside the 372.9 K fit"),
+        }[temperature, fitted]
+        add(
+            "DEA",
+            "#459 overlapping D1/D2 screens",
+            "Arcis",
+            disposition,
+            len(block),
+            source_table=sources["Arcis"][0],
+            stock=span(block, "weight_fraction", " mass fraction"),
+            temperature=span(block, "T_K", " K"),
+            loading=span(block, "loading"),
+            quantity="absorption heat",
+            units="kJ/mol CO2",
+            reason=reason,
+            error_model="reported expanded uncertainty, equal row weights within cohort"
+            if fitted
+            else "expanded uncertainty",
+        )
     km = read(OUT / "dea-459-kennard-meisen.csv")
     for k, v in fit.read(OUT / "dea-459-summary.json")["KM"].items():
         block = [r for r in km if r["arm"] == "D0" and r[k] == "True"]
@@ -1670,6 +1703,9 @@ def census():
             k,
             len(block),
             source_table=sources["KM"][0],
+            error_model="log-pressure ratio, scale 0.12 (fit), relative pressure error (assessment)"
+            if k == "admitted"
+            else "relative pressure error",
             stock=span(block, "wt_percent", " wt%"),
             temperature=span(block, "T_K", " K"),
             loading=span(block, "loading"),
