@@ -1,6 +1,32 @@
 {
   "schema": 1,
   "studies": {
+    "flagship-temperature": {
+      "root": "analyses/amines",
+      "current": {
+        "intended_use": "Conditional temperature-law study for #485. Standalone results, with no change to the reported endpoints or the signed duty packet.",
+        "review": "Design and amendment in #484. Implementation checks and independent review belong to #485.",
+        "fingerprint": "5a2bdead17718cb264349770896b748bd197fa01e2b08ae454d33a70403270d8",
+        "artifacts": {
+          "readme": "analyses/amines/results/flagship/temperature/README.md",
+          "amp-linear-reported": "analyses/amines/results/flagship/temperature/amp-linear-reported.json.gz",
+          "amp-linear-without-hot-pressures": "analyses/amines/results/flagship/temperature/amp-linear-without-hot-pressures.json.gz",
+          "amp-reciprocal-reported": "analyses/amines/results/flagship/temperature/amp-reciprocal-reported.json.gz",
+          "amp-reciprocal-without-hot-pressures": "analyses/amines/results/flagship/temperature/amp-reciprocal-without-hot-pressures.json.gz",
+          "calorics": "analyses/amines/results/flagship/temperature/calorics.json.gz",
+          "cross": "analyses/amines/results/flagship/temperature/cross.json.gz",
+          "mdea-gap": "analyses/amines/results/flagship/temperature/mdea-gap.json.gz",
+          "mdea": "analyses/amines/results/flagship/temperature/mdea.json.gz",
+          "mechanism": "analyses/amines/results/flagship/temperature/mechanism.json.gz",
+          "salts": "analyses/amines/results/flagship/temperature/salts.json.gz"
+        },
+        "inputs": {
+          "study": "analyses/amines/flagship_temperature.py",
+          "salt-cascade": "analyses/amines/salt.py",
+          "lock": "uv.lock"
+        }
+      }
+    },
     "amines": {
       "root": "analyses/amines",
       "current": {

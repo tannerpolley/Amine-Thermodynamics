@@ -108,10 +108,21 @@ def law_value(law, T):
     return law["a0"] + law["a1"] * (T - law["t_ref"])
 
 
-def salt_document(laws, base, *, reactive=False):
+def reciprocal_nodes(identity, a, B, reference, provenance):
+    """Engine pair form with independently addressable intercept and reciprocal slope."""
+    return [
+        dict(family="k_ij", identity=identity, provenance=provenance,
+             value=dict(magnitude=a, unit="dimensionless")),
+        dict(family="k_ij_reciprocal_temperature_slope", identity=identity + "/reciprocal_temperature_slope",
+             provenance=provenance, value=dict(magnitude=B, unit="kelvin"),
+             reference_temperature=dict(magnitude=reference, unit="kelvin")),
+    ]
+
+
+def salt_document(laws, base, *, reactive=False, reciprocal=False):
     """The selected record reduced to water, Na+, Cl-, HCO3-, CO3^2- and OH-; Na+/Cl- in the record's ion conventions.
 
-    ``laws``: {ion: (a0, a1)} about 298.15 K for the three water-ion laws."""
+    ``laws``: {ion: (a0, a1)} about 298.15 K. With reciprocal=True only the anions use B in K."""
     mapping = parameter_mapping(base)
     template = next(c for c in mapping["components"] if c["component_id"] == HCO3)
     for ion, (sigma, u, z, molar_mass) in IONS.items():
@@ -166,7 +177,13 @@ def salt_document(laws, base, *, reactive=False):
         locator="analyses/mea_parameter_bundle/scripts/carbonate_ions_282.py",
     )
     for ion, (a0, a1) in laws.items():
-        set_pair(mapping, ion, W, law_node(LAWS[ion], a0, a1, T_SALT, own))
+        if reciprocal and ion != NA:
+            nodes = reciprocal_nodes(LAWS[ion], a0, a1, T_SALT, dict(source_id="flagship-temperature", locator="#485"))
+            set_pair(mapping, ion, W, nodes[0])
+            pair = next(p for p in mapping["pairs"] if nodes[0] in p["coefficients"])
+            pair["coefficients"].append(nodes[1])
+        else:
+            set_pair(mapping, ion, W, law_node(LAWS[ion], a0, a1, T_SALT, own))
     return mapping
 
 
@@ -277,18 +294,33 @@ def aard(rows):
     return dict(n=len(e), aard_percent=100 * sum(e) / len(e), max_percent=100 * max(e))
 
 
-def salt_fit(name, laws, active, rows_of, *, base):
+def salt_fit(name, laws, active, rows_of, *, base, reciprocal=False):
     """One cascade fit: ``active`` = [(ion, power), ...] law coefficients; other laws held at ``laws``."""
-    mapping = salt_document(laws, base)
+    mapping = salt_document(laws, base, reciprocal=reciprocal)
+    if reciprocal and any(i == NA for i, _ in active):
+        raise ValueError("Sodium retains its fixed linear-T law in the reciprocal cascade")
+    factor = T_SALT**2 if reciprocal else 1
+    bounds = {0: BOUNDS[0], 1: tuple(v * factor for v in BOUNDS[1])}
+
+    def identity(ion, p):
+        if reciprocal:
+            return LAWS[ion] + ("/reciprocal_temperature_slope" if p else "")
+        return f"{LAWS[ion]}/a{p}"
+
+    def target(ion, p):
+        if reciprocal:
+            return ("k_ij", "k_ij_reciprocal_temperature_slope")[p], (ion, W), 1.0
+        return "temperature_law_coefficient", identity(ion, p), 1.0
+
     parameters = epcsaft.Parameters.from_mapping(mapping)
     rows = rows_of(parameters)
     coordinates = [
         reg.coordinate(
             parameters,
-            [("temperature_law_coefficient", f"{LAWS[ion]}/a{p}", 1.0)],
+            [target(ion, p)],
             origin=laws[ion][p],
-            scale=SCALES[p],
-            bounds=BOUNDS[p],
+            scale=SCALES[p] * (factor if p else 1),
+            bounds=bounds[p],
         )
         for ion, p in active
     ]
@@ -305,11 +337,11 @@ def salt_fit(name, laws, active, rows_of, *, base):
     for (ion, p), value in zip(active, fit.physical, strict=True):
         fitted[ion] = tuple(value if i == p else fitted[ion][i] for i in (0, 1))
     on_bound = [
-        dict(coefficient=f"{LAWS[ion]}/a{p}", value=v, bounds=BOUNDS[p])
+        dict(coefficient=identity(ion, p), value=v, bounds=bounds[p])
         for (ion, p), v in zip(active, fit.physical, strict=True)
-        if min(abs(v - BOUNDS[p][0]), abs(v - BOUNDS[p][1])) <= 1e-8 * max(1.0, abs(v))
+        if min(abs(v - bounds[p][0]), abs(v - bounds[p][1])) <= 1e-8 * max(1.0, abs(v))
     ]
-    replay = predict(salt_document(fitted, base), rows)
+    replay = predict(salt_document(fitted, base, reciprocal=reciprocal), rows)
     difference = max(abs(x["value"] - pv) for x, pv in zip(replay, fit.predictions, strict=True))
     report = dict(
         name=name,
@@ -319,15 +351,20 @@ def salt_fit(name, laws, active, rows_of, *, base):
         iterations=len(fit.iteration_costs or []),
         initial_cost=fit.initial_cost,
         final_cost=fit.final_cost,
-        active=[f"{LAWS[i]}/a{p}" for i, p in active],
-        start={f"{LAWS[i]}/a{p}": laws[i][p] for i, p in active},
-        endpoint={f"{LAWS[i]}/a{p}": v for (i, p), v in zip(active, fit.physical, strict=True)},
+        active=[identity(i, p) for i, p in active],
+        start={identity(i, p): laws[i][p] for i, p in active},
+        endpoint={identity(i, p): v for (i, p), v in zip(active, fit.physical, strict=True)},
         on_bound=on_bound,
         covariance_active_bounds=jsonable(fit.covariance.active_bounds),
         replay_maximum_difference=difference,
         laws={ion: dict(a0=v[0], a1=v[1], t_ref=T_SALT) for ion, v in fitted.items()},
         rows=replay,
     )
+    if reciprocal:
+        report["laws"] = {i: dict(a0=a, **({"a1": b} if i == NA else {"B_K": b}), t_ref=T_SALT)
+                          for i, (a, b) in fitted.items()}
+        report["bounds"] = [bounds[p] for _, p in active]
+        report["scales"] = [SCALES[p] * (factor if p else 1) for _, p in active]
     return fitted, report
 
 
