@@ -314,7 +314,16 @@ def test_retained_weighted_refits_and_empirical_ranges(owners):
     expected = uq.paired_draws([owners[k] for k in draws["strata"]], 32)
     for name, (_, ledger) in expected.items():
         assert ledger["exponential"] == draws["exponential"] and ledger["blocks"] == draws["blocks"]
-        assert ledger["strata"] == draws["strata"][name]
+        assert len(ledger["strata"]) == len(draws["strata"][name])
+        for got_s, exp_s in zip(ledger["strata"], draws["strata"][name], strict=True):
+            assert set(got_s) == set(exp_s)
+            for k, v in got_s.items():
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    assert v == pytest.approx(exp_s[k], rel=1e-12, abs=1e-14)
+                elif isinstance(v, list) and v and isinstance(v[0], (int, float, list)):
+                    np.testing.assert_allclose(v, exp_s[k], rtol=1e-12, atol=1e-14)
+                else:
+                    assert v == exp_s[k]
         rr = attempts[name]["bootstrap"]
         assert [r["draw"] for r in rr] == list(range(32))
         ok = [r for r in rr if r["ok"]]
