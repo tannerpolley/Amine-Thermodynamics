@@ -1,6 +1,8 @@
 """Regression tests against the #463 endpoint, #459, and the #484 design probe."""
 
 from collections import Counter
+import gzip
+import hashlib
 
 import numpy as np
 import pytest
@@ -179,8 +181,12 @@ def test_runner_selects_replayed_minimum_and_compares_only_pairs(tmp_path, monke
 
     def start(terms, label, folder):
         calls.append((folder.parent.parent.name, folder.parent.name, label))
-        fe.fit.save(folder / "point.json.gz", {"start": label})
-        return dict(label=label, passed=True, replay_cost=1 if label == "P0" else 2)
+        return dict(
+            label=label,
+            passed=True,
+            endpoint={"start": label},
+            replay_cost=1 if label == "P0" else 2,
+        )
 
     def evaluate(endpoint, fold, terms):
         assert endpoint["start"] == "P0"
@@ -200,6 +206,7 @@ def test_runner_selects_replayed_minimum_and_compares_only_pairs(tmp_path, monke
         ]
 
     monkeypatch.setattr(fe, "run_start", start)
+    monkeypatch.setattr(fe, "compare_starts", lambda starts: None)
     monkeypatch.setattr(fe, "assessment", evaluate)
     monkeypatch.setattr(fe, "tpd", lambda p: [])
     monkeypatch.setattr(fe, "save", lambda name, r: fe.fit.save(tmp_path / name, r))
@@ -222,7 +229,7 @@ def test_optimizer_checkpoint_and_independent_heat_replay(tmp_path, monkeypatch)
     import scipy.optimize
     from types import SimpleNamespace
 
-    plans = result("two-fold-manifests")["folds"]
+    plans = fe.fit.read(fe.OUT / fe.MANIFEST)["folds"]
     terms = [
         next(r for r in plans[fold]["expanded"] if "interval" in r) for fold in "AB"
     ]
@@ -262,3 +269,129 @@ def test_optimizer_checkpoint_and_independent_heat_replay(tmp_path, monkeypatch)
     assert receipt["replay_cost"] == pytest.approx(
         fe.fit.read(tmp_path / "trials.json")[0]["cost"], rel=1e-8
     )
+
+
+@pytest.mark.parametrize("fold", ["A", "B"])
+def test_retained_fold_endpoints_and_matched_evidence(fold):
+    frozen = fe.OUT / fe.MANIFEST
+    manifest = fe.fit.read(frozen)
+    plan = manifest["folds"][fold]
+    assert manifest["anchor_sha256"] == fe.digest(fe.OUT / "s2b-anchor-gate.json")
+    assert manifest["scales_sha256"] == fe.digest(
+        fe.OUT / "offstock-pressure-scales.csv"
+    )
+    scores = []
+    for arm in ("restricted", "expanded"):
+        packet = fe.fit.read(fe.OUT / f"fold-{fold}-{arm}.json.gz")
+        assert (
+            packet["manifest"]
+            == hashlib.sha256(gzip.decompress(frozen.read_bytes())).hexdigest()
+        )
+        assert packet["wheel"] == manifest["wheel"]
+        starts = packet["starts"]
+        assert [r["label"] for r in starts] == ["S2-B", "P0"]
+        for r in starts:
+            assert r["seconds"] > 0 and 0 < r["evaluations"] <= 75
+            assert len(r["active"]) == len(manifest["chart"]) == 14
+            for q, ref in zip(
+                r["endpoint"]["coordinates"], manifest["chart"], strict=True
+            ):
+                assert q["identity"] == ref["identity"]
+                assert ref["bounds"][0] <= q["origin"] <= ref["bounds"][1]
+            if r["passed"]:
+                assert r["status"] > 0
+                rr = np.array(r["replay_residuals"])
+                assert len(rr) == len(plan[arm]) + 52
+                assert rr @ rr / 2 == pytest.approx(r["cost"], rel=1e-8)
+                assert r["replay_cost"] == pytest.approx(rr @ rr / 2, rel=1e-13)
+            else:
+                assert r.get("failure") or r["status"] == 0
+        winner = min((r for r in starts if r["passed"]), key=lambda r: r["replay_cost"])
+        assert packet["selected"] == winner["label"]
+        assert packet["endpoint"] == winner["endpoint"]
+        rows = packet["rows"]
+        scores.append(rows)
+        held = {r["identity"] for r in rows if r["held"]}
+        assert held == set(plan["test_ids"]) | {
+            r["identity"]
+            for r in fe.heat_inputs()
+            if r["source"] == "Vinjarapu2024" and r["T_K"] == 393.15
+        }
+        assert held.isdisjoint(r["identity"] for r in plan[arm])
+        cp = [r for r in rows if r["group"] == "Cp/Hilliard"]
+        assert len(cp) == 4
+        assert all(
+            r["held"] == (fold == "B") and r["trained"] == (fold == "A") for r in cp
+        )
+        assert sum(bool(r.get("flags")) and not r["trained"] for r in rows) == 4
+        for row in rows:
+            if row["status"] == "CentralSolveUnavailable":
+                path = row["continuation"]
+                end = path["end"]
+                near = end.get("below_boundary_recheck", end["below_boundary"])
+                assert near["success"] and near["tolerance_met"]
+                assert (
+                    max(end["boundary"]["feed_bracket_co2_mol"])
+                    < path["target_CO2_mol"]
+                )
+            if row["status"] in (
+                "numerical_failure",
+                "bubble_pressure_exceeded",
+                "bubble_unavailable",
+            ):
+                control = row["fixed_pressure"]
+                assert control["parent_closure"] and control["minimum_TPD_RT"] < 0
+                assert (
+                    control["split"]["qualified"] and control["split_residual"] < 1e-10
+                )
+        assert len({r["key"] for r in packet["tpd"]}) == len(packet["tpd"]) == 294
+        for search in packet["tpd"]:
+            assert search["classification"] == fe.phase.search_class(search["search"])
+    paired = result(f"fold-{fold}-matched")
+    assert paired == fe.matched(*scores)
+    for name, n in {
+        "pressure/absorber": 23,
+        "pressure/stripper": 87,
+        "pressure/common149": 47,
+        "Cp/Hilliard": 4,
+        "Henry/Wong": 29,
+        "Henry/N2O": 23,
+        "species/Jakobsen": 6,
+        "species/common149": 94,
+        "species/restored species": 7,
+        "density/loaded density": 47,
+        "density/CO2-free density": 5,
+        "pressure/Aronu2011/0.15": 33,
+        "pressure/Aronu2011/0.3": 36,
+        "pressure/Aronu2011/0.45": 37,
+        "pressure/Hilliard2008/0.175": 12,
+        "pressure/Hilliard2008/0.3": 31,
+        "pressure/Hilliard2008/0.4": 12,
+        "heat/Arcis2011/322.5": 14,
+        "heat/Kim2007/393.15": 16,
+        "heat/Kim2007/393.15/diagnostic": 4,
+        "heat/Kim2014/393.15": 7,
+        "heat/Vinjarapu2024/393.15": 5,
+    }.items():
+        assert paired[name]["matched"] == n
+    for block in paired.values():
+        for arm in ("restricted", "expanded"):
+            if block["matched"]:
+                assert np.isfinite(
+                    [v for v in block[arm].values() if v is not None]
+                ).all()
+
+
+def test_fold_heat_rejects_closed_residual_without_a_vapor_root(monkeypatch):
+    packet = fe.fit.read(fe.OUT / "fold-A-expanded.json.gz")
+    spec = fe.study().ROUTE.bind(packet["endpoint"])
+    fitted, _, templates = fe.study().pressure_input(spec)
+    item = next(
+        r for r in fe.heat_inputs() if r["identity"] == "vinjarapu2024_source_table4_15"
+    )
+    monkeypatch.setattr(fe, "heat_inputs", lambda: [item])
+    (row,) = fe.fold_heats(
+        spec, packet["endpoint"], templates, next(iter(fitted.values()))
+    )
+    assert row["residual"] < 1e-10 and row["status"] == "bubble_unavailable"
+    assert row["predicted"] is None and "vapor branch not admitted" in row["diagnostic"]

@@ -6,10 +6,12 @@ The all stage stops before optimization. Only folds launches the eight starts.
 
 import argparse
 import csv
+import gzip
 import hashlib
 import importlib
 import json
 import math
+import os
 from collections import Counter, defaultdict
 from copy import deepcopy
 from functools import cache
@@ -27,6 +29,7 @@ SO = PROTO / "epcsaft-salting-out-co2-ion"
 DEA = PROTO / "dea-stripper-extension"
 OUT = PROTO.parent / "flagship/evidence"
 SCRATCH = ROOT / ".pse-runs/flagship-evidence"
+MANIFEST = "two-fold-manifests.json.gz"
 VLE = ROOT / "data/reference/MEA/observations/vapor_liquid_equilibrium"
 ARMS = ("P0", "PAS-prime", "PAS-prime-SO")
 
@@ -53,8 +56,11 @@ def write(name, rows):
 
 def save(name, result):
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / name).write_text(
+    data = (
         json.dumps(result, indent=2, allow_nan=False, sort_keys=True) + "\n"
+    ).encode()
+    (OUT / name).write_bytes(
+        gzip.compress(data, mtime=0) if name.endswith(".gz") else data
     )
 
 
@@ -1067,7 +1073,7 @@ def freeze(extra, errors):
             )
     assert set(design["A"]["test_ids"]).isdisjoint(design["B"]["test_ids"])
     save(
-        "two-fold-manifests.json",
+        MANIFEST,
         dict(
             folds=design,
             wheel=wheel.verify(),
@@ -1096,7 +1102,7 @@ def prefit():
     if not gate["passed"]:
         raise ValueError(gate)
     freeze(*pressure_scales())
-    terms = fit.read(OUT / "two-fold-manifests.json")["folds"]["A"]["restricted"]
+    terms = fit.read(OUT / MANIFEST)["folds"]["A"]["restricted"]
     obj = Objective(terms)
     u = obj.start("S2-B")
     t = time.monotonic()
@@ -1361,7 +1367,7 @@ def census():
 
 
 def validate_plan():
-    manifest = fit.read(OUT / "two-fold-manifests.json")
+    manifest = fit.read(OUT / MANIFEST)
     gate = fit.read(OUT / "s2b-anchor-gate.json")
     frozen = fit.read(OUT / "offstock-pressure-scales.json")
     if not (
@@ -1372,6 +1378,7 @@ def validate_plan():
         and manifest["scales_sha256"]
         == frozen["sha256"]
         == digest(OUT / "offstock-pressure-scales.csv")
+        and frozen["retained_sha256"] == digest(study().LOADING / "pressure-scales.csv")
         and manifest["wheel"] == gate["wheel"] == frozen["wheel"] == wheel.verify()
         and manifest["chart"] == point(ARMS[-1])["coordinates"]
         and gate["endpoint"] == fit.fingerprint(point(ARMS[-1]))
@@ -1390,6 +1397,7 @@ def validate_plan():
 
 def optimize(terms, label, folder):
     from scipy.optimize import least_squares
+    from scipy.optimize._lsq.common import find_active_constraints
 
     obj = Objective(terms)
     history = []
@@ -1406,10 +1414,25 @@ def optimize(terms, label, folder):
         fit.save(folder / "trials.json", history)
         return rr
 
+    def jacobian(u):
+        # TRF requests the Jacobian only at accepted points. A rejected trial
+        # must never replace the last accepted iterate on a timeout.
+        fit.save(
+            folder / "accepted.json",
+            dict(
+                endpoint=obj.endpoint(u),
+                cost=history[-1]["cost"],
+                residuals=obj.evaluate(u).tolist(),
+                active=find_active_constraints(u, *obj.bounds, rtol=1e-8).tolist(),
+                evaluations=len(history),
+            ),
+        )
+        return obj.jac(u)
+
     result = least_squares(
         evaluate,
         obj.start(label),
-        jac=obj.jac,
+        jac=jacobian,
         bounds=obj.bounds,
         max_nfev=75,
         ftol=1e-9,
@@ -1478,8 +1501,83 @@ def run_start(terms, label, folder, timeout=1100):
         )
     )
     report.update(seconds=time.monotonic() - start, exitcode=job.exitcode)
+    if (folder / "point.json.gz").exists():
+        report["endpoint"] = fit.read(folder / "point.json.gz")
+    if job.exitcode:
+        report["status"] = report["failure"]
+        for name in ("accepted", "failed-trial"):
+            if (folder / f"{name}.json").exists():
+                report.update(fit.read(folder / f"{name}.json"))
+        if (folder / "trials.json").exists():
+            report["completed_trials"] = len(fit.read(folder / "trials.json"))
     fit.save(folder / "receipt.json", report)
     return report
+
+
+def fold_heats(spec, endpoint, templates, template):
+    """Guard the rich Vinjarapu bubble before the shared pressure comparison."""
+    s = study()
+    mapping = endpoint["parameters"]
+    masses = {
+        x["component_id"]: x["fixed"]["molar_mass"]["value"]["magnitude"]
+        for x in mapping["components"]
+    }
+    # Match mea.heat_intervals' analytical water amount on the source feed basis.
+    water = masses[s.MEA] * 0.7 / (0.3 * masses[s.WATER])
+    source = mea.load_state_packet()["observations"][0]["request"]["reaction_system"]
+    _, amine_mass, water_mass = source["molar_masses_kg_per_mol"][:3]
+    fraction = amine_mass / (amine_mass + water * water_mass)
+    ordinary = []
+    for r in heat_inputs():
+        if r["source"] == "Vinjarapu2024" and r["loading"] >= 0.89:
+            coords = dict(
+                source_key="model-curve",
+                MEA_weight_fraction=fraction,
+                temperature_reported_C=r["T_K"] - 273.15,
+            )
+            probe = s.record_for(
+                spec, dict(r, coordinates=coords), template, templates, r["loading"]
+            )
+            result = eq.solve_equilibrium(spec.model, spec.problems[probe["problem"]])
+            # Residual closure alone can accompany a rejected vapor root with
+            # no pressure. Never compare that missing pressure to the apparatus.
+            if result.pressure is None and result.requested_tolerance_met:
+                yield dict(
+                    r,
+                    status="bubble_unavailable",
+                    predicted=None,
+                    residual=result.convergence.residual,
+                    diagnostic=result.message,
+                )
+                continue
+        ordinary.append(r)
+    yield from mea.heat_intervals(spec, mapping, templates, ordinary)
+
+
+def jou_path(spec, problem):
+    """Follow the selected endpoint's branch on the original analytical feed."""
+    diagnostic = importlib.import_module(
+        "analyses.paper2.packet-and-salting-out.diagnose_jou"
+    )
+    attempts, end, start, candidate = diagnostic.loading_path(problem, spec.model)
+    if end and (below := end.get("below_boundary")) and not below["tolerance_met"]:
+        # The near-boundary verification uses the default work budget. Check
+        # the very same feed with loading_path's branch-search budget.
+        nearby = diagnostic.with_co2(problem, below["feed_co2_mol"])
+        check = eq.solve_equilibrium(
+            spec.model,
+            nearby,
+            start=start,
+            work_limit=20_000,
+            branch_end_work_limit=50_000,
+        )
+        end["below_boundary_recheck"] = diagnostic.state(check)
+    return dict(
+        target_CO2_mol=problem.feed.values[study().CO2],
+        attempts=attempts,
+        end=end,
+        recovered=diagnostic.qualified_bubble(spec, problem, candidate),
+    )
 
 
 def assessment(endpoint, fold, terms):
@@ -1502,13 +1600,9 @@ def assessment(endpoint, fold, terms):
             )
         )
 
-    gc = {
-        r["identity"]: float(r["loading"])
-        for r in original()
-        if r["kind"] == "partial_pressure"
-    }
+    nominal = {r["identity"]: r for r in original() if r["kind"] == "partial_pressure"}
     for key, r in inventory.items():
-        a = gc.get(key, r["loading"])
+        a = nominal.get(key, {}).get("loading", r["loading"])
         changed = a != r["loading"]
         source = dict(r, loading=a, coordinates=dict(r["coordinates"], CO2_loading=a))
         p = s.readiness.pressure_prediction(
@@ -1528,11 +1622,14 @@ def assessment(endpoint, fold, terms):
             loading=a,
             wt=r["MEA_mass_fraction"],
             guardrail=not offstock(r),
+            cohort=nominal.get(key, {}).get("group"),
             held=r["source"] in HOLD[fold],
             message=p.get("message"),
             convergence=p.get("convergence"),
         )
-    for r in heat_replay(endpoint, list(heat_inputs())):
+        if p["status"] == "CentralSolveUnavailable" and r["source"] == "Jou1995":
+            rows[-1]["continuation"] = jou_path(spec, spec.problems[key])
+    for r in fold_heats(spec, endpoint, templates, next(iter(fitted.values()))):
         record(
             f"heat/{r['source']}/{r['T_K']}",
             r["identity"],
@@ -1542,24 +1639,44 @@ def assessment(endpoint, fold, terms):
             held=r["source"] in HOLD[fold]
             or (r["source"] == "Vinjarapu2024" and r["T_K"] == 393.15),
             flags=r["flags"],
+            basis=r["basis"],
+            pressure_Pa=r["pressure"],
+            near_zero=r["near_zero"],
             diagnostic=r["diagnostic"],
+            residual=r.get("residual"),
             start_loading=r["previous_loading"],
             end_loading=r["loading"],
         )
+        if r["source"] == "Vinjarapu2024" and r["status"] != "available":
+            state = dict(T=r["T_K"], wt=0.30, a=r["loading"], c=1.0)
+            fixed = phase.fixed_control(s.ROUTE, spec, state, r["pressure"], None)
+            split = fixed["liquid_vapor"]
+            rows[-1]["fixed_pressure"] = dict(
+                minimum_TPD_RT=fixed["minimum_trial"]["quantities"]["tpd_over_rt"],
+                parent_residual=max(map(abs, fixed["residuals"])),
+                parent_closure=fixed["physical_checks_pass"],
+                split_residual=max(map(abs, split["residuals"])),
+                split=split,
+            )
     for r in spec.inputs["observations"]["fitted"]:
-        if r["group"] == "Cp" or (
-            r["group"] in ("common149", "Jakobsen", "restored species")
-            and r["kind"] in ("mole_fraction", "amount_ratio")
+        if r["group"] == "Cp" or r["kind"] in (
+            "mole_fraction",
+            "amount_ratio",
+            "phase_density",
         ):
             p = spec.prediction(r)
             cp = r["group"] == "Cp"
+            family = "density" if r["kind"] == "phase_density" else "species"
             record(
-                "Cp/Hilliard" if cp else "species/" + r["group"],
+                "Cp/Hilliard" if cp else family + "/" + r["group"],
                 r["identity"],
                 p["observed"],
                 p.get("value"),
                 p["status"],
                 held=cp and fold == "B",
+                kind=r["kind"],
+                unit=p["unit"],
+                convergence=p.get("convergence"),
                 message=p.get("message"),
             )
     for r in s.Physical(spec, endpoint).rows(spec.model):
@@ -1570,6 +1687,11 @@ def assessment(endpoint, fold, terms):
             r.get("predicted_Hc"),
             r["status"],
             held=False,
+            T_K=r["T_K"],
+            wt=r["wt"],
+            loading=r["alpha"],
+            pressure_Pa=r["P_Pa"],
+            residual=r.get("residual"),
             message=r.get("message"),
         )
         rows[-1]["trained"] = True
@@ -1582,9 +1704,12 @@ def matched(a, b):
     for x in a:
         y = by_key.pop((x["group"], x["identity"]))
         assert x["observed"] == y["observed"]
-        for group in [x["group"]] + (
-            ["pressure/nominal guardrail"] if x.get("guardrail") else []
-        ):
+        groups = [x["group"]]
+        if x.get("guardrail"):
+            groups.append("pressure/nominal guardrail")
+        if x.get("cohort"):
+            groups.append("pressure/" + x["cohort"])
+        for group in groups:
             pair = (x, y)
             paired[group].append(pair)
             if x.get("flags"):
@@ -1621,16 +1746,78 @@ def tpd(endpoint):
     ):
         state = dict(key=f"{w}/{t}/{a}", wt=w, T=t, a=a, c=1.05)
         result = phase.native_search(route, spec, state, conditions=True)
-        yield dict(result, classification=phase.search_class(result["search"]))
+        classification = phase.search_class(result["search"])
+        if classification in ("descent", "unavailable"):
+            item = phase.stability_row(route, spec, state, 1.0)
+            pred = reg.predict(spec.model, item)
+            result["residual"] = pred.convergence.residual if pred.convergence else None
+            result["tolerance_met"] = pred.requested_tolerance_met
+        yield dict(result, classification=classification)
+
+
+def compare_starts(starts):
+    """Differences at independently replayed endpoints in the frozen chart."""
+    warm, cold = starts
+    if not all(r["passed"] for r in starts):
+        return None
+    shift = {
+        a["identity"]: (b["origin"] - a["origin"]) / a["scale"]
+        for a, b in zip(
+            warm["endpoint"]["coordinates"],
+            cold["endpoint"]["coordinates"],
+            strict=True,
+        )
+    }
+    return dict(
+        P0_minus_S2B_cost=cold["replay_cost"] - warm["replay_cost"],
+        P0_minus_S2B_scaled=shift,
+        same_active_bounds=warm["active"] == cold["active"],
+        max_abs_weighted_residual_change=max(
+            abs(a - b)
+            for a, b in zip(
+                warm["replay_residuals"], cold["replay_residuals"], strict=True
+            )
+        ),
+    )
+
+
+def assess_fit(fold, arm, terms, receipts, manifest_hash):
+    packet = dict(
+        wheel=wheel.verify(),
+        manifest=manifest_hash,
+        intended_use="Retrospective sensitivity only. No automatic donor promotion or duty substitution.",
+        starts=receipts,
+        comparison=compare_starts(receipts),
+    )
+    path = OUT / f"fold-{fold}-{arm}.json.gz"
+    eligible = [r for r in receipts if r["passed"]]
+    if not eligible:
+        fit.save(path, dict(packet, selected=None))
+        return None
+    best = min(eligible, key=lambda r: r["replay_cost"])
+    endpoint = best["endpoint"]
+    rows = assessment(endpoint, fold, terms)
+    searches = list(tpd(endpoint))
+    fit.save(
+        path,
+        dict(
+            packet, selected=best["label"], endpoint=endpoint, rows=rows, tpd=searches
+        ),
+    )
+    return rows
 
 
 def folds():
     from concurrent.futures import ThreadPoolExecutor
 
     manifest = validate_plan()
-    root = SCRATCH / digest(OUT / "two-fold-manifests.json")
+    # Keep the pre-fit digest over the exact frozen JSON, independent of compression.
+    root = (
+        SCRATCH
+        / hashlib.sha256(gzip.decompress((OUT / MANIFEST).read_bytes())).hexdigest()
+    )
+    completed = {}
     for fold, plan in manifest["folds"].items():
-        scores = []
         for arm in ("restricted", "expanded"):
             folder = root / fold / arm
 
@@ -1640,27 +1827,16 @@ def folds():
                     return fit.read(path / "receipt.json")
                 return run_start(plan[arm], label, path)
 
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                receipts = list(pool.map(launch, ("S2-B", "P0")))
-            eligible = [r for r in receipts if r["passed"]]
-            if not eligible:
-                continue
-            best = min(eligible, key=lambda r: r["replay_cost"])
-            endpoint = fit.read(folder / best["label"] / "point.json.gz")
-            rows = assessment(endpoint, fold, plan[arm])
-            scores.append(rows)
-            fit.save(
-                OUT / f"fold-{fold}-{arm}.json.gz",
-                dict(
-                    wheel=wheel.verify(),
-                    manifest=root.name,
-                    starts=receipts,
-                    selected=best["label"],
-                    endpoint=endpoint,
-                    rows=rows,
-                    tpd=list(tpd(endpoint)),
-                ),
-            )
+            workers = min(2, int(os.environ.get("AGENT_HEAVY_CORES", 2)))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                completed[fold, arm] = list(pool.map(launch, ("S2-B", "P0")))
+    for fold, plan in manifest["folds"].items():
+        scores = []
+        for arm in ("restricted", "expanded"):
+            receipts = completed[fold, arm]
+            rows = assess_fit(fold, arm, plan[arm], receipts, root.name)
+            if rows is not None:
+                scores.append(rows)
         if len(scores) == 2:
             save(f"fold-{fold}-matched.json", matched(*scores))
     failed = [p for p in root.glob("*/*/*/receipt.json") if not fit.read(p)["passed"]]
