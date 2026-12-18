@@ -18,7 +18,7 @@ from epcsaft import equilibrium as eq
 
 from . import amp, dea, fit, mdea, mea, model, phase, phase_completion, phase_pairs, salt, wheel
 from . import transfer_control as tc
-from .records import ROOT, RESULTS, read
+from .records import ROOT, RESULTS, input_path, read
 from MEA.common.workers import worker_count
 
 OUT = RESULTS / "flagship/temperature"
@@ -653,7 +653,8 @@ def calorics():
 
 
 def gap_check():
-    original, _ = fit.retained_endpoint(mdea.FIT_SETS["reported"])
+    definition = mdea.FIT_SETS["reported"]
+    original, selection = fit.retained_endpoint(definition)
     d = read(OUT / "mdea.json.gz")
     critical = mdea.binary_gap(original)
     assert critical["pressure_Pa"] == 1466000.0
@@ -668,7 +669,13 @@ def gap_check():
         rows.append(dict(check, laws=probes))
     retain(
         "mdea-gap",
-        inputs=hashes(OUT / "mdea.json.gz"),
+        inputs=hashes(
+            OUT / "mdea.json.gz",
+            definition["retained"] / "selection.json",
+            definition["retained"] / f"{selection['selected']}.json.gz",
+            input_path(mdea.BOUNDED_BINARY / "critical-k.json"),
+            input_path(ROOT / "analyses/fixed_reaction_reference/results/display-replays/mdea-binary-onset.json.gz"),
+        ),
         pressure_Pa=critical["pressure_Pa"],
         compositions=critical["compositions"],
         rows=rows,
@@ -955,6 +962,39 @@ def census(name, mode):
     return data, seeds, population, states
 
 
+def replay_controls(route, spec, state, pressure, pair, record):
+    """Recover failed fixed_control solves in archive then native split order."""
+    for index, attempt in enumerate(record["attempts"]):
+        if attempt["confirmed"] or attempt.get("diagnostics") or attempt.get("replay"):
+            continue
+        if any(token in attempt["message"] for token in ("vanished", "coalesced")):
+            continue
+        item = phase.stability_row(route, spec, state, 1.0)
+        parent = item.problem
+        parent.pressure = type(parent.pressure).fixed(pressure)
+        if index == 0:
+            guesses = list(zip(pair["phases"], pair["packings"], strict=True))
+        else:
+            item.pressure_reference = None
+            center = eq.solve_equilibrium(spec.model, parent)
+            report = eq.stability_test(eq.compile_problem(spec.model, parent), center, item.stability_options)
+            n = len(center.phase_mole_fractions(0))
+            native = [
+                t for t in report.trials
+                if t.resolved_descent and t.split_coordinates
+                and t.quantities.get("density_side") == 2 and len(t.phase.support) == n
+            ]
+            trial = sorted(native, key=lambda t: t.quantities["split_delta_g_over_rt"])[index - 1]
+            z = trial.split_coordinates
+            donor = (list(center.phase_mole_fractions(0)), center.packing_fractions[0])
+            if len(z) == 2 * n + 4:
+                donor = (list(map(exp, z[:n])), exp(z[n + 1]))
+            guesses = [donor, (list(trial.composition), exp(z[-1]))]
+        replay = phase.coexistence(spec, parent, None, guesses, inspect=phase_pairs.solve_record)
+        assert replay["message"] == attempt["message"]
+        attempt["replay"] = replay["diagnostics"]
+
+
 def measured_pairs(name, mode, checks, seeds, states):
     """Use the closed measured-pressure pair to probe competing vapor supports."""
     route = fit.route_for(amp.FIT_SETS[name])
@@ -984,6 +1024,7 @@ def measured_pairs(name, mode, checks, seeds, states):
         alternatives = phase.fixed_control(
             route, spec, states[key], row["pressure_Pa"], dict(pair=pair), assemblages=True
         )
+        replay_controls(route, spec, states[key], row["pressure_Pa"], pair, alternatives)
         if not phase_pairs.confirmed(alternatives):
             # Composition guesses alone can coalesce. Reconstruct the already
             # qualified amount-resolved solution for the omitted-phase test.
@@ -1052,23 +1093,7 @@ def controls(name, mode, seeds, population, states, other_seeds, measured):
         record = phase.fixed_control(
             route, spec, states[key], population[key]["P_Pa"], dict(pair=pair, witness=witness)
         )
-        for attempt in record["attempts"]:
-            if (
-                attempt.get("seed") == "archive"
-                and not attempt["confirmed"]
-                and not any(token in attempt["message"] for token in ("vanished", "coalesced"))
-            ):
-                parent = phase.stability_row(route, spec, states[key], 1.0).problem
-                parent.pressure = type(parent.pressure).fixed(population[key]["P_Pa"])
-                replay = phase.coexistence(
-                    spec,
-                    parent,
-                    None,
-                    list(zip(pair["phases"], pair["packings"], strict=True)),
-                    inspect=phase_pairs.solve_record,
-                )
-                assert replay["message"] == attempt["message"]
-                attempt["replay"] = replay["diagnostics"]
+        replay_controls(route, spec, states[key], population[key]["P_Pa"], pair, record)
         cross[key] = dict(
             outcome=phase.phase_outcome(record),
             attempts=record["attempts"],
@@ -1147,7 +1172,8 @@ def cross():
         )
         for name in NAMES
     }
-    retain("cross", cells=summary, switches=switches)
+    inputs = hashes(*(OUT / f"amp-{cell}.json.gz" for cell in summary))
+    retain("cross", inputs=inputs, cells=summary, switches=switches)
     print(summary, switches)
     for row in summary.values():
         assert set(row["counts"]) <= {phase.FINITE_NEGATIVE, tc.LIQUIDS}

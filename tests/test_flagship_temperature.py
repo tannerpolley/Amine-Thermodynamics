@@ -2,7 +2,7 @@
 
 import csv
 from copy import deepcopy
-from math import fsum
+from math import fsum, isfinite
 
 import pytest
 
@@ -82,6 +82,39 @@ def test_mdea_objective_and_conditional_solution():
     spec.inputs["observations"]["fitted"][66]["weight"] *= 2
     with pytest.raises(AssertionError):
         study.verify_objective(spec, manifest)
+
+
+def test_gap_and_cross_input_hashes():
+    retained = mdea.FIT_SETS["reported"]["retained"]
+    selected = read(retained / "selection.json")["selected"]
+    gap = read(study.OUT / "mdea-gap.json.gz")
+    assert gap["inputs"] == study.hashes(
+        study.OUT / "mdea.json.gz",
+        retained / "selection.json",
+        retained / f"{selected}.json.gz",
+        study.RESULTS / "mdea/water-binary/properties/bounded-binary-411/critical-k.json",
+        study.RESULTS / "shared/comparisons/properties/display-replays/mdea-binary-onset.json.gz",
+    )
+    cells = [study.OUT / f"amp-{mode}-{name}.json.gz" for name in study.NAMES for mode in ("linear", "reciprocal")]
+    assert read(study.OUT / "cross.json.gz")["inputs"] == study.hashes(*cells)
+
+
+@pytest.mark.parametrize("name", study.NAMES)
+@pytest.mark.parametrize("mode", ["linear", "reciprocal"])
+def test_failed_phase_attempts_retain_residuals(name, mode):
+    data = read(study.OUT / f"amp-{mode}-{name}.json.gz")
+    records = [*data["native_confirmations"], *data["supplied_confirmations"], *data["cross_seeded"].values()]
+    for row in data["measured"].values():
+        records.append(row["result"])
+        if "competition" in row:
+            records.append(row["competition"])
+    for record in records:
+        for attempt in record.get("attempts", []):
+            if attempt["confirmed"] or any(s in attempt["message"] for s in ("coalesced", "vanished")):
+                continue
+            diagnostics = attempt.get("replay") or attempt.get("diagnostics")
+            assert diagnostics and diagnostics["residuals"], attempt
+            assert all(map(isfinite, diagnostics["residuals"]))
 
 
 def test_phase_cross_reconciles_each_unique_key_and_rejects_coalescence():
