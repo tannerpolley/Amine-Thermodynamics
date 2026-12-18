@@ -10,10 +10,10 @@ All 256 joint refits returned usable endpoints under the native optimizer stoppi
 |---|---:|---:|---:|
 | MEA P0 | 0.00925–0.0100 | 0.138–0.154 | 82.66–82.88 |
 | DEA | 0.399–0.437 | 3.95–4.21 | 64.51–65.41 |
-| MDEA | 2.92–3.73 | 11.7–14.5 | 46.73–49.10 |
+| MDEA | 2.92–3.73 | 11.7–14.5 | 46.73–49.09 |
 | AMP | 0.337–0.455 | 2.16–2.50 | 56.27–60.84 |
 | PAS′ | 0.00997–0.0112 | 0.182–0.193 | 85.74–86.43 |
-| PAS′-SO | 0.0102–0.0113 | 0.183–0.199 | 85.08–85.76 |
+| PAS′-SO | 0.0102–0.0112 | 0.183–0.199 | 85.08–85.76 |
 | MEA+MDEA | 0.149–0.213 | 6.11–6.69 | 76.19–78.29 |
 | CESAR1 C4-heat | 0.0243–0.0268 | 0.338–0.457 | 96.64–100.09 |
 
@@ -39,7 +39,7 @@ The sodium cascade keeps its original linear temperature laws and each stage's e
 
 ## Numerical qualifications
 
-Across 48 profile axes, 349 of 394 noncentral attempts contributed usable points, including 75 of 118 PZ attempts. All non-PZ grids rose on each sampled side. Two MEA alternate starts failed, and the retained LHS-21 start recovered both endpoints. Of 21 PZ sides, 13 rose across the full grid. Eight remain unresolved, covering the lower piperazinium diameter, upper piperazinium energy, both carbamate diameter directions, both P3 offsets, lower P4 offset and upper P5 offset. For the one-sided PZH⁺–water profile, 2ΔC rose from 2.70 to 24.87, 74.65 and 3140.53 as the interaction moved from −1 to −0.985, −0.925, −0.70 and −0.25.
+Across 48 profile axes, 356 of 401 noncentral attempts contributed usable points, including all 45 salt attempts and 75 of 118 PZ attempts. The seven alternate starts at bicarbonate and carbonate grid endpoints reproduced the neighboring fits’ costs. All non-PZ grids rose on each sampled side. Two MEA alternate starts failed, and the retained LHS-21 start recovered both endpoints. Of 21 PZ sides, 13 rose across the full grid. Eight remain unresolved, covering the lower piperazinium diameter, upper piperazinium energy, both carbamate diameter directions, both P3 offsets, lower P4 offset and upper P5 offset. For the one-sided PZH⁺–water profile, 2ΔC rose from 2.70 to 24.87, 74.65 and 3140.53 as the interaction moved from −1 to −0.985, −0.925, −0.70 and −0.25.
 
 The 43 excluded PZ attempts include 33 with no endpoint, four iteration stops, five unusable endpoints after optimizer termination and one liquid-minimum switch. The five unusable endpoints had projected-gradient infinity norms from 17.8 to 30.0. Their final rejected trials at observation 318 had equilibrium residuals of 6.22–9.65 × 10⁻¹⁰ against a 10⁻¹⁰ target. The resulting small steps or cost changes did not establish stationarity.
 

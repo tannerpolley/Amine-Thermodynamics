@@ -767,6 +767,8 @@ class Salt(Chart):
                 gradient_tolerance=1e-10,
             ),
         )
+        if len(self.ids) > 1:
+            self.alt = [stage["start"][key] for key in self.ids]
 
     def bind(self, laws):
         p = epcsaft.Parameters.from_mapping(salt.salt_document(laws, self.base))

@@ -239,6 +239,7 @@ def test_retained_wave2_coverage_and_profile_replay(owners):
     census, centers, coords = map(read, ("census", "center_comparison", "coordinate_summary"))
     profiles = read("profiles")
     deletion = read("leave_series_out")
+    stages = uq.fit.read(uq.SALT["retained"] / "summary.json.gz")["stages"]
     assert set(census) == set(coords) == set(centers) == set(owners)
     assert set(deletion) == {"pz", *uq.SALTS, *uq.SOLIDS}
     assert set(centers["C4-heat"]["printed_changes"]) == {
@@ -258,6 +259,11 @@ def test_retained_wave2_coverage_and_profile_replay(owners):
             assert curve["points"][0]["twice_delta"] == 0
             for side in curve["grid"]:
                 assert set(side) <= {r["pinned"] for r in curve["points"]}
+            if name in ("1b-bicarbonate", "1c-carbonate"):
+                assert obj.alt == [stages[name]["start"][k] for k in obj.ids]
+                assert [r["pinned"] for r in curve["points"] if r.get("alternate") and r["ok"]] == [
+                    side[-1] for side in curve["grid"]
+                ]
             for r in curve["points"]:
                 if r["status"] == "unavailable":
                     assert not r["ok"] and "residual" in r["diagnosis"]
