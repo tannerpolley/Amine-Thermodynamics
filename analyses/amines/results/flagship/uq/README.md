@@ -4,7 +4,7 @@ The MEA P0 fits put MEAH⁺–HCO₃⁻ at +1 and MEAH⁺–MEACOO⁻ at −1 in
 
 ## Sampling and response
 
-All 256 joint refits returned usable endpoints. The table gives the central 68% empirical ranges (16th and 84th percentiles, linear interpolation). These are descriptive sensitivities to block weights. Single-source series cannot establish between-laboratory variation. The apparent precision excludes uncertainty in the fixed donors, measurement scales, model discrepancy and selection of the fitted chart.
+All 256 joint refits returned usable endpoints under the native optimizer stopping rules. None met the separate projected-gradient stationarity criterion. The largest projected-gradient infinity norm was 0.00190 (MDEA). The table gives the central 68% empirical ranges (16th and 84th percentiles, linear interpolation). These are descriptive sensitivities to block weights. Single-source series cannot establish between-laboratory variation. The apparent precision excludes uncertainty in the fixed donors, measurement scales, model discrepancy and selection of the fitted chart.
 
 | Chart | Lean pCO₂, kPa | Rich pCO₂, kPa | −ΔH at lean loading, kJ/mol CO₂ |
 |---|---:|---:|---:|
@@ -25,7 +25,7 @@ P0 diameter–energy correlations were −0.948 for MEAH⁺ and −0.799 for car
 
 ## Reference and profiles
 
-The archived estimates and predictions remain the reporting basis. Continued optima define ΔC = 0, including PAS′-SO, MEA+MDEA and C4-heat. For C4-heat the objective changed by −2.5180381391098905e−10. Two two-decimal rounding boundaries changed. Hartono_CESAR_P bias moved from −23.035076312697658 to −23.034838523506544% and Bruder_CO2 AARD from 36.86492303393931 to 36.86522223242667%. The unrounded shifts are +0.00023778919111450136 and +0.00029919848735460164 percentage points, respectively. All five printed coefficients, three total duties and printed solid-onset metrics were unchanged.
+The archived estimates and predictions remain the reporting basis. Continued optima define ΔC = 0, including PAS′-SO, MEA+MDEA and C4-heat. For C4-heat the objective changed by −2.52 × 10⁻¹⁰. Two two-decimal rounding boundaries changed. Hartono_CESAR_P bias moved from −23.03508 to −23.03484% and Bruder_CO2 AARD from 36.86492 to 36.86522%. Both shifts are below 0.0003 percentage points. All five printed coefficients, three total duties and printed solid-onset metrics were unchanged.
 
 Bound profiles move inward by 1, 5, 20 and 50% of the feasible span. Interior profiles start at half and one bootstrap SD, then expand to cover the draw spread or a bound. The PZ profiles use the native coordinate scales and bracket the leave-series-out spread. Salt profiles span the bounds and solid profiles use the retained conditional standard errors as step sizes. Every point refits all nuisance coordinates. Refined points and alternate starts remain in the profiles. The minimum converged cost at each pin defines the sampled curve. A monotone rise describes only the evaluated grid. No universal χ² threshold or confidence level applies to these weighted objectives.
 
@@ -38,6 +38,10 @@ PZ uses Round 4 extension-4, with 20167.603 data cost and 5.461 penalty cost acr
 The sodium cascade keeps its original linear temperature laws and each stage's earlier donors fixed. Deleting its only NaCl isotherm leaves zero observations for one coordinate. Bicarbonate and carbonate each have five temperature deletions. The carbonate slope ranges from −0.0200 to 0.0192 K⁻¹ under deletion. The three two-coefficient solid laws keep the Round 4 liquid and ice law fixed. Deleting one stock at a time gives full-table onset MAE ranges of 1.32–1.43 K for PZ·6H₂O (24 stocks), 1.57–2.16 K for PZ·½H₂O (6) and 2.03–2.63 K for anhydrous PZ (5). These are sensitivity checks on the original table.
 
 ## Numerical qualifications
+
+Across 48 profile axes, 349 of 394 noncentral attempts contributed usable points, including 75 of 118 PZ attempts. All non-PZ grids rose on each sampled side. Two MEA alternate starts failed, and the retained LHS-21 start recovered both endpoints. Of 21 PZ sides, 13 rose across the full grid. Eight remain unresolved, covering the lower piperazinium diameter, upper piperazinium energy, both carbamate diameter directions, both P3 offsets, lower P4 offset and upper P5 offset. For the one-sided PZH⁺–water profile, 2ΔC rose from 2.70 to 24.87, 74.65 and 3140.53 as the interaction moved from −1 to −0.985, −0.925, −0.70 and −0.25.
+
+The 43 excluded PZ attempts include 33 with no endpoint, four iteration stops, five unusable endpoints after optimizer termination and one liquid-minimum switch. The five unusable endpoints had projected-gradient infinity norms from 17.8 to 30.0. Their final rejected trials at observation 318 had equilibrium residuals of 6.22–9.65 × 10⁻¹⁰ against a 10⁻¹⁰ target. The resulting small steps or cost changes did not establish stationarity.
 
 A smaller numerical cost appeared on the PZ carbamate diameter profile at 7.40479 Å. Its data and penalty terms were 20150.160 and 12.129, giving 2ΔC = −21.55. Independent replay reproduced this point. Moving 10⁻⁷ in the scaled nuisance descent direction switched the fourth liquid stability cut to a different composition. Direct evaluation of that composition at the original pinned point gave TPD/RT = −0.008394 instead of −0.000432, increasing the penalty by 35.13. At the reference point the same supplied trial was shallower than the native minimum. This accounts for the apparent improvement. The raw profile retains the point and its diagnostic, excludes it from the envelope and leaves that side unresolved. The fixed cuts and the reported endpoint are unchanged.
 

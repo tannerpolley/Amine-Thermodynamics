@@ -1548,6 +1548,13 @@ def retained_fit(r):
         result["previous_stage"] = retained_fit(r["previous_stage"])
     if not result["ok"]:
         result["last_costs"] = r.get("iteration_costs", [])[-5:]
+        if r["status"] == "converged" and not r["usable"] and r.get("failures"):
+            failure = r["failures"][-1]
+            result["diagnosis"] = (
+                f"Optimizer tolerance met after rejected trials. Last refusal at observation "
+                f"{failure['observation']}: {failure['message']}. "
+                f"Projected gradient infinity norm {r['projected_gradient_inf']:.4g}."
+            )
         if r["status"] == "limit_reached":
             sv = r["scaled_singular_values"]
             result["condition_number"] = sv[0] / sv[-1] if sv[-1] else None

@@ -295,6 +295,7 @@ def test_retained_weighted_refits_and_empirical_ranges(owners):
         rr = attempts[name]["bootstrap"]
         assert [r["draw"] for r in rr] == list(range(32))
         ok = [r for r in rr if r["ok"]]
+        assert len(ok) == 32
         for r in ok:
             assert r["reconstructed_cost"] == pytest.approx(r["cost"], rel=1e-8, abs=1e-10)
             assert set(r["propagation"]) == set(prop[name]["ranges"])
