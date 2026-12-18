@@ -1,6 +1,6 @@
 """Conditional refits on the retained calibration charts for #486.
 
-Run with python -m analyses.amines.flagship_uq. The pilot never updates donors.
+Run with python -m analyses.amines.flagship_uq --preflight OWNER. Donors stay fixed.
 """
 
 from collections import defaultdict
@@ -603,6 +603,53 @@ def pilot_pin(obj, center):
     return j, float(x[j] + (step if x[j] + step <= obj.hi[j] else -step))
 
 
+def preflight(name):
+    """Checkpoint one owner before any resampling or constrained fit."""
+    with ExitStack() as stack:
+        obj = chart(name, stack)
+        d = dict(owner=name, engine=engine(), census=obj.census())
+        path = OUT.parent / f"{name}.json"
+        a = d["archive"] = timed(obj.replay)
+        fit.save(path, d)
+        if abs(a["cost"] - obj.expected) > (1e-10 if name in ("SO", "C4-heat") else 5e-7):
+            raise ValueError(f"{name}: archived objective mismatch")
+        c = d["center"] = timed(obj.solve, obj.x, obj.ones)
+        fit.save(path, d)
+        unit = d["unit"] = timed(obj.solve, np.array(c["x"]), obj.ones)
+        fit.save(path, d)
+        if (
+            not c["usable"]
+            or not unit["usable"]
+            or abs(unit["cost"] - c["cost"]) > 1e-6 * max(1, abs(c["cost"]))
+        ):
+            raise ValueError(f"{name}: unit-weight continuation")
+        if name not in SALTS + SOLIDS:
+            for r in (a, c):
+                r["propagation"] = timed(propagation, obj, np.array(r["x"]))
+                if name == "C4-heat":
+                    r["printed_metrics"] = obj.printed_metrics(r["x"])
+                fit.save(path, d)
+        return d
+
+
+def printed_changes(d):
+    """C4-heat parameters and comparison metrics at the packet's table precision."""
+    if d["owner"] != "C4-heat":
+        raise ValueError(d["owner"])
+    ids = [q["identity"] for q in d["census"]["coordinates"]]
+
+    def printed(r):
+        parameters = {
+            k: format(v, ".2f" if k.endswith(":s") else ".4f") for k, v in zip(ids, r["x"], strict=True)
+        }
+        return parameters | {
+            k: format(v, ".3f" if k.endswith("_GJ_t") else ".2f") for k, v in r["printed_metrics"].items()
+        }
+
+    a, c = map(printed, (d["archive"], d["center"]))
+    return {k: [v, c[k]] for k, v in a.items() if v != c[k]}
+
+
 def pilot(name):
     t, c = monotonic(), process_time()
     path = OUT / (name + ".json")
@@ -631,7 +678,7 @@ def pilot(name):
             u = data["unit"] = timed(obj.solve, x, obj.ones)
             data["unit_error"] = abs(u["cost"] - center["cost"]) / max(1, abs(center["cost"]))
             save()
-            if name not in SALTS + SOLIDS and not np.array_equal(matrix[0], obj.ones):
+            if name not in SALTS + SOLIDS + ("pz",) and not np.array_equal(matrix[0], obj.ones):
                 data["draw"] = timed(obj.solve, x, matrix[0])
                 save()
                 if data["draw"]["status"] == "limit_reached" and name in SINGLES + ("PAS",):
@@ -876,8 +923,6 @@ def score(name):
         return
     with ExitStack() as stack:
         obj = chart(name, stack)
-        if name == "C4-heat":
-            obj.cal = import_module("analyses.paper2.cesar1-round4.calibration")
         # Guard against scoring a changed observation basis after a pilot restart.
         if [(r["identity"], r["weight"]) for r in d["census"]["rows"]] != [
             (r["identity"], r["weight"]) for r in obj.rows
@@ -1138,6 +1183,17 @@ def run_owner(name):
 def main():
     if any(os.environ.get(k) != "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")):
         raise ValueError("set each native thread count to one")
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preflight", choices=OWNERS)
+    name = parser.parse_args().preflight
+    if name:
+        d = preflight(name)
+        changes = printed_changes(d) if name == "C4-heat" else compare(d)["stop"]
+        print(name, "printed changes", changes)
+        return int(bool(changes))
+
     workers = min(5, int(os.environ["AGENT_HEAVY_CORES"]))
     # Legacy owners use conflicting top-level sibling imports. Isolate each chart.
     with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1) as pool:

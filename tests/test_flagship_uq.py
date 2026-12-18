@@ -18,11 +18,11 @@ ARCHIVE = {
     "amp": (9, 214, 74.928158),
     "PAS": (11, 417, 237.689770),
     "SO": (14, 469, 201.034299),
-    "pz": (11, 294, 20136.054597),
+    "pz": (11, 294, 20173.064369),
     "PZ·6H2O": (2, 24, 0.651655),
     "PZ·½H2O": (2, 7, 0.008999),
     "PZ": (2, 5, 0.009436),
-    "C4-heat": (5, 147, 0.072316),
+    "C4-heat": (5, 147, 0.072316024),
     "MEA+MDEA": (3, 16, 0.615311),
     "1a-sodium": (1, 10, 110.797080),
     "1b-bicarbonate": (2, 45, 0.606704),
@@ -153,7 +153,12 @@ def test_interior_spread_and_digit_gate(owners):
     left, right = uq.profile_grid(mea, {"x": mea.x}, 0, sample)
     assert left[0] < mea.x[0] < right[0] and right[-1] >= sample[:, 0].max()
     a = dict(x=mea.x.tolist(), metrics={"p": 1.234567})
-    d = dict(owner="mea", census=mea.census(), archive=a, center=dict(a, metrics={"p": 1.234577}))
+    d = dict(
+        owner="mea",
+        census=mea.census(),
+        archive=a,
+        center=dict(a, metrics={"p": 1.234577}),
+    )
     assert uq.compare(d)["rows"][-1]["changed"] == ["6"]
 
 
@@ -183,3 +188,45 @@ def test_pz_weight_applies_after_whitening(owners):
     effective = uq.reweighted_covariance(c, w)
     actual = np.linalg.solve(np.linalg.cholesky(effective), delta)
     np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
+
+
+def test_extension_four_cuts_and_replay(owners):
+    obj = owners["pz"]
+    assert (
+        obj.census()["row_weight_hash"] == "c7ec70f931363539eda3e45e386d112b7f36ad831bf9a9a0ec115d2bc5871bd9"
+    )
+    assert obj.extra["cut_hash"] == "d59238cda4afaa5642328fa55365b3d208477691a1ccd724c4ff2a524de27fcf"
+    assert obj.extra["cut_scale"] == 0.001
+    r = obj.replay()
+    assert r["data_cost"] == pytest.approx(20167.603200293917, abs=1e-8)
+    assert r["stability_cost"] == pytest.approx(5.46116857148639, abs=1e-8)
+    assert r["cost"] == pytest.approx(obj.expected, abs=1e-8)
+
+
+def test_cesar_native_replay(owners):
+    obj = owners["C4-heat"]
+    assert (
+        obj.census()["row_weight_hash"] == "78e46735ca7ce79ac6d15dd13ffef44248aa8eada861eb38e48ab6e11aeb90dd"
+    )
+    assert uq.engine()["version"] == "0.2.2"
+    r = obj.replay()
+    assert r["cost"] == pytest.approx(0.07231602355782815, abs=1e-10)
+    assert r["max_replay_error"] < 1e-8
+
+
+def test_one_sided_sodium_monotone(owners):
+    obj = owners["1a-sodium"]
+    c = obj.solve(obj.x, obj.ones)
+    points = list(uq.profile(obj, c, 0, None))
+    np.testing.assert_allclose([p["pinned"] for p in points], [-1, -0.98, -0.9, -0.6, 0])
+    assert np.all(np.diff([p["twice_delta"] for p in points]) > 0)
+
+
+def test_cesar_packet_precision(owners):
+    obj = owners["C4-heat"]
+    a = dict(x=obj.x, printed_metrics={"Bruder_CO2/AARD_pct": 36.864923, "383.15/Q_total_GJ_t": 2.750237})
+    c = dict(x=[*obj.x[:-1], 168.407119],
+             printed_metrics={"Bruder_CO2/AARD_pct": 36.865222, "383.15/Q_total_GJ_t": 2.750236})
+    assert uq.printed_changes(dict(owner=obj.name, census=obj.census(), archive=a, center=c)) == {
+        "Bruder_CO2/AARD_pct": ["36.86", "36.87"]
+    }

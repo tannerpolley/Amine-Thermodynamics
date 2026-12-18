@@ -8,14 +8,11 @@ from analyses.pz import pz, run
 
 
 def piperazine(stack):
-    folder = pz.RESULTS / "reported"
-    archive = pz.load(folder / "final.json.gz")
-    job = pz.load(folder / "round-3/job.json.gz")
-    if (
-        not wheel.evaluates(archive["wheel"])
-        or archive["endpoint"] != pz.load(folder / "round-3/fit.json.gz")["endpoint"]
-    ):
-        raise ValueError("PZ final is not the round-3 endpoint")
+    folder = pz.RESULTS / "reported/extension-4"
+    archive = pz.load(folder / "fit.json.gz")
+    job = pz.load(folder / "job.json.gz")
+    if not wheel.evaluates(archive["wheel"]) or archive["active_count"] != len(job["active"]):
+        raise ValueError("PZ Round 4 producer or active cuts")
     route = stack.enter_context(pz.route_context(retained_evaluation=True))
     point = archive["endpoint"]
     spec = route.bind(point)
@@ -36,12 +33,19 @@ def piperazine(stack):
         [spec.observation(r) for r in rows],
         archive["report"]["final_cost"],
         spec.spec["optimizer"],
-        "reported/final (round-3), MEA shared donor",
+        "reported/extension-4, MDEA inorganic donor",
         cuts(spec),
     )
     obj.cut_rows = cuts
     obj.alt = [q["origin"] for q in job["point"]["coordinates"]]
-    obj.extra.update(stability_terms=len(obj.cuts), cut_hash=fit.fingerprint(job), cut_scale=job["scale"])
+    obj.extra.update(
+        archive_hash=fit.fingerprint(archive),
+        expected_data=archive["report"]["data_cost"],
+        expected_penalty=archive["report"]["stability_cost"],
+        stability_terms=len(obj.cuts),
+        cut_hash=fit.fingerprint(job),
+        cut_scale=job["scale"],
+    )
     return obj
 
 
@@ -68,7 +72,10 @@ class Solid(Chart):
         ]
         a, b, _ = record["law_abc"][name]
         se = record["solids"][name]["conditional_standard_error"]
-        coords = [axis("a", a, (None, None), se["a"]), axis("b_K", b, (None, None), se["b_K"], "K")]
+        coords = [
+            axis("a", a, (None, None), se["a"]),
+            axis("b_K", b, (None, None), se["b_K"], "K"),
+        ]
         super().__init__(
             name,
             coords,
@@ -88,7 +95,10 @@ class Solid(Chart):
             if r["solid"] == name and r["parameters"] == "2"
         ]
         np.testing.assert_allclose(
-            [[float(r["a"]), float(r["b"])] for r in ref], np.tile(self.x, (len(rows), 1)), rtol=0, atol=0
+            [[float(r["a"]), float(r["b"])] for r in ref],
+            np.tile(self.x, (len(rows), 1)),
+            rtol=0,
+            atol=0,
         )
         self.expected = float(np.linalg.norm(self.A @ self.x - self.y) ** 2 / 2)
 
@@ -158,7 +168,12 @@ class Blend(Chart):
             for r in raw
         ]
         super().__init__(
-            "MEA+MDEA", coords, rows, arm["cost"], "MEA P0 + MDEA A, no SO", dict(max_nfev=80, diff_step=1e-4)
+            "MEA+MDEA",
+            coords,
+            rows,
+            arm["cost"],
+            "MEA P0 + MDEA A, no SO",
+            dict(max_nfev=80, diff_step=1e-4),
         )
         self.extra["archive_hash"] = fit.fingerprint(arm)
         self.alt = arm["trials"][0]["k"]
@@ -189,7 +204,10 @@ class Blend(Chart):
             return x
 
         res = self.owner.CROSS["least_squares"](
-            lambda u: np.sqrt(w) * self.values(expand(u))[0], start[free], bounds=(-1.0, 1.0), **self.controls
+            lambda u: np.sqrt(w) * self.values(expand(u))[0],
+            start[free],
+            bounds=(-1.0, 1.0),
+            **self.controls,
         )
         x = expand(res.x)
         _, p = self.values(x)
@@ -218,10 +236,18 @@ class Cesar(Chart):
         prior = wheel.ROOT / "analyses/amines/results/prototype/cesar1-epcsaft-vs-enrtl"
         loaded = table(prior / "hartono2021.csv")
         groups = [
-            ("Hartono_partial", "partial_pressure", [r for r in loaded if r["table"] == "5"]),
+            (
+                "Hartono_partial",
+                "partial_pressure",
+                [r for r in loaded if r["table"] == "5"],
+            ),
             ("Hartono_unloaded", "pressure", table(prior / "hartono2013.csv")),
             ("Fosbol_T3", "affinity", table(prior / "fosbol2011.csv")),
-            ("Hartono_heat", "heat", [r for r in loaded if r["property"] == "minus_dH_kJ_mol_CO2"]),
+            (
+                "Hartono_heat",
+                "heat",
+                [r for r in loaded if r["property"] == "minus_dH_kJ_mol_CO2"],
+            ),
         ]
         rows = []
         for g, k, records in groups:
@@ -235,7 +261,13 @@ class Cesar(Chart):
                 )
                 rows.append(
                     term(
-                        f"{g}/{i}", g, k, block, 1 / len(records), r.get("value", r.get("P_kPa", 0)), source=r
+                        f"{g}/{i}",
+                        g,
+                        k,
+                        block,
+                        1 / len(records),
+                        r.get("value", r.get("P_kPa", 0)),
+                        source=r,
                     )
                 )
         replay = table(here / "C4-heat_start0_replay.csv")
@@ -255,15 +287,154 @@ class Cesar(Chart):
         )
         self.alt = arm["start"]
 
-    def replay(self):
-        self.cal = import_module("analyses.paper2.cesar1-round4.calibration")
-        from unittest.mock import patch
-        import sys
+        self.reference = np.array([float(r["weighted_residual"]) for r in replay])
+        self.bind(here, groups[-1][-1])
 
-        with patch.dict(sys.modules, calibration=self.cal):
-            self.native = import_module("analyses.paper2.cesar1-round4.uncertainty")
+    def bind(self, here, heat):
+        """Bind native solved-state actions to current donors without loading historical wheel guards."""
+        import sys
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from importlib.util import module_from_spec, spec_from_file_location
+
+        # The archived declarations import siblings by unqualified names. Keep
+        # them local, including when another owner has already imported model.
+        package = "analyses.amines.results.prototype."
+        with patch.object(sys, "path", list(sys.path)), patch.dict(sys.modules):
+            model = import_module(package + "cesar1-epcsaft-vs-enrtl.model")
+            sys.modules["model"] = model
+            sys.modules["fit_blend"] = import_module(package + "cesar1-epcsaft-vs-enrtl.fit_blend")
+            study = import_module(package + "cesar1-mdeapz-blend-refit.study")
+            evaluate = import_module(package + "cesar1-epcsaft-vs-enrtl.evaluate")
+            assert [r["source"] for r in self.rows] == [
+                *study.PRESS,
+                *study.prior.vle,
+                *study.prior.solid,
+                *heat,
+            ]
+            donors = {}
+            for key, path in {
+                "pz": pz.RESULTS / "reported/extension-4/fit.json.gz",
+                "amp": wheel.ROOT / "analyses/amines/results/move/amp/reported/fit/A.json.gz",
+                "mea": wheel.ROOT / "analyses/amines/results/move/mea/reported/fit/A.json.gz",
+            }.items():
+                record = pz.load(path)
+                if not wheel.evaluates(record["wheel"]):
+                    raise ValueError(f"unsupported donor: {key}")
+                donors[key] = dict(point=record["endpoint"])
+            blending = model.sle.blending
+            with patch.dict(blending.AMINE_IDS, pz=model.PZ):
+                base = blending.assemble_blend(donors, "amp", "pz")
+            # Round 4 shares the neutral-reference charge between the cations.
+            ratios = base["neutral_ref"]["solute_molality_ratios"]
+            z = {
+                c["component_id"]: c["fixed"]["charge_number"]["value"]["magnitude"]
+                for c in base["mapping"]["components"]
+            }
+            cations = [k for k in ratios if z[k] > 0 and k != "hydronium-cation"]
+            balance = -sum(z[k] * r for k, r in ratios.items() if k not in cations)
+            for k in cations:
+                ratios[k] = balance / sum(z[j] for j in cations)
+            if abs(sum(z[k] * r for k, r in ratios.items())) > 1e-14:
+                raise ValueError("CESAR1 neutral reference")
+            laws = pz.load(here / "solid_laws.json")
+            self.extra.update(donor_hash=fit.fingerprint(donors), laws_hash=fit.fingerprint(laws))
+
+            def mixture(changes):
+                with patch.object(model, "base", lambda: base):
+                    m = study.mixture(changes)
+                m.liquid.laws = laws
+                return m
+
+            self.cal = SimpleNamespace(
+                study=study,
+                SLE=model.sle,
+                CO2=model.CO2,
+                mixture=mixture,
+                joint=SimpleNamespace(heat_rows=heat, evaluate=evaluate),
+            )
+            sys.modules["calibration"] = self.cal
+            spec = spec_from_file_location("cesar_actions", here / "uncertainty.py")
+            self.native = module_from_spec(spec)
+            spec.loader.exec_module(self.native)
+
+    def replay(self):
         r, J = self.native.exact_jacobian(self.ids, self.x)
-        return self.result(self.x, r, J, self.predictions(r), "replayed")
+        np.testing.assert_allclose(r, self.reference, rtol=0, atol=1e-8)
+        return self.result(
+            self.x,
+            r,
+            J,
+            self.predictions(r),
+            "replayed",
+            max_replay_error=float(np.max(abs(r - self.reference))),
+        )
+
+    def printed_metrics(self, x):
+        """Re-evaluate the signed packet tables outside the calibration objective."""
+        import sys
+        from unittest.mock import patch
+
+        cal = self.cal
+        model = cal.study.model
+        cal.PRIOR = cal.study.SRC.parent / "cesar1-joint-heat-dicarbamate"
+        cal.AMP, cal.PZ, cal.W = model.AMP, model.PZ, model.W
+        cal.STOCK = {cal.AMP: 0.266, cal.PZ: 0.128}
+        cal.read = table
+        cal.point = lambda: pz.load(pz.RESULTS / "reported/extension-4/fit.json.gz")["endpoint"]
+        with patch.dict(
+            sys.modules,
+            calibration=cal,
+            study=cal.study,
+            model=model,
+            evaluate=cal.joint.evaluate,
+            fit_blend=cal.study.prior,
+        ):
+            cal.GROUPS = import_module(
+                "analyses.amines.results.prototype.cesar1-epcsaft-vs-enrtl.morlando"
+            ).GROUPS
+            assessment = import_module("analyses.paper2.cesar1-round4.assessment")
+            solids = import_module("analyses.paper2.cesar1-round4.solids")
+        mixture = cal.mixture(dict(zip(self.ids, x, strict=True)))
+        blend = assessment.precursor_model(mixture)
+        rows, _ = assessment.properties(blend, mixture, tpd_enabled=False)
+        reference = table(wheel.ROOT / "analyses/paper2/cesar1-round4/C4-heat_properties.csv")
+        errors = {}
+        for r, archived in zip(rows, reference, strict=True):
+            if (r["metric"], r["status"], r["observation"], r["in_comparison"]) != (
+                archived["metric"],
+                archived["status"],
+                int(archived["observation"]),
+                archived["in_comparison"] == "True",
+            ):
+                raise ValueError("C4 comparison population changed")
+            if r["in_comparison"]:
+                errors.setdefault(r["metric"], []).append(100 * (r["predicted"] / r["observed"] - 1))
+        metrics = {}
+        for name, values in errors.items():
+            metrics[name + "/AARD_pct"] = float(np.mean(np.abs(values)))
+            metrics[name + "/bias_pct"] = float(np.mean(values))
+        # Use the property-only replay from cesar1-round4/replay.py. This is
+        # conditional on the archived phase basis and makes no new TPD claim.
+        water = {
+            float(r["T_K"]): {"total_latent_J_mol": float(r["total_latent_J_mol"])}
+            for r in table(assessment.HOT.HERE / "water_closure.csv")
+        }
+        with patch.dict(assessment.HOT.SUITE, stability=lambda *args, **kwargs: None):
+            cases, _, _ = assessment.HOT.screen(blend, cal.STOCK, self.name, water)
+        for case in cases:
+            for component in ("des", "sens", "vap", "total"):
+                key = f"Q_{component}_GJ_t"
+                metrics[f"{case['T_strip_K']}/{key}"] = case[key]
+        onsets, _, _ = solids.calculate(mixture)
+        unloaded = [r for r in onsets if r["cohort"] == "Fosbol_T3"]
+        metrics["T3/MAE_K"] = float(np.mean([abs(r["observed_K"] - r["T_first_K"]) for r in unloaded]))
+        metrics["T3/matches"] = sum(r["first_solid"] == r["observed_solid"] for r in unloaded)
+        for r in onsets:
+            if r["cohort"] == "loaded" and r["alpha"] in (0, 0.35):
+                metrics[f"loaded/{r['alpha']}/K"] = r["T_first_K"]
+        return metrics
 
     def predictions(self, r):
         pred = []
@@ -292,7 +463,9 @@ class Cesar(Chart):
             return self.native.exact_jacobian(self.ids, expand(u))
 
         root = np.sqrt(w)
-        res = self.cal.fit.least_squares(
+        from scipy.optimize import least_squares
+
+        res = least_squares(
             lambda u: root * ev(tuple(u))[0],
             start[free],
             jac=lambda u: root[:, None] * ev(tuple(u))[1][:, free],
