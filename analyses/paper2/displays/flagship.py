@@ -218,7 +218,7 @@ def profiles(read):
                 title,
                 [
                     *series.items(),
-                    (0, "carbamate–water" if owner != "amp" else "water interaction"),
+                    (0, "carbamate–water" if owner != "amp" else "–water (neutral)"),
                 ],
             )
         )
@@ -237,7 +237,7 @@ def profiles(read):
             boot = c["bootstrap"]
             a, b, m = (np.array([*boot["central68"], boot["median"]]) - lo) / (hi - lo)
             y = len(labels)
-            labels.append(title + "  " + label)
+            labels.append(title + ("" if label.startswith("–") else "  ") + label)
             ranges.plot([a, b], [y, y], color=COLORS[k], lw=3)
             ranges.plot(m, y, "o", color=COLORS[k], ms=5)
             ranges.plot((c["estimate"] - lo) / (hi - lo), y, "|", color="black", ms=11)
@@ -491,6 +491,19 @@ def pz(data):
     return fig
 
 
+def cesar1(data):
+    packet = data["cesar1_packet"]
+    prior = packet["comparisons"]["A12"]["C4-heat"]
+    # The frozen builder reads its third series from the C5 slot for both
+    # diamonds and connectors. Supply the matched C4 arm only in this view.
+    view = {**packet, "comparisons": {"A12": {"C5-dicarb": prior}}}
+    fig = paper.build_fig3(None, {**data, "cesar1_packet": view})
+    for annotation in fig.axes[2].texts:
+        if annotation.get_text().startswith("Candidate"):
+            annotation.set_x(0.74)
+    return fig
+
+
 def duties(data):
     selected, extra = paper.collect_unified_duties(data)
     rows = selected + extra
@@ -521,7 +534,11 @@ def duties(data):
         left += values
     ax.set(
         yticks=y,
-        yticklabels=[r["label"] + (" †" if r["conditional"] else "") for r in rows],
+        yticklabels=[
+            r["label"].replace(" Fit A", "-reported")
+            + (" †" if r["conditional"] else "")
+            for r in rows
+        ],
         ylim=(len(rows) - 0.5, -0.5),
         title=f"Equilibrium duty at {temps[1]} °C",
         xlabel="Duty (GJ/t CO₂)",
@@ -606,20 +623,28 @@ def generate(out=OUT):
                 fig = [pressure, heat, profiles, dea, phase][i - 1](read)
             elif i == 6:
                 fig = pz(data)
+            elif i == 7:
+                fig = cesar1(data)
             elif i == 10:
                 fig = duties(data)
             else:
-                fig = [paper.build_fig3, paper.build_fig4, paper.build_fig5][i - 7](
-                    None, data
-                )
+                fig = (paper.build_fig4 if i == 8 else paper.build_fig5)(None, data)
             if i in (1, 2, 3, 4, 5, 10):
                 for letter, ax in zip("abcdef", fig.axes, strict=False):
                     ax.set_title(f"({letter})  {ax.get_title()}")
-            if i == 7:
-                for annotation in fig.axes[2].texts:
-                    if annotation.get_text().startswith("Candidate"):
-                        annotation.set_x(0.74)
+            if i in (6, 7, 8):
+                labels = {
+                    "A12 liquid-only": "Prior PZ (liquid-only)",
+                    "Prior A12 C5-dicarb": "Prior PZ C4-heat",
+                    "M0 prior A12 (zero-fit)": "M0 prior PZ (zero-fit)",
+                }
+                key = fig.axes[1].get_legend() if i == 8 else fig.legends[0]
+                for text in key.get_texts():
+                    text.set_text(labels.get(text.get_text(), text.get_text()))
             if i == 9:
+                for annotation in fig.axes[2].texts:
+                    if annotation.get_text().startswith("Duty rich parent"):
+                        annotation.set_x(annotation.get_position()[0] - 0.6)
                 summary = fig.texts[-1]
                 summary.set_text(summary.get_text().replace(" | ", "\n", 1))
                 summary.set_y(-0.085)
