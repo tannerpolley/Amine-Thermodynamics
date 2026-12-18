@@ -484,3 +484,52 @@ class Cesar(Chart):
             message=res.message,
             iterations=res.nfev,
         )
+
+
+def branch_diagnosis(obj, point):
+    """Replay the lower carbamate-diameter point and inspect its switching PZ cut."""
+    from epcsaft import regression as reg
+
+    direction = np.insert(point["projected_gradient"], point["index"], 0.0)
+    direction /= np.linalg.norm(direction)
+    probes = []
+    for h in (0.0, 1e-7, -1e-7, 1e-5, -1e-5):
+        x = np.asarray(point["x"]) + h * direction * obj.scale
+        spec = obj.route.bind(obj.complete(x))
+        data = pz.calibration_replay(spec)
+        cuts = [reg.predict(spec.model, item) for item in obj.cut_rows(spec)]
+        if data["cost"] is None or any(v.status.name != "Available" for v in cuts):
+            raise ValueError("unavailable PZ branch replay")
+        penalty = np.array([v.residual for v in cuts])
+        probes.append(dict(h=h, x=x.tolist(), data_cost=data["cost"], penalty_cost=float(penalty @ penalty / 2),
+                           scaled_cut_4=float(penalty[3])))
+    return dict(probes=probes, **pz_supplied_check(obj, point["x"], probes[1]["x"]))
+
+
+def pz_supplied_check(obj, x, neighbor):
+    """Evaluate the neighbor's liquid directly, without reoptimizing its composition."""
+    from epcsaft import regression as reg
+    from analyses.pz.phase_pz import PreparedBank
+
+    def parent(v):
+        spec = obj.route.bind(obj.complete(np.asarray(v)))
+        cut = obj.cut_rows(spec)[3]
+        return spec, cut, reg.predict(spec.model, cut)
+
+    _, _, other = parent(neighbor)
+    deep = min((t for t in other.stability.report.trials if t.resolved_descent),
+               key=lambda t: t.quantities["tpd_over_rt"])
+    witness = dict(kind=deep.phase.kind.name, support=list(deep.phase.support),
+                   composition=list(deep.composition), packing=float(np.exp(deep.split_coordinates[-1])))
+    result = []
+    for v in (x, obj.x):
+        spec, cut, pred = parent(v)
+        bank = PreparedBank(spec, [witness])
+        problem = cut.problem
+        problem.pressure = type(problem.pressure).fixed(pred.solved.pressure)
+        trial = bank.minimum(cut, problem, pred.solved, bank.support(cut))
+        if trial["evaluated"] != 1 or not pred.solved.requested_tolerance_met:
+            raise ValueError(trial)
+        result.append(dict(native=pred.stability.raw_minimum, supplied=trial["minimum"],
+                           pressure_Pa=pred.solved.pressure, max_residual=max(map(abs, pred.solved.residuals))))
+    return dict(witness=witness, pinned=result[0], reference=result[1])

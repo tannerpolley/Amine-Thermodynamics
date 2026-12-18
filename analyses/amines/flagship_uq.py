@@ -258,6 +258,9 @@ class Chart:
         for row, v in zip(self.rows, predictions, strict=True):
             if row["observed"]:
                 metrics["/".join([row["group"], row["kind"]])].append(abs(v / row["observed"] - 1) * 100)
+        if status in ("limit_reached", 0) or not extra.get("usable", True):
+            extra["scaled_singular_values"] = np.linalg.svd(J, compute_uv=False).tolist()
+            extra["scaled_gradient"] = grad.tolist()
         return dict(
             x=x.tolist(),
             cost=float(r @ r / 2),
@@ -279,6 +282,10 @@ def reweighted_covariance(cov, w):
     # Left scaling L instead would reweight the raw observations before whitening.
     scaled = np.linalg.cholesky(cov) / np.sqrt(w)[None, :]
     return scaled @ scaled.T
+
+
+class RefusedFit(ValueError):
+    """The Engine returned no evaluable endpoint."""
 
 
 class Native(Chart):
@@ -385,15 +392,16 @@ class Native(Chart):
             controls=reg.FitControls(**self.controls),
             starts=[u],
         )
-        if not res.optimizer:
-            raise ValueError((res.message, str(res.first_numerical_failure)))
+        if not res.optimizer or not res.predictions:
+            failures = [(f.trial, f.observation, f.status.name, f.message) for f in res.failures]
+            raise RefusedFit((res.message, str(res.first_numerical_failure), failures))
         x = start.copy()
         x[free] = self.x[free] + self.scale[free] * np.asarray(res.optimizer)
         J = np.asarray(res.optimizer_jacobian).reshape(-1, int(free.sum()))
         if self.cov is not None:
             # PZ observations are raw differences, with fixed independent penalty terms appended.
             delta = np.array(res.predictions[: len(obs)]) - [r["observed"] for r in self.rows]
-            check = np.sqrt(w) * self.spec.whiten(delta)
+            check = np.sqrt(w) * np.linalg.solve(np.linalg.cholesky(self.cov), delta)
             np.testing.assert_allclose(check, res.weighted_residuals[: len(obs)], rtol=1e-10, atol=1e-10)
         return self.result(
             x,
@@ -465,6 +473,8 @@ def single(name):
         if [q["identity"] for q in starts["start_A_declaration"]["coordinates"]] != obj.ids:
             raise ValueError("alternate start axes")
         obj.alt = next(iter(starts["starts"].values()))["vector"]
+        if name == "mea":
+            obj.lhs = starts["starts"]["LHS-21"]["vector"]
     elif name == "PAS":
         alt = {
             r["parameter"]: float(r["start_value"])
@@ -520,20 +530,23 @@ class SO(Chart):
         pred = [v["prediction"] for v in record["native"]] + [v["predicted_Hc"] for v in record["physical"]]
         return self.result(self.x, r, self.obj.jac(np.zeros(len(self.x))), pred, "replayed")
 
-    def solve(self, start, w, fixed=None):
+    def solve(self, start, w, fixed=None, *, translated=False):
         free = np.arange(len(start)) != fixed
+        # TRF initializes its radius from the norm of x0. A bound nudge of
+        # order 1e-10 at zero can yield a tiny nonzero radius and false ftol.
+        offset = (self.x / self.scale)[free] if translated else 0
 
         def expand(u):
             a = (start - self.x) / self.scale
-            a[free] = u
+            a[free] = u - offset
             return a
 
         root = np.sqrt(w)
         res = least_squares(
             lambda u: root * self.obj.evaluate(expand(u)),
-            ((start - self.x) / self.scale)[free],
+            ((start - self.x) / self.scale)[free] + offset,
             jac=lambda u: root[:, None] * self.obj.jac(expand(u))[:, free],
-            bounds=tuple(a[free] for a in self.obj.bounds),
+            bounds=tuple(a[free] + offset for a in self.obj.bounds),
             **self.controls,
         )
         u = expand(res.x)
@@ -582,7 +595,9 @@ def timed(func, *args):
 def profile_step(obj, center, j, value, start=None):
     x = np.array(center["x"] if start is None else start, dtype=float)
     x[j] = value
-    r = obj.solve(x, obj.ones, j)
+    r = timed(obj.solve, x, obj.ones, j)
+    if obj.name == "SO" and stalled(obj, x, r):
+        r = translated_so(obj, x, obj.ones, j, r)
     if not np.isclose(r["x"][j], value, rtol=0, atol=1e-12):
         raise ValueError("profile coordinate moved")
     return dict(
@@ -833,15 +848,10 @@ class Salt(Chart):
 
 
 def leave_series_out(obj):
-    if obj.name not in SALTS + SOLIDS:
+    if obj.name not in SALTS + SOLIDS + ("pz",):
         raise ValueError("deterministic sensitivity only")
-    series = [r["block"] for r in obj.rows]
-    for k in sorted(set(series)):
-        mask = (np.array(series) != k).astype(float)
-        if mask.sum() < len(obj.x):
-            yield k, dict(status="insufficient remaining series")
-        else:
-            yield k, obj.solve(obj.x, mask)
+    for k in series(obj.rows):
+        yield k, omit_series(obj, k)
 
 
 def propagation(obj, x):
@@ -977,7 +987,11 @@ def profile_grid(obj, center, j, samples):
     lo, hi = obj.lo[j], obj.hi[j]
     if side:
         return [[lo + f * (hi - lo) if side == "lower" else hi - f * (hi - lo) for f in FRACTIONS]]
-    if obj.name in SOLIDS:
+    if obj.name == "pz":
+        sd = obj.scale[j]
+        values = np.asarray([center["x"], *(samples if samples is not None else [])])[:, j]
+        limits = [min(values), max(values)]
+    elif obj.name in SOLIDS:
         sd = obj.scale[j]
         limits = [value - 2 * sd, value + 2 * sd]
     elif obj.name in SALTS:
@@ -1003,25 +1017,65 @@ def profile_grid(obj, center, j, samples):
     return grids
 
 
-def profile(obj, center, j, samples, alternate=None):
+def profile(obj, center, j, samples, alternate=None, *, completed=(), stopped=None):
     if alternate is None:
         alternate = getattr(obj, "alt", None)
-    yield dict(center, index=j, coordinate=obj.ids[j], pinned=center["x"][j], distance=0.0, twice_delta=0.0)
+    saved = iter(completed)
+    key = obj.ids[j]
+
+    def step(value, start):
+        nonlocal stopped
+        old = next(saved, None)
+        if old is not None:
+            if old["pinned"] != value or old["coordinate"] != key:
+                raise ValueError("profile checkpoint differs from requested grid")
+            return old
+        # A refused density anchor is not a fitted point. Preserve the full
+        # residual and the start so the refused step can be replayed exactly.
+        if stopped is not None:
+            error, stopped = stopped, None
+        else:
+            try:
+                return profile_step(obj, center, j, value, start)
+            except RefusedFit as exc:
+                error = str(exc)
+        return dict(index=j, coordinate=key, pinned=value, distance=value - center["x"][j],
+                    status="unavailable", start=list(start), usable=False, diagnosis=error)
+
+    def nuisance(r):
+        return {k: v for k, v in r["active"].items() if k != key}
+
+    yield dict(center, index=j, coordinate=key, pinned=center["x"][j], distance=0.0, twice_delta=0.0)
     for targets in profile_grid(obj, center, j, samples):
         last = center
         for value in targets:
-            current = profile_step(obj, center, j, value, last["x"])
+            current = step(value, last["x"])
             yield current
-            if (last["active"].keys() - {obj.ids[j]}) != (current["active"].keys() - {obj.ids[j]}):
-                yield profile_step(obj, center, j, (last["x"][j] + value) / 2, last["x"])
+            if "x" not in current:
+                # Resolve a lost density anchor by halving the distance from
+                # the last evaluated point. Keep all 36 stability cuts fixed.
+                mid = step((last["x"][j] + value) / 2, last["x"])
+                yield mid
+                if "x" in mid:
+                    last = mid
+                    current = step(value, last["x"])
+                    yield current
+                if "x" not in current:
+                    if alternate is not None and value != targets[-1]:
+                        current = step(value, alternate)
+                        yield dict(current, alternate=True)
+                    if "x" not in current:
+                        continue
+            if nuisance(last) != nuisance(current):
+                yield step((last["x"][j] + value) / 2, last["x"])
             last = current
         if alternate is not None:
-            other = profile_step(obj, center, j, targets[-1], alternate)
+            other = step(targets[-1], alternate)
             yield dict(other, alternate=True)
-            if abs(other["cost"] - last["cost"]) > 1e-6 * max(1, abs(last["cost"])):
+            if "cost" in other and last["x"][j] == targets[-1] and abs(other["cost"] - last["cost"]) > 1e-6 * max(1, abs(last["cost"])):
                 mid = (targets[-1] + (targets[-2] if len(targets) > 1 else center["x"][j])) / 2
                 for start in (other, last):
-                    yield profile_step(obj, center, j, mid, start["x"])
+                    yield step(mid, start["x"])
 
 
 def continue_draw(obj, result, w):
@@ -1180,14 +1234,533 @@ def run_owner(name):
     return name, status
 
 
+RUN = OUT.parent
+BOOT = ("SO", "PAS", "amp", "C4-heat", "mea", "mdea", "dea", "MEA+MDEA")
+RETAIN = wheel.ROOT / "analyses/amines/results/flagship/uq"
+
+
+def prechecked(name):
+    d = fit.read(RUN / f"{name}.json")
+    c, a, u = (d[k] for k in ("center", "archive", "unit"))
+    if (
+        not c["usable"]
+        or not u["usable"]
+        or abs(a["cost"] - d["census"]["expected"]) > (1e-10 if name in ("SO", "C4-heat") else 5e-7)
+        or abs(c["cost"] - u["cost"]) > 1e-6 * max(1, abs(c["cost"]))
+    ):
+        raise ValueError(f"{name} preflight failed")
+    return d
+
+
+def task_path(name, kind, i):
+    return RUN / name / f"{kind}-{i:02d}.json.gz"
+
+
+def checked_chart(name, stack):
+    d = prechecked(name)
+    obj = chart(name, stack)
+    if obj.census()["row_weight_hash"] != d["census"]["row_weight_hash"] or d["engine"] != engine():
+        raise ValueError("chart or engine changed since preflight")
+    return d, obj
+
+
+def series(rows):
+    return sorted({row["block"] for row in rows})
+
+
+def omit_series(obj, k):
+    mask = np.array([row["block"] != k for row in obj.rows])
+    if mask.sum() < len(obj.x):
+        return dict(status="insufficient remaining series", remaining_terms=int(mask.sum()))
+    if obj.name == "pz":
+        # Drop the whole covariance block before whitening. No penalty row is dropped.
+        from copy import copy
+
+        short = copy(obj)
+        keep = np.flatnonzero(mask)
+        short.rows = [obj.rows[j] for j in keep]
+        short.obs = [obj.obs[j] for j in keep]
+        short.weights = obj.weights[mask]
+        short.cov = np.asarray(obj.cov)[np.ix_(keep, keep)]
+        return short.solve(obj.x, obj.ones[mask])
+    return obj.solve(obj.x, mask.astype(float))
+
+
+def profile_indices(d):
+    owner, census = d["owner"], d["census"]
+    active = census["active"] | d["center"]["active"]
+    return [
+        j
+        for j, q in enumerate(census["coordinates"])
+        if owner not in ("amp", "PAS", "SO", "dea", "mdea") or q["identity"] in active
+    ]
+
+
+def good(r):
+    return r.get("usable", False) and r["status"] in (
+        "converged",
+        "fixed",
+        "OLS",
+        1,
+        2,
+        3,
+        4,
+    )
+
+
+def results(name, kind, count):
+    return [fit.read(task_path(name, kind, j)) for j in range(count)]
+
+
+def additional_starts(task):
+    """Check unresolved steps from the far side, and refused MEA starts from retained LHS-21."""
+    points = task["points"]
+    for grid in task["grid"]:
+        for value in grid:
+            here = [r for r in points if r["pinned"] == value]
+            if any(r.get("refinement") for r in here):
+                continue
+            if task["owner"] == "mea" and any(r.get("alternate") and not good(r) for r in here):
+                yield value, "LHS-21", None
+            if not any(good(r) for r in here) and any(r["status"] == "limit_reached" for r in here):
+                distance = here[0]["distance"]
+                outer = [p for p in points if good(p) and p["distance"] / distance > 1]
+                if outer:
+                    neighbor = min(outer, key=lambda p: abs(p["distance"]))
+                    yield value, "reverse", neighbor["x"]
+
+
+def needs_work(task):
+    path = task_path(*task)
+    if not path.exists():
+        return True
+    saved = fit.read(path)
+    return not saved.get("complete") or (
+        task[1] == "profile" and any(additional_starts(saved))
+    )
+
+
+def run_profile(record, path, d, obj, i):
+    samples = None
+    if obj.name in BOOT:
+        samples = [t["result"]["x"] for t in results(obj.name, "draw", 32) if good(t.get("result", {}))]
+    elif obj.name == "pz":
+        samples = [
+            t["result"]["x"]
+            for t in results(obj.name, "lso", len(series(obj.rows)))
+            if good(t.get("result", {}))
+        ]
+    record["grid"] = profile_grid(obj, d["center"], i, samples)
+    previous = fit.read(path) if path.exists() else {}
+    saved = previous.get("points", [])
+    if saved and (previous["grid"] != record["grid"] or saved[0]["x"] != d["center"]["x"]):
+        raise ValueError("profile input changed")
+    record["points"] = []
+    stopped = previous.get("error", "").splitlines()
+    refusal = stopped[-1] if stopped and "density anchor cannot reach a unique root" in stopped[-1] else None
+    if "interrupted" in previous:
+        record["interrupted"] = previous["interrupted"]
+    elif stopped and not refusal:
+        record["interrupted"] = stopped[-1]
+    main = [r for r in saved if not r.get("refinement")]
+    for r in profile(obj, d["center"], i, samples, completed=main[1:], stopped=refusal):
+        record["points"].append(r)
+        if len(record["points"]) > len(saved):
+            fit.save(path, record)
+    record["points"].extend(r for r in saved if r.get("refinement"))
+    for value, kind, start in additional_starts(record):
+        if kind == "LHS-21":
+            start = obj.lhs
+        try:
+            r = profile_step(obj, d["center"], i, value, start)
+        except RefusedFit as exc:
+            r = dict(index=i, coordinate=obj.ids[i], pinned=value, distance=value - d["center"]["x"][i],
+                     status="unavailable", start=list(start), usable=False, diagnosis=str(exc))
+        record["points"].append(dict(r, refinement=kind, alternate=kind == "LHS-21"))
+        fit.save(path, record)
+
+
+def other_tasks():
+    for name in ("pz", *SALTS, *SOLIDS):
+        rows = prechecked(name)["census"]["rows"]
+        for j in range(len(series(rows))):
+            yield name, "lso", j
+    for name in ("pz", *BOOT, *SALTS, *SOLIDS):
+        for j in profile_indices(prechecked(name)):
+            yield name, "profile", j
+
+
+def stalled(obj, x, r):
+    return (r["status"] == 2 and r["iterations"] == 2 and not r["stationary"]
+            and max(abs((np.array(r["x"]) - x) / obj.scale)) < obj.controls["xtol"])
+
+
+def translated_so(obj, x, w, fixed, previous):
+    r = obj.solve(x, w, fixed, translated=True)
+    previous["usable"] = False
+    previous["diagnosis"] = "TRF initial radius set by bound nudge, ftol after one sub-xtol step"
+    r["previous_stage"] = previous
+    return r
+
+
+def run_task(task):
+    name, kind, i = task
+    path = task_path(*task)
+    record = dict(owner=name, kind=kind, index=i)
+    t = monotonic()
+    try:
+        with ExitStack() as stack:
+            d, obj = checked_chart(name, stack)
+            if kind == "draw":
+                w = np.array(fit.read(RUN / name / "weights.json.gz")[i])
+                if path.exists():
+                    r = record["result"] = fit.read(path)["result"]
+                else:
+                    r = record["result"] = timed(obj.solve, obj.x, w)
+                    fit.save(path, record)
+                if name == "SO" and stalled(obj, obj.x, r):
+                    r = record["result"] = translated_so(obj, obj.x, w, None, r)
+                    fit.save(path, record)
+                if r["status"] == "limit_reached":
+                    r = record["result"] = continue_draw(obj, r, w)
+                    fit.save(path, record)
+                r["propagation"] = propagation(obj, np.array(r["x"]))
+            elif kind == "profile":
+                run_profile(record, path, d, obj, i)
+            else:
+                k = record["omitted"] = series(obj.rows)[i]
+                record["result"] = timed(omit_series, obj, k)
+            record["complete"] = True
+    except Exception:
+        record["error"] = traceback.format_exc()
+    record["elapsed_s"] = monotonic() - t
+    fit.save(path, record)
+    return task, record.get("error", record["elapsed_s"])
+
+
+def campaign():
+    from concurrent.futures import as_completed
+    from types import SimpleNamespace
+
+    charts = [SimpleNamespace(name=n, rows=prechecked(n)["census"]["rows"]) for n in BOOT]
+    for name, (matrix, ledger) in paired_draws(charts, 32).items():
+        fit.save(RUN / name / "weights.json.gz", matrix.tolist())
+        fit.save(RUN / name / "ledger.json.gz", ledger)
+    tasks = [(name, "draw", i) for i in range(32) for name in BOOT]
+    workers = min(6, int(os.environ["AGENT_HEAVY_CORES"]))
+    with ProcessPoolExecutor(max_workers=workers, max_tasks_per_child=1) as pool:
+        remaining = list(other_tasks())
+        deletions = [t for t in remaining if t[1] == "lso"]
+        profiles = [t for t in remaining if t[1] == "profile"]
+        for batch in (tasks, deletions, profiles):
+            todo = [t for t in batch if needs_work(t)]
+            for f in as_completed([pool.submit(run_task, task) for task in todo]):
+                print(f.result(), flush=True)
+
+
+def empirical(values):
+    a = np.asarray(values, float)
+    low, mid, high = np.quantile(a, [0.16, 0.5, 0.84])
+    return dict(n=len(a), median=mid, central68=[low, high])
+
+
+def split_summary(by_draw):
+    groups = [[v for i, v in by_draw.items() if lo <= i < hi] for lo, hi in [(0, 16), (16, 32), (0, 32)]]
+    first, last, all_draws = [empirical(values) for values in groups]
+    return dict(
+        **all_draws,
+        first16=first,
+        last16=last,
+        median_shift_32_minus_16=all_draws["median"] - first["median"],
+        range_shift_32_minus_16=np.subtract(all_draws["central68"], first["central68"]).tolist(),
+    )
+
+
+def correlation_summary(name, records):
+    pairs = {
+        "mdea": [(6, 7)],
+        "MEA+MDEA": [(0, 1)],
+        **dict.fromkeys(("mea", "PAS", "SO"), [(4, 8), (5, 9), (2, 10)]),
+    }
+
+    def correlation(values):
+        # Exact or tolerance-level bound locking has no resolved variance.
+        if any(np.ptp(v) <= 1e-6 * coords[j]["scale"] for v, j in zip(values, pair, strict=True)):
+            return None
+        return float(np.corrcoef(values)[0, 1])
+
+    coords = prechecked(name)["census"]["coordinates"]
+    result = []
+    for pair in pairs.get(name, []):
+        row = dict(axes=[coords[j]["identity"] for j in pair])
+        for label, lo, hi in (
+            ("first16", 0, 16),
+            ("last16", 16, 32),
+            ("pearson", 0, 32),
+        ):
+            values = np.array([r["x"] for i, r in records.items() if lo <= i < hi])
+            row[label] = correlation(values[:, pair].T)
+        result.append(row)
+    return result
+
+
+def strip_timing(values):
+    return {k: v for k, v in values.items() if k not in ("wall_s", "core_s")}
+
+
+def residual_replay(rows, r, w):
+    reconstructed = []
+    for row, v in zip(rows, r["predictions"], strict=True):
+        y = row["observed"]
+        if row["kind"] == "affinity":
+            z = v
+        elif row["group"] == "Hartono_heat":
+            z = v / y - 1
+        elif row.get("form") == "difference":
+            z = (v - y) / row["scale"]
+        else:
+            z = math.log(v / y) / row.get("scale", 1)
+        reconstructed.append(z * math.sqrt(row["weight"]))
+    weighted = np.sqrt(w) * reconstructed
+    np.testing.assert_allclose(weighted, r["residuals"], rtol=1e-8, atol=1e-8)
+    return float(weighted @ weighted / 2)
+
+
+def retained_fit(r):
+    if "x" not in r:
+        return dict(r, ok=False)
+    residual = np.asarray(r["residuals"])
+    cost = float(residual @ residual / 2)
+    np.testing.assert_allclose([r["cost"], r.get("solver_cost", cost)], cost, rtol=1e-8, atol=1e-10)
+    exclude = (
+        "residuals",
+        "predictions",
+        "iteration_costs",
+        "metrics",
+        "previous_stage",
+        "wall_s",
+        "core_s",
+    )
+    result = {k: v for k, v in r.items() if k not in exclude}
+    result["ok"] = good(r) if r["status"] != "replayed" else True
+    result["max_scaled_residual"] = float(max(abs(residual)))
+    if "previous_stage" in r:
+        result["previous_stage"] = retained_fit(r["previous_stage"])
+    if not result["ok"]:
+        result["last_costs"] = r.get("iteration_costs", [])[-5:]
+        if r["status"] == "limit_reached":
+            sv = r["scaled_singular_values"]
+            result["condition_number"] = sv[0] / sv[-1] if sv[-1] else None
+            if r.get("trial_failures"):
+                result["diagnosis"] = "Rejected equilibrium trials during nuisance optimization. See the trial residuals, scaled gradient and final costs."
+            else:
+                result["diagnosis"] = "Continuing descent on a poorly conditioned scaled chart. Compare the last costs, singular values and projected gradient."
+    if "onset_MAE_K" in r.get("metrics", {}):
+        result["onset_MAE_K"] = r["metrics"]["onset_MAE_K"]
+    if "propagation" in result:
+        result["propagation"] = strip_timing(r["propagation"])
+    return result
+
+
+def profile_shape(task):
+    points = task["points"]
+    sides = {}
+    for grid in task["grid"]:
+        side = "lower" if grid[0] < points[0]["pinned"] else "upper"
+        envelope = {}
+        for p in points:
+            if p.get("ok") and (p["distance"] == 0 or (p["distance"] < 0) == (side == "lower")):
+                key = abs(p["distance"])
+                envelope[key] = min(envelope.get(key, math.inf), p["twice_delta"])
+        y = [envelope[k] for k in sorted(envelope)]
+        reached = all(any(p.get("ok") and p["pinned"] == v for p in points) for v in grid)
+        rising = len(y) > 1 and bool(np.all(np.diff(y) > 0))
+        switch = any("cut_check" in p and (p["distance"] < 0) == (side == "lower") for p in points)
+        sides[side] = dict(
+            complete=reached,
+            monotone_rise=rising,
+            endpoint_2delta=envelope.get(abs(grid[-1] - points[0]["pinned"])),
+            last_evaluated_distance=max(envelope),
+            closure="rises over grid" if reached and rising and not switch else "unclosed / weakly identified",
+        )
+    return sides
+
+
+def comparison(d):
+    a, c = d["archive"], d["center"]
+    result = dict(
+        archive=retained_fit(a),
+        continued=retained_fit(c),
+        unit=retained_fit(d["unit"]),
+        delta_cost=c["cost"] - a["cost"],
+        unit_relative_error=abs(d["unit"]["cost"] - c["cost"]) / max(1, abs(c["cost"])),
+        prediction_max_abs_change=float(np.max(abs(np.subtract(a["predictions"], c["predictions"])))),
+        comparison=compare(d)["rows"],
+    )
+    if d["owner"] == "C4-heat":
+        result["printed_changes"] = printed_changes(d)
+        result["packet"] = {
+            k: dict(
+                archive=v,
+                continued=c["printed_metrics"][k],
+                shift=c["printed_metrics"][k] - v,
+            )
+            for k, v in a["printed_metrics"].items()
+        }
+    return result
+
+
+def diagnose_lower(d, task):
+    from analyses.paper2.flagship_uq import branch_diagnosis
+
+    for p in task["points"]:
+        if p.get("twice_delta", 0) >= -2e-6 * max(1, d["center"]["cost"]):
+            continue
+        if d["owner"] != "pz" or p["coordinate"] != "carbamate/sigma":
+            raise ValueError("unexplained lower profile cost")
+        with ExitStack() as stack:
+            _, obj = checked_chart("pz", stack)
+            check = branch_diagnosis(obj, p)
+        replay = check["probes"][0]
+        np.testing.assert_allclose(replay["data_cost"] + replay["penalty_cost"], p["cost"], atol=1e-8, rtol=0)
+        a = check["pinned"]
+        change = (a["supplied"] ** 2 - a["native"] ** 2) / (2 * d["census"]["cut_scale"] ** 2)
+        if change + p["twice_delta"] / 2 <= 0 or check["reference"]["native"] > check["reference"]["supplied"]:
+            raise ValueError("cut does not explain lower objective")
+        p.update(ok=False, diagnosis="Cut 4 switches liquid minima. The deeper supplied trial erases the apparent improvement.",
+                 cut_check=dict(check, penalty_difference=change))
+
+
+def report():
+    data = {n: prechecked(n) for n in OWNERS}
+    census = {n: d["census"] for n, d in data.items()}
+    centers = {n: comparison(d) for n, d in data.items()}
+    profiles, deletions, coords, propagation, ledger = {}, {}, {}, {}, {}
+    skip = dict(
+        owner="pz",
+        disposition="profiles and deletion only",
+        wave1_seconds=1315.5,
+        iterations=100,
+        projected_gradient_inf=1.826,
+        pilot_endpoint="Round 3 (reported/final.json.gz)",
+        selected_endpoint="Round 4 (reported/extension-4/fit.json.gz)",
+        reason="Round 3 penalty fit stalled at the iteration limit. Option A excludes PZ bootstrap.",
+    )
+    summary = dict(
+        engine=engine(),
+        owners={},
+        bootstrap_skip=skip,
+        reference="continued",
+        estimate="archive",
+    )
+    draws_out = dict(generator="PCG64", seed=484, strata={})
+    for name, d in data.items():
+        c = census[name]
+        profiles[name], coords[name] = {}, []
+        chart = summary["owners"][name] = {}
+        attempts = ledger[name] = {}
+        if name in BOOT:
+            matrix = fit.read(RUN / name / "ledger.json.gz")
+            for k in ("blocks", "exponential"):
+                if draws_out.setdefault(k, matrix[k]) != matrix[k]:
+                    raise ValueError("unpaired bootstrap")
+            draws_out["strata"][name] = matrix["strata"]
+            runs = results(name, "draw", 32)
+            weights = fit.read(RUN / name / "weights.json.gz")
+            attempts["bootstrap"] = [
+                dict(
+                    draw=t["index"],
+                    reconstructed_cost=residual_replay(c["rows"], t["result"], w),
+                    **retained_fit(t["result"]),
+                )
+                for t, w in zip(runs, weights, strict=True)
+            ]
+            accepted = {r["draw"]: r for r in attempts["bootstrap"] if r["ok"]}
+            chart["bootstrap"] = dict(ok=len(accepted), attempted=len(runs))
+            propagation[name] = dict(
+                archive=centers[name]["archive"]["propagation"],
+                continued=centers[name]["continued"]["propagation"],
+                correlations=correlation_summary(name, accepted),
+                ranges={
+                    k: split_summary({i: r["propagation"][k] for i, r in accepted.items()})
+                    for k in centers[name]["continued"]["propagation"]
+                },
+            )
+        else:
+            if name == "pz":
+                attempts["bootstrap_skip"] = skip
+            runs = results(name, "lso", len(series(c["rows"])))
+            deletions[name] = [dict(omitted=t["omitted"], **retained_fit(t["result"])) for t in runs]
+            chart["lso"] = dict(ok=sum(good(r) for r in deletions[name]), attempted=len(runs))
+            attempts["lso"] = "leave_series_out.json.gz"
+        attempts["profiles"] = "profiles.json.gz"
+        for j, q in enumerate(c["coordinates"]):
+            shift = q.get("archived_increment_J_mol", 0)
+            row = dict(
+                index=j,
+                identity=q["identity"],
+                unit=q["unit"],
+                estimate=q["origin"] + shift,
+                bounds=q.get("increment_bounds_J_mol", q["bounds"]),
+                targets=q.get("targets", []),
+            )
+            if name in BOOT:
+                row["bootstrap"] = dict(
+                    **chart["bootstrap"],
+                    **split_summary({i: r["x"][j] + shift for i, r in accepted.items()}),
+                )
+                row["bound_fraction"] = {
+                    side: sum(r["active"].get(q["identity"]) == side for r in accepted.values())
+                    / len(accepted)
+                    for side in ("lower", "upper")
+                }
+            if j in profile_indices(d):
+                t = fit.read(task_path(name, "profile", j))
+                if not t.get("complete"):
+                    raise ValueError((name, j, t.get("error")))
+                t["points"] = [retained_fit(p) for p in t["points"]]
+                diagnose_lower(d, t)
+                row["profile"] = profile_shape(t)
+                profiles[name][q["identity"]] = dict(
+                    grid=t["grid"], points=t["points"], reporting_offset=shift,
+                    **({"interrupted": t["interrupted"]} if "interrupted" in t else {})
+                )
+            coords[name].append(row)
+        chart["profile_axes"] = len(profiles[name])
+        fits = [p for task in profiles[name].values() for p in task["points"] if p["distance"]]
+        chart["profile_fits"] = dict(ok=sum(r["ok"] for r in fits), attempted=len(fits))
+    for key, values in (
+        ("census", census),
+        ("center_comparison", centers),
+        ("draws", draws_out),
+        ("coordinate_summary", coords),
+        ("correlations_and_propagation", propagation),
+        ("attempt_ledger", ledger),
+        ("profiles", profiles),
+        ("leave_series_out", deletions),
+        ("summary", summary),
+    ):
+        filename = "summary.json" if key == "summary" else f"{key}.json.gz"
+        fit.save(RETAIN / filename, values)
+
+
 def main():
-    if any(os.environ.get(k) != "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")):
+    if any(
+        os.environ.get(k) != "1" for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")
+    ):
         raise ValueError("set each native thread count to one")
     import argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--preflight", choices=OWNERS)
-    name = parser.parse_args().preflight
+    parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--report", action="store_true")
+    args = parser.parse_args()
+    if args.report:
+        return report()
+    if args.campaign:
+        return campaign()
+    name = args.preflight
     if name:
         d = preflight(name)
         changes = printed_changes(d) if name == "C4-heat" else compare(d)["stop"]
@@ -1203,4 +1776,8 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    # Paper 2 imports the canonical Native class. Spawn the workers from
+    # the same module so they share its typed fit refusal.
+    from analyses.amines.flagship_uq import main as execute
+
+    raise SystemExit(execute())

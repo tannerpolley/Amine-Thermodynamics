@@ -230,3 +230,80 @@ def test_cesar_packet_precision(owners):
     assert uq.printed_changes(dict(owner=obj.name, census=obj.census(), archive=a, center=c)) == {
         "Bruder_CO2/AARD_pct": ["36.86", "36.87"]
     }
+
+
+def test_retained_wave2_coverage_and_profile_replay(owners):
+    def read(k):
+        return uq.fit.read(uq.RETAIN / f"{k}.json")
+
+    census, centers, coords = map(read, ("census", "center_comparison", "coordinate_summary"))
+    profiles = read("profiles")
+    deletion = read("leave_series_out")
+    assert set(census) == set(coords) == set(centers) == set(owners)
+    assert set(deletion) == {"pz", *uq.SALTS, *uq.SOLIDS}
+    assert set(centers["C4-heat"]["printed_changes"]) == {
+        "Hartono_CESAR_P/bias_pct", "Bruder_CO2/AARD_pct"
+    }
+    for name, obj in owners.items():
+        assert census[name]["row_weight_hash"] == uq.fit.fingerprint(obj.rows)
+        center = centers[name]["continued"]
+        assert abs(center["cost"] - centers[name]["unit"]["cost"]) <= 1e-6 * max(1, center["cost"])
+        assert [r["identity"] for r in coords[name]] == obj.ids
+        if name in deletion:
+            assert [r["omitted"] for r in deletion[name]] == sorted({r["block"] for r in obj.rows})
+        mandatory = set(obj.ids) if name in (*deletion, "mea", "C4-heat", "MEA+MDEA") else set()
+        assert mandatory | set(census[name]["active"]) <= profiles[name].keys()
+        for key, curve in profiles[name].items():
+            j = obj.ids.index(key)
+            assert curve["points"][0]["twice_delta"] == 0
+            for side in curve["grid"]:
+                assert set(side) <= {r["pinned"] for r in curve["points"]}
+            for r in curve["points"]:
+                if r["status"] == "unavailable":
+                    assert not r["ok"] and "residual" in r["diagnosis"]
+                    assert "cost" not in r
+                    continue
+                assert r["x"][j] == pytest.approx(r["pinned"], abs=1e-12)
+                assert r["twice_delta"] == pytest.approx(2 * (r["cost"] - center["cost"]), abs=1e-10)
+                if r["twice_delta"] < -2e-6 * max(1, center["cost"]):
+                    check = r["cut_check"]
+                    assert not r["ok"] and r["twice_delta"] + 2 * check["penalty_difference"] > 0
+                    assert check["pinned"]["supplied"] < check["pinned"]["native"]
+                if not r["ok"]:
+                    assert r["diagnosis"] and r["projected_gradient_inf"] > 0
+                assert len(r["projected_gradient"]) == len(obj.ids) - int(r["distance"] != 0)
+                if name == "pz":
+                    assert r["cost"] == pytest.approx(r["data_cost"] + r["stability_cost"], abs=1e-8)
+
+
+def test_retained_weighted_refits_and_empirical_ranges(owners):
+    def read(k):
+        return uq.fit.read(uq.RETAIN / f"{k}.json")
+
+    draws, attempts, coords, prop = map(
+        read, ("draws", "attempt_ledger", "coordinate_summary", "correlations_and_propagation")
+    )
+    assert set(draws["strata"]) == set(prop) == set(ARCHIVE) - {"pz", *uq.SALTS, *uq.SOLIDS}
+    assert "bootstrap" not in attempts["pz"]
+    assert attempts["pz"]["bootstrap_skip"]["wave1_seconds"] == 1315.5
+    assert prop["mea"]["correlations"][2]["pearson"] is None
+    assert prop["mea"]["correlations"][0]["pearson"] == pytest.approx(-0.9481, abs=0.0001)
+    expected = uq.paired_draws([owners[k] for k in draws["strata"]], 32)
+    for name, (_, ledger) in expected.items():
+        assert ledger["exponential"] == draws["exponential"] and ledger["blocks"] == draws["blocks"]
+        assert ledger["strata"] == draws["strata"][name]
+        rr = attempts[name]["bootstrap"]
+        assert [r["draw"] for r in rr] == list(range(32))
+        ok = [r for r in rr if r["ok"]]
+        for r in ok:
+            assert r["reconstructed_cost"] == pytest.approx(r["cost"], rel=1e-8, abs=1e-10)
+            assert set(r["propagation"]) == set(prop[name]["ranges"])
+        for j, row in enumerate(coords[name]):
+            b = row["bootstrap"]
+            assert (b["ok"], b["attempted"]) == (len(ok), 32)
+            values = np.array([r["x"][j] for r in ok]) + row["estimate"] - owners[name].x[j]
+            np.testing.assert_allclose(np.quantile(values, [0.16, 0.84]), b["central68"], atol=1e-12)
+            assert b["first16"]["median"] == pytest.approx(np.median(values[: b["first16"]["n"]]))
+            for side, bound in zip(("lower", "upper"), row["bounds"], strict=True):
+                hits = np.mean(abs(values - bound) <= 1e-6 * owners[name].scale[j])
+                assert row["bound_fraction"][side] == hits
