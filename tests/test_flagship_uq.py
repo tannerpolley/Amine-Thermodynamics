@@ -1,0 +1,185 @@
+"""Result-level checks for #486, independent of pilot scratch."""
+
+from contextlib import ExitStack
+from copy import deepcopy
+
+import numpy as np
+import pytest
+
+from analyses.amines import flagship_uq as uq
+from analyses.amines.model import parameter_values, target_identity
+
+
+# Number of independent axes, native data terms and archived objective.
+ARCHIVE = {
+    "mea": (11, 307, 152.932402),
+    "dea": (6, 108, 2.608123),
+    "mdea": (8, 277, 17.465058),
+    "amp": (9, 214, 74.928158),
+    "PAS": (11, 417, 237.689770),
+    "SO": (14, 469, 201.034299),
+    "pz": (11, 294, 20136.054597),
+    "PZ·6H2O": (2, 24, 0.651655),
+    "PZ·½H2O": (2, 7, 0.008999),
+    "PZ": (2, 5, 0.009436),
+    "C4-heat": (5, 147, 0.072316),
+    "MEA+MDEA": (3, 16, 0.615311),
+    "1a-sodium": (1, 10, 110.797080),
+    "1b-bicarbonate": (2, 45, 0.606704),
+    "1c-carbonate": (2, 45, 411.791823),
+}
+
+
+@pytest.fixture(scope="module")
+def owners():
+    with ExitStack() as stack:
+        yield {k: uq.chart(k, stack) for k in ARCHIVE}
+
+
+def test_census(owners):
+    assert set(owners) == set(uq.OWNERS)
+    assert sum(len(owners[k].coords) for k in uq.SINGLES) == 34
+    assert sum(len(v.coords) for v in owners.values()) == 89
+    for name, obj in owners.items():
+        n, m, cost = ARCHIVE[name]
+        assert len(set(obj.ids)) == len(obj.coords) == n
+        assert len(obj.rows) == m
+        assert obj.expected == pytest.approx(cost, abs=5e-7)
+        assert all(q["unit"] for q in obj.census()["coordinates"])
+        assert (obj.x >= obj.lo).all() and (obj.x <= obj.hi).all()
+    assert len(owners["pz"].cuts) == 36
+    assert owners["C4-heat"].extra["retained_residual_cost"] == pytest.approx(0.07231602355782815, abs=1e-10)
+    (wide,) = (r for r in uq.table(uq.PROTO / "mea-wide-bounds/starts.csv") if r["selected"] == "True")
+    assert wide["arm"] == "PAS-prime-wide" and float(wide["replay_objective"]) == pytest.approx(
+        216.921275, abs=5e-7
+    )
+    assert owners["PAS"].active(owners["PAS"].x) == {owners["PAS"].ids[j]: "lower" for j in (1, 2, 10)}
+
+
+def test_replay_and_unit_fit(owners):
+    obj = owners["dea"]
+    assert (
+        obj.census()["row_weight_hash"] == "3c5341293ebf20b9dcf70d11c422b08f23842b48559e7c9865ac95b028ede539"
+    )
+    archive = obj.replay()
+    assert archive["cost"] == pytest.approx(2.608122944262659, abs=1e-9)
+    assert not archive["stationary"]
+    center = obj.solve(obj.x, obj.ones)
+    unit = obj.solve(np.array(center["x"]), np.ones(108))
+    assert unit["usable"] and abs(unit["cost"] - center["cost"]) / max(1, abs(center["cost"])) <= 1e-6
+    assert unit["solver_cost"] == pytest.approx(np.dot(unit["residuals"], unit["residuals"]) / 2, abs=1e-12)
+
+
+def test_stratum_mass_and_seed(owners):
+    for name, obj in owners.items():
+        if name in uq.SALTS + uq.SOLIDS:
+            continue
+        w, ledger = uq.draws(obj.rows, 32)
+        assert np.any(w != 1)
+        expected = np.random.Generator(np.random.PCG64(484)).exponential(size=(32, len(ledger["blocks"])))
+        np.testing.assert_array_equal(ledger["exponential"], expected)
+        for s in ledger["strata"]:
+            idx = [j for j, r in enumerate(obj.rows) if (r["group"], r["kind"]) == (s["group"], s["kind"])]
+            v = np.array([obj.rows[j]["weight"] for j in idx])
+            np.testing.assert_allclose(w[:, idx] @ v, v.sum(), rtol=1e-12, atol=0)
+            if len({obj.rows[j]["block"] for j in idx}) == 1:
+                assert s["conditional"] and np.all(w[:, idx] == 1)
+    mea = owners["mea"]
+    _, ledger = uq.draws(mea.rows, 1)
+    assert {"Kiepe", "Cp", "common149"} <= {s["group"] for s in ledger["strata"] if s["conditional"]}
+
+
+@pytest.mark.parametrize("name,group", [("mea", "common149"), ("dea", "Carson"), ("pz", "NMR-mono")])
+def test_cannot_split_linked_rows(owners, name, group):
+    rows = deepcopy(owners[name].rows)
+    r = next(
+        v
+        for v in rows
+        if v["group"] == group
+        and v["links"]
+        and any(v["links"][0] in other["links"] for other in rows if v is not other)
+    )
+    r["block"] += "/leak"
+    with pytest.raises(ValueError, match="split covariance"):
+        uq.draws(rows, 1)
+    rows = deepcopy(owners[name].rows)
+    with pytest.raises(ValueError, match="split covariance"):
+        uq.blocks(rows + [dict(rows[0], block="duplicate")])
+
+
+def test_native_completion(owners):
+    mea = owners["mea"]
+    j = 4
+    x = mea.x.copy()
+    x[j] += 0.03
+    endpoint = mea.complete(x)
+    values = parameter_values(endpoint["parameters"])
+    assert len(mea.coords[j]["targets"]) == 4
+    for family, target, factor in mea.coords[j]["targets"]:
+        key = target_identity(endpoint["parameters"], family, target)
+        assert values[key] == pytest.approx(factor * x[j], abs=1e-12)
+    dea = owners["dea"]
+    x = dea.x.copy()
+    x[3] += 1000
+
+    def law(point):
+        return next(
+            r["correlation"] for r in point["reactions"]["aqueous"] if r["name"] == "carbamate-hydrolysis"
+        )
+
+    before, after = law(dea.point), law(dea.complete(x))
+    assert before["b"] != after["b"]
+    pivot = dea.coords[3]["pivot_temperature"]
+    assert after["a"] - before["a"] + (after["b"] - before["b"]) / pivot == pytest.approx(0, abs=1e-12)
+
+
+def test_inward_profile_and_conditional_series(owners):
+    salt = owners["1c-carbonate"]
+    center = salt.solve(salt.x, salt.ones)
+    assert center["active"] == {salt.ids[0]: "lower"}
+    (grid,) = uq.profile_grid(salt, center, 0, None)
+    np.testing.assert_allclose(grid, [-0.98, -0.9, -0.6, 0])
+    r = uq.profile_step(salt, center, 0, grid[0])
+    assert r["x"][0] == grid[0] and r["x"][1] != center["x"][1]
+    assert r["twice_delta"] >= -1e-8 and r["usable"]
+    assert np.all(salt.lo <= r["x"]) and np.all(r["x"] <= salt.hi)
+    assert list(uq.leave_series_out(owners["1a-sodium"]))[0][1]["status"] == "insufficient remaining series"
+
+
+def test_interior_spread_and_digit_gate(owners):
+    mea = owners["mea"]
+    sample = np.tile(mea.x, (16, 1))
+    sample[0, 0] += 0.05
+    left, right = uq.profile_grid(mea, {"x": mea.x}, 0, sample)
+    assert left[0] < mea.x[0] < right[0] and right[-1] >= sample[:, 0].max()
+    a = dict(x=mea.x.tolist(), metrics={"p": 1.234567})
+    d = dict(owner="mea", census=mea.census(), archive=a, center=dict(a, metrics={"p": 1.234577}))
+    assert uq.compare(d)["rows"][-1]["changed"] == ["6"]
+
+
+def test_common_campaign_draw_and_fixed_reaction_origin(owners):
+    paired = uq.paired_draws([owners[k] for k in ("mea", "PAS", "SO")], 3)
+    assert paired["mea"][1]["exponential"] == paired["SO"][1]["exponential"]
+    for name in ("mea", "PAS", "SO", "pz", "amp"):
+        obj = owners[name]
+        assert len(obj.alt) == len(obj.x)
+        assert np.all(obj.lo <= obj.alt) and np.all(obj.alt <= obj.hi)
+    amp = owners["amp"].census()
+    q = next(v for v in amp["coordinates"] if v.get("kind") == "reaction_enthalpy_shift")
+    assert q["archived_increment_J_mol"] == pytest.approx(-5000.0)
+    np.testing.assert_allclose(q["increment_bounds_J_mol"], [-5000.0, 5000.0])
+
+
+def test_pz_weight_applies_after_whitening(owners):
+    pz = owners["pz"]
+    w = uq.draws(pz.rows, 1)[0][0]
+    c = np.asarray(pz.cov)
+    i, j = np.nonzero(np.triu(c, 1))
+    assert np.any(w[i] != w[j])
+    # The normalized mono and dicarbamate strata have different base masses.
+    # A raw covariance rescaling incorrectly mixes their two multipliers.
+    delta = np.sin(np.arange(len(w))) * np.sqrt(np.diag(c))
+    expected = np.sqrt(w) * pz.spec.whiten(delta)
+    effective = uq.reweighted_covariance(c, w)
+    actual = np.linalg.solve(np.linalg.cholesky(effective), delta)
+    np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=1e-12)
