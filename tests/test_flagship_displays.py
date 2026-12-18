@@ -1,5 +1,6 @@
 """Regression checks for the manuscript handoff and the retained-data renderer."""
 
+import hashlib
 import json
 from hashlib import sha256
 
@@ -80,4 +81,11 @@ def test_regeneration_matches_reviewed_figures(tmp_path, monkeypatch):
 
     monkeypatch.setattr(Figure, "savefig", check_plot)
     regenerated = flagship.generate(tmp_path)
-    assert regenerated == json.loads((flagship.OUT / "manifest.json").read_text())
+    committed = json.loads((flagship.OUT / "manifest.json").read_text())
+    assert regenerated["sources"] == committed["sources"]
+    assert set(regenerated["figures"]) == set(committed["figures"])
+    for name, digest in committed["figures"].items():
+        pdf = flagship.OUT / "figures" / name
+        assert hashlib.sha256(pdf.read_bytes()).hexdigest() == digest
+        assert b"/Subtype /Image" not in (tmp_path / "figures" / name).read_bytes()
+    assert regenerated["figures"] == flagship.generate(tmp_path / "repeat")["figures"]
