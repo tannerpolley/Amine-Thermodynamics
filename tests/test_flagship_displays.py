@@ -3,6 +3,9 @@
 import json
 from hashlib import sha256
 
+import numpy as np
+from matplotlib.figure import Figure
+
 from analyses.paper2.displays import flagship
 
 EXPECTED = """fig01-mea-pressure-residuals.pdf
@@ -28,10 +31,53 @@ def test_manuscript_contract():
         assert raw.startswith(b"%PDF-") and len(raw) < 5_000_000
         assert b"/Subtype /Image" not in raw
         assert sha256(raw).hexdigest() == digest
+    inputs = json.loads((flagship.ROOT / "analyses/authority.json").read_text())[
+        "studies"
+    ]["flagship-displays"]["current"]["inputs"]
+    assert set(inputs.values()) == set(manifest["sources"])
     for name, digest in manifest["sources"].items():
         assert sha256((flagship.ROOT / name).read_bytes()).hexdigest() == digest
 
 
-def test_regeneration_matches_reviewed_figures(tmp_path):
+def test_regeneration_matches_reviewed_figures(tmp_path, monkeypatch):
+    save = Figure.savefig
+
+    def check_plot(fig, path, **kwargs):
+        def series(ax):
+            return [line for line in ax.lines if line.get_marker() != "None"]
+
+        if path.name == EXPECTED[0]:
+            labs = [line for ax in fig.axes[:3] for line in series(ax)]
+            assert len({line.get_label() for line in labs}) == 9
+            assert sum(len(line.get_xdata()) for line in labs) == 363
+        elif path.name == EXPECTED[2]:
+            hydrolysis = series(fig.axes[1])[1]
+            assert min(hydrolysis.get_xdata()) == 0
+            assert np.isclose(max(hydrolysis.get_xdata()), 0.5)
+        elif path.name == EXPECTED[3]:
+            sizes = [len(line.get_xdata()) for line in series(fig.axes[2])]
+            assert sizes == [52, 60, 28, 16]
+            assert sum(sizes) == 156
+        elif path.name == EXPECTED[4]:
+            assert [t.get_text() for t in fig.axes[0].texts] == [
+                "0/2,484",
+                "0/1,170",
+                "0/582",
+                "0/630",
+                "561/1,170",
+                "106/630",
+                "46/630",
+            ]
+            assert round(series(fig.axes[3])[3].get_ydata()[0], 2) == 10.46
+        elif path.name == EXPECTED[5]:
+            for ax, sizes in zip(
+                fig.axes[3:], [[52], [58], [159], [28, 14]], strict=True
+            ):
+                assert [len(line.get_xdata()) for line in series(ax)] == sizes
+                assert ax.get_xlim() == ax.get_ylim()
+                np.testing.assert_array_equal(ax.get_xticks(), ax.get_yticks())
+        return save(fig, path, **kwargs)
+
+    monkeypatch.setattr(Figure, "savefig", check_plot)
     regenerated = flagship.generate(tmp_path)
     assert regenerated == json.loads((flagship.OUT / "manifest.json").read_text())

@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 from matplotlib import pyplot as plt
+from matplotlib.ticker import LogLocator
 
 from analyses.paper2.displays import generate_displays as paper
 
@@ -21,6 +22,9 @@ COLORS = [
     "#007756",
     paper.CHARCOAL,
     paper.AMBER,
+    "#9d3765",
+    "#488fa8",
+    "#766016",
 ]
 ARMS = ["P0", "PAS-prime", "PAS-prime-SO"]
 LABELS = ["P0", "PAS′", "PAS′-SO"]
@@ -41,7 +45,7 @@ def points(ax, rows, x, y, i, label, scale=1):
         xs,
         ys,
         ls="none",
-        marker="os^DvP"[i],
+        marker="os^DvP<X>"[i],
         ms=4,
         mfc="none",
         color=COLORS[i],
@@ -49,7 +53,7 @@ def points(ax, rows, x, y, i, label, scale=1):
     )
 
 
-def legend(ax, n=2):
+def legend(ax, n=2, **kwargs):
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.5, -0.24),
@@ -57,6 +61,7 @@ def legend(ax, n=2):
         fontsize=7,
         columnspacing=0.9,
         handletextpad=0.3,
+        **kwargs,
     )
 
 
@@ -76,12 +81,16 @@ def pressure(read):
     models = [read(SALTING + a + "-pressure.csv") for a in ARMS[:2]] + [
         read(REPLAY)["pressure_rows"]
     ]
-    for i, w in enumerate([0.15, 0.30, 0.45]):
+    scored = [r for r in models[-1] if r["cohort"] == "All VLE" and r["predicted"]]
+    labs = sorted({r["source"] for r in scored})
+    # Nominal stock bands include small deviations in measured mass fractions.
+    for i, (low, high, band) in enumerate(
+        [(0.145, 0.185, "15–18"), (0.29, 0.32, "≈30"), (0.395, 0.455, "40–45")]
+    ):
         ax = fig.add_subplot(grid[0, 2 * i : 2 * i + 2])
-        rows = [
-            r for r in models[-1] if r["cohort"] == "All VLE" and float(r["wt"]) == w
-        ]
-        for k, lab in enumerate(sorted({r["source"] for r in rows})):
+        rows = [r for r in scored if low <= float(r["wt"]) <= high]
+        for lab in sorted({r["source"] for r in rows}):
+            k = labs.index(lab)
             points(
                 ax,
                 [r for r in rows if r["source"] == lab],
@@ -91,9 +100,9 @@ def pressure(read):
                 lab,
                 1000,
             )
-        ax.set(xscale="log", yscale="log", title=f"PAS′-SO  ·  {100 * w:g} wt% MEA")
+        ax.set(xscale="log", yscale="log", title=f"PAS′-SO  ·  {band} wt% MEA")
         parity(ax, "pCO₂ (kPa)")
-        legend(ax)
+        legend(ax, 3 if i == 1 else 2)
     for i, cohort in enumerate(["absorber", "stripper"]):
         ax = fig.add_subplot(grid[1, 3 * i : 3 * i + 3])
         ax.axhline(0, color=".5", lw=0.8)
@@ -152,6 +161,8 @@ def heat(read):
                     [r["alpha"] for r in group],
                     [r["predicted_Hc"] for r in group],
                     ["-", "--", ":"][i],
+                    marker="os^"[i],
+                    ms=4,
                     color=COLORS[i],
                     label=f"{t:g} K",
                 )
@@ -169,7 +180,7 @@ def profiles(read):
     fits = read("flagship/uq/profiles.json.gz")
     fig = plt.figure(figsize=(8.8, 5.8), layout="constrained")
     grid = fig.add_gridspec(2, 3, width_ratios=[1, 1, 1.5])
-    ranges = fig.add_subplot(grid[:, 2])
+    bootstrap = []
     labels = []
     for k, (owner, title, series) in enumerate(
         [
@@ -186,10 +197,7 @@ def profiles(read):
             pts = [p for p in fits[owner][c["identity"]]["points"] if p["ok"]]
             points(
                 ax,
-                [
-                    dict(p, offset=abs(p["pinned"] - c["estimate"]) / (hi - lo))
-                    for p in pts
-                ],
+                [dict(p, offset=abs(p["distance"]) / (hi - lo)) for p in pts],
                 "offset",
                 "twice_delta",
                 i,
@@ -204,10 +212,26 @@ def profiles(read):
         legend(ax, 1)
         if owner == "pz":
             continue
-        for index, label in [
-            *series.items(),
-            (0, "carbamate–water" if owner != "amp" else "water interaction"),
-        ]:
+        bootstrap.append(
+            (
+                owner,
+                title,
+                [
+                    *series.items(),
+                    (0, "carbamate–water" if owner != "amp" else "water interaction"),
+                ],
+            )
+        )
+    ranges = fig.add_subplot(grid[:, 2])
+    bootstrap.append(
+        (
+            "dea",
+            "DEA †",
+            [(0, "DEAH⁺–water"), (1, "carbamate–water"), (3, "hydrolysis ΔH")],
+        )
+    )
+    for k, (owner, title, series) in enumerate(bootstrap):
+        for index, label in series:
             c = coords[owner][index]
             lo, hi = c["bounds"]
             boot = c["bootstrap"]
@@ -227,7 +251,7 @@ def profiles(read):
     ranges.tick_params(axis="y", labelsize=7)
     ranges.set_xlabel("Fraction of allowed interval\n● median    | archived estimate")
     fig.supxlabel(
-        "DEA singleton pressure strata retain fixed weights. PZ rises are branch-conditional upper bounds, with no PZ bootstrap.",
+        "† DEA singleton pressure strata retain fixed weights. PZ rises are branch-conditional upper bounds, with no PZ bootstrap.",
         fontsize=8,
     )
     return fig
@@ -246,13 +270,14 @@ def dea(read):
         ]
     ]
     fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(8, 5.9), layout="constrained")
+    handles = []
     for i, w in enumerate(sorted({r["weight_fraction"] for r in curves})):
         seq = [r for r in curves if r["weight_fraction"] == w]
         a.plot(
             [float(r["loading"]) for r in seq],
             [float(r["predicted"]) for r in seq],
-            "-",
-            color=COLORS[i],
+            ["-", "--", "-."][i],
+            color=["#173354", "#167e79", "#d18a29"][i],
         )
         points(
             a,
@@ -262,12 +287,26 @@ def dea(read):
             i,
             f"{100 * float(w):g} wt%",
         )
+        curve, markers = a.lines[-2:]
+        markers.set_color(curve.get_color())
+        handles.append(
+            plt.Line2D(
+                [],
+                [],
+                color=curve.get_color(),
+                ls=curve.get_linestyle(),
+                marker=markers.get_marker(),
+                mfc="none",
+                ms=4,
+                label=markers.get_label(),
+            )
+        )
     a.set(
         title=f"Carson  ·  {summary['T_K']} K  ·  {summary['aggregate']['aard']:.2f}% AARD",
         xlabel=LOAD,
         ylabel=HEAT,
     )
-    legend(a, 3)
+    legend(a, 3, handles=handles)
     for i, t in enumerate(sorted({r["T_K"] for r in arc})):
         points(
             b, [r for r in arc if r["T_K"] == t], "observed", "predicted", i, t + " K"
@@ -275,24 +314,27 @@ def dea(read):
     parity(b, "(kJ/mol CO₂)")
     b.set_title("Arcis  ·  model per mole added")
     legend(b)
+    remaining = km
     for i, (field, label) in enumerate(
         [
             ("admitted", "Admitted"),
             ("screened_hot", "Hot screen"),
             ("cool_dilute", "Cool dilute"),
+            ("subtraction_flag", "Subtraction only"),
         ]
     ):
         points(
             c,
-            [r for r in km if r[field] == "True"],
+            [r for r in remaining if r[field] == "True"],
             "observed",
             "predicted",
             i,
             label,
             1e6,
         )
+        remaining = [r for r in remaining if r[field] != "True"]
     c.set(title="Kennard–Meisen", xscale="log", yscale="log")
-    legend(c, 3)
+    legend(c, 2)
     rows = [
         r
         for r in read("prototype/dea-stripper-extension/D0-observations.json.gz")[
@@ -309,16 +351,8 @@ def dea(read):
 
 def phase(read):
     cells = read("flagship/temperature/cross.json.gz")["cells"]
-    matrix = np.array(
-        [
-            [
-                cells[f"{law}-{fit}"]["counts"].get("two liquids", 0)
-                for law in ("linear", "reciprocal")
-            ]
-            for fit in ("reported", "without-hot-pressures")
-        ]
-    )
     counts = {}
+    totals = {}
     for model in ["mea", "dea", "mdea"]:
         stage = "grid" if model == "mea" else "declared"
         outcomes = read(f"move/{model}/reported/phase/{stage}-completion.json.gz")[
@@ -327,68 +361,70 @@ def phase(read):
         if set(outcomes) != {"no descent in the finite search"}:
             raise ValueError(f"Review changed phase outcomes for {model}: {outcomes}")
         counts[model.upper()] = outcomes.get("two liquids", 0)
-    counts["AMP"] = matrix[0, 0]
+        totals[model.upper()] = sum(outcomes.values())
+    counts["AMP"] = cells["linear-reported"]["counts"].get("two liquids", 0)
+    totals["AMP"] = sum(cells["linear-reported"]["counts"].values())
     folder = "move/dea/without-lawson/phase/"
     n = len(read(folder + "declared.json.gz")["classifications"])
     total = n + sum(read(folder + "declared-completion.json.gz")["outcomes"].values())
     counts["DEA-ablated"] = n
-    counts["AMP-ablated"] = matrix[1, 0]
-    fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(8.3, 5.5), layout="constrained")
+    totals["DEA-ablated"] = total
+    for law in ("linear", "reciprocal"):
+        label = f"AMP-ablated · {law}"
+        outcomes = cells[f"{law}-without-hot-pressures"]["counts"]
+        counts[label] = outcomes.get("two liquids", 0)
+        totals[label] = sum(outcomes.values())
+    fig = plt.figure(figsize=(9, 6.3), layout="constrained")
+    grid = fig.add_gridspec(2, 3)
+    a = fig.add_subplot(grid[0, :])
     a.barh(list(counts), list(counts.values()), color=paper.BLUE)
-    for i, v in enumerate(counts.values()):
+    for i, (label, v) in enumerate(counts.items()):
         a.annotate(
-            f"{v:,}/{total:,}" if i == 4 else str(v),
+            f"{v:,}/{totals[label]:,}",
             (v, i),
             xytext=(4, 0),
             textcoords="offset points",
             va="center",
         )
     a.set(
-        xlim=(0, max(counts.values()) * 1.47),
-        title="Two-liquid states  ·  linear salt law",
+        xlim=(0, max(counts.values()) * 1.2),
+        title="Two-liquid states / finite searches",
         xlabel="Count in finite search",
     )
     a.invert_yaxis()
-    b.imshow(matrix, cmap="Blues", aspect="auto")
-    b.set(
-        xticks=[0, 1],
-        xticklabels=["Linear", "Reciprocal"],
-        yticks=[0, 1],
-        yticklabels=["AMP", "AMP-ablated"],
-        title="AMP splits by salt law",
-    )
-    for (i, j), v in np.ndenumerate(matrix):
-        b.text(
-            j,
-            i,
-            str(v),
-            ha="center",
-            va="center",
-            color="white" if v == matrix.max() else "black",
-            fontsize=13,
-        )
     models = read("flagship/temperature/calorics.json.gz")["models"]
-    for ax, key, title, unit in [
-        (c, "h_R", "Residual enthalpy", "kJ/mol species"),
-        (d, "absorption", "Reactive absorption enthalpy", "kJ/mol CO₂"),
-    ]:
+    for col, (term, key, title, unit) in enumerate(
+        [
+            (
+                "total",
+                "absorption",
+                r"Reactive Δ$H_{\mathrm{abs}}$ · first slope",
+                "kJ/mol CO₂",
+            ),
+            ("slope", "cp_eq", r"Δ$c_{p,eq}$ · first slope", "J/(mol feed K)"),
+            ("curvature", "cp_eq", r"Δ$c_{p,eq}$ · curvature", "J/(mol feed K)"),
+        ]
+    ):
+        ax = fig.add_subplot(grid[1, col])
         for i, (model, record) in enumerate(models.items()):
             rows = record["rows"]
             ax.plot(
                 [r["T_K"] for r in rows],
-                [r["toggles"]["all"]["total"][key] / 1000 for r in rows],
+                [
+                    r["toggles"]["all"][term][key]
+                    / (1000 if key == "absorption" else 1)
+                    for r in rows
+                ],
                 ls="none",
                 marker="os^Dv"[i],
                 mfc="none",
                 color=COLORS[i],
                 label=model.upper().replace("MEA-SO", "PAS′-SO"),
             )
-        ax.set(
-            title=title, xlabel="Temperature (K)", ylabel=f"Full − frozen kᵢⱼ ({unit})"
-        )
-        legend(ax, 5)
+        ax.set(title=title, xlabel="Temperature (K)", ylabel=unit)
+        legend(ax, 3)
     fig.supxlabel(
-        "DEA-ablated omits Lawson. AMP-ablated omits hot pressures. Caloric differences freeze all water interactions at each state.",
+        "DEA-ablated omits Lawson. AMP-ablated omits hot pressures. Caloric terms compare full and frozen water interactions.",
         fontsize=8,
     )
     return fig
@@ -397,41 +433,59 @@ def phase(read):
 def pz(data):
     # Keep the established solid panels and their figure-level legend together.
     fig = paper.build_fig2(None, data)
-    fig.set_size_inches(8, 7.3)
-    for ax in fig.axes:
+    fig.set_size_inches(9.4, 8.3)
+    for letter, ax in zip("efg", fig.axes, strict=True):
         box = ax.get_position()
         ax.set_position([box.x0, box.y0 * 0.61, box.width, box.height * 0.61])
+        ax.set_title(f"({letter})" + ax.get_title(loc="left")[3:], loc="left")
+    for annotation in fig.axes[0].texts:
+        if annotation.get_text().startswith("P1 "):
+            annotation.set_position((-5, 8))
     fig.legends[0].set_bbox_to_anchor((0.5, -0.045), transform=fig.transFigure)
-    for i, (lab, qty) in enumerate(
+    for i, (lab, quantities) in enumerate(
         [
-            ("Ermatchkov 2006", "P_CO2"),
-            ("Derks 2005", "P_CO2"),
-            ("Hartono 2021", "P_CO2"),
-            ("Hartono 2021", "P_tot"),
+            ("Ermatchkov 2006", ["P_CO2"]),
+            ("Derks 2005", ["P_CO2"]),
+            ("Xu & Rochelle 2011", ["P_tot"]),
+            ("Hartono 2021", ["P_CO2", "P_tot"]),
         ]
     ):
-        ax = fig.add_axes([0.125 + 0.205 * i, 0.68, 0.16, 0.27])
-        rows = [
-            r
-            for r in data["pz_vle_round4"]
-            if r["dataset"] == lab and r["quantity"] == qty and r["status"] == "scored"
-        ]
-        points(ax, rows, "observed_Pa", "predicted_Pa", i, None, 1000)
-        ax.set(
-            xscale="linear" if qty == "P_tot" else "log",
-            yscale="linear" if qty == "P_tot" else "log",
-            title=lab,
-            xlabel=("pCO₂" if qty == "P_CO2" else "Total P") + " (kPa)",
-        )
-        if qty == "P_tot":
+        ax = fig.add_axes([0.09 + 0.231 * i, 0.65, 0.163, 0.24])
+        for j, qty in enumerate(quantities):
+            rows = [
+                r
+                for r in data["pz_vle_round4"]
+                if r["dataset"] == lab
+                and r["quantity"] == qty
+                and r["status"] == "scored"
+            ]
+            points(
+                ax,
+                rows,
+                "observed_Pa",
+                "predicted_Pa",
+                i + j,
+                "pCO₂" if qty == "P_CO2" else "Total P",
+                1000,
+            )
+        scale = "linear" if quantities == ["P_tot"] else "log"
+        ax.set(xscale=scale, yscale=scale, title=f"({chr(97 + i)})  {lab}")
+        parity(ax, "(kPa)")
+        ax.set_aspect("equal", adjustable="box")
+        ax.set_ylabel("Calculated (kPa)" if i == 0 else "")
+        if len(quantities) > 1:
+            ax.legend(loc="upper left", fontsize=7)
+            ax.set_xlabel("Pressure (kPa)")
+        else:
+            ax.set_xlabel(ax.lines[0].get_label() + " (kPa)")
+        if scale == "linear":
             ax.locator_params(nbins=3)
-        ax.autoscale_view()
-        ax.set_autoscale_on(False)
-        ax.axline((1, 1), (2, 2), lw=0.8, color=".45", zorder=0)
-    fig.axes[3].set_ylabel("Calculated (kPa)")
+        else:
+            for axis in (ax.xaxis, ax.yaxis):
+                axis.set_major_locator(LogLocator(numticks=5))
     fig.suptitle(
         "Round 4 held-out VLE  ·  observed pressure on horizontal axes",
-        y=1.04,
+        y=0.97,
         fontsize=10,
     )
     return fig
@@ -526,6 +580,8 @@ def duties(data):
 def generate(out=OUT):
     inventory = json.loads((ROOT / "analyses/authority.json").read_text())["studies"]
     inputs = inventory["flagship-displays"]["current"]["inputs"]
+    if any(inputs[key] != path for key, path in paper.INPUT_PATHS.items()):
+        raise ValueError("Flagship inputs disagree with the verified Paper 2 packet")
     hashes, packet, _ = paper.verify_inputs()
     data = {"paper2_packet": packet}
     for key, path in paper.INPUT_PATHS.items():
@@ -535,7 +591,6 @@ def generate(out=OUT):
             data[key] = paper.read_json(path)
 
     def read(name):
-        path = name if name.startswith("analyses/") else BASE + name
         path = inputs[name]
         hashes[path] = paper.sha256_file(ROOT / path)
         return (paper.read_csv if path.endswith(".csv") else paper.read_json)(path)
@@ -557,6 +612,13 @@ def generate(out=OUT):
                 fig = [paper.build_fig3, paper.build_fig4, paper.build_fig5][i - 7](
                     None, data
                 )
+            if i in (1, 2, 3, 4, 5, 10):
+                for letter, ax in zip("abcdef", fig.axes, strict=False):
+                    ax.set_title(f"({letter})  {ax.get_title()}")
+            if i == 7:
+                for annotation in fig.axes[2].texts:
+                    if annotation.get_text().startswith("Candidate"):
+                        annotation.set_x(0.74)
             if i == 9:
                 summary = fig.texts[-1]
                 summary.set_text(summary.get_text().replace(" | ", "\n", 1))
