@@ -203,7 +203,10 @@ def test_census_and_raw_directional_reconciliation(tmp_path, monkeypatch):
     }
     assert all(r["requested"] == 148 and r["common"] == 128 for r in coverage.values())
     heat = [r for r in rows if r["basis"] == "heat"]
-    assert sum(r["n"] for r in heat if r["disposition"] == "fitted") == 8
+    fitted = [r for r in heat if r["disposition"] == "fitted"]
+    assert sum(r["n"] for r in fitted) == 8
+    assert fitted[0]["error_model"] == "3000–6000 J/mol CO2"
+    assert fitted[0]["apparatus"] == "flow calorimeter"
     assert sum(r["n"] for r in heat if r["disposition"] == "comparison") == 120
     for arm in arms:
         assert sum(r[arm] for r in heat) == coverage["available"][arm]

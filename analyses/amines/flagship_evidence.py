@@ -1227,6 +1227,15 @@ def property_fields(block):
     apparatus = "not specified"
     if first["group"].startswith(("Bottinger", "nmr", "Jakobsen")):
         apparatus = "NMR"
+    elif first["group"] == "Ermatchkov":
+        apparatus = "headspace GC"
+    elif first["group"] == "Sedighi":
+        apparatus = "spiral tube and U-manometer"
+    elif source == "hartono-2021":
+        locator = "T7"
+        apparatus = "reaction calorimeter"
+    elif source.startswith("hartono-2013"):
+        source, locator = "Hartono 2013", "T3"
     elif first["group"] == "Lal":
         apparatus = "GC"
     elif source.startswith("Kuranov"):
@@ -1365,6 +1374,7 @@ def census():
                 error_model="relative pressure error"
                 if status == "Available"
                 else "unscored",
+                requested=len(pressure),
                 **{label: len(block)},
             )
         if arm == "S2":
@@ -1402,7 +1412,7 @@ def census():
                     "absorber": "#449 rich absorber static VLE, 313–333 K, alpha 0.35–0.50",
                     "stripper": "#450 hot inventory extent, 373–393 K, alpha 0.00333–0.941",
                 }[group],
-                error_model="ln ratio / hypot(0.30, slope × u(alpha))",
+                error_model="PAS' and PAS'-SO: ln ratio / hypot(0.30, slope × u(alpha))",
                 **{
                     "P0": len(selected) if group == "existing fitted" else 0,
                     "PAS'": len(selected),
@@ -1473,10 +1483,12 @@ def census():
         table, scale = {
             "Kim2007": ("Kim 2007 T1–3", "2.2% reported"),
             "Kim2014": ("Kim 2014 A1-1", "2.2% borrowed from Kim 2007"),
-            "Arcis2011": ("Arcis 2011 T5", "row heat scale"),
+            "Arcis2011": ("Arcis 2011 T5", span(block, "scale_J_mol", " J/mol CO2")),
             "Vinjarapu2024": (
-                "Vinjarapu 2024 T4–5",
-                "3 kJ/mol fitted, unweighted assessment",
+                "Vinjarapu 2024 T4–5" if role == "comparison" else "Vinjarapu 2024 T4",
+                span(block, "scale_J_mol", " J/mol CO2")
+                if role == "fitted"
+                else "unweighted assessment",
             ),
         }[source]
         reason = {
@@ -1496,7 +1508,7 @@ def census():
             source_table=table,
             apparatus="reaction calorimeter"
             if source.startswith("Kim")
-            else "calorimeter",
+            else "flow calorimeter",
             quantity=block[0]["basis"] + " heat",
             units="kJ/mol CO2",
             temperature=span(block, "T_K", " K"),
@@ -1707,12 +1719,15 @@ def census():
                 + ",".join(sorted({r["table"] for r in block})),
                 stock=", ".join(sorted({stock(r) for r in block}))
                 + (" mol/kg water" if campaign == "Kamps" else " M"),
-                quantity=block[0]["basis"] + " pressure",
+                quantity="CO2 partial pressure"
+                if block[0]["basis"] == "partial"
+                else "total pressure",
             )
         elif system == "PZ":
             if "D.5" in name:
                 block = read(ROOT / "analyses/pz/inputs/hilliard-d5.csv")
                 meta.update(
+                    apparatus="low-temperature FTIR",
                     stock=span(block, "mPZ", " mol/kg water"),
                     loading=span(block, "alpha_per_PZ"),
                 )
@@ -1731,6 +1746,8 @@ def census():
                     "Hilliard 2008 D.2": "",
                 }
                 dataset = block[0]["dataset"]
+                if dataset == "Kamps 2003":
+                    meta["apparatus"] = "synthetic bubble point"
                 meta.update(
                     source_table=(dataset + " " + locator[dataset]).strip(),
                     stock=span(block, "mPZ_mol_per_kg_water", " mol/kg water"),
@@ -1814,6 +1831,9 @@ def census():
                 continue
             solvent = system["system"]
             block, meta = packet_block(solvent, name)
+            # The packet heading names only T4, but the 109 rows span Tables 4–6.
+            if solvent == "AMP" and "Table 4" in name:
+                name = name.replace("Table 4", "Tables 4–6")
             assert (
                 len(block) == m["n_total"] == m["n_available"] + m["n_unavailable"]
             ), name
@@ -1925,6 +1945,7 @@ def census():
         "two inherited cuts, zero fitted pressure residuals",
         2,
         source_table="Kamps 2003 T3 r68",
+        apparatus="model constraint",
         temperature=kamps[67]["T_K"] + " K",
         stock=kamps[67]["mPZ"] + " mol/kg water",
         loading=kamps[67]["alpha_per_PZ"],
@@ -2024,6 +2045,7 @@ def census():
         "unavailable",
         len(tpd),
         source_table="Li",
+        apparatus="model search",
         temperature=span(tpd, "T_K", " K"),
         stock=cesar_stock,
         loading=span(tpd, "alpha"),
