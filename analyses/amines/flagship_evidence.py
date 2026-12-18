@@ -56,9 +56,20 @@ def write(name, rows):
 
 def save(name, result):
     OUT.mkdir(parents=True, exist_ok=True)
-    data = (
-        json.dumps(result, indent=2, allow_nan=False, sort_keys=True) + "\n"
-    ).encode()
+    if name == "t2-exclusion-census.json":
+        # Keep each census record on one diffable line within the tracked JSON cap.
+        other = {k: v for k, v in result.items() if k != "rows"}
+        body = json.dumps(
+            other, indent=2, sort_keys=True, allow_nan=False
+        ).removesuffix("\n}")
+        records = ",\n".join(
+            json.dumps(r, ensure_ascii=False, allow_nan=False) for r in result["rows"]
+        )
+        data = (body + ',\n  "rows": [\n' + records + "\n  ]\n}\n").encode()
+    else:
+        data = (
+            json.dumps(result, indent=2, allow_nan=False, sort_keys=True) + "\n"
+        ).encode()
     (OUT / name).write_bytes(
         gzip.compress(data, mtime=0) if name.endswith(".gz") else data
     )
@@ -1123,6 +1134,119 @@ def prefit():
     )
 
 
+def span(block, key, suffix=""):
+    values = [float(r[key]) for r in block if r.get(key) not in (None, "")]
+    if not values:
+        return "not specified"
+    lo, hi = min(values), max(values)
+    return (f"{lo:.6g}" if lo == hi else f"{lo:.6g}–{hi:.6g}") + suffix
+
+
+def groups(records, key):
+    blocks = defaultdict(list)
+    for record in records:
+        blocks[key(record)].append(record)
+    return blocks
+
+
+def property_fields(block):
+    first = block[0]
+    raw = [r["row"] for r in block]
+    row = raw[0]
+    unit = first["unit"]
+    source = row.get("source_key", first["identity"].split(":")[0])
+    locators = sorted(
+        {
+            str(
+                r.get("source_table") or r.get("source_locator") or r.get("table", "")
+            ).split(", PDF")[0]
+            for r in raw
+        }
+    )
+    locator = ", ".join(locators)
+    stock = next(
+        (
+            k
+            for k in row
+            if k.endswith(
+                ("mass_fraction", "mass_percent", "kmol_per_m3", "wt_percent")
+            )
+            or k
+            in (
+                "m_MDEA_mol_per_kg_H2O",
+                "m_MDEA_mol_kg_water",
+                "liquid_x_MDEA",
+                "x_AMP",
+                "x_water",
+            )
+        ),
+        None,
+    )
+    loading = next(
+        (k for k in row if k.startswith("alpha") or k in ("loading", "loadNMR")), None
+    )
+    if first["group"] == "Carson":
+        alpha = span([r["arguments"] for r in block], "amount")
+    elif loading:
+        alpha = span(raw, loading)
+    elif stock and stock.startswith("m_MDEA") and float(row[stock]):
+        alpha = span(
+            [
+                dict(a=float(r[stock.replace("MDEA", "CO2")]) / float(r[stock]))
+                for r in raw
+            ],
+            "a",
+        )
+    else:
+        alpha = "saturation protocol" if source.startswith("Merkley") else "unloaded"
+    quantity = {
+        "Pa": "pressure",
+        "J/mol": "absorption heat",
+        "J/mol CO2": "absorption heat",
+        "J/mol mixture": "excess enthalpy",
+        "J/(mol-feed K)": "heat capacity",
+        "kg/m3": "density",
+        "kg/m^3": "density",
+    }.get(unit, "composition")
+    if unit == "Pa":
+        quantity = (
+            "CO2 partial pressure"
+            if first.get("kind") == "partial_pressure"
+            else "total pressure"
+        )
+    if stock:
+        concentration = f"{stock} {span(raw, stock)}"
+    else:
+        feeds = [r["states"]["problem"]["feed"]["values"] for r in block]
+        assert all(
+            f.get("aminomethylpropanol", f.get("methyldiethanolamine")) == 1
+            for f in feeds
+        )
+        concentration = span(feeds, "water", " mol water/mol amine")
+    form = first.get("arguments", {}).get("form")
+    apparatus = "not specified"
+    if first["group"].startswith(("Bottinger", "nmr", "Jakobsen")):
+        apparatus = "NMR"
+    elif first["group"] == "Lal":
+        apparatus = "GC"
+    elif source.startswith("Kuranov"):
+        apparatus = "synthetic bubble point"
+    elif first["group"] == "Carson":
+        apparatus = "calorimeter"
+    return dict(
+        source_table=f"{source} {locator}".strip(),
+        quantity=quantity,
+        units=unit,
+        temperature=span(block, "T_K", " K"),
+        stock=concentration,
+        loading=alpha,
+        apparatus=apparatus,
+        error_model=form or "retained Fit A residual"
+        if first.get("role") == "fitted"
+        else "comparison only",
+    )
+
+
 def census():
     paper = ROOT / "analyses/paper2"
     packet = paper / "unified-packet/paper2_packet.json"
@@ -1130,7 +1254,24 @@ def census():
     signed = fit.read(packet)
     rows = []
 
-    def add(system, basis, cohort, disposition, n, **kwargs):
+    def add(
+        system,
+        basis,
+        cohort,
+        disposition,
+        n,
+        *,
+        source_table,
+        reason,
+        temperature,
+        stock,
+        loading,
+        apparatus="not specified",
+        quantity="CO2 partial pressure",
+        units="Pa",
+        error_model="relative pressure error",
+        **kwargs,
+    ):
         rows.append(
             dict(
                 system=system,
@@ -1138,10 +1279,30 @@ def census():
                 cohort=cohort,
                 disposition=disposition,
                 n=n,
+                source_table=source_table,
+                apparatus=apparatus,
+                quantity=quantity,
+                units=units,
+                temperature=temperature,
+                stock=stock,
+                loading=loading,
+                reason=reason,
+                error_model=error_model,
                 **kwargs,
             )
         )
 
+    # Source methods and locators in research/mea-vle-reconciliation.md.
+    methods = {
+        "Jou1995": ("Jou 1995 T2", "Jerguson cell, GC"),
+        "Hilliard2008": ("Hilliard 2008 §2.3.4", "stirred reactor, FTIR"),
+        "Aronu2011": ("Aronu 2011 T4", "circulation cell, NDIR"),
+        "Idris2014": ("Idris 2014 T2", "one-bottle cell, GC"),
+        "Wagner2013": ("Wagner 2013 T6", "headspace GC"),
+        "Mamun2005": ("Ma'mun 2005 pp.631–633", "circulation cell, IR"),
+        "Xu2011": ("Xu 2011 Eq.1", "autoclave or calorimeter"),
+        "Tong2012": ("Tong 2012 T3", "static cell"),
+    }
     jou = {}
     for path in sorted(
         (paper / "mea-salting-out-slopes/results/PAS-prime-SO").glob("jou-*.json.gz")
@@ -1163,16 +1324,49 @@ def census():
             1,
             T_K=r["temperature_K"],
             alpha=r["alpha"],
+            source_table=methods["Jou1995"][0],
+            apparatus=methods["Jou1995"][1],
+            stock="30 wt%",
+            temperature=f"{r['temperature_K']} K",
+            loading=str(r["alpha"]),
+            reason="SO loading fold"
+            if outcome["classification"] == "LoadingFold"
+            else "SO vapor kind refused",
+            error_model="unscored",
             dense_P_Pa=split["pressure_pa"],
             delta_G_RT=split["delta_g_rt_mol"],
         )
-    for arm in ("P0", "PAS-prime", "S2"):
+    labels = ("P0", "PAS'", "PAS'-SO")
+    for arm, label in zip(("P0", "PAS-prime", "S2"), labels):
         pressure = [
             r for r in read(SO / f"{arm}-pressure.csv") if r["cohort"] == "All VLE"
         ]
         assert len({r["identity"] for r in pressure}) == len(pressure) == 441
-        for status, n in Counter(r["status"] for r in pressure).items():
-            add("MEA", "canonical partial pressure", arm, status, n)
+        for status, block in groups(pressure, lambda r: r["status"]).items():
+            reason = {
+                "Available": "canonical comparison",
+                "OutsideDeclaredDomain": "outside reactive 293.15–393.15 K interval",
+                "CentralSolveUnavailable": "Jou: three loading folds and three vapor-kind refusals",
+            }[status]
+            add(
+                "MEA",
+                "canonical partial pressure",
+                arm,
+                status,
+                len(block),
+                source_table=", ".join(sorted({r["source"] for r in block})),
+                apparatus="multiple VLE methods"
+                if len({r["source"] for r in block}) > 1
+                else methods[block[0]["source"]][1],
+                temperature=span(block, "T_K", " K"),
+                stock=span(block, "wt", " mass fraction"),
+                loading=span(block, "alpha"),
+                reason=reason,
+                error_model="relative pressure error"
+                if status == "Available"
+                else "unscored",
+                **{label: len(block)},
+            )
         if arm == "S2":
             assert {
                 r["identity"]
@@ -1180,40 +1374,177 @@ def census():
                 if r["status"] == "CentralSolveUnavailable"
             } == set(jou)
     scales = read(study().LOADING / "pressure-scales.csv")
+    stocks = {r["identity"]: r["wt"] for r in pressure}
     for group in ("existing fitted", "absorber", "stripper"):
         block = [r for r in scales if r["group"] == group]
         assert (
             len(block) == {"existing fitted": 47, "absorber": 23, "stripper": 87}[group]
         )
-        for source, n in Counter(r["source"] for r in block).items():
-            add("MEA", "GC-first pressure fit", source, group, n)
+        for source, selected in groups(block, lambda r: r["source"]).items():
+            table, apparatus = methods[source]
+            add(
+                "MEA",
+                "GC-first pressure fit",
+                source,
+                group,
+                len(selected),
+                source_table=table,
+                apparatus=apparatus,
+                temperature=span(selected, "T_K", " K"),
+                loading=span(selected, "loading"),
+                stock=span(
+                    [dict(w=stocks[r["identity"]]) for r in selected],
+                    "w",
+                    " mass fraction",
+                ),
+                reason={
+                    "existing fitted": "original pressure calibration",
+                    "absorber": "#449 rich absorber static VLE, 313–333 K, alpha 0.35–0.50",
+                    "stripper": "#450 hot inventory extent, 373–393 K, alpha 0.00333–0.941",
+                }[group],
+                error_model="ln ratio / hypot(0.30, slope × u(alpha))",
+                **{
+                    "P0": len(selected) if group == "existing fitted" else 0,
+                    "PAS'": len(selected),
+                    "PAS'-SO": len(selected),
+                },
+            )
     dual = read(study().LOADING / "jou-dual-loadings.csv")
-    for (population, rule), n in Counter(
-        (r["population"], r["retained_rule"]) for r in dual
+    for (population, rule), block in groups(
+        dual, lambda r: (r["population"], r["retained_rule"])
     ).items():
-        add("MEA", "Jou canonical dual loading", population, rule, n)
-    kim = read(VLE / "Kim_2014_VLE.csv")
-    for reason, n in Counter(
-        "negative subtraction"
-        if float(r["pCO2_kPa_reported"]) < 0
-        else "constant solvent assumption"
-        for r in kim
-    ).items():
-        add("MEA", "Kim 2014 pressure", reason, "excluded", n)
-    for (source, role), n in Counter(
-        (
-            r["source"],
-            "fitted"
-            if r["fitted"] == "True"
-            else "comparison"
-            if r["common"] == "True"
-            else "above Kim ceiling"
-            if r["P0_status"] == "above_ceiling"
-            else "outside common liquid support",
+        add(
+            "MEA",
+            "Jou canonical dual loading",
+            population,
+            rule,
+            len(block),
+            source_table=methods["Jou1995"][0],
+            apparatus=methods["Jou1995"][1],
+            temperature=span(block, "T_K", " K"),
+            stock="30 wt%",
+            loading=span(block, "alpha_retained"),
+            reason="original CSV mean of GC and BaCO3"
+            if rule == "arithmetic mean"
+            else "#450 additions prefer GC where available",
         )
-        for r in read(OUT / "mea-caloric-ledger.csv")
+    kim = read(VLE / "Kim_2014_VLE.csv")
+    for reason, block in groups(
+        kim,
+        lambda r: (
+            "negative subtraction"
+            if float(r["pCO2_kPa_reported"]) < 0
+            else "constant solvent assumption"
+        ),
     ).items():
-        add("MEA", "heat", source, role, n)
+        add(
+            "MEA",
+            "Kim 2014 pressure",
+            reason,
+            "excluded",
+            len(block),
+            source_table="Kim 2014 A1-1",
+            apparatus="reaction calorimeter",
+            units="kPa",
+            temperature=span(block, "temperature_degC", " °C"),
+            stock="30 wt%",
+            loading=span(block, "CO2_loading_mol_per_mol_MEA"),
+            reason="negative partial pressure after subtraction"
+            if reason.startswith("negative")
+            else "subtraction assumes constant solvent pressure",
+            error_model="unscored",
+        )
+    heat = read(OUT / "mea-caloric-ledger.csv")
+
+    def heat_role(r):
+        if r["fitted"] == "True":
+            return "fitted"
+        if r["common"] == "True":
+            return "comparison"
+        return (
+            "above Kim ceiling"
+            if r["P0_status"] == "above_ceiling"
+            else "outside common liquid support"
+        )
+
+    for (source, role), block in groups(
+        heat, lambda r: (r["source"], heat_role(r))
+    ).items():
+        table, scale = {
+            "Kim2007": ("Kim 2007 T1–3", "2.2% reported"),
+            "Kim2014": ("Kim 2014 A1-1", "2.2% borrowed from Kim 2007"),
+            "Arcis2011": ("Arcis 2011 T5", "row heat scale"),
+            "Vinjarapu2024": (
+                "Vinjarapu 2024 T4–5",
+                "3 kJ/mol fitted, unweighted assessment",
+            ),
+        }[source]
+        reason = {
+            "above Kim ceiling": "#245: alpha ≤ 0.60 matches species and finite phase-search range, not a physical limit",
+            "outside common liquid support": "bubble pressure above experiment or SO vapor-kind refusal at the three richest feeds",
+            "comparison": "common liquid assessment",
+            "fitted": "original Table 4 calibration",
+        }[role]
+        if source == "Vinjarapu2024":
+            reason += ". 1.59 is the Table 4 maximum"
+        add(
+            "MEA",
+            "heat",
+            source,
+            role,
+            len(block),
+            source_table=table,
+            apparatus="reaction calorimeter"
+            if source.startswith("Kim")
+            else "calorimeter",
+            quantity=block[0]["basis"] + " heat",
+            units="kJ/mol CO2",
+            temperature=span(block, "T_K", " K"),
+            stock="30 wt%",
+            loading=span(block, "end_loading"),
+            reason=reason,
+            error_model=scale,
+            **{
+                label: sum(r[arm + "_status"] == "available" for r in block)
+                for arm, label in zip(ARMS, labels)
+            },
+        )
+
+    def selected_status(r, arm):
+        value = r[arm + "_status"]
+        return value if value in ("available", "above_ceiling") else "unmatched"
+
+    for status in ("available", "unmatched", "above_ceiling"):
+        counts = {
+            label: sum(selected_status(r, arm) == status for r in heat)
+            for arm, label in zip(ARMS, labels)
+        }
+        block = [
+            r for r in heat if any(selected_status(r, arm) == status for arm in ARMS)
+        ]
+        add(
+            "MEA",
+            "heat coverage",
+            "all heats",
+            status,
+            len(block),
+            source_table="Kim 2007/2014, Arcis 2011, Vinjarapu 2024",
+            apparatus="calorimeter",
+            temperature=span(block, "T_K", " K"),
+            stock="30 wt%",
+            loading=span(block, "end_loading"),
+            quantity="heat",
+            units="kJ/mol CO2",
+            reason={
+                "available": "liquid heat returned",
+                "unmatched": "pressure gate or unavailable bubble solve",
+                "above_ceiling": "#245: alpha ≤ 0.60 matches species and finite phase-search range",
+            }[status],
+            error_model="source-specific heat scales",
+            requested=len(heat),
+            common=sum(r["common"] == "True" for r in heat),
+            **counts,
+        )
     for amine in ("DEA", "MDEA", "AMP"):
         folder = PROTO.parent / "move" / amine.lower() / "reported"
         summary = fit.read(folder / "properties/summary.json.gz")
@@ -1222,19 +1553,48 @@ def census():
         assert Counter(r["identity"] for r in props) == Counter(
             r["identity"] for block in declared.values() for r in block
         )
-        counts = Counter()
+        inputs = {r["identity"]: r for block in declared.values() for r in block}
+        counts = defaultdict(list)
         for r in props:
+            r.update(
+                {k: inputs[r["identity"]][k] for k in ("kind", "states", "arguments")}
+            )
             outside = any(v is True for v in r["outside_ranges"].values())
             role = r["role"]
             if r["status"] != "Available":
                 role = "unavailable: " + r["status"]
             elif r["group"] == "Lal" and r["observed"] < 50:
                 role = "excluded from fit below 50 Pa"
-            counts[r["group"], role, outside] += 1
-        for (group, role, outside), n in counts.items():
-            add(amine, "reported properties", group, role, n, extrapolated=outside)
+            counts[r["group"], role, outside, r["unit"]].append(r)
+        for (group, role, outside, _), block in counts.items():
+            reason = role
+            if role.startswith("unavailable"):
+                assert all("record excludes temperature" in r["message"] for r in block)
+                reason = "thermochemistry record excludes temperature"
+            elif role.startswith("excluded"):
+                reason = "Lal pp.681–684: larger errors below 50 Pa, GC resolution and titration concerns"
+            elif outside:
+                reason += " outside reaction characterization range"
+            add(
+                amine,
+                "reported properties",
+                group,
+                role,
+                len(block),
+                extrapolated=outside,
+                reason=reason,
+                **property_fields(block),
+            )
         if amine == "MDEA":
             r = summary["additional_Kuranov_72"]
+            raw = next(
+                x
+                for x in read(
+                    ROOT
+                    / "data/reference/MDEA/Kuranov_1996_CO2_MDEA_total_pressure.csv"
+                )
+                if x["source_row"] == r["row"]["source_row"]
+            )
             add(
                 amine,
                 "supplemental comparison",
@@ -1242,17 +1602,205 @@ def census():
                 r["status"],
                 1,
                 extrapolated=True,
+                reason="supplemental reaction extrapolation",
+                **property_fields([dict(r, row=raw, T_K=raw["temperature_K"])]),
             )
+            mdea = {r["identity"]: r for r in props}
     extension = [r for r in read(DEA / "observations.csv") if r["arm"] == "D0"]
-    for (group, status), n in Counter(
-        (r["source"], r["status"])
-        for r in extension
-        if r["source"]
-        in ("HajiSulaiman", "Lee", "KM-VI", "Arcis-density", "Arcis", "KM")
+    sources = {
+        "HajiSulaiman": ("Haji-Sulaiman 1998 T2", "2 mol/L"),
+        "Lee": ("Lee 1972 TII", "2 mol/L"),
+        "KM": ("Kennard-Meisen 1984 TIII–V", "10–30 wt%"),
+        "KM-VI": ("Kennard-Meisen 1984 TVI", "25 wt%"),
+    }
+    for key, kind in (("Arcis", "heat"), ("Arcis-density", "density")):
+        raw = read(DEA / f"Arcis2012_ThermoML_{kind}.csv")
+        sources[key] = (
+            "Arcis 2012 ThermoML " + kind,
+            span(raw, "DEA_mass_fraction", " mass fraction"),
+        )
+    for (group, status), block in groups(
+        (r for r in extension if r["source"] in sources),
+        lambda r: (r["source"], r["status"]),
     ).items():
-        add("DEA", "#459 D0 comparison", group, status, n)
+        table, stock = sources[group]
+        add(
+            "DEA",
+            "#459 D0 comparison",
+            group,
+            status,
+            len(block),
+            source_table=table,
+            stock=stock,
+            temperature=span(block, "T_K", " K"),
+            loading=span(block, "loading"),
+            units=block[0]["unit"],
+            quantity={"Arcis": "absorption heat", "Arcis-density": "density"}.get(
+                group, "CO2 partial pressure"
+            ),
+            reason="row 8 prints 104.0.727 kPa"
+            if status == "InvalidPrintedPressure"
+            else "D0 assessment",
+            error_model="unscored"
+            if status == "InvalidPrintedPressure"
+            else "expanded uncertainty"
+            if group.startswith("Arcis")
+            else "relative pressure error",
+        )
+    km = read(OUT / "dea-459-kennard-meisen.csv")
     for k, v in fit.read(OUT / "dea-459-summary.json")["KM"].items():
-        add("DEA", "#459 overlapping D1/D2 screens", "KM", k, v["n"])
+        block = [r for r in km if r["arm"] == "D0" and r[k] == "True"]
+        assert len(block) == v["n"]
+        add(
+            "DEA",
+            "#459 overlapping D1/D2 screens",
+            "KM",
+            k,
+            len(block),
+            source_table=sources["KM"][0],
+            stock=span(block, "wt_percent", " wt%"),
+            temperature=span(block, "T_K", " K"),
+            loading=span(block, "loading"),
+            reason={
+                "admitted": "20/30 wt%, 100–140 °C, subtraction screen passed",
+                "cool_dilute": "10 wt% dilute comparison",
+                "screened_hot": "150–205 °C hot holdout",
+                "subtraction_flag": "total minus partial nonpositive or >2 kPa from isotherm median",
+            }[k],
+        )
+    pz_rows = read(paper / "pz-round4-benchmark-sle/vle_round4.csv")
+    d2 = {
+        r["row"]: r["note_D5_campaign"]
+        for r in read(paper / "pz-heldout-benchmark/hilliard-d2.csv")
+    }
+    m0 = [
+        r
+        for r in read(paper / "mdeapz-round4/pressure_predictions.csv")
+        if r["arm"] == "M0"
+    ]
+    blends = fit.read(paper / "nonpz-blends/calculation_ledger.json.gz")["vle_points"]
+    cesar = paper / "cesar1-round4"
+    properties = read(cesar / "C4-heat_properties.csv")
+    cesar_stock = "26.6/12.8 wt% AMP/PZ"
+    high = read(
+        PROTO / "amine-suite-stripper-blends/mdea_high_temperature_evidence.csv"
+    )
+
+    def packet_block(system, name):
+        meta = dict(
+            source_table=name.split(" (")[0],
+            units="kPa",
+            quantity="CO2 partial pressure",
+        )
+        if system == "MDEA+PZ":
+            campaign = name.split()[0]
+            block = [r for r in m0 if r["campaign"] == campaign]
+
+            def stock(r):
+                return f"{float(r['source_mdea']):g}/{float(r['source_pz']):g}"
+
+            if "/" in name:
+                block = [r for r in block if stock(r) == name.split()[1]]
+            meta.update(
+                source_table=block[0]["source"]
+                + " T"
+                + ",".join(sorted({r["table"] for r in block})),
+                stock=", ".join(sorted({stock(r) for r in block}))
+                + (" mol/kg water" if campaign == "Kamps" else " M"),
+                quantity=block[0]["basis"] + " pressure",
+            )
+        elif system == "PZ":
+            if "D.5" in name:
+                block = read(ROOT / "analyses/pz/inputs/hilliard-d5.csv")
+                meta.update(
+                    stock=span(block, "mPZ", " mol/kg water"),
+                    loading=span(block, "alpha_per_PZ"),
+                )
+            else:
+                block = [
+                    r
+                    for r in pz_rows
+                    if name.startswith(r["dataset"] + " " + r["quantity"])
+                ]
+                locator = {
+                    "Ermatchkov 2006": "T1–3",
+                    "Derks 2005": "T8–9",
+                    "Xu & Rochelle 2011": "T1",
+                    "Kamps 2003": "T3",
+                    "Hartono 2021": "T4–5",
+                    "Hilliard 2008 D.2": "",
+                }
+                dataset = block[0]["dataset"]
+                meta.update(
+                    source_table=(dataset + " " + locator[dataset]).strip(),
+                    stock=span(block, "mPZ_mol_per_kg_water", " mol/kg water"),
+                    loading=span(block, "alpha_mol_CO2_per_mol_PZ"),
+                    quantity=block[0]["quantity"],
+                    units="Pa",
+                )
+        elif system == "CESAR1":
+            metric = {
+                "Brúder": "Bruder_CO2",
+                "Li": "Li_CO2_supported",
+                "Morlando": "Morlando_P_supported",
+                "Tong": "Tong_P",
+                "Hartono 2013": "unloaded_P",
+                "Hartono 2021 total": "Hartono_CESAR_P",
+                "Hartono 2021 CO₂": "Hartono_CO2",
+            }
+            key = next(v for k, v in metric.items() if name.startswith(k))
+            block = [
+                r
+                for r in properties
+                if r["metric"] == key and r["in_comparison"] == "True"
+            ]
+            meta.update(
+                stock=cesar_stock,
+                source_table=name.split(" (")[0]
+                + " T"
+                + ",".join(sorted({r["table"] for r in block})),
+                quantity="total pressure"
+                if "total" in name
+                else "CO2 partial pressure",
+            )
+        elif system == "AMP":
+            kind = "hot" if "total" in name else "partial"
+            block = read(PROTO / f"amp-stripper-extension/A0-{kind}-vle.csv")
+            meta.update(
+                stock=span(block, "w_AMP", " mass fraction"),
+                source_table="Hartono 2020 T"
+                + ",".join(sorted({r["table"] for r in block})),
+                quantity="total pressure" if kind == "hot" else "CO2 partial pressure",
+            )
+        elif system == "MDEA":
+            group = "Kuranov-413K" if "413" in name else name
+            block = [mdea[r["identity"]] for r in high if r["group"] == group]
+            meta = property_fields(block)
+            meta["quantity"] = (
+                "total pressure"
+                if group.startswith("Kuranov")
+                else "CO2 partial pressure"
+            )
+        else:
+            block = [
+                r
+                for r in blends
+                if r["blend"] == system
+                and r["composition"] in name
+                and r["arm"] in ("zero_fit", "three_pair_fit")
+                and not ("omit" in name and float(r["observed_kPa"]) == 0.025)
+            ]
+            meta.update(
+                stock=block[0]["composition"],
+                source_table=block[0]["source"] + " T" + block[0]["table"],
+            )
+        meta.setdefault("loading", span(block, "alpha"))
+        meta.update(
+            temperature=span(block, "T_K", " K"),
+            error_model="AARD, signed bias, log10 RMSE",
+        )
+        return block, meta
+
     for system in signed["systems"]:
         if system["id"] in ("cesar1-round4-c5-dicarb", "mdea-pz-round4-m2") or system[
             "system"
@@ -1264,15 +1812,102 @@ def census():
         }.items():
             if not m["n_total"]:
                 continue
-            assert m["n_total"] == m["n_available"] + m["n_unavailable"]
-            add(system["system"], system["id"], name, "scored", m["n_available"])
+            solvent = system["system"]
+            block, meta = packet_block(solvent, name)
+            assert (
+                len(block) == m["n_total"] == m["n_available"] + m["n_unavailable"]
+            ), name
+            if "Hilliard 2008 D.2" in name:
+                assert {r["source_row"] for r in block} == set(d2) and all(
+                    r["status"] == "scored" for r in block
+                )
+                for flag, subset in groups(
+                    block, lambda r: d2[r["source_row"]]
+                ).items():
+                    assert flag in ("yes", "no")
+                    shared = flag == "yes"
+                    add(
+                        solvent,
+                        system["id"],
+                        "Hilliard 2008 D.2 P_PZ",
+                        "scored",
+                        len(subset),
+                        note_D5_campaign=flag,
+                        reason="distinct PZ measurements sharing D.5 calibration campaign"
+                        if shared
+                        else "unshared with D.5 calibration campaign",
+                        **dict(
+                            meta,
+                            temperature=span(subset, "T_K", " K"),
+                            stock=span(subset, "mPZ_mol_per_kg_water", " mol/kg water"),
+                        ),
+                    )
+                continue
+            if solvent == "MDEA+PZ":
+                assert all(
+                    r["status"] == "available" and r["predicted_kPa"] for r in block
+                )
+                assert all(
+                    (not r["observed_kPa"]) == (r["role"] == "unreported prediction")
+                    for r in block
+                )
+                assert sum(not r["observed_kPa"] for r in block) == m["n_unavailable"]
+            scored = meta.copy()
             if m["n_unavailable"]:
+                if solvent == "MDEA+PZ":
+                    admitted = [r for r in block if r["observed_kPa"]]
+                    omitted = [r for r in block if not r["observed_kPa"]]
+                    key = "alpha"
+                else:
+                    assert "Kamps 2003" in name
+                    admitted = [r for r in block if r["status"] == "scored"]
+                    omitted = [
+                        r for r in block if r["status"] == "source_precipitation"
+                    ]
+                    key = "alpha_mol_CO2_per_mol_PZ"
+                    for subset, fields in ((admitted, scored), (omitted, meta)):
+                        fields["stock"] = span(
+                            subset, "mPZ_mol_per_kg_water", " mol/kg water"
+                        )
+                assert (
+                    len(admitted) == m["n_available"]
+                    and len(omitted) == m["n_unavailable"]
+                )
+                for subset, fields in ((admitted, scored), (omitted, meta)):
+                    fields.update(
+                        temperature=span(subset, "T_K", " K"), loading=span(subset, key)
+                    )
+            add(
+                solvent,
+                system["id"],
+                name,
+                "scored",
+                m["n_available"],
+                reason="pressure comparison"
+                if "omit" not in name
+                else "0.025 kPa point dominates relative error",
+                **scored,
+            )
+            if m["n_unavailable"]:
+                if "Kamps 2003" in name:
+                    disposition, reason = (
+                        "excluded precipitate",
+                        "row 8 observed precipitation outside liquid VLE",
+                    )
+                else:
+                    assert solvent == "MDEA+PZ" and name.startswith("Derks")
+                    disposition, reason = (
+                        "unused, pressure unreported",
+                        "prediction available, measured pressure absent",
+                    )
                 add(
-                    system["system"],
+                    solvent,
                     system["id"],
                     name,
-                    "excluded precipitate" if "Kamps 2003" in name else "unavailable",
+                    disposition,
                     m["n_unavailable"],
+                    reason=reason,
+                    **dict(meta, error_model="unscored"),
                 )
     kamps = read(ROOT / "analyses/pz/inputs/kamps2003-table3.csv")
     assert (
@@ -1289,28 +1924,37 @@ def census():
         "Kamps row 68",
         "two inherited cuts, zero fitted pressure residuals",
         2,
+        source_table="Kamps 2003 T3 r68",
+        temperature=kamps[67]["T_K"] + " K",
+        stock=kamps[67]["mPZ"] + " mol/kg water",
+        loading=kamps[67]["alpha_per_PZ"],
+        quantity="stability constraints",
+        units="count",
+        reason="stock used for stability constraints only",
+        error_model="no pressure residual",
     )
-    pz_rows = read(paper / "pz-round4-benchmark-sle/vle_round4.csv")
-    for (dataset, quantity), n in Counter(
-        (r["dataset"], r["quantity"])
-        for r in pz_rows
-        if r["status"] == "scored" and r["outside_source_reaction_ranges"]
+    for (dataset, quantity), block in groups(
+        (
+            r
+            for r in pz_rows
+            if r["status"] == "scored" and r["outside_source_reaction_ranges"]
+        ),
+        lambda r: (r["dataset"], r["quantity"]),
     ).items():
         add(
             "PZ",
             "subset of scored rows",
             dataset + " " + quantity,
             "extrapolated",
-            n,
+            len(block),
             extrapolated=True,
+            source_table=dataset + " T1",
+            stock=span(block, "mPZ_mol_per_kg_water", " mol/kg water"),
+            temperature=span(block, "T_K", " K"),
+            loading=span(block, "alpha_mol_CO2_per_mol_PZ"),
+            quantity=quantity,
+            reason="outside reaction characterization range",
         )
-    derks = [
-        r
-        for r in read(paper / "mdeapz-round4/pressure_predictions.csv")
-        if r["arm"] == "M0" and r["role"] == "unreported prediction"
-    ]
-    assert all(not r["observed_kPa"] and r["campaign"] == "Derks" for r in derks)
-    add("MDEA+PZ", "M0", "Derks", "unused, pressure unreported", len(derks))
     for r in read(paper / "nonpz-blends/vle_metrics.csv"):
         if r["arm"] == "zero_fit" and r["excluded_source_row"]:
             add(
@@ -1321,29 +1965,72 @@ def census():
                 1,
                 T_K=float(r["excluded_T_K"]),
                 alpha=float(r["excluded_alpha"]),
+                source_table=r["source"] + " T" + r["table"],
+                units="kPa",
+                stock=r["composition"],
+                temperature=r["excluded_T_K"] + " K",
+                loading=r["excluded_alpha"],
+                reason="0.025 kPa point dominates relative error, retained in full score",
             )
-    cesar = paper / "cesar1-round4"
-    for (metric, status, hot), n in Counter(
-        (
-            r["metric"],
-            "excluded outside declaration"
-            if r["status"] != "available"
-            else "unused unloaded reference"
+
+    def cesar_role(r):
+        if r["status"] != "available":
+            return "excluded outside declaration"
+        return (
+            "unused unloaded reference"
             if float(r["alpha"]) == 0
-            else "unused hot continuation",
-            float(r["T_K"]) > 403.15 and r["status"] == "available",
+            else "unused hot continuation"
         )
-        for r in read(cesar / "C4-heat_properties.csv")
-        if r["in_comparison"] != "True"
+
+    for (metric, status, hot), block in groups(
+        (r for r in properties if r["in_comparison"] != "True"),
+        lambda r: (
+            r["metric"],
+            cesar_role(r),
+            float(r["T_K"]) > 403.15 and r["status"] == "available",
+        ),
     ).items():
-        add("CESAR1", "C4-heat", metric, status, n, extrapolated=hot)
-    tpd = read(cesar / "C4-heat_tpd_parents.csv")
+        add(
+            "CESAR1",
+            "C4-heat",
+            metric,
+            status,
+            len(block),
+            extrapolated=hot,
+            source_table=metric.split("_")[0]
+            + " T"
+            + ",".join(sorted({r["table"] for r in block})),
+            temperature=span(block, "T_K", " K"),
+            stock=cesar_stock,
+            loading=span(block, "alpha"),
+            units="kPa",
+            quantity="total pressure"
+            if metric.startswith("Morlando")
+            else "CO2 partial pressure",
+            reason={
+                "excluded outside declaration": "433.15 K exceeds 423.15 K declaration",
+                "unused unloaded reference": "loaded comparison excludes zero loading",
+                "unused hot continuation": "above #465 comparison limit 403.15 K",
+            }[status],
+            error_model="unscored",
+        )
+    tpd = [
+        r for r in read(cesar / "C4-heat_tpd_parents.csv") if r["available"] != "True"
+    ]
     add(
         "CESAR1",
         "phase requests",
         "Li 433.15 K",
         "unavailable",
-        sum(r["available"] != "True" for r in tpd),
+        len(tpd),
+        source_table="Li",
+        temperature=span(tpd, "T_K", " K"),
+        stock=cesar_stock,
+        loading=span(tpd, "alpha"),
+        quantity="TPD searches",
+        units="count",
+        reason="433.15 K exceeds 423.15 K bubble declaration",
+        error_model="unscored",
     )
     write("t2-exclusion-census.csv", rows)
     save(
@@ -1360,7 +2047,7 @@ def census():
             ),
             packet_sha256=digest(packet),
             packet_wheel=signed["wheel"],
-            reading="Separate views. Packet and original groups overlap, including pressure totals and subgroups. Extrapolated flags identify reactions used outside characterization. Not fitted rows remain assessments. Kamps cuts are model constraints.",
+            reading="Arm columns count the named disposition, except heat source rows count returned heats. Heat coverage n is the union across arms, common includes fitted heats. Loading is mol CO2 per mol analytical amine unless specified. Apparatus marked not specified is absent from the retained ledger. Separate views. Packet and original groups overlap, including pressure totals and subgroups. Extrapolated flags identify reactions used outside characterization. Not fitted rows remain assessments. Kamps cuts are model constraints.",
         ),
     )
     reconciliation()

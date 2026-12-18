@@ -138,7 +138,11 @@ def test_caloric_basis_and_qualification():
 
 
 def test_census_and_raw_directional_reconciliation(tmp_path, monkeypatch):
-    for filename in ("mea-caloric-ledger.csv", "dea-459-summary.json"):
+    for filename in (
+        "mea-caloric-ledger.csv",
+        "dea-459-summary.json",
+        "dea-459-kennard-meisen.csv",
+    ):
         (tmp_path / filename).write_bytes((fe.OUT / filename).read_bytes())
     monkeypatch.setattr(fe, "OUT", tmp_path)
     fe.census()
@@ -148,6 +152,75 @@ def test_census_and_raw_directional_reconciliation(tmp_path, monkeypatch):
         "LoadingFold": 3,
     }
     rows = census["rows"]
+    fields = (
+        "source_table",
+        "apparatus",
+        "quantity",
+        "units",
+        "temperature",
+        "stock",
+        "loading",
+        "reason",
+        "error_model",
+    )
+    csv_rows = fe.read(tmp_path / "t2-exclusion-census.csv")
+    for row, exported in zip(rows, csv_rows, strict=True):
+        for field in fields:
+            assert row[field] and row[field] == exported[field]
+    derks = [
+        r for r in rows if r["system"] == "MDEA+PZ" and r["cohort"].startswith("Derks")
+    ]
+    assert len(derks) == 8
+    assert {(r["cohort"].split(" (")[0], r["disposition"]): r["n"] for r in derks} == {
+        (name, role): n
+        for name, measured, missing in (
+            ("Derks", 84, 16),
+            ("Derks 0.5/1.5", 28, 10),
+            ("Derks 2.8/0.7", 36, 5),
+            ("Derks 4/0.6", 20, 1),
+        )
+        for role, n in (("scored", measured), ("unused, pressure unreported", missing))
+    }
+    assert any(
+        r["basis"] == "phase requests"
+        and r["disposition"] == "unavailable"
+        and r["n"] == 10
+        for r in rows
+    )
+    d2 = [r for r in rows if "D.2" in r["cohort"]]
+    assert sum(r["n"] for r in d2 if r["disposition"] == "scored") == 46
+    assert {r["note_D5_campaign"]: r["n"] for r in d2} == {"yes": 10, "no": 36}
+    assert all(
+        "D.5 calibration campaign" in r["reason"] and "held out" not in r["cohort"]
+        for r in d2
+    )
+    arms = ("P0", "PAS'", "PAS'-SO")
+    coverage = {r["disposition"]: r for r in rows if r["basis"] == "heat coverage"}
+    assert {key: tuple(r[a] for a in arms) for key, r in coverage.items()} == {
+        "available": (130, 129, 128),
+        "unmatched": (2, 3, 4),
+        "above_ceiling": (16, 16, 16),
+    }
+    assert all(r["requested"] == 148 and r["common"] == 128 for r in coverage.values())
+    heat = [r for r in rows if r["basis"] == "heat"]
+    assert sum(r["n"] for r in heat if r["disposition"] == "fitted") == 8
+    assert sum(r["n"] for r in heat if r["disposition"] == "comparison") == 120
+    for arm in arms:
+        assert sum(r[arm] for r in heat) == coverage["available"][arm]
+    cuts = [r for r in heat if r["disposition"] == "above Kim ceiling"]
+    assert sorted(r["n"] for r in cuts) == [3, 13]
+    assert all(
+        "0.60" in r["reason"] and "species and finite phase-search" in r["reason"]
+        for r in cuts
+    )
+    assert any("resolution" in r["reason"] for r in rows if r["cohort"] == "Lal")
+    assert any(
+        "precipitation" in r["reason"]
+        for r in rows
+        if r["disposition"] == "excluded precipitate"
+    )
+    pressure_fit = [r for r in rows if r["basis"] == "GC-first pressure fit"]
+    assert [sum(r[a] for r in pressure_fit) for a in arms] == [47, 157, 157]
     assert sorted(
         r["n"]
         for r in rows
