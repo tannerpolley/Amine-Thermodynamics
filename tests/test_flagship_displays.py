@@ -77,6 +77,30 @@ def test_regeneration_matches_reviewed_figures(tmp_path, monkeypatch):
                 assert [len(line.get_xdata()) for line in series(ax)] == sizes
                 assert ax.get_xlim() == ax.get_ylim()
                 np.testing.assert_array_equal(ax.get_xticks(), ax.get_yticks())
+        elif path.name == EXPECTED[6]:
+            assert "Prior PZ C4-heat" in [t.get_text() for t in fig.legends[0].texts]
+            packet = flagship.paper.read_json(
+                flagship.paper.INPUT_PATHS["cesar1_packet"]
+            )
+            prior = packet["comparisons"]["A12"]["C4-heat"]["properties"]
+            cohorts = [
+                "unloaded_P",
+                "Hartono_CO2",
+                "Hartono_CESAR_heat",
+                "Hartono_CESAR_P",
+                "Morlando_P_supported",
+                "Morlando_heat",
+                "Bruder_CO2",
+                "Tong_P",
+                "Li_CO2_supported",
+            ]
+            diamonds = [
+                line for line in series(fig.axes[0]) if line.get_marker() == "D"
+            ]
+            np.testing.assert_array_equal(
+                [line.get_xdata()[0] for line in diamonds],
+                [prior[key]["AARD_percent"] for key in cohorts],
+            )
         return save(fig, path, **kwargs)
 
     monkeypatch.setattr(Figure, "savefig", check_plot)
