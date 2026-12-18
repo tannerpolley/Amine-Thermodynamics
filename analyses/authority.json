@@ -1,6 +1,48 @@
 {
   "schema": 1,
   "studies": {
+    "flagship-evidence": {
+      "root": "analyses/amines",
+      "current": {
+        "intended_use": "MEA and DEA evidence, data reconciliation and retrospective MEA campaign sensitivity only. No automatic donor promotion or duty substitution.",
+        "review": "Track 3A flagship-evidence (#487 / #484); candidate head ready for independent pse:review",
+        "fingerprint": "1dc597881edd99721a9e303e32cfc121f9e0f1edb6fe2c7cb4ee211ecdbc3ec3",
+        "artifacts": {
+          "dea-459-arcis": "analyses/amines/results/flagship/evidence/dea-459-arcis.csv",
+          "dea-459-kennard-meisen": "analyses/amines/results/flagship/evidence/dea-459-kennard-meisen.csv",
+          "dea-459-summary": "analyses/amines/results/flagship/evidence/dea-459-summary.json",
+          "dea-carson-curves": "analyses/amines/results/flagship/evidence/dea-carson-curves.csv",
+          "dea-carson-observations": "analyses/amines/results/flagship/evidence/dea-carson-observations.csv",
+          "dea-carson-summary": "analyses/amines/results/flagship/evidence/dea-carson-summary.json",
+          "fold-A-expanded": "analyses/amines/results/flagship/evidence/fold-A-expanded.json.gz",
+          "fold-A-matched": "analyses/amines/results/flagship/evidence/fold-A-matched.json",
+          "fold-A-restricted": "analyses/amines/results/flagship/evidence/fold-A-restricted.json.gz",
+          "fold-B-expanded": "analyses/amines/results/flagship/evidence/fold-B-expanded.json.gz",
+          "fold-B-matched": "analyses/amines/results/flagship/evidence/fold-B-matched.json",
+          "fold-B-restricted": "analyses/amines/results/flagship/evidence/fold-B-restricted.json.gz",
+          "mea-caloric-ledger": "analyses/amines/results/flagship/evidence/mea-caloric-ledger.csv",
+          "mea-caloric-summary": "analyses/amines/results/flagship/evidence/mea-caloric-summary.json",
+          "offstock-pressure-scales": "analyses/amines/results/flagship/evidence/offstock-pressure-scales.csv",
+          "offstock-pressure-scales-summary": "analyses/amines/results/flagship/evidence/offstock-pressure-scales.json",
+          "s2b-anchor-gate": "analyses/amines/results/flagship/evidence/s2b-anchor-gate.json",
+          "t2-exclusion-census": "analyses/amines/results/flagship/evidence/t2-exclusion-census.csv",
+          "t2-exclusion-census-summary": "analyses/amines/results/flagship/evidence/t2-exclusion-census.json",
+          "t3-interlab-reconciliation": "analyses/amines/results/flagship/evidence/t3-interlab-reconciliation.csv",
+          "t3-interlab-reconciliation-summary": "analyses/amines/results/flagship/evidence/t3-interlab-reconciliation.json",
+          "two-fold-manifests": "analyses/amines/results/flagship/evidence/two-fold-manifests.json.gz",
+          "vinjarapu-ultra-rich-diagnosis": "analyses/amines/results/flagship/evidence/vinjarapu-ultra-rich-diagnosis.json"
+        },
+        "inputs": {
+          "study": "analyses/amines/flagship_evidence.py",
+          "engine-lock": "uv.lock",
+          "s2-b": "analyses/amines/results/prototype/epcsaft-salting-out-co2-ion/S2-B-point.json.gz",
+          "native-weights": "analyses/amines/results/prototype/mea-loading-error/objective-residuals.csv",
+          "pressure-scales": "analyses/amines/results/prototype/mea-loading-error/pressure-scales.csv",
+          "wong": "data/reference/MEA/observations/liquid_speciation/Wong_2016_physical_CO2_solubility_30wt.csv",
+          "n2o": "data/reference/MEA/physical_solubility/CO2_physical_from_N2O.csv"
+        }
+      }
+    },
     "flagship-temperature": {
       "root": "analyses/amines",
       "current": {
