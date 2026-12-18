@@ -33,6 +33,15 @@ def test_tracked_file_size_boundaries(tmp_path):
     large_binary.write_bytes(b"x" * (MAX_TRACKED_FILE_BYTES + 1))
     assert "bytes" in tracked_size_problem(large_binary)
 
+    authority = tmp_path / "analyses" / "authority.json"
+    authority.parent.mkdir()
+    authority.write_text("{}\n" * (MAX_TRACKED_JSON_LINES + 1))
+    assert tracked_size_problem(authority, relative=Path("analyses/authority.json")) is None
+    authority.write_bytes(b" " * (MAX_TRACKED_JSON_BYTES + 1))
+    assert tracked_size_problem(authority, relative=Path("analyses/authority.json")) is None
+    authority.write_bytes(b" " * (MAX_TRACKED_TEXT_BYTES + 1))
+    assert "bytes" in tracked_size_problem(authority, relative=Path("analyses/authority.json"))
+
 
 def test_analysis_layout_excludes_publication_sources():
     assert not (ROOT / "docs/scientific/notebook").exists()

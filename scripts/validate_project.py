@@ -31,8 +31,15 @@ def run(command: list[str]) -> int:
     return subprocess.run(command, cwd=ROOT).returncode
 
 
-def tracked_size_problem(path: Path, *, blob: str | None = None) -> str | None:
+def tracked_size_problem(path: Path, *, blob: str | None = None, relative: Path | None = None) -> str | None:
     byte_count = path.stat().st_size if blob is None else int(git("cat-file", "-s", blob).stdout)
+    is_authority = (
+        relative is not None and relative.as_posix() == check_analysis_authority.INVENTORY
+    ) or path.as_posix().endswith("/" + check_analysis_authority.INVENTORY)
+    if is_authority:
+        if byte_count > MAX_TRACKED_TEXT_BYTES:
+            return f"{byte_count} bytes > {MAX_TRACKED_TEXT_BYTES}"
+        return None
     if path.suffix == ".json" and byte_count > MAX_TRACKED_JSON_BYTES:
         return f"{byte_count} bytes > {MAX_TRACKED_JSON_BYTES}"
     if path.suffix == ".json":
@@ -72,7 +79,7 @@ def verify_tracked_file_size(staged: bool = False) -> int:
         path = ROOT / relative
         if blob is None and not path.is_file():
             continue
-        if problem := tracked_size_problem(path, blob=blob):
+        if problem := tracked_size_problem(path, blob=blob, relative=relative):
             oversized.append(f"{relative}: {problem}")
     if oversized:
         print("Oversized changed files:")
