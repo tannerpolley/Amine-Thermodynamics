@@ -1,6 +1,49 @@
 {
   "schema": 1,
   "studies": {
+    "flagship-uq": {
+      "root": "analyses/amines",
+      "current": {
+        "intended_use": "Conditional campaign-block sensitivity and constrained objective profiles for #486. Archived estimates remain fixed. Unresolved profile sides and numerical refusals are retained.",
+        "review": "Track 2 design, Amendment 1 and Option A in #484. Implementation checks and independent review belong to #486.",
+        "fingerprint": "395126f250cb2027203b9da78f8b433257f2bbfc22c0ba0f1826614d91a4444b",
+        "artifacts": {
+          "readme": "analyses/amines/results/flagship/uq/README.md",
+          "attempt-ledger": {
+            "path": "analyses/amines/results/flagship/uq/attempt_ledger.json.gz",
+            "allow_large": true
+          },
+          "census": {
+            "path": "analyses/amines/results/flagship/uq/census.json.gz",
+            "allow_large": true
+          },
+          "center-comparison": {
+            "path": "analyses/amines/results/flagship/uq/center_comparison.json.gz",
+            "allow_large": true
+          },
+          "coordinate-summary": {
+            "path": "analyses/amines/results/flagship/uq/coordinate_summary.json.gz",
+            "allow_large": true
+          },
+          "correlations-and-propagation": "analyses/amines/results/flagship/uq/correlations_and_propagation.json.gz",
+          "draws": {
+            "path": "analyses/amines/results/flagship/uq/draws.json.gz",
+            "allow_large": true
+          },
+          "leave-series-out": "analyses/amines/results/flagship/uq/leave_series_out.json.gz",
+          "profiles": {
+            "path": "analyses/amines/results/flagship/uq/profiles.json.gz",
+            "allow_large": true
+          },
+          "summary": "analyses/amines/results/flagship/uq/summary.json"
+        },
+        "inputs": {
+          "study": "analyses/amines/flagship_uq.py",
+          "paper2": "analyses/paper2/flagship_uq.py",
+          "lock": "uv.lock"
+        }
+      }
+    },
     "flagship-evidence": {
       "root": "analyses/amines",
       "current": {
